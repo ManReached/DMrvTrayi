@@ -3,37 +3,71 @@ const mongoose = require("mongoose");
 const schema = new mongoose.Schema(
   {
     id: { type: String, required: true },
-    CalciticLimestoneDolomite:{
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
+    calciticLimestoneDolomite:{
       isApplied:{
-        type: Boolean
+        type: Boolean,
+        required:true
       },
       quantityInKg:{
-        type: Number
+        type: Number,
+        required: function () {
+          return this.isApplied === true;
+        }
       },
       dateOfApplication:{
-        type: String
+        type: String,
+        required: function () {
+          return this.isApplied === true;
+        }
       }
     },
-    Biochar:{
+    biochar:{
       isApplied:{
-        type: Boolean
+        type: Boolean,
+        required:true
       },
       quantityInKg:{
-        type: Number
+        type: Number,
+        required: function () {
+          return this.isApplied === true;
+        }
       },
       dateOfApplication:{
-        type: String
+        type: String,
+        required: function () {
+          return this.isApplied === true;
+        }
       }
     },
-    Methanotrophs:{
+    methanotrophs:{
       isApplied:{
-        type: Boolean
+        type: Boolean,
+        required:true
       },
       quantityInKg:{
-        type: Number
+        type: Number,
+        required: function () {
+          return this.isApplied === true;
+        }
       },
       dateOfApplication:{
-        type: String
+        type: String,
+        required: function () {
+          return this.isApplied === true;
+        }
       }
     },
     addedByName: {

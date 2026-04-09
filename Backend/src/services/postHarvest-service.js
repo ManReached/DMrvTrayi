@@ -1,4 +1,6 @@
 const Repository = require("../database/models/postHarvest");
+const operationDate = require('../utils/functions/updateOperationDates');
+const { POP_RESOURCES_DATA } = require('../config/index')
 const { removeDuplicateObjects } = require('../utils');
 class Service {
 
@@ -6,6 +8,16 @@ class Service {
         if (id) {
             const data = await Repository.findOneAndUpdate({ id }, { $set: userInputs }, { new: true, useFindAndModify: false });
             if (data) {
+                if (data.dateOfHarvest) {
+                    const { status, msg } = await operationDate({
+                        id:data.id,
+                        dateOfOperation:data.dateOfHarvest,
+                        seasonId:data.seasonId
+                    }, POP_RESOURCES_DATA.postHarvest)
+                    if (!status) {
+                        return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
+                    }
+                }
                 return { status: true, msg: 'Updated successfully', data };
             } else {
                 return { status: false, msg: 'Failed to Update' };
@@ -13,6 +25,16 @@ class Service {
         } else {
             const data = await Repository.create(userInputs);
             if (data) {
+                if (data.dateOfHarvest) {
+                    const { status, msg } = await operationDate({
+                        id:data.id,
+                        dateOfOperation:data.dateOfHarvest,
+                        seasonId:data.seasonId
+                    }, POP_RESOURCES_DATA.postHarvest)
+                    if (!status) {
+                        return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
+                    }
+                }
                 return { status: true, msg: 'Added successfully', data };
             } else {
                 return { status: false, msg: 'Failed to add' };

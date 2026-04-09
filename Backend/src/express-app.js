@@ -60,7 +60,6 @@ const {
   organicAmendmentsBaseline,
   harvestBaseline,
   postHarvestBaseline,
-  projectDetailsBaseline,
   seedTreatmentTypes,
   seedTreatments,
   chemicalNames,
@@ -160,7 +159,6 @@ module.exports = async (app) => {
   organicAmendmentsBaseline(app);
   harvestBaseline(app);
   postHarvestBaseline(app);
-  projectDetailsBaseline(app);
   irrigationBaseline(app);
   seasonDetails(app);
   plotDetails(app);

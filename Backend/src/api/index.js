@@ -53,7 +53,6 @@ module.exports = {
     organicAmendmentsBaseline : require('./organicAmendmentsBaseline'),
     harvestBaseline : require('./harvestBaseline'),
     postHarvestBaseline : require('./postHarvestBaseline'),
-    projectDetailsBaseline : require('./projectDetailsBaseline'),
     irrigationBaseline : require('./irrigationBaseline'),
     cleanRiseApplications : require('./cleanRiseApplications'),
     seedTreatments : require('./seedtreatmentnames'),

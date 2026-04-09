@@ -55,7 +55,6 @@ module.exports = {
     organicAmendmentsBaseline : 'Organic Amendments Baseline',
     harvestBaseline : 'Harvest Baseline',
     postHarvestBaseline : 'Post Harvest Baseline',
-    projectDetailsBaseline : 'Project Details Baseline',
     irrigationBaseline : 'Irrigation Baseline',
     landPreparationBaseline:'Land Preparation Baseline',
     soilAmendmentsBaseline:'Soil Amendments Baseline',

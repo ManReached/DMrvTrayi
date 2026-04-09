@@ -3,17 +3,40 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
 
     id: { type: String, required:true },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
     isFossilFuelUsedForMachinery:{
         type: Boolean,
+        required:true
     },
     typeOfFuel:{
         type: String,
+        required: function (){
+            return this.isFossilFuelUsedForMachinery === true
+        },
     },
     kharifSeasonQuantityPerAcreLitres: {
         type: Number,
+        required: function (){
+            return this.isFossilFuelUsedForMachinery === true
+        }
     },
     rabiSeasonQuantityPerAcreLitres: {
-            type:Number
+            type:Number,
+            required: function (){
+            return this.isFossilFuelUsedForMachinery === true
+        }
     },
     isReferancePhotoAvailable: {
       type: Boolean,

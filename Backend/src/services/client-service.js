@@ -91,7 +91,7 @@ class Service {
                 existingCustomer.otp = otp;
                 existingCustomer.phoneVerification = false;
                 existingCustomer.save();
-                return { status: true, msg: `Otp Has Been Sent To ${phone.toString().substring(0, 4)}XXXXX${phone.toString().slice(-2)}, Please verify OTP`, otp };
+                return { status: true, msg: `Otp Has Been Sent To ${phone.toString().substring(0, 4)}XXXXX${phone.toString().slice(-2)}, Please verify OTP` };
             }
         }
 
@@ -107,7 +107,7 @@ class Service {
             existingCustomer.otp = otp;
             existingCustomer.phoneVerification = false;
             existingCustomer.save();
-            return { status: true, msg: `Otp Has Been Sent To ${email.substring(0, 3)}XXXXX${email.slice(-12)}, Please verify OTP`, otp };
+            return { status: true, msg: `Otp Has Been Sent To ${email.substring(0, 3)}XXXXX${email.slice(-12)}, Please verify OTP` };
         }
 
         return { status: false, msg: 'Number/Email Not found' };

@@ -31,38 +31,49 @@ class Service {
 
             // If creation of data is successful
             if (data) {
-                let devices;
+  let devices;
 
                 // Check role name (case insensitive) and find corresponding devices
-                if (role && convertToLowerCase(role.name) === 'datacollector') {
-                    devices = await DataCollector.find({ roleId: data.roleId });
-                } else if (role && convertToLowerCase(role.name) === 'client') {
-                    devices = await Client.find({ roleId: data.roleId });
-                } else {
-                    devices = await User.find({ roleId: data.roleId });
-                }
+  if (role && convertToLowerCase(role.name) === 'datacollector') {
+    devices = await DataCollector.find({ roleId: data.roleId }, { deviceToken: 1 });
+  } else if (role && convertToLowerCase(role.name) === 'client') {
+    devices = await Client.find({ roleId: data.roleId }, { deviceToken: 1 });
+  } else {
+    devices = await User.find({ roleId: data.roleId }, { deviceToken: 1 });
+  }
 
-                // If devices are found
-                if (!!devices.length) {
-                    // Iterate through each device
-                    for (let i = 0; i < devices.length; i++) {
-                        // Prepare notification message
-                        const message = {
-                            to: devices[i].deviceToken,
-                            notification: {
-                                title: data.title,
-                                body: data.description,
-                            }
-                        };
+    if (devices?.length) {
+        const tokens = devices
+        .map(d => d.deviceToken)
+        .filter(token => !!token);
+        const results = await Promise.allSettled(
+        tokens.map(token =>
+            notification({
+            to: token,
+            notification: {
+                title: data.title,
+                body: data.description,
+            }
+            })
+        )
+        );
+        const failedTokens = [];
 
-                        // Send notification to device
-                        await notification(message);
-                    }
-                }
+        results.forEach((result, index) => {
+        if (result.status === "rejected") {
+            const error = result.reason;
 
-                // Return success message and created data
-                return { status: true, msg: 'Added successfully', data };
-            } else {
+            if (error?.code === "messaging/registration-token-not-registered") {
+            failedTokens.push(tokens[index]);
+            }
+        }
+        });
+
+        console.log("Invalid tokens:", failedTokens.length);
+    }
+
+    return { status: true, msg: 'Added successfully', data };
+    } else {
                 // Return failure message if data creation fails
                 return { status: false, msg: 'Failed to add' };
             }

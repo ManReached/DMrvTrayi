@@ -219,6 +219,14 @@ const popPromises = intervention.pop
   .map(async (pop) => {
     const Database = require(`../database/models/${pop.popName}`);
     const find = await Database.findOne({ seasonId: id });
+    if(pop.popName==='waterManagement' && find && find.operations.length != 2){
+      return {
+      status: false,
+      name: pop.popName,
+      sno: pop.sno, // Include sno for reference
+      msg: `${pop.popName} is not submited`,
+    };
+    }
     if (find) {
       return {
         status: true,

@@ -3,11 +3,26 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
 
     id: { type: String, required:true },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
     kharifPaddyYieldPerAcreQuintals: {
         type: Number,
+        required: true
     },
     rabiPaddyYieldPerAcreQuintals: {
-        type: Number
+        type: Number,
+        required: true
     },
     addedByName: {
         type: String,

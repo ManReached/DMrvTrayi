@@ -3,23 +3,40 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
 
     id: { type: String, required:true },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
     dateOfHarvest: {
         type: String,
-        default: "",
+        required:true
     },
     riceYieldInQuintals:{
-        type: Number
+        type: Number,
+        required:true
     },
     riceHarvestInQuintals:{
-        type: Number
+        type: Number,
+        required:true
     },
     burningBiomassResidue: {
         type: Boolean,
-        default: true,
+        required: true,
     },
     biomassResidueUsedFor:{
         type: String,
-        default: "",
+        required: function () {
+            return this.burningBiomassResidue === true;
+            },
         maxlength: 500
     },
     addedByName: {

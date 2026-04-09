@@ -33,59 +33,69 @@ class Service {
     // If clientId is provided, fetch details related to that client
     if (clientId) {
       // Fetch client details based on clientId
-      const clientDetails = await ClientRepository.findOne({ id: clientId });
+      const clientDetails = await ClientRepository.findOne(
+        { id: clientId },
+        { projects: 1 },
+      );
 
-      // If client details exist and they have associated projects
-      if (clientDetails && clientDetails.projects.length > 0) {
-        // Update projects count based on the number of projects associated with the client
-        data.projects += clientDetails.projects.length;
-
-        // Loop through each project of the client
-        for (const project of clientDetails.projects) {
-          // Fetch data collectors associated with the current project
-          const DCdetails = await DCRepository.find({
-            projects: {
-              $elemMatch: {
-                projectId: project.projectId,
-              },
-            },
-          });
-
-          // Update data collector count based on the number of data collectors found
-          data.dataCollector += DCdetails.length;
-
-          // Fetch farmers associated with the current project
-          const farmerDetails = await FarmerRepository.find({
-            projectId: project.projectId,
-          });
-
-          // Update farmer count based on the number of farmers found
-          data.farmer += farmerDetails.length;
-
-          // Loop through each farmer to fetch plots and seasons counts
-          for (const f of farmerDetails) {
-            // Update plots count based on the number of plots associated with the farmer
-            data.plots += await PlotRepository.countDocuments({
-              farmerId: f.id,
-            });
-
-            // Update seasons count based on the number of seasons associated with the farmer
-            data.seasons += await SeasonRepository.countDocuments({
-              farmerId: f.id,
-            });
-          }
-        }
+      if (!clientDetails || !clientDetails.projects?.length) {
+        return { status: true, msg: "Fetched successfully", data };
       }
-    } else {
-      // If clientId is not provided, fetch counts for all entities without client-specific filtering
-      const client = await ClientRepository.countDocuments();
-      const dataCollector = await DCRepository.countDocuments();
-      const farmer = await FarmerRepository.countDocuments();
-      const plots = await PlotRepository.countDocuments();
-      const seasons = await SeasonRepository.countDocuments();
-      const projects = await ProjectRepository.countDocuments();
 
-      // Update data with counts fetched from repositories
+      const projectIds = clientDetails.projects.map((p) => p.projectId);
+      data.projects = projectIds.length;
+
+      // 🚀 Parallel queries (NO large $in on farmerIds)
+      const [dcCount, farmers] = await Promise.all([
+        DCRepository.countDocuments({
+          "projects.projectId": { $in: projectIds },
+        }),
+
+        FarmerRepository.find(
+          {
+            projectId: { $in: projectIds },
+          },
+          { id: 1 },
+        ),
+      ]);
+
+      data.dataCollector = dcCount;
+      data.farmer = farmers.length;
+      const farmerIds = farmers.map((f) => f.id);
+
+      const chunkSize = 1000;
+      let plotsTotal = 0;
+      let seasonsTotal = 0;
+
+      for (let i = 0; i < farmerIds.length; i += chunkSize) {
+        const chunk = farmerIds.slice(i, i + chunkSize);
+
+        const [plotsCount, seasonsCount] = await Promise.all([
+          PlotRepository.countDocuments({
+            farmerId: { $in: chunk },
+          }),
+          SeasonRepository.countDocuments({
+            farmerId: { $in: chunk },
+          }),
+        ]);
+
+        plotsTotal += plotsCount;
+        seasonsTotal += seasonsCount;
+      }
+
+      data.plots = plotsTotal;
+      data.seasons = seasonsTotal;
+    } else {
+      const [client, dataCollector, farmer, plots, seasons, projects] =
+        await Promise.all([
+          ClientRepository.countDocuments(),
+          DCRepository.countDocuments(),
+          FarmerRepository.countDocuments(),
+          PlotRepository.countDocuments(),
+          SeasonRepository.countDocuments(),
+          ProjectRepository.countDocuments(),
+        ]);
+
       data = {
         farmer,
         projects,
@@ -1527,7 +1537,6 @@ class Service {
         organicAmendmentsBaseline: [],
         harvestBaseline: [],
         postHarvestBaseline: [],
-        projectDetailsBaseline: [],
         irrigationBaseline: [],
         landPreparationBaseline: [],
         soilAmendmentsBaseline: [],
@@ -1535,7 +1544,7 @@ class Service {
         cropProtection: [],
         cropAttributes: [],
         harvesting: [],
-        postHarvesting: [],
+        postHarvest: [],
         organicInputs: [],
         pesticides: [],
         fossilFuels: [],
@@ -1625,7 +1634,7 @@ class Service {
             farmOperations: processFarmOperations,
             fertilizerApplications: processFertilizerApplications,
             nitrogenFertilizers: processNitrogenFertilizers,
-            postHarvesting: processPostHarvesting,
+            postHarvest: processPostHarvest,
             organicInputs: processOrganicInputs,
             pesticides: processPesticides,
             fossilFuels: processFossilFuels,
@@ -1636,7 +1645,6 @@ class Service {
             organicAmendmentsBaseline: processOrganicAmendmentsBaseline,
             harvestBaseline: processHarvestBaseline,
             postHarvestBaseline: processPostHarvestBaseline,
-            projectDetailsBaseline: processProjectDetailsBaseline,
             irrigationBaseline: processIrrigationBaseline,
             landPreparationBaseline: processLandPreparationBaseline,
             soilAmendmentsBaseline: processSoilAmendmentsBaseline,
@@ -1679,16 +1687,11 @@ class Service {
       const processOrganicInputs = (data, commonFields) => {
         pushData("organicInputs", formatOrganicInputs(data, commonFields));
       };
-       const processPesticides = (data, commonFields) => {
+      const processPesticides = (data, commonFields) => {
         for (const operation of data.operations) {
           pushData(
             "pesticides",
-            formatPesticides(
-              null,
-              commonFields,
-              operation,
-              "Pesticides",
-            ),
+            formatPesticides(null, commonFields, operation, "Pesticides"),
           );
         }
       };
@@ -1701,8 +1704,8 @@ class Service {
           formatCleanRiseApplications(data, commonFields),
         );
       };
-      const processPostHarvesting = (data, commonFields) => {
-        pushData("postHarvesting", formatPostHarvesting(data, commonFields));
+      const processPostHarvest = (data, commonFields) => {
+        pushData("postHarvest", formatPostHarvest(data, commonFields));
       };
       const processWaterManagement = (data, commonFields) => {
         for (const operation of data.operations) {
@@ -1820,13 +1823,13 @@ class Service {
           "fertilizerDetailsBaseline",
           formatFertilizerDetailsBaseline(data, commonFields),
         );
-      }
+      };
       const processOrganicAmendmentsBaseline = (data, commonFields) => {
         pushData(
           "organicAmendmentsBaseline",
           formatOrganicAmendmentsBaseline(data, commonFields),
         );
-      }
+      };
       const processHarvestBaseline = (data, commonFields) => {
         pushData("harvestBaseline", formatHarvestBaseline(data, commonFields));
       };
@@ -1836,31 +1839,25 @@ class Service {
           formatPostHarvestBaseline(data, commonFields),
         );
       };
-      const processProjectDetailsBaseline = (data, commonFields) => {
-        pushData(
-          "projectDetailsBaseline",
-          formatProjectDetailsBaseline(data, commonFields),
-        );
-      };
       const processIrrigationBaseline = (data, commonFields) => {
         pushData(
           "irrigationBaseline",
           formatIrrigationBaseline(data, commonFields),
         );
-      }
+      };
 
       const processLandPreparationBaseline = (data, commonFields) => {
         pushData(
           "landPreparationBaseline",
           formatLandPreparationBaseline(data, commonFields),
         );
-      }
+      };
       const processSoilAmendmentsBaseline = (data, commonFields) => {
         pushData(
           "soilAmendmentsBaseline",
           formatSoilAmendmentsBaseline(data, commonFields),
         );
-      }
+      };
       const processFossilFuelsBaseline = (data, commonFields) => {
         pushData(
           "fossilFuelsBaseline",
@@ -1984,12 +1981,10 @@ class Service {
           "Upload date": moment(data.createdAt).format("DD-MM-YYYY"),
         };
       };
-      const formatPostHarvesting = (data, commonFields) => {
+      const formatPostHarvest = (data, commonFields) => {
         return {
           ...commonFields,
-          "Date of Operation": moment(
-            data.operationItems?.dateOfOperation,
-          ).format("DD-MM-YYYY"),
+          "Date of Operation": moment(data.dateOfHarvest).format("DD-MM-YYYY"),
           "Rice Yield (Quintals)": data.riceYieldInQuintals || "",
           "Rice Harvest (Quintals)": data.riceHarvestInQuintals || "",
           burningBiomassResidue: data.burningBiomassResidue ? "Yes" : "No",
@@ -2001,106 +1996,133 @@ class Service {
         return {
           ...commonFields,
           "Date of Application": moment(data.createdAt).format("DD-MM-YYYY"),
-          "Average Kharif Paddy Yield (Quintals/Acre) - 3 years ": data.kharifPaddyYieldPerAcreQuintals || "",
-          "Average Rabi Paddy Yield (Quintals/Acre) - 3 years ": data.rabiPaddyYieldPerAcreQuintals || "",
-        }
-      }
+          "Average Kharif Paddy Yield (Quintals/Acre) - 3 years ":
+            data.kharifPaddyYieldPerAcreQuintals || "",
+          "Average Rabi Paddy Yield (Quintals/Acre) - 3 years ":
+            data.rabiPaddyYieldPerAcreQuintals || "",
+        };
+      };
 
       const formatFertilizerDetailsBaseline = (data, commonFields) => {
         return {
           ...commonFields,
           "Date of Application": moment(data.createdAt).format("DD-MM-YYYY"),
-          "Whether Nitrogen Fertilizer Applied": data.isNitrogenFertilizerApplied ? "Yes" : "No",
+          "Whether Nitrogen Fertilizer Applied":
+            data.isNitrogenFertilizerApplied,
           "Type of Fertilizer": data.typeOfFertilizer || "",
-          "Kharif Season - Urea Quantity (Kg)": data.kharifSeason?.ureaQuantityInKg || "",
-          "Kharif Season - DAP Quantity (Kg)": data.kharifSeason?.DAPQuantityInKg || "",
-          "Rabi Season - Urea Quantity (Kg)": data.rabiSeason?.ureaQuantityInKg || "",
-          "Rabi Season - DAP Quantity (Kg)": data.rabiSeason?.DAPQuantityInKg || "",
-        }
-      }
+          "Kharif Season - Urea Quantity (Kg)":
+            data.kharifSeason?.ureaQuantityInKg || "",
+          "Kharif Season - DAP Quantity (Kg)":
+            data.kharifSeason?.DAPQuantityInKg || "",
+          "Rabi Season - Urea Quantity (Kg)":
+            data.rabiSeason?.ureaQuantityInKg || "",
+          "Rabi Season - DAP Quantity (Kg)":
+            data.rabiSeason?.DAPQuantityInKg || "",
+        };
+      };
 
       const formatPostHarvestBaseline = (data, commonFields) => {
         return {
           ...commonFields,
           "Date of Application": moment(data.createdAt).format("DD-MM-YYYY"),
-          "Average Crop Residue per Acre (Quintals) - Kharif": data.kharifCropResiduePerAcreQuintals || "",
-          "Average Crop Residue per Acre (Quintals) - Rabi": data.rabiCropResiduePerAcreQuintals || "",
-          "Is Crop Residue Burnt": data.isCropResidueBurnt ? "Yes" : "No",
-          "If Burnt - Percentage of Crop Residue Burnt": data.burntPercentage || "",
-          "If Burnt - Percentage of Crop Residue Left in Field": data.leftPercentage || "",
+          "Average Crop Residue per Acre (Quintals) - Kharif":
+            data.kharifCropResiduePerAcreQuintals || "",
+          "Average Crop Residue per Acre (Quintals) - Rabi":
+            data.rabiCropResiduePerAcreQuintals || "",
+          "Is Crop Residue Burnt": data.isCropResidueBurnt,
+          "If Burnt - Percentage of Crop Residue Burnt":
+            data.burntPercentage || "",
+          "If Burnt - Percentage of Crop Residue Left in Field":
+            data.leftPercentage || "",
           "Final Use of Crop Residue": data.finalUse || "",
-        }
-      }
-      const formatProjectDetailsBaseline = (data, commonFields) => {
-        return {
-          ...commonFields,
-          "Area Under Project (Acres)": data.areaUnderProject || "",
-          "Name of the Data Collector": data.nameOfTheDataCollector || "",
-          "Date of Onboarding": data.dateOfOnboarding || "",
-          "Declaration": data.declaration || "",
-        }
-      }
-    const formatIrrigationBaseline = (data, commonFields) => {
+        };
+      };
+      const formatIrrigationBaseline = (data, commonFields) => {
         return {
           ...commonFields,
           "Date of Application": moment(data.createdAt).format("DD-MM-YYYY"),
-          "Is Irrigation Facility Available": data.isIrrigationFacilitiesAvailable ? "Yes" : "No",
+          "Is Irrigation Facility Available":
+            data.isIrrigationFacilitiesAvailable,
           "Source of Irrigation": data.source || "",
           "Pump Type of Bore": data.pumpTypeOfBore || "",
-          "Kharif Season - Number of Days Irrigated": data.kharifIrrigation?.numberOfDays || "",
-          "Kharif Season - Average Time per Acre (Hours)": data.kharifIrrigation?.averageTimePerAcreInHours || "",
-          "Rabi Season - Number of Days Irrigated": data.rabiIrrigation?.numberOfDays || "",
-          "Rabi Season - Average Time per Acre (Hours)": data.rabiIrrigation?.averageTimePerAcreInHours || "",
-        }
-      }
+          "Pump HP": data.pumpHP || "",
+          "Diameter of Pump": data.diameterOfPump || "",
+          "Kharif Season - Number of Days Irrigated":
+            data.kharifIrrigation?.numberOfDays || "",
+          "Kharif Season - Average Time per Acre (Hours)":
+            data.kharifIrrigation?.averageTimePerAcreInHours || "",
+          "Rabi Season - Number of Days Irrigated":
+            data.rabiIrrigation?.numberOfDays || "",
+          "Rabi Season - Average Time per Acre (Hours)":
+            data.rabiIrrigation?.averageTimePerAcreInHours || "",
+        };
+      };
 
       const formatLandPreparationBaseline = (data, commonFields) => {
         return {
           ...commonFields,
           "Date of Application": moment(data.createdAt).format("DD-MM-YYYY"),
-          "Is Tillage Done in Last 3 Years": data.isTillageDoneInLast3Years ? "Yes" : "No",
-          "Average Tillage Depth in Kharif (in cm)": data.averageTillageDepthinKharifInCm || "",
-          "Average Tillage Depth in Rabi (in cm)": data.averageTillageDepthinRabiInCm || "",
+          "Is Tillage Done in Last 3 Years": data.isTillageDoneInLast3Years,
+          "Average Tillage Depth in Kharif (in cm)":
+            data.averageTillageDepthinKharifInCm || "",
+          "Average Tillage Depth in Rabi (in cm)":
+            data.averageTillageDepthinRabiInCm || "",
           "Number of Tillage Operations": data.numberOfTillageOperations || "",
-        }
-      }
+        };
+      };
 
-    
       const formatSoilAmendmentsBaseline = (data, commonFields) => {
         return {
           ...commonFields,
-          "Calcitic Limestone/Dolomite Applied": data.calciticLimestoneDolomite?.isApplied ? "Yes" : "No",
-          "Calcitic Limestone/Dolomite Quantity (Kg)": data.calciticLimestoneDolomite?.quantityInKg || "",
-          "Date of Application of Calcitic Limestone/Dolomite": data.calciticLimestoneDolomite?.dateOfApplication ? moment(data.calciticLimestoneDolomite.dateOfApplication).format("DD-MM-YYYY") : "",
+          "Calcitic Limestone/Dolomite Applied":
+            data.calciticLimestoneDolomite?.isApplied,
+          "Calcitic Limestone/Dolomite Quantity (Kg)":
+            data.calciticLimestoneDolomite?.quantityInKg || "",
+          "Date of Application of Calcitic Limestone/Dolomite": data
+            .calciticLimestoneDolomite?.dateOfApplication
+            ? moment(data.calciticLimestoneDolomite.dateOfApplication).format(
+                "DD-MM-YYYY",
+              )
+            : "",
           "Biochar Applied": data.biochar?.isApplied ? "Yes" : "No",
           "Biochar Quantity (Kg)": data.biochar?.quantityInKg || "",
-          "Date of Application of Biochar": data.biochar?.dateOfApplication ? moment(data.biochar.dateOfApplication).format("DD-MM-YYYY") : "",
+          "Date of Application of Biochar": data.biochar?.dateOfApplication
+            ? moment(data.biochar.dateOfApplication).format("DD-MM-YYYY")
+            : "",
           "Methanotrophs Applied": data.methanotrophs?.isApplied ? "Yes" : "No",
           "Methanotrophs Quantity (Kg)": data.methanotrophs?.quantityInKg || "",
-          "Date of Application of Methanotrophs": data.methanotrophs?.dateOfApplication ? moment(data.methanotrophs.dateOfApplication).format("DD-MM-YYYY") : "",
-        }
-      }
+          "Date of Application of Methanotrophs": data.methanotrophs
+            ?.dateOfApplication
+            ? moment(data.methanotrophs.dateOfApplication).format("DD-MM-YYYY")
+            : "",
+        };
+      };
 
       const formatFossilFuelsBaseline = (data, commonFields) => {
         return {
           ...commonFields,
-          "Is Fossil Fuel Used for Machinery": data.isFossilFuelUsedForMachinery ? "Yes" : "No",
+          "Is Fossil Fuel Used for Machinery":
+            data.isFossilFuelUsedForMachinery,
           "Type of Fuel": data.typeOfFuel || "",
-          "Kharif Season - Quantity Per Acre (Litres)": data.kharifSeasonQuantityPerAcreLitres || "",
-          "Rabi Season - Quantity Per Acre (Litres)": data.rabiSeasonQuantityPerAcreLitres || "",
-           "Reference Image": data.referancePhoto?.url
+          "Kharif Season - Quantity Per Acre (Litres)":
+            data.kharifSeasonQuantityPerAcreLitres || "",
+          "Rabi Season - Quantity Per Acre (Litres)":
+            data.rabiSeasonQuantityPerAcreLitres || "",
+          "Reference Image": data.referancePhoto?.url
             ? data.referancePhoto?.url
             : "",
-        }
-      }
-      
+        };
+      };
+
       const formatOrganicAmendmentsBaseline = (data, commonFields) => {
         return {
           ...commonFields,
-          "Is Organic Amendment Applied": data.isOrganicAmendmentApplied ? "Yes" : "No",
+          "Is Organic Amendment Applied": data.isOrganicAmendmentApplied,
           "Type of Fertilizer": data.typeOfFertilizer || "",
-        }
-      }
+          "Average Kharif Quantity (Kg)": data.avgQunatityInKharifInKg || "",
+          "Average Rabi Quantity (Kg)": data.avgQunatityInRabiInKg || "",
+        };
+      };
 
       const formatOrganicInputs = (data, commonFields) => {
         return {
@@ -2108,6 +2130,7 @@ class Service {
           "Date of Appplication": moment(data.dateOfApplication).format(
             "DD-MM-YYYY",
           ),
+          "Are Organic Inputs Applied": data.isOrganicInputsApplied,
           "Organic Input Type": data.organicInputType || "",
           "Quantity Per Acre (Kg)": data.quantityInKgPerAcre || "",
           "Reference Image": data.referancePhoto?.url
@@ -2134,7 +2157,7 @@ class Service {
           "Date of Application": moment(
             operation.operationItems?.dateOfApplication,
           ).format("DD-MM-YYYY"),
-          "Name of the Pesticide":operation.operationItems?.nameOfThePesticide
+          "Name of the Pesticide": operation.operationItems?.nameOfThePesticide,
         };
       };
 
@@ -2157,13 +2180,10 @@ class Service {
         };
       };
 
-
       const formatFossilFuels = (data, commonFields) => {
         return {
           ...commonFields,
-          "Date of Operation": moment(data.createdAt).format(
-            "DD-MM-YYYY",
-          ),
+          "Date of Operation": moment(data.createdAt).format("DD-MM-YYYY"),
           "Name of Fossil Fuel in Litres":
             data.nameOfTheFossilFuelInLitres || "",
           "Quantity Per Season": data.quantityPerSeason || "",
@@ -2707,7 +2727,141 @@ class Service {
     }
   }
   //new one
+  async KMLReport(req) {
+    try {
+      const {
+        stateId,
+        districtId,
+        blockId,
+        villageId,
+        dcId,
+        farmerId,
+        projectId,
+      } = req.query;
 
+      // 🔹 STEP 1: Build Farmer Filter
+      let farmerFilter = {};
+
+      if (stateId) farmerFilter.stateId = stateId;
+      if (districtId) farmerFilter.districtId = districtId;
+      if (blockId) farmerFilter.blockId = blockId;
+      if (villageId) farmerFilter.villageId = villageId;
+      if (farmerId) farmerFilter.id = farmerId;
+      if (dcId) farmerFilter.dcId = dcId;
+      if (projectId) farmerFilter.projectId = projectId;
+
+      // 🔹 STEP 2: Get Farmers
+      const farmers = await FarmerRepository.find(farmerFilter);
+
+      if (!farmers.length) {
+        return {
+        status: false,
+        msg: "No farmers found for given filters",
+        data: []
+      };
+      }
+
+      const farmerIds = farmers.map((f) => f.id);
+
+      const farmerMap = {};
+      farmers.forEach((f) => (farmerMap[f.id] = f));
+
+      // 🔹 STEP 3: Get Plots
+      const plots = await PlotRepository.find({
+        farmerId: { $in: farmerIds },
+      });
+
+      // 🔹 STEP 4: Get DCs
+      const dcIds = [...new Set(farmers.map((f) => f.dcId))];
+      const dcs = await DCRepository.find({ id: { $in: dcIds } });
+
+      const dcMap = {};
+      dcs.forEach((dc) => (dcMap[dc.id] = dc));
+
+      // 🔥 STEP 5: GENERATE KML
+      let kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>Filtered Farm Plots</name>`;
+
+      for (const plot of plots) {
+        const farmer = farmerMap[plot.farmerId];
+        const dc = dcMap[farmer?.dcId];
+
+        const lat = parseFloat(plot.latitude);
+        const lng = parseFloat(plot.longitude);
+
+        if (!lat || !lng) continue;
+
+        const description = `
+        <![CDATA[
+        <b>Farmer:</b> ${farmer?.farmerName}<br/>
+        <b>Mobile:</b> ${farmer?.farmerMobile}<br/>
+        <b>DC:</b> ${dc?.fullName}<br/>
+        <b>Project:</b> ${farmer?.projectName}<br/>
+        <b>State:</b> ${plot.stateName}<br/>
+        <b>District:</b> ${plot.districtName}<br/>
+        <b>Block:</b> ${plot.blockName}<br/>
+        <b>Village:</b> ${plot.villageName}<br/>
+        <b>Area:</b> ${plot.totalAreaUnderProjectInAcres} acres
+        ]]>`;
+
+        // 📍 POINT
+        kml += `
+  <Placemark>
+    <name>${farmer.farmerName}</name>
+    <description>${description}</description>
+    <Point>
+      <coordinates>${lng},${lat},0</coordinates>
+    </Point>
+  </Placemark>`;
+
+        // 🟩 POLYGON
+        if (plot.plotBoundries?.length) {
+          let coords = plot.plotBoundries
+            .map((b) => `${b.longitude},${b.latitude},0`)
+            .join(" ");
+
+          // close polygon
+          const first = plot.plotBoundries[0];
+          coords += ` ${first.longitude},${first.latitude},0`;
+
+          kml += `
+  <Placemark>
+    <name>${farmer.farmerName}</name>
+    <Polygon>
+      <outerBoundaryIs>
+        <LinearRing>
+          <coordinates>
+            ${coords}
+          </coordinates>
+        </LinearRing>
+      </outerBoundaryIs>
+    </Polygon>
+  </Placemark>`;
+        }
+      }
+
+      kml += `
+</Document>
+</kml>`;
+
+      // 🔹 RESPONSE DOWNLOAD
+      return {
+      status: true,
+      msg: "KML generated successfully",
+      kml
+    };
+    } catch (error) {
+      console.error(error);
+          return {
+      status: false,
+      msg: "Error generating KML",
+      error: error.message
+    };
+
+    }
+  }
   async UpdateAllForSingleDatabase() {
     // Update all documents in the Repository collection
     const updateResult = await Repository.updateMany(

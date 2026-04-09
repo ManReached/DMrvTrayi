@@ -3,15 +3,40 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
 
     id: { type: String, required:true },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
     isOrganicAmendmentApplied:{
         type: Boolean,
+        required:true
     },
     typeOfFertilizer:{
         type: String,
+        required: function () {
+            return this.isOrganicAmendmentApplied === true;
+            },
     },
-    dateOfApplication: {
-      type: String,
-      default: "",
+    avgQunatityInKharifInKg:{
+      type:Number,
+      required: function () {
+            return this.isOrganicAmendmentApplied === true;
+            },
+    },
+    avgQunatityInRabiInKg:{
+      type:Number,
+      required: function () {
+            return this.isOrganicAmendmentApplied === true;
+            }
     },
     addedByName: {
         type: String,
