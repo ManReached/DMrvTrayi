@@ -4,94 +4,119 @@
         <div class="col-lg-12 col-xs-12">
             <div class="box-add">
                 <div class="modal-header border-0">
-                    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Question</h5>
-                    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Question</h5>
+                    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Question Type</h5>
+                    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Question Type</h5>
                 </div>
                 <div class="modal-body mt-4">
-                    <form [formGroup]="addfaqForm" (ngSubmit)="onSubmit(this.addfaqForm.value)">
+                    <form [formGroup]="addfaqForm">
                         <div class="row">
-                            <div class="form-group col-lg-6"
-                                [ngClass]="{'has-error': !formData.question.valid && formData.question.touched}">
-                                <label>Question Name <span class="text-danger">*</span></label>
-                                <input class="form-control input-type border-12" formControlName="question"
-                                    placeholder="Enter Question Name" />
-                                <div *ngIf="formData.question.touched && formData.question.errors"
-                                    style="margin-top:10px">
-                                    <div class="alert alert-danger" *ngIf="formData.question.errors.required">
-                                        Question is required
-                                    </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Question Name <span class="text-danger">*</span></label>
+                                    <input class="form-control input-type border-12" formControlName="question"
+                                        placeholder="Enter Question Name" />
+                                    <span class="text-left text-danger"
+                                        *ngIf="addfaqForm.get('question')?.invalid && (addFormSubmitted || addfaqForm.controls.question.touched)">
+                                        <small *ngIf="addfaqForm.controls.question.errors?.required">Question is
+                                            required</small>
+                                        <small
+                                            *ngIf="addfaqForm.controls.question.errors?.pattern && !addfaqForm.controls.question.errors?.required">Please
+                                            enter
+                                            valid question</small>
+                                    </span>
                                 </div>
                             </div>
 
-                            <div class="form-group col-lg-6"
-                                [ngClass]="{'has-error': !formData.answer.valid && formData.answer.touched}">
-                                <label>Answer <span class="text-danger">*</span></label>
-                                <input class="form-control input-type border-12" formControlName="answer"
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label>Answer <span class="text-danger">*</span></label>
+                                    <input class="form-control input-type border-12" formControlName="answer"
                                     placeholder="Enter Answer Name" />
-                                <div *ngIf="formData.answer.touched && formData.answer.errors" style="margin-top:10px">
-                                    <div class="alert alert-danger" *ngIf="formData.answer.errors.required">
-                                        Answer is required
-                                    </div>
+                                    <span class="text-left text-danger"
+                                        *ngIf="addfaqForm.get('answer')?.invalid && (addFormSubmitted || addfaqForm.controls.answer.touched)">
+                                        <small *ngIf="addfaqForm.controls.answer.errors?.required">Answer is
+                                            required</small>
+                                        <small
+                                            *ngIf="addfaqForm.controls.answer.errors?.pattern && !addfaqForm.controls.answer.errors?.required">Please
+                                            enter
+                                            valid answer</small>
+                                    </span>
                                 </div>
                             </div>
 
-                            <!-- <div class="col-lg-12 mb-4">
+                            <div class="col-lg-12 mb-4">
                                 <div class="form-group">
                                     <label>Options <span class="text-danger">*</span></label>
                                 </div>
-                            </div> -->
-
-                            <div class="form-group col-lg-6"
-                                [ngClass]="{'has-error': !formData.optionA.valid && formData.optionA.touched}">
-                                <label>Option A <span class="text-danger">*</span></label>
-                                <input class="form-control input-type border-12" formControlName="optionA"
-                                    placeholder="Enter Option A" />
-                                <div *ngIf="formData.optionA.touched && formData.optionA.errors"
-                                    style="margin-top:10px">
-                                    <div class="alert alert-danger" *ngIf="formData.optionA.errors.required">
-                                        Option A is required
-                                    </div>
-                                </div>
                             </div>
 
-                            <div class="form-group col-lg-6"
-                                [ngClass]="{'has-error': !formData.optionB.valid && formData.optionB.touched}">
-                                <label>Option B <span class="text-danger">*</span></label>
-                                <input class="form-control input-type border-12" formControlName="optionB"
-                                    placeholder="Enter Option B" />
-                                <div *ngIf="formData.optionB.touched && formData.optionB.errors"
-                                    style="margin-top:10px">
-                                    <div class="alert alert-danger" *ngIf="formData.optionB.errors.required">
-                                        Option B is required
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label>Option A <span class="text-danger">*</span></label>
+                                        <input class="form-control input-type border-12" formControlName="optionA"
+                                        placeholder="Enter Option A" />
+                                    <span class="text-left text-danger"
+                                        *ngIf="addfaqForm.get('optionA')?.invalid && (addFormSubmitted || addfaqForm.controls.optionA.touched)">
+                                        <small *ngIf="addfaqForm.controls.optionA.errors?.required">Option A is
+                                            required</small>
+                                        <small
+                                            *ngIf="addfaqForm.controls.optionA.errors?.pattern && !addfaqForm.controls.optionA.errors?.required">Please
+                                            enter
+                                            valid option</small>
+                                    </span>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="form-group col-lg-6"
-                                [ngClass]="{'has-error': !formData.optionC.valid && formData.optionC.touched}">
-                                <label>Option C <span class="text-danger">*</span></label>
-                                <input class="form-control input-type border-12" formControlName="optionC"
-                                    placeholder="Enter Option C" />
-                                <div *ngIf="formData.optionC.touched && formData.optionC.errors"
-                                    style="margin-top:10px">
-                                    <div class="alert alert-danger" *ngIf="formData.optionC.errors.required">
-                                        Option C is required
+    
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label>Option B <span class="text-danger">*</span></label>
+                                        <input class="form-control input-type border-12" formControlName="optionB"
+                                        placeholder="Enter Option B" />
+                                    <span class="text-left text-danger"
+                                        *ngIf="addfaqForm.get('optionB')?.invalid && (addFormSubmitted || addfaqForm.controls.optionB.touched)">
+                                        <small *ngIf="addfaqForm.controls.optionB.errors?.required">Option B is
+                                            required</small>
+                                        <small
+                                            *ngIf="addfaqForm.controls.optionB.errors?.pattern && !addfaqForm.controls.optionB.errors?.required">Please
+                                            enter
+                                            valid option</small>
+                                    </span>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="form-group col-lg-6"
-                                [ngClass]="{'has-error': !formData.optionD.valid && formData.optionD.touched}">
-                                <label>Option D <span class="text-danger">*</span></label>
-                                <input class="form-control input-type border-12" formControlName="optionD"
-                                    placeholder="Enter Option D" />
-                                <div *ngIf="formData.optionD.touched && formData.optionD.errors"
-                                    style="margin-top:10px">
-                                    <div class="alert alert-danger" *ngIf="formData.optionD.errors.required">
-                                        Option D is required
+    
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label>Option C <span class="text-danger">*</span></label>
+                                        <input class="form-control input-type border-12" formControlName="optionC"
+                                        placeholder="Enter Option C" />
+                                    <span class="text-left text-danger"
+                                        *ngIf="addfaqForm.get('optionC')?.invalid && (addFormSubmitted || addfaqForm.controls.optionC.touched)">
+                                        <small *ngIf="addfaqForm.controls.optionC.errors?.required">Option C is
+                                            required</small>
+                                        <small
+                                            *ngIf="addfaqForm.controls.optionC.errors?.pattern && !addfaqForm.controls.optionC.errors?.required">Please
+                                            enter
+                                            valid option</small>
+                                    </span>
                                     </div>
                                 </div>
-                            </div>
+    
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <label>Option D <span class="text-danger">*</span></label>
+                                        <input class="form-control input-type border-12" formControlName="optionD"
+                                        placeholder="Enter Option D" />
+                                     <span class="text-left text-danger"
+                                        *ngIf="addfaqForm.get('optionD')?.invalid && (addFormSubmitted || addfaqForm.controls.optionD.touched)">
+                                        <small *ngIf="addfaqForm.controls.optionD.errors?.required">Option D is
+                                            required</small>
+                                        <small
+                                            *ngIf="addfaqForm.controls.optionD.errors?.pattern && !addfaqForm.controls.optionD.errors?.required">Please
+                                            enter
+                                            valid option</small>
+                                    </span> 
+                                    </div>
+                                </div>
 
                         </div>
 
@@ -106,7 +131,8 @@
                         <div class="modal-footer-1 mt-4">
                             <button type="button" class="border-0 btn-cancel me-4"
                                 (click)="modalcloseSend()">CANCEL</button>
-                            <button type="submit" class="border-0 btn-submit">SAVE</button>
+                            <button type="button" [disabled]="addfaqForm.invalid" class="border-0 btn-submit"
+                                (click)="submit()">SAVE</button>
                         </div>
                     </form>
                 </div>

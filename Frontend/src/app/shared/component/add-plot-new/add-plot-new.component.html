@@ -1,96 +1,106 @@
 <div class="">
     <div>
-        <h3 class="text-dark plot-text"> Plot Detail </h3>
+        <h3 class="text-white plot-text"> Plot Detail </h3>
     </div>
-    <form [formGroup]="PlotDetailForm" (ngSubmit)="onSubmitData(PlotDetailForm.value)">
+    <form [formGroup]="PlotDetailForm">
         <div class="background-white-with">
             <div class="row">
                 <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.landmarkOrAddress.valid && formData.landmarkOrAddress.touched}">
+                    <div class="form-group">
                         <label for="landmark">Landmark / Address <span class="text-danger">*</span></label>
                         <input type="text" class="form-control input-type border-12" formControlName="landmarkOrAddress"
                             placeholder="Enter Landmark / Address" />
-                        <div *ngIf="formData.landmarkOrAddress.touched && formData.landmarkOrAddress.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.landmarkOrAddress.errors.required">
-                                Landmark / Address is required
-                            </div>
-                            <div class="alert alert-danger" *ngIf="formData.landmarkOrAddress.errors.pattern">
-                                Invalid landmark
-                            </div>
-                        </div>
+                        <span class="text-left text-danger"
+                            *ngIf="PlotDetailForm.get('landmarkOrAddress')?.invalid && (addFormSubmitted || PlotDetailForm.controls.landmarkOrAddress.touched)">
+                            <small *ngIf="PlotDetailForm.controls.landmarkOrAddress.errors?.required">Landmark / Address
+                                is
+                                required</small>
+                            <small
+                                *ngIf="PlotDetailForm.controls.landmarkOrAddress.errors?.pattern && !PlotDetailForm.controls.landmarkOrAddress.errors?.required">Please
+                                enter
+                                valid landmark</small>
+                        </span>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.stateId.valid && formData.stateId.touched}">
+                    <div class="form-group">
                         <label class="mb-3 label-set"> State <span class="text-danger">*</span></label>
+                        <!-- <option *ngIf="SelectStateCondition" class="position--set">Select State</option> -->
                         <select type="text" class="form-select" formControlName="stateId" (change)="statevent($event)">
                             <option value="" hidden selected>Select State</option>
                             <option class="text-capitalize" *ngFor="let data of dataState"
                                 value="{{data.id+','+data.name}}">{{data.name}}</option>
                         </select>
-                        <div *ngIf="formData.stateId.touched && formData.stateId.errors" style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.stateId.errors.required">
-                                State Name is required
-                            </div>
-                        </div>
+                        <span class="text-danger"
+                            *ngIf="PlotDetailForm.get('stateId')?.invalid && (addFormSubmitted || PlotDetailForm.controls.stateId.touched)">
+                            <small *ngIf="PlotDetailForm.controls.stateId.errors?.required">State Name is
+                                required</small>
+                            <span
+                                *ngIf="PlotDetailForm.controls.stateId.errors?.pattern && !PlotDetailForm.controls.stateId.errors?.required">Please
+                                enter
+                                valid name</span>
+                        </span>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.districtId.valid && formData.districtId.touched}">
+                    <div class="form-group">
                         <label class="mb-3 label-set"> District <span class="text-danger">*</span></label>
+                        <!-- <option *ngIf="SelectDistrictCondition" class="position--set">Select District</option> -->
                         <select formControlName="districtId" type="text" class="form-select"
                             (change)="districtevent($event)">
                             <option value="" hidden selected>Select District</option>
                             <option class="text-capitalize" *ngFor="let data of dataDistrict"
                                 value="{{data.id+','+data.name}}">{{data.name}}</option>
                         </select>
-                        <div *ngIf="formData.districtId.touched && formData.districtId.errors" style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.districtId.errors.required">
-                                District Name is required
-                            </div>
-                        </div>
+                        <span class="text-danger"
+                            *ngIf="PlotDetailForm.get('districtId')?.invalid && (addFormSubmitted || PlotDetailForm.controls.districtId.touched)">
+                            <small *ngIf="PlotDetailForm.controls.districtId.errors?.required">District Name is
+                                required</small>
+                            <span
+                                *ngIf="PlotDetailForm.controls.districtId.errors?.pattern && !PlotDetailForm.controls.districtId.errors?.required">Please
+                                enter
+                                valid name</span>
+                        </span>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.blockId.valid && formData.blockId.touched}">
+                    <div class="form-group">
                         <label class="mb-3 label-set"> Block <span class="text-danger">*</span></label>
+                        <!-- <option *ngIf="SelectBlockCondition" class="position--set">Select Block</option> -->
                         <select formControlName="blockId" type="text" class="form-select" (change)="blockevent($event)">
                             <option value="" hidden selected>Select Block</option>
                             <option class="text-capitalize" *ngFor="let data of dataBlock"
                                 value="{{data.id+','+data.name}}">{{data.name}}</option>
                         </select>
-                        <div *ngIf="formData.blockId.touched && formData.blockId.errors" style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.blockId.errors.required">
-                                Block Name is required
-                            </div>
-                        </div>
+                        <span class="text-danger"
+                            *ngIf="PlotDetailForm.get('blockId')?.invalid && (addFormSubmitted || PlotDetailForm.controls.blockId.touched)">
+                            <small *ngIf="PlotDetailForm.controls.blockId.errors?.required">Block Name is
+                                required</small>
+                            <span
+                                *ngIf="PlotDetailForm.controls.blockId.errors?.pattern && !PlotDetailForm.controls.blockId.errors?.required">Please
+                                enter
+                                valid name</span>
+                        </span>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.villageName.valid && formData.villageName.touched}">
+                    <div class="form-group">
                         <label for="village">Village Name <span class="text-danger">*</span></label>
-                        <select formControlName="villageName" type="text" class="form-select"
-                            (change)="villagevent($event)">
-                            <option value="" hidden selected>Select Village</option>
-                            <option class="text-capitalize" *ngFor="let data of dataVillage" value="{{data.name}}">
-                                {{data.name}}</option>
-                        </select>
-                        <div *ngIf="formData.villageName.touched && formData.villageName.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.villageName.errors.required">
-                                Village Name is required
-                            </div>
-                        </div>
+                        <input type="text" class="form-control input-type border-12" formControlName="villageName"
+                            placeholder="Enter Village Name" />
+                        <span class="text-left text-danger"
+                            *ngIf="PlotDetailForm.get('villageName')?.invalid && (addFormSubmitted || PlotDetailForm.controls.villageName.touched)">
+                            <small *ngIf="PlotDetailForm.controls.villageName.errors?.required">Village Name is
+                                required</small>
+                            <small
+                                *ngIf="PlotDetailForm.controls.villageName.errors?.pattern && !PlotDetailForm.controls.villageName.errors?.required">Please
+                                enter
+                                valid name</small>
+                        </span>
                     </div>
                 </div>
 
@@ -105,39 +115,43 @@
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.totalLandOwnerInAcres.valid && formData.totalLandOwnerInAcres.touched}">
+                    <div class="form-group">
                         <label for="landowned">Total Land Owned (in Acres) <span class="text-danger">*</span></label>
                         <input type="text" class="form-control input-type border-12"
                             formControlName="totalLandOwnerInAcres" placeholder="Enter Total Land Owned" />
-                        <div *ngIf="formData.totalLandOwnerInAcres.touched && formData.totalLandOwnerInAcres.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.totalLandOwnerInAcres.errors.required">
-                                Total LandOwner Acres is required
-                            </div>
-                        </div>
+                        <span class="text-left text-danger"
+                            *ngIf="PlotDetailForm.get('totalLandOwnerInAcres')?.invalid && (addFormSubmitted || PlotDetailForm.controls.totalLandOwnerInAcres.touched)">
+                            <small *ngIf="PlotDetailForm.controls.totalLandOwnerInAcres.errors?.required">Total Land
+                                Owned is
+                                required</small>
+                            <small
+                                *ngIf="PlotDetailForm.controls.totalLandOwnerInAcres.errors?.pattern && !PlotDetailForm.controls.totalLandOwnerInAcres.errors?.required">Please
+                                enter
+                                valid land owned</small>
+                        </span>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.totalAreaUnderProjectInAcres.valid && formData.totalAreaUnderProjectInAcres.touched}">
+                    <div class="form-group">
                         <label for="landowned">Total Area under Project (in Acres) <span
                                 class="text-danger">*</span></label>
                         <input type="text" class="form-control input-type border-12"
                             formControlName="totalAreaUnderProjectInAcres" placeholder="Enter Total Land Owned" />
-                        <div *ngIf="formData.totalAreaUnderProjectInAcres.touched && formData.totalAreaUnderProjectInAcres.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger"
-                                *ngIf="formData.totalAreaUnderProjectInAcres.errors.required">
-                                Total Area Under Project Acres is required
-                            </div>
-                        </div>
+                        <span class="text-left text-danger"
+                            *ngIf="PlotDetailForm.get('totalAreaUnderProjectInAcres')?.invalid && (addFormSubmitted || PlotDetailForm.controls.totalAreaUnderProjectInAcres.touched)">
+                            <small *ngIf="PlotDetailForm.controls.totalAreaUnderProjectInAcres.errors?.required">Total
+                                Area Under Project is required</small>
+                            <small
+                                *ngIf="PlotDetailForm.controls.totalAreaUnderProjectInAcres.errors?.pattern && !PlotDetailForm.controls.totalAreaUnderProjectInAcres.errors?.required">Please
+                                enter
+                                valid area under</small>
+                        </span>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
-                    <div class="form-group" [ngClass]="{'has-error': !formData.leasedLand.valid && formData.leasedLand.touched}">
+                    <div class="form-group">
                         <label class="mb-3 label-set"> Leased Land <span class="text-danger">*</span></label>
                         <div class="radiobuttons d-flex">
                             <div class="rdio rdio-primary radio-inline">
@@ -151,12 +165,14 @@
                                 <label for="radioLandN">No</label>
                             </div>
                         </div>
-                        <div *ngIf="formData.leasedLand.touched && formData.leasedLand.errors"
-                        style="margin-top:10px">
-                        <div class="alert alert-danger" *ngIf="formData.leasedLand.errors.required">
-                            Leased Land is required
-                        </div>
-                    </div>
+                        <span class="text-danger"
+                            *ngIf="PlotDetailForm.get('leasedLand')?.invalid && (addFormSubmitted || PlotDetailForm.controls.leasedLand.touched)">
+                            <small *ngIf="PlotDetailForm.controls.leasedLand.errors?.required">Leased Land
+                                is required</small>
+                            <span
+                                *ngIf="PlotDetailForm.controls.leasedLand.errors?.pattern && !PlotDetailForm.controls.leasedLand.errors?.required">Please
+                                enter valid land</span>
+                        </span>
                     </div>
                 </div>
 
@@ -212,11 +228,10 @@
                     </div>
                 </div>
 
-                <!-- <div class="col-lg-6" *ngIf="LastEvent == true">
+                <div class="col-lg-6" *ngIf="LastEvent == true">
                     <div class="form-group">
                         <label class="mb-3 label-set"> Method of Cultivation </label>
                         <select type="text" class="form-select text-capitalize" formControlName="methodOfCultivation">
-                            <option value="" selected>Select Cultivation</option>
                             <option value="Transplanting">Transplanting</option>
                             <option value="Dry DSR">Dry DSR</option>
                             <option value="Wet DSR">Wet DSR</option>
@@ -232,20 +247,22 @@
                                 valid cultivation</span>
                         </span>
                     </div>
-                </div> -->
+                </div>
 
                 <div class="col-lg-6">
                     <div class="form-group mt-2">
                         <label for="">Is SoliTest Completed</label>
                         <div>
-                            <mat-slide-toggle value="false" formControlName="isSoliTestCompleted"></mat-slide-toggle>
+                            <mat-slide-toggle formControlName="isSoliTestCompleted"></mat-slide-toggle>
                         </div>
                     </div>
                 </div>
 
             </div>
-            <button type="submit" (click)="cancelData()" class="btn-cancel border-0 me-4">Cancel</button>
-            <button type="submit" class="submitBtn">Submit</button>
+            <button type="submit" (click)="cancelData()"
+                class="btn-cancel border-0 me-4">Cancel</button>
+                <button type="submit" (click)="onSubmit()" [disabled]="PlotDetailForm.invalid"
+                class="submitBtn">Submit</button>
         </div>
     </form>
 </div>

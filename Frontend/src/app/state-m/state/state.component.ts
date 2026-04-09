@@ -1,12 +1,8 @@
-import {
-  AfterViewInit,
-  Component,
-  ViewChild,
-  TemplateRef,
-} from '@angular/core';
+import { AfterViewInit, Component, ViewChild, TemplateRef } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
@@ -19,11 +15,15 @@ import { AddStateComponent } from 'src/app/shared/component/add-state/add-state.
   styleUrls: ['./state.component.scss'],
 })
 export class StateComponent implements AfterViewInit {
-  displayableStateColumns = ['name', 'status', 'actions'];
+  displayableRoleColumns = [
+    'name',
+    'status',
+    'actions',
+  ];
   dataSourceState: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-  emptyData = new MatTableDataSource([{ empty: 'row' }]);
+  noDataFound: boolean = false;
   idToBeDeleted: any;
   pageIndex = 1;
   pageSize = 10;
@@ -31,6 +31,7 @@ export class StateComponent implements AfterViewInit {
   filterData: any;
 
   constructor(
+    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -41,7 +42,6 @@ export class StateComponent implements AfterViewInit {
     this.getData();
   }
 
-  // Add State Model Function
   addStateModal() {
     const modalRef = this.ngbModal.open(AddStateComponent, {
       centered: true,
@@ -50,7 +50,7 @@ export class StateComponent implements AfterViewInit {
     });
     modalRef.closed.subscribe((res: any) => {
       if (res?.status == 1) {
-        this.loadState(this.pageIndex, this.pageSize);
+        this.loadState(this.pageIndex,this.pageSize);
       }
     });
   }
@@ -59,47 +59,39 @@ export class StateComponent implements AfterViewInit {
     this.dataSourceState.paginator = this.paginatorSectionRole;
   }
 
-  // Open Delete Model Function
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
+    console.log(this.idToBeDeleted);
   }
 
-  // Cancel Model Function
   cancel() {
     this.ngbModal.dismissAll();
   }
 
-  // Load All State Get APIs
-  loadState(pageIndex: any, pageSize: any) {
-    this._apiservice
-      .getAllStatespagesize(pageIndex, pageSize)
-      .subscribe((res: any) => {
-        this.dataSourceState.data = res.data;
-        this.count = res.total;
-      });
+  loadState(pageIndex: any,pageSize: any) {
+    this._apiservice.getAllStatespagesize(pageIndex,pageSize).subscribe((res: any) => {
+      this.dataSourceState.data = res.data;
+      this.count = res.total;
+    });
   }
 
-  // Search State Function
-  loadsearchStates(pageIndex: any, pageSize: any, search: any) {
-    this._apiservice
-      .getAllStatessearch(pageIndex, pageSize, search)
-      .subscribe((res: any) => {
-        this.dataSourceState.data = res.data;
-        this.count = res.total;
-      });
+  loadsearchStates(pageIndex: any,pageSize: any,search: any) {
+    this._apiservice.getAllStatessearch(pageIndex,pageSize,search).subscribe((res: any) => {
+      this.dataSourceState.data = res.data;
+      this.count = res.total;
+    });
   }
 
-  // Get Data AfterViewInit
   getData() {
-    this.loadState(this.pageIndex, this.pageSize);
+    this.loadState(this.pageIndex,this.pageSize);
     this.dataSourceState = new MatTableDataSource<any>();
   }
 
-  // Delete API Integrate Function //
+  // Delete API Function //
   deleteParticularState() {
     this._apiservice.deleteState(this.idToBeDeleted).subscribe((res: any) => {
-      this.loadState(this.pageIndex, this.pageSize);
+      this.loadState(this.pageIndex,this.pageSize);
       this.toastrService.success(res.msg, '');
       this.ngbModal.dismissAll();
     });
@@ -116,7 +108,7 @@ export class StateComponent implements AfterViewInit {
     modalRef.componentInstance.data = data;
     modalRef.closed.subscribe((res: any) => {
       if (res?.status == 1) {
-        this.loadState(this.pageIndex, this.pageSize);
+        this.loadState(this.pageIndex,this.pageSize);
       }
       this.session.emptyData();
     });
@@ -126,33 +118,24 @@ export class StateComponent implements AfterViewInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.filterData = filterValue;
-    if (filterValue === '') {
-      this.loadState(this.pageIndex, this.pageSize);
+    if(filterValue === '') {
+      this.loadState(this.pageIndex,this.pageSize);
     }
   }
 
-  // Apply Filter Function
   applybtn() {
-    this.loadsearchStates(1 ,this.pageSize,this.filterData);
+    this.loadsearchStates(1,this.pageSize,this.filterData);
   }
 
-  // Cancel Filter Function
   cancelfilter() {
     console.log(this.filterData);
-    this.filterData = '';
-    this.loadState(this.pageIndex, this.pageSize);
+    this.filterData = [''];
+    this.loadState(this.pageIndex,this.pageSize);
+  }
+  getPageDetails(event: any) {
+    this.pageIndex = event.pageIndex+1;
+    this.pageSize = event.pageSize;
+    this.loadState(this.pageIndex,this.pageSize);
   }
 
-  // Pagination Fcuntion Integrate
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadState(this.pageIndex, this.pageSize);
-  }
-  getPageDetailsFilterData(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadsearchStates(this.pageIndex, this.pageSize,this.filterData);
-  }
-  
 }

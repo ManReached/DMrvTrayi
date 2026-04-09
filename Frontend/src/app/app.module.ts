@@ -13,12 +13,9 @@ import { CarouselModule } from 'ngx-owl-carousel-o';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { AuthInterceptor } from './auth.interceptor';
 import { VerifyPhoneComponent } from './verify-phone/verify-phone.component';
-import { CsvService } from './services/helper/CsvService';
+import { CsvService } from './services/helper/csv.service';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
-import { BackButtonDisableModule } from 'angular-disable-browser-back-button';
-import { NgxPaginationModule } from 'ngx-pagination';
-import { ResetPasswordComponent } from './reset-password/reset-password.component';
-import { MatTabsModule } from '@angular/material/tabs';
+// import { AgmCoreModule } from '@agm/core';
 
 
 @NgModule({
@@ -26,8 +23,7 @@ import { MatTabsModule } from '@angular/material/tabs';
     AppComponent,
     LoginComponent,
     VerifyPhoneComponent,
-    ForgotPasswordComponent,
-    ResetPasswordComponent
+    ForgotPasswordComponent
   ],
   imports: [
     BrowserModule,
@@ -38,18 +34,16 @@ import { MatTabsModule } from '@angular/material/tabs';
     NgbModule,
     BrowserAnimationsModule,
     MatDialogModule,
-    NgxPaginationModule ,
-    MatTabsModule,
     ToastrModule.forRoot({
-      timeOut: 3000, // 5 seconds
+      timeOut: 5000, // 5 seconds
       closeButton: true,
       progressBar: false,
     }),
     CarouselModule,
     HttpClientModule,
-    BackButtonDisableModule.forRoot({
-      preserveScroll: true
-    })
+    // AgmCoreModule.forRoot({
+    //   apiKey: 'AIzaSyA6x1X4S9T4avAdRvqgE6j4hqa1X09AeKo'
+    // }),
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },

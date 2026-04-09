@@ -1,11 +1,8 @@
 import { Component } from '@angular/core';
 import {
   FormBuilder,
-  AbstractControl,
   FormControl,
   FormGroup,
-  ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -25,6 +22,7 @@ export class AddStateComponent {
   addFormSubmitted: boolean;
   loading = true;
   submitted = false;
+  public item: any;
   btnDisabled = false;
 
   constructor(
@@ -37,8 +35,11 @@ export class AddStateComponent {
   ) {
     this.addFormSubmitted = false;
     this.addStateForm = this._FormBuilder.group({
-      name: new FormControl('', [Validators.required,Validators.pattern("^[a-zA-Z -']+")]),
-      status: new FormControl(true),
+      name: new FormControl('', [
+        Validators.required,
+        Validators.pattern("^[a-zA-Z -']+"),
+      ]),
+      status: false,
     });
   }
 
@@ -51,77 +52,68 @@ export class AddStateComponent {
     }
   }
 
-  // Model Close Function
   modalclose() {
     this.modalService.close();
   }
 
-  // FormControl Function
   get formData() {
     return this.addStateForm.controls;
   }
 
-  // Valdidate Form Function
   validateForm() {
     for (let i in this.addStateForm.controls)
       this.addStateForm.controls[i].markAsTouched();
   }
 
-  // OnSubmit Add Data & Edit Data Function
   onSubmit(user: any): void {
+    console.log(user);
     if (this.addStateForm.valid) {
       if (!this.data) {
         this.addFormSubmitted = true;
         if (this.addStateForm.valid) {
-          this._apiservice.addState(this.addStateForm.value).subscribe({
-            next: (res: any) => {
-              if (res?.status === true) {
+          this._apiservice.addState(this.addStateForm.value).subscribe((res: any) => {
+              if (res?.status == 1) {
+                console.log(res);
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addStateForm.reset();
-                this.router.navigate(['/State']);
+                this.router.navigate(['/state']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
               }
-            },
-            error: (error) => {
-              this.toastrService.error(error.error.error, 'Error');
-            },
-          });
-        } else {
+            });
+        }
+        else {
           this.addFormSubmitted = false;
           return;
         }
-      } else if (this.data) {
+      }
+      else if (this.data) {
         this.addFormSubmitted = true;
         if (this.addStateForm.valid) {
           this._apiservice
             .editState(this.addStateForm.value, this.data?.id)
-            .subscribe({
-              next: (res: any) => {
-                if (res?.status === true) {
-                  this.modalService.close(res);
-                  this.addFormSubmitted = false;
-                  this.addStateForm.reset();
-                  this.router.navigate(['/State']);
-                  this.toastrService.success(res.msg, '');
-                } else {
-                  this.toastrService.error(res.msg, 'Error');
-                }
-              },
-              error: (error) => {
-                this.toastrService.error(error.error.error, 'Error');
-              },
+            .subscribe((res: any) => {
+              if (res?.status == 1) {
+                console.log(res);
+                this.modalService.close(res);
+                this.addFormSubmitted = false;
+                this.addStateForm.reset();
+                this.router.navigate(['/state']);
+                this.toastrService.success(res.msg, '');
+              } else {
+                this.toastrService.error(res.msg, 'Error');
+              }
             });
         } else {
           this.addFormSubmitted = false;
           return;
         }
       }
-    } 
-    else {
+    } else {
       this.validateForm();
     }
   }
+
 }

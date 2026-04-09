@@ -1,0 +1,66 @@
+.white-border  {
+    border: 2px solid white;
+    border-radius: 6px;
+    padding: 25px;
+    .purple-box {
+        padding: 25px;
+        border-radius: 16px;
+        background: #fff;
+        h3 {
+            font-weight: 500;
+            font-size: 24px;
+            color: #1C3D2A;
+        }
+        h1 {
+            font-size: 35px;
+            font-weight: 700;
+            color: #1C3D2A;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+    }
+    .dr-image {
+        margin: 60px auto;
+    }
+
+    .service-provide-box-design {
+        background-color: white;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        .download-i {
+            float: right;
+            margin-top: -20px;
+        }
+    }
+}
+
+::ng-deep .mat-mdc-tab-header {
+    width: fit-content !important;
+}
+
+::ng-deep .mat-mdc-tab .mdc-tab__text-label {
+    color: #B6B6B6 !important;
+    font-size: 18px !important;
+    font-weight: 300 !important;
+}
+
+::ng-deep .mat-mdc-tab .mdc-tab-indicator__content--underline {
+    border-color: white !important;
+    color: white !important;
+}
+
+::ng-deep .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+    color: white !important;
+}
+
+@media(min-width: 768px) {
+    .col-1-5 {
+      width: 20%;
+      float: left;
+      position: relative;
+      min-height: 1px;
+      padding-right: 15px;
+      padding-left: 15px;
+    }
+  }

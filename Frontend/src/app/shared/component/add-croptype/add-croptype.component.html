@@ -9,17 +9,11 @@
         <div class="row">
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
                 <label>Crop Type Name <span class="text-danger">*</span></label>
-                <input trim class="form-control" #name formControlName="name" maxlength="30"
+                <input class="form-control input-type border-12" formControlName="name"
                     placeholder="Enter Crop Type Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{name.value.length}}/30
-                </small>
                 <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.name.errors.required">
                         Crop Type Name is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
-                        Invalid Crop Type Name
                     </div>
                 </div>
             </div>

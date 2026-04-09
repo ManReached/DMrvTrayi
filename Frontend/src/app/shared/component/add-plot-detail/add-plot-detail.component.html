@@ -1,16 +1,16 @@
-<div *ngIf="Plotlist?.length == 0" class="row">
+<div *ngIf="Plotlist.length == 0" class="row">
     <div class="col-lg-12">
         <button class="addplotbutton" (click)="addbtnfunction()">Add Plot</button>
     </div>
     <div class="col-lg-12">
-        <h2 class="text-dark text-center m-5 text-dark">Please Add a POP List</h2>
+        <h2 class="text-center text-white">Please add a pop list</h2>
     </div>
 </div>
 
-<div class="" *ngIf="Plotlist?.length>0">
+<div class="" *ngIf="Plotlist.length>0">
     <div class="row">
         <div class="col-lg-10">
-            <h3 class="text-dark plot-text"> Plot List </h3>
+            <h3 class="text-white plot-text"> Plot List </h3>
         </div>
         <div class="col-lg-2">
             <button class="addplotbutton" (click)="addbtnfunction()">Add Plot</button>

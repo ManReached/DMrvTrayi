@@ -12,7 +12,6 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
-import { AddFarmerComponent } from 'src/app/shared/component/add-farmer/add-farmer.component';
 
 @Component({
   selector: 'app-data-collection',
@@ -30,7 +29,6 @@ export class DataCollectionComponent implements AfterViewInit {
   ];
   dataSourceCollection: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
-  emptyData = new MatTableDataSource([{ empty: 'row' }]);
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
   idToBeDeleted: any;
 
@@ -45,7 +43,7 @@ export class DataCollectionComponent implements AfterViewInit {
   Common: any;
   FinalBlockId: any;
   pageIndex = 1;
-  pageSize = 10;
+  pageSize = 20;
   count = 0;
   filterData: any;
 
@@ -62,7 +60,7 @@ export class DataCollectionComponent implements AfterViewInit {
   }
 
   addFarmer() {
-    this.router.navigate(['Farmers/add-farmer']);
+    this.router.navigate(['data-collection/add-farmer']);
     this.loadCollection(this.pageIndex, this.pageSize);
   }
 
@@ -116,7 +114,7 @@ export class DataCollectionComponent implements AfterViewInit {
   updateParticularCollection(data: any) {
     console.log(data);
     this._session.setNewUserInfo(data);
-    this.router.navigate(['Farmers/add-farmer', data]);
+    this.router.navigate(['data-collection/add-farmer', data]);
   }
 
   // Search Filter Fcuntion //
@@ -130,7 +128,7 @@ export class DataCollectionComponent implements AfterViewInit {
   }
 
   cancelfilter() {
-    this.filterData = '';
+    this.filterData = [''];
     this.loadCollection(this.pageIndex, this.pageSize);
   }
 
@@ -142,16 +140,12 @@ export class DataCollectionComponent implements AfterViewInit {
 
   plotDetailPage(id: any) {
     console.log(id);
-    this.router.navigate(['Farmers/add-plot-new', id]);
+    this.router.navigate(['data-collection/add-plot-new', id]);
     localStorage.setItem('FarmerId', id);
   }
 
   plotDetailEye(id: any) {
     localStorage.setItem('FarmerId', id);
-    const modalRef = this.ngbModal.open(AddFarmerComponent, {
-      centered: true,
-      animation: true,
-      size: 'lg',
-    });
+    this.router.navigate(['data-collection/add-plot-detail', id]);
   }
 }

@@ -27,7 +27,7 @@ export class CropDetailBaselineComponent implements OnInit {
   InterventionSelectName: any;
   CropSelectId: any;
   CropSelectName: any;
-  PlotIds: any;
+  PlotId: any;
   
   constructor(
     private fb: FormBuilder,
@@ -56,8 +56,7 @@ export class CropDetailBaselineComponent implements OnInit {
     this.routeSub = this.route.params.subscribe((params) => {
       this.getFarmerId = params['id'];
     });
-    this.PlotIds = localStorage.getItem('PlotsId');
-    console.log(this.PlotIds);
+    this.PlotId = localStorage.getItem('CropPlotId');
   }
 
   loadcroptype() {
@@ -111,7 +110,7 @@ export class CropDetailBaselineComponent implements OnInit {
       obj.cropTypeName = this.CropTypeSelectName,
       obj.interventionId = this.InterventionSelectId,
       obj.interventionName = this.InterventionSelectName
-      obj.plotId = this.PlotIds
+      obj.plotId = this.PlotId
     }
     this._apiservice
       .addCropDetail(obj)

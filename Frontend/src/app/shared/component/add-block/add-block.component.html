@@ -7,8 +7,7 @@
 <div class="modal-body">
     <form [formGroup]="addBlockForm" (ngSubmit)="onSubmit(addBlockForm.value)">
         <div class="row">
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.stateId.valid && formData.stateId.touched}">
+            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.stateId.valid && formData.stateId.touched}">
                 <label>State Name <span class="text-danger">*</span></label>
                 <select class="form-select text-capitalize border-12 mb-2" formControlName="stateId"
                     (change)="changeStateFunction($event)">
@@ -23,15 +22,14 @@
                 </div>
             </div>
 
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.districtId.valid && formData.districtId.touched}">
+            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.districtId.valid && formData.districtId.touched}">
                 <label>District Name <span class="text-danger">*</span></label>
                 <select class="form-select text-capitalize border-12 mb-2" formControlName="districtId"
-                    (change)="changeFunction($event)">
-                    <option value="" hidden>Select District</option>
-                    <option class="text-capitalize" *ngFor="let data of DistrictList" value="{{data.id+','+data.name}}">
-                        {{data.name}}</option>
-                </select>
+                (change)="changeFunction($event)">
+                <option value="" hidden>Select District</option>
+                <option class="text-capitalize" *ngFor="let data of DistrictList" value="{{data.id+','+data.name}}">
+                    {{data.name}}</option>
+            </select>
                 <div *ngIf="formData.districtId.touched && formData.districtId.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.districtId.errors.required">
                         District Name is required
@@ -41,17 +39,11 @@
 
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
                 <label>Block Name <span class="text-danger">*</span></label>
-                <input oninput="this.value = this.value.toLowerCase()" trim class="form-control" #name
-                    formControlName="name" maxlength="20" placeholder="Enter Block Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{name.value.length}}/20
-                </small>
+                <input type="text" placeholder="Enter Block Name" class="form-control" name="name"
+                    formControlName="name" />
                 <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.name.errors.required">
-                        Block is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
-                        Invalid Block Name
+                        Block Name is required
                     </div>
                 </div>
             </div>

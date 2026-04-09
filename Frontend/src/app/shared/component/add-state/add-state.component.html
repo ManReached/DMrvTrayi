@@ -1,25 +1,19 @@
 <!-- <div #content let-modal> -->
 <div class="modal-header border-0">
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New State</h5>
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit State</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!item">Add New State</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="item">Edit State</h5>
     <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
 </div>
 <div class="modal-body">
-    <form [formGroup]="addStateForm">
+    <form [formGroup]="addStateForm" (ngSubmit)="onSubmit(addStateForm.value)">
         <div class="row">
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
                 <label>State Name <span class="text-danger">*</span></label>
-                    <input oninput="this.value = this.value.toLowerCase()" trim class="form-control" #name formControlName="name" maxlength="20"
-                    placeholder="Enter State Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{name.value.length}}/20
-                </small>
+                <input type="text" placeholder="Enter State Name" class="form-control" name="name"
+                    formControlName="name" />
                 <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.name.errors.required">
                         State is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
-                        Invalid State Name
                     </div>
                 </div>
             </div>
@@ -35,7 +29,7 @@
         </div>
         <div class="form-group modal-footer-1 mt-4">
             <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-            <button type="submit" (click)="onSubmit(addStateForm.value)" class="border-0 btn-submit">SAVE</button>
+            <button type="submit" class="border-0 btn-submit">SAVE</button>
         </div>
     </form>
 </div>

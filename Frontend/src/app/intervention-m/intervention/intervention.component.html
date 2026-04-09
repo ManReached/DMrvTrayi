@@ -1,8 +1,8 @@
 <section class="m-3">
-    <div class="container-fluid">
+    <div class="container">
         <div class="mt-4 row">
             <div class="col-lg-12 overflow-scroll-mobile">
-                <div class="container-fluid mt-2 mb-3">
+                <div class="container mt-2 mb-3">
                     <div class="row minus-margin-add">
                         <div class="col-3">
                             <button class="create-btn border-0 font-600" (click)="addInterventionModal()"> Create New
@@ -34,7 +34,6 @@
                         <div class="col-3">
                             <select class="p-3 mt-4 font-17 form-select text-capitalize"
                                 (change)="changCropTypeCropevent($event)">
-                                <!-- <option *ngIf="this.CropTypeSelectName" [value]="this.CropTypeSelectName">{{this.CropTypeSelectName}}</option> -->
                                 <option value="" hidden>Select Crop Type</option>
                                 <option class="text-capitalize" *ngFor="let data of dataCropTypeData"
                                     value="{{data.id+','+data.name}}">{{data.name}}</option>
@@ -55,7 +54,7 @@
 
                 <div class="" [ngSwitch]="viewMode">
                     <div *ngSwitchCase="'tab1'">
-                        <table mat-table [dataSource]="dataSourceIntervention.data.length > 0 && dataSourceIntervention.filteredData.length > 0 ? dataSourceIntervention : emptyData" matSort
+                        <table mat-table [dataSource]="dataSourceIntervention" matSort
                             class="w-100 multi-template-rows-table d-table">
 
                             <ng-container [matColumnDef]="'name'">
@@ -136,17 +135,15 @@
                     </td>
                     </ng-container>
 
-                    <ng-container matColumnDef="empty-row">
-                        <mat-cell class="custom-section" *matCellDef="let element">No Data</mat-cell>
-                    </ng-container>
-
-                    <tr mat-header-row *matHeaderRowDef="displayableInterColumns"></tr>
-                    <tr mat-row *matRowDef="let row; columns: dataSourceIntervention.data.length > 0 && dataSourceIntervention.filteredData.length > 0 ? displayableInterColumns : ['empty-row'];"></tr>
-
+                    <tr mat-header-row *matHeaderRowDef="displayableRoleColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayableRoleColumns;"></tr>
                     </table>
 
-                        <mat-paginator #paginatorSectionInter [pageSize]="pageSize" [length]="count" showFirstLastButtons hidePageSize="true" [hidden]="!(dataSourceIntervention.data && dataSourceIntervention.data.length)"></mat-paginator>
+                    <!-- <mat-paginator #paginatorSectionIntervention="matPaginator"
+                        [length]="dataSourceIntervention.data.length" [pageSize]="10" [pageSizeOptions]="[10, 20, 30]"
+                        aria-label="Select page"></mat-paginator> -->
 
+                        <mat-paginator class="mt-3 rounded-3" [pageSize]="pageSize" [pageSizeOptions]="[10,15 ,25, 50, 100]" showFirstLastButtons hidePageSize="true" [length]="count" (page)="getPageDetails($event)" [hidden]="!(dataSourceIntervention.data && dataSourceIntervention.data.length)"></mat-paginator>
                 </div>
             </div>
         </div>

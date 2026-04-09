@@ -41,31 +41,16 @@ import { AddFaqComponent } from './component/add-faq/add-faq.component';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { AddVillageComponent } from './component/add-village/add-village.component';
-import { SoilInformationComponent } from './component/soil-information/soil-information.component';
-import { PoPListComponent } from './component/pop-list/pop-list.component';
-import { CsvService } from '../services/helper/CsvService';
-import { TrimInputDirective } from './trim-input.directive';
-import { AddMachineTypeComponent } from './component/add-machine/add-machine.component';
-import { AddMachineBrandComponent } from './component/add-machinebrand/add-machinebrand.component';
-import { AddFertilizerComponent } from './component/add-fertilizer/add-fertilizer.component';
-import { AddSeedTreatmentComponent } from './component/add-seedtreatment/add-seedtreatment.component';
-import { AddSeedTreatmentNameComponent } from './component/add-seedname/add-seedname.component';
-import { AddChemicalNameComponent } from './component/add-chemicalname/add-chemicalname.component';
-import { AddDataCollectorTransferComponent } from './component/add-data-collector-transfer/add-data-collector-transfer.component';
 
 @NgModule({
   declarations: [
-    TrimInputDirective,
     AddRoleComponent,
-    AddFertilizerComponent,
     AddDropdownComponent,
     AddClientComponent,
     AddProjectComponent,
     AddDataCollectorComponent,
-    AddDataCollectorTransferComponent,
     AddCategoryComponent,
     AddStateComponent,
-    AddMachineBrandComponent,
     AddDistrictComponent,
     AddCropTypeComponent,
     AddCropComponent,
@@ -73,9 +58,7 @@ import { AddDataCollectorTransferComponent } from './component/add-data-collecto
     AddFieldComponent,
     EditFieldComponent,
     AddFarmerComponent,
-    AddSeedTreatmentComponent,
     AddBlockComponent,
-    AddMachineTypeComponent,
     AddVillageComponent,
     ViewEditFarmerComponent,
     AddUserComponent,
@@ -88,13 +71,9 @@ import { AddDataCollectorTransferComponent } from './component/add-data-collecto
     AddPlotNewComponent,
     CropDetailBaselineComponent,
     CropDetailDynamicComponent,
-    SoilInformationComponent,
     VerifyEmailPhoneComponent,
     AddInterventionComponent,
-    AddFaqComponent,
-    PoPListComponent,
-    AddChemicalNameComponent,
-    AddSeedTreatmentNameComponent
+    AddFaqComponent
   ],
   imports: [
     CommonModule,
@@ -118,6 +97,6 @@ import { AddDataCollectorTransferComponent } from './component/add-data-collecto
     NgbAccordionModule,
     ReactiveFormsModule
   ],
-  providers: [DatePipe,CsvService]
+  providers: [DatePipe]
 })
 export class SharedModule { }

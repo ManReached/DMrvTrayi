@@ -7,7 +7,9 @@ import {
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { OwlOptions } from 'ngx-owl-carousel-o';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
@@ -23,11 +25,12 @@ export class SeedsComponent implements AfterViewInit {
   DataCrop: any;
   idToBeDeleted: any;
   tab: any = 0;
-  displayableSeedColumns = ['name', 'cropName', 'status', 'actions'];
-  emptyData = new MatTableDataSource([{ empty: 'row' }]);
+  displayableRoleColumns = ['name', 'cropName', 'status', 'actions'];
   dataSourceSeed: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
+
+  noDataFound: boolean = false;
   User: any;
   Operation: any;
   FilterData: any;
@@ -41,12 +44,13 @@ export class SeedsComponent implements AfterViewInit {
   firstCount = 0;
   FirstGetId: any;
   pageIndex = 1;
-  pageSize = 10;
+  pageSize = 20;
   count = 0;
   filterData: any;
   cropIds: any;
 
   constructor(
+    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
