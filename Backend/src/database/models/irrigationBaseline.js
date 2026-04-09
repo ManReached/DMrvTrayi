@@ -3,30 +3,69 @@ const mongoose = require("mongoose");
 const schema = new mongoose.Schema(
   {
     id: { type: String, required: true },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
     isIrrigationFacilitiesAvailable: {
       type: Boolean,
-      default: false,
+      required:true
     },
     source:{
-        type: String
+        type: String,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
     },
     pumpTypeOfBore:{
-        type: String
+        type: String,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        },
+    },
+    pumpHP:{
+      type:Number,
+      required: this.isIrrigationFacilitiesAvailable === true
+    },
+    diameterOfPump:{
+      type:Number,
+      required: this.isIrrigationFacilitiesAvailable === true
     },
     kharifIrrigation:{
       numberOfDays:{
-        type: Number
+        type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       },
       averageTimePerAcreInHours:{
-        type: Number
+        type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       }
     },
     rabiIrrigation:{
       numberOfDays:{
-        type: Number
+        type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       },
       averageTimePerAcreInHours:{
-        type: Number
+        type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       }
     },
     addedByName: {

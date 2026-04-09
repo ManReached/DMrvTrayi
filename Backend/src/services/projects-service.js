@@ -224,30 +224,42 @@ class Service {
         ? { status: true, msg: "Fetched successfully", data: selectedDistrict }
         : { status: false, msg: "Failed to fetch" };
     }
-
     if (cropTypes) {
+      const uniqueCropTypes = [];
+      const seenIds = new Set();
+
+      project.crops.forEach((c) => {
+        if (!seenIds.has(c.cropTypeId)) {
+          seenIds.add(c.cropTypeId);
+          uniqueCropTypes.push({
+            cropTypeName: c.cropTypeName,
+            cropTypeId: c.cropTypeId,
+          });
+        }
+      });
+
       return {
         status: true,
         msg: "Fetched successfully",
-        data: project.crops.map((c) => ({
-          cropTypeName: c.cropTypeName,
-          cropTypeId: c.cropTypeId,
-        })),
+        data: uniqueCropTypes,
       };
     }
 
     if (cropTypeId && !cropId) {
-      const selectedCropType = project.crops.find(
-        (c) => c.cropTypeId === cropTypeId
-      );
-      return selectedCropType
-        ? {
-            status: true,
-            msg: "Fetched successfully",
-            data: selectedCropType.crops,
-          }
-        : { status: false, msg: "Failed to fetch" };
-    }
+  const matchingCropTypes = project.crops.filter(
+    (c) => c.cropTypeId === cropTypeId
+  );
+
+  const allCrops = matchingCropTypes.flatMap((c) => c.crops);
+
+  return allCrops.length > 0
+    ? {
+        status: true,
+        msg: "Fetched successfully",
+        data: allCrops,
+      }
+    : { status: false, msg: "Failed to fetch" };
+}
 
     if (isBaselineDefault !== undefined && cropId) {
       const selectedInterventions = project.crops.flatMap((c) =>

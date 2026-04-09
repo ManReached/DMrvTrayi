@@ -3,23 +3,46 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
 
     id: { type: String, required:true },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
     kharifCropResiduePerAcreQuintals: {
         type: Number,
+        required:true
     },
     rabiCropResiduePerAcreQuintals: {
         type: Number,
+        required:true
     },
     isCropResidueBurnt:{
-        type:Boolean
+        type:Boolean,
+        required:true
     },
     burntPercentage:{
-        type:Number
+        type:Number,
+        required: function (){
+            return this.isCropResidueBurnt === true
+        }
     },
     leftPercentage:{
-        type:Number
+        type:Number,
+        required: function (){
+            return this.isCropResidueBurnt === true
+        }
     },
     finalUse:{
-        type:String
+        type:String,
+        default:""
     },
     addedByName: {
         type: String,

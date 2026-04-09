@@ -152,8 +152,7 @@ class Service {
             .toString()
             .substring(0, 4)}XXXXX${phone
             .toString()
-            .slice(-2)}, Please verify OTP`,
-          otp,
+            .slice(-2)}, Please verify OTP`
         };
       }
     }
@@ -181,7 +180,6 @@ class Service {
         msg: `Otp Has Been Sent To ${email.substring(0, 3)}XXXXX${email.slice(
           -12
         )}, Please verify OTP`,
-        otp,
       };
     }
 

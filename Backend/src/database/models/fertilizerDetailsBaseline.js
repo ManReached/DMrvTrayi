@@ -5,26 +5,38 @@ const schema = new mongoose.Schema(
     id: { type: String, required: true },
     isNitrogenFertilizerApplied: {
       type: Boolean,
-      default: false,
+      required:true
     },
     typeOfFertilizer:{
-        type: String
+        type: String,
+        required: function () {
+            return this.isNitrogenFertilizerApplied === true;
+            }
     },
-    kharifSeason:{
-        ureaQuantityInKg:{
-            type: Number
-        },
-        DAPQuantityInKg:{
-            type: Number
-        }
+    avgQunatityInKharifInKg:{
+      type:Number,
+      required: function () {
+            return this.isNitrogenFertilizerApplied === true;
+            }
     },
-    rabiSeason:{
-        ureaQuantityInKg:{
-            type: Number
-        },
-        DAPQuantityInKg:{
-            type: Number
-        }
+    avgQunatityInRabiInKg:{
+      type:Number,
+      required: function () {
+            return this.isNitrogenFertilizerApplied === true;
+            }
+    },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
     },
     addedByName: {
       type: String,

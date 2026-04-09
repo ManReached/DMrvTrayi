@@ -114,7 +114,7 @@ class UserService {
             existingCustomer.otp = 1234;
             existingCustomer.phoneVerification = false;
             existingCustomer.save();
-            return { status: true, msg: `Otp Has Been Sent To ${email.substring(0, 3)}XXXXX${email.slice(-12)}, Please verify the OTP`, otp };
+            return { status: true, msg: `Otp Has Been Sent To ${email.substring(0, 3)}XXXXX${email.slice(-12)}, Please verify the OTP`};
         }
 
         return { status: false, msg: 'Number/Email Not found' };

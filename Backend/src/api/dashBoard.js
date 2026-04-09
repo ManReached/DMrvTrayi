@@ -166,6 +166,27 @@ module.exports = (app) => {
       next(err);
     }
   });
+  app.post("/kmlreport", UserAuth, async (req, res, next) => {
+    try {
+      const result = await service.KMLReport(req);
+
+      if (!result.status) {
+        return res.status(404).json(result);
+      }
+
+      // 🔥 Send KML file
+      res.setHeader("Content-Type", "application/vnd.google-earth.kml+xml");
+      res.setHeader(
+        "Content-Disposition",
+        "attachment; filename=filtered_plots.kml"
+      );
+
+      return res.send(result.kml);
+
+    } catch (err) {
+      next(err);
+    }
+  });
 
   app.post("/syncofflineData", UserAuth, async (req, res, next) => {
     try {

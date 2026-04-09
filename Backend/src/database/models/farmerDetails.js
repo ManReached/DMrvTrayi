@@ -64,9 +64,8 @@ const schema = new mongoose.Schema(
     },
     aadhaarNumber: {
       type: String,
-      default: "",
+      default : "",
       length: 12,
-      unique: true,
     },
     aadhaarPhoto: {
       originalName: { type: String, default: "" },

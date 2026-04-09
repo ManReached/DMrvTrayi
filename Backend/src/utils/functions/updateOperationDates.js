@@ -7,7 +7,10 @@ async function updateOperationDates(data, popName) {
         // Check if operation dates exist for the given seasonId
         const exist = await Repository.findOne({ seasonId: data.seasonId });
         // Determine valid date based on input or updatedAt field
-        const validDate = dateValidate(data.dateOfOperation ? data.dateOfOperation : new Date(data.updatedAt));
+        let validDate = dateValidate(data.dateOfOperation ? data.dateOfOperation : new Date(data.updatedAt));
+        if(data.dateOfApplication){
+            validDate = dateValidate(data.dateOfApplication?data.dateOfApplication:new Date(date.updatedAt))
+        }
         if (exist) {
             // If operation dates exist for seasonId, find if popId already exists in dateArray
             const find = exist.dateArray.find(item => item.popId === data.id);

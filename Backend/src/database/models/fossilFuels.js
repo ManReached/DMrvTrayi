@@ -3,6 +3,19 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
 
     id: { type: String, required:true },
+    seasonId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    plotId: {
+      type: String,
+      required: true,
+    },
+    farmerId: {
+      type: String,
+      required: true,
+    },
     nameOfTheFossilFuel: {
         type: String,
         required: true,
@@ -10,6 +23,7 @@ const schema = new mongoose.Schema({
     quantityPerSeasonInLitres: {
         type: String,
         default: '',
+        required:true
     },
     isReferancePhotoAvailable: {
       type: Boolean,
