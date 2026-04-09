@@ -1,7 +1,7 @@
 <!-- <div #content let-modal> -->
 <div class="modal-header border-0">
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Crop</h5>
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Crop</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!item">Add New Crop</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="item">Edit Crop</h5>
     <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
 </div>
 <div class="modal-body">
@@ -27,17 +27,11 @@
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
                 <div class="">
                     <label>Crop Name <span class="text-danger">*</span></label>
-                    <input trim class="form-control" #name formControlName="name" maxlength="30"
+                    <input class="form-control input-type border-12" formControlName="name"
                         placeholder="Enter Crop Name" />
-                    <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                        {{name.value.length}}/30
-                    </small>
                     <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
                         <div class="alert alert-danger" *ngIf="formData.name.errors.required">
                             Crop Name is required
-                        </div>
-                        <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
-                            Invalid Crop Name
                         </div>
                     </div>
                 </div>

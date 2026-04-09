@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DataCollectorComponent } from './data-collector/data-collector.component';
-import { AuthGuard } from '../auth.guard';
 
 const routes: Routes = [
   {
@@ -9,8 +8,7 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        component: DataCollectorComponent,
-        canActivate: [AuthGuard]
+        component: DataCollectorComponent
       }
     ]
   }

@@ -1,45 +1,45 @@
 <div class="container">
     <div class="row">
-       <div class="col-lg-12 mt-5">
-            <div class="white-border border-0">
+        <div class="col-lg-12 mt-3">
+            <div class="white-border">
                 <div class="row">
-                    <div class="col-lg-4">
-                        <div class="first-1 first-1--FirstImage">
+                    <div class="col-lg-4 pe-0">
+                        <div class="purple-box">
                             <h3> Total Farmer Count </h3>
                             <h1> {{DashboardData?.farmer ? DashboardData?.farmer : '0'}} </h1>
                         </div>
 
-                        <div class="first-1 first-1--SecondImage mt-4">
-                            <h3> Total Data Collector </h3>
+                        <div class="purple-box mt-4">
+                            <h3> Total Field Collector </h3>
                             <h1> {{DashboardData?.dataCollector ? DashboardData?.dataCollector : '0'}} </h1>
                         </div>
                     </div>
 
-                    <div class="col-lg-4">
-                        <div class="first-1 first-1--ThirdImage">
+                    <div class="col-lg-4 p-0">
+                        <img class="w-100 d-block dr-image" src="../../../assets/images/dr-image-1.png" alt="">
+                    </div>
+
+                    <div class="col-lg-4 ps-0">
+                        <div class="purple-box">
                             <h3> Total Client Count </h3>
                             <h1> {{DashboardData?.client ? DashboardData?.client : '0'}} </h1>
                         </div>
 
-                        <div class="first-1 first-1--FourthImage mt-4">
+                        <div class="purple-box mt-4">
                             <h3> Total Projects </h3>
                             <h1> {{DashboardData?.projects ? DashboardData?.projects : '0'}} </h1>
                         </div>
                     </div>
-
-                    <div class="col-lg-4">
-                        <img src="../../../assets/images/last.png" height="565px" class="w-100" alt="">
-                    </div>
                 </div>
             </div>
-        </div> 
+        </div>
     </div>
 
     <div class="row mt-3">
         <div class="col-lg-12">
             <div class="row">
                 <div class="col-lg-12">
-                    <h1 class="text-dark fw-bold"> Trayi Plots </h1>
+                    <h1 class="text-white"> MRV Plots </h1>
                 </div>
                 <div class="container">
                     <div class="row">
@@ -47,14 +47,37 @@
                             <div class="container mb-4">
                                 <div class="row">
                                     <div class="white-border">
-                                        <div class="col-lg-12 p-4">
-                                            <google-map width="100%" height="800px" [options]="mapOptions"
-                                                [center]="mapCenter">
-                                                <map-marker *ngFor="let marker of markers" [position]="marker.position"
-                                                (mapClick)="openInfoWindow(marker,infoWindow)" [icon]="marker.icon">
-                                                    <map-info-window #infoWindow="mapInfoWindow"> Content of {{ marker.landmarkOrAddress }} ...</map-info-window>
+                                        <!-- <div class="col-lg-12">
+                                                            <input type="text" placeholder="Search Location..." class="form-control mb-4">
+                                                        </div> -->
+                                        <div class="col-lg-12">
+                                            <!-- <google-map height="700px" width="100%" [center]="center" [zoom]="zoom"
+                                                                (mapClick)="moveMap($event)" (mapMousemove)="move($event)">
+                                                            </google-map> -->
+                                            <!-- <google-map height="700px" width="100%" [zoom]="mapZoom"
+                                                [center]="mapCenter" [options]="mapOptions">
+                                                <map-info-window>{{ markerInfoContent }}</map-info-window>
+                                            </google-map> -->
+
+                                            <google-map width="100%" height="800px" [options]="mapOptions" [center]="mapCenter" [zoom]="zoom">
+
+                                                <map-marker *ngFor="let marker of markers" 
+                                                [position]="marker.position" [icon]="marker.icon">
                                                 </map-marker>
+                                            
                                             </google-map>
+
+                                            <!-- <agm-map style="height:500px" [zoom]='19' [latitude]="lat" [longitude]="lng">
+                                                <agm-marker [latitude]="lat" [longitude]="lng"></agm-marker>
+                                              </agm-map> -->
+
+
+                                            <!-- <agm-map [latitude]="lat" [longitude]="lng" [zoom]="zoom">
+                                                                 <agm-marker *ngFor="let m of markers; let i = index"
+                                                                    (markerClick)="clickedMarker(m.label, i)" [latitude]="m.lat" [longitude]="m.lng"
+                                                                    [label]="m.label">
+                                                                </agm-marker>
+                                                            </agm-map> -->
                                         </div>
                                     </div>
                                 </div>
@@ -64,5 +87,5 @@
                 </div>
             </div>
         </div>
-    </div> 
+    </div>
 </div>

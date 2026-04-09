@@ -2,159 +2,107 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { LayoutComponent } from './layout.component';
-import { AuthGuard } from '../auth.guard';
 
 const routes: Routes = [
   {
     path: '',
     component: LayoutComponent,
-    
     children: [
       {
-        path: 'Dashboard',
+        path: 'dashboard',
         component: DashboardComponent,
-        canActivate: [AuthGuard],
       },
       {
-        path: 'Role',
-        loadChildren: () => import('../role-m/role-m.module').then(mod => mod.RoleMModule),
-        canActivate: [AuthGuard],
+        path: 'role',
+        loadChildren: () => import('../role-m/role-m.module').then(mod => mod.RoleMModule)
       },
       {
-        path: 'User',
-        loadChildren: () => import('../user-m/user-m.module').then(mod => mod.UserMModule),
-        canActivate: [AuthGuard],
+        path: 'user',
+        loadChildren: () => import('../user-m/user-m.module').then(mod => mod.UserMModule)
       },
       {
-        path: 'Operation',
-        loadChildren: () => import('../operation-m/operation-m.module').then(mod => mod.OperationMModule),
-        canActivate: [AuthGuard],
+        path: 'operation',
+        loadChildren: () => import('../operation-m/operation-m.module').then(mod => mod.OperationMModule)
       },
       {
-        path: 'Clients',
-        loadChildren: () => import('../client-m/client-m.module').then(mod => mod.ClientMModule),
-        canActivate: [AuthGuard],
+        path: 'client',
+        loadChildren: () => import('../client-m/client-m.module').then(mod => mod.ClientMModule)
       },
       {
-        path: 'Farmers',
-        loadChildren: () => import('../data-collection-m/data-collection-m.module').then(mod => mod.DataCollectionMModule),
-        canActivate: [AuthGuard],
+        path: 'data-collection',
+        loadChildren: () => import('../data-collection-m/data-collection-m.module').then(mod => mod.DataCollectionMModule)
       },
       {
-        path: 'DataCollectors',
-        loadChildren: () => import('../data-collector-m/data-collector-m.module').then(mod => mod.DataCollectorMModule),
-        canActivate: [AuthGuard],
+        path: 'data-collector',
+        loadChildren: () => import('../data-collector-m/data-collector-m.module').then(mod => mod.DataCollectorMModule)
       },
       {
-        path: 'Dropdown',
-        loadChildren: () => import('../dropdown-m/dropdown-m.module').then(mod => mod.DropdownMModule),
-        canActivate: [AuthGuard],
+        path: 'dropdown',
+        loadChildren: () => import('../dropdown-m/dropdown-m.module').then(mod => mod.DropdownMModule)
       },
       {
-        path: 'Field',
-        loadChildren: () => import('../field-m/field-m.module').then(mod => mod.FieldMModule),
-        canActivate: [AuthGuard],
+        path: 'field',
+        loadChildren: () => import('../field-m/field-m.module').then(mod => mod.FieldMModule)
       },
       {
-        path: 'Projects',
-        loadChildren: () => import('../project-m/project-m.module').then(mod => mod.ProjectMModule),
-        canActivate: [AuthGuard],
+        path: 'project',
+        loadChildren: () => import('../project-m/project-m.module').then(mod => mod.ProjectMModule)
       },
       {
-        path: 'State',
-        loadChildren: () => import('../state-m/state-m.module').then(mod => mod.StateMModule),
-        canActivate: [AuthGuard],
+        path: 'state',
+        loadChildren: () => import('../state-m/state-m.module').then(mod => mod.StateMModule)
       },
       {
-        path: 'District',
-        loadChildren: () => import('../district-m/district-m.module').then(mod => mod.DistrictMModule),
-        canActivate: [AuthGuard],
+        path: 'district',
+        loadChildren: () => import('../district-m/district-m.module').then(mod => mod.DistrictMModule)
       },
       {
-        path: 'Block',
-        loadChildren: () => import('../block-m/block-m.module').then(mod => mod.BlockMModule),
-        canActivate: [AuthGuard],
+        path: 'block',
+        loadChildren: () => import('../block-m/block-m.module').then(mod => mod.BlockMModule)
       },
       {
-        path: 'Village',
-        loadChildren: () => import('../village-m/village-m.module').then(mod => mod.VillageMModule),
-        canActivate: [AuthGuard],
+        path: 'village',
+        loadChildren: () => import('../village-m/village-m.module').then(mod => mod.VillageMModule)
       },
       {
-        path: 'Crop',
-        loadChildren: () => import('../crop-m/crop-m.module').then(mod => mod.CropMModule),
-        canActivate: [AuthGuard],
+        path: 'crop',
+        loadChildren: () => import('../crop-m/crop-m.module').then(mod => mod.CropMModule)
       },
       {
-        path: 'CropType',
-        loadChildren: () => import('../croptype-m/croptype-m.module').then(mod => mod.CropTypeMModule),
-        canActivate: [AuthGuard],
+        path: 'croptype',
+        loadChildren: () => import('../croptype-m/croptype-m.module').then(mod => mod.CropTypeMModule)
       },
       {
-        path: 'Intervention',
-        loadChildren: () => import('../intervention-m/intervention-m.module').then(mod => mod.InterventionMModule),
-        canActivate: [AuthGuard],
+        path: 'intervention',
+        loadChildren: () => import('../intervention-m/intervention-m.module').then(mod => mod.InterventionMModule)
       },
       {
         path: 'qa',
-        loadChildren: () => import('../qa-m/qa-m.module').then(mod => mod.QaMModule),
-        canActivate: [AuthGuard],
+        loadChildren: () => import('../qa-m/qa-m.module').then(mod => mod.QaMModule)
       },
       {
-        path: 'Reports',
-        loadChildren: () => import('../report-m/report-m.module').then(mod => mod.ReportMModule),
-        canActivate: [AuthGuard],
+        path: 'report',
+        loadChildren: () => import('../report-m/report-m.module').then(mod => mod.ReportMModule)
       },
       {
-        path: 'Notifications',
-        loadChildren: () => import('../notification-m/notification-m.module').then(mod => mod.NotificationMModule),
-        canActivate: [AuthGuard],
+        path: 'notification',
+        loadChildren: () => import('../notification-m/notification-m.module').then(mod => mod.NotificationMModule)
       },
       {
-        path: 'Practice',
-        loadChildren: () => import('../model-m/model-m.module').then(mod => mod.ModelMModule),
-        canActivate: [AuthGuard],
+        path: 'model',
+        loadChildren: () => import('../model-m/model-m.module').then(mod => mod.ModelMModule)
       },
       {
-        path: 'Seeds',
-        loadChildren: () => import('../seeds-m/seeds-m.module').then(mod => mod.SeedsMModule),
-        canActivate: [AuthGuard],
+        path: 'seeds',
+        loadChildren: () => import('../seeds-m/seeds-m.module').then(mod => mod.SeedsMModule)
       },
       {
-        path : 'Machinetype',
-        loadChildren: () => import('../machinetype-m/machinetype-m.module').then(mod => mod.MachinetypeModule),
-        canActivate: [AuthGuard],
+        path: 'notification',
+        loadChildren: () => import('../notification-m/notification-m.module').then(mod => mod.NotificationMModule)
       },
       {
-        path : 'Machinebrand',
-        loadChildren: () => import('../machine-brand-m/machine-brand-m.module').then(mod => mod.MachineBrandMModule),
-        canActivate: [AuthGuard],
-      },
-      {
-        path : 'Fertilizer',
-        loadChildren: () => import('../fertilizer-m/fertilizer-m.module').then(mod => mod.FertilizerMModule),
-        canActivate: [AuthGuard],
-      },
-      {
-        path : 'SeedTreatment',
-        loadChildren: () => import('../seedtreatment-m/seedtreatment-m.module').then(mod => mod.SeedtreatmentMModule),
-        canActivate: [AuthGuard],
-      },
-      {
-        path : 'SeedTreatmentnames',
-        loadChildren: () => import('../seedtreatment-name-m/seedtreatment-name-m.module').then(mod => mod.SeedtreatmentNameMModule),
-        canActivate: [AuthGuard],
-      },
-      {
-        path : 'Chemicalname',
-       loadChildren: () => import('../checmicalname-m/checmicalname-m.module').then(mod => mod.ChecmicalnameMModule),
-        canActivate: [AuthGuard],
-      },
-     
-      {
-        path : 'dctransfer',
-       loadChildren: () => import('../data-collector-transfer-m/data-collector-transfer-m.module').then(mod => mod.DataCollectorTransferMModule),
-        canActivate: [AuthGuard],
+        path: 'maps',
+        loadChildren: () => import('../maps-m/maps-m.module').then(mod => mod.MapsMModule)
       },
     ],
   },
@@ -163,6 +111,5 @@ const routes: Routes = [
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
-  providers: [AuthGuard],
 })
 export class LayoutRoutingModule {}

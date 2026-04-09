@@ -1,12 +1,8 @@
-import {
-  AfterViewInit,
-  Component,
-  ViewChild,
-  TemplateRef,
-} from '@angular/core';
+import { AfterViewInit, Component, ViewChild, TemplateRef } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
@@ -29,18 +25,18 @@ export class RoleComponent implements AfterViewInit {
   dataSourceRole: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-  emptyData = new MatTableDataSource([{ empty: 'row' }]);
+  noDataFound: boolean = false;
   idToBeDeleted: any;
   pageIndex = 1;
   pageSize = 10;
   count = 0;
-  filterData: any;
 
   constructor(
+    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
-    private session: SessionService
+    private session : SessionService
   ) {}
 
   ngOnInit(): void {
@@ -56,7 +52,7 @@ export class RoleComponent implements AfterViewInit {
     });
     modalRef.closed.subscribe((res: any) => {
       if (res?.status == 1) {
-        this.loadRoles(this.pageIndex, this.pageSize);
+        this.loadRoles(this.pageIndex,this.pageSize);
       }
     });
   }
@@ -67,38 +63,33 @@ export class RoleComponent implements AfterViewInit {
   }
 
   // Load Role API Call
-  loadRoles(pageIndex: any, pageSize: any) {
-    this._apiservice
-      .getpagesizeRole(pageIndex, pageSize)
-      .subscribe((res: any) => {
-        this.dataSourceRole.data = res.data;
-        this.count = res.total;
-      });
+  loadRoles(pageIndex: any,pageSize: any) {
+    this._apiservice.getpagesizeRole(pageIndex,pageSize).subscribe((res: any) => {
+      this.dataSourceRole.data = res.data;
+      this.count = res.total;
+    });
   }
 
-  // Search APIs Function
-  loadsearchRoles(pageIndex: any, pageSize: any, search: any) {
-    this._apiservice
-      .getpagesizeRolesearch(pageIndex, pageSize, search)
-      .subscribe((res: any) => {
-        this.dataSourceRole.data = res.data;
-        this.count = res.total;
-      });
+  loadsearchRoles(pageIndex: any,pageSize: any,search: any) {
+    this._apiservice.getpagesizeRolesearch(pageIndex,pageSize,search).subscribe((res: any) => {
+      this.dataSourceRole.data = res.data;
+      this.count = res.total;
+    });
   }
 
   // Get Data API Fcuntion //
   getData() {
-    this.loadRoles(this.pageIndex, this.pageSize);
+    this.loadRoles(this.pageIndex,this.pageSize);
     this.dataSourceRole = new MatTableDataSource<any>();
   }
 
-  // Roles Delete Model Open Function
   openModal(template: TemplateRef<any>, id: any) {
+    console.log(id);
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
+    console.log(this.idToBeDeleted);
   }
 
-  // Dismiss Model Function
   cancel() {
     this.ngbModal.dismissAll();
   }
@@ -106,13 +97,13 @@ export class RoleComponent implements AfterViewInit {
   // Delete API Function
   deleteParticularRole() {
     this._apiservice.deleteRole(this.idToBeDeleted).subscribe((res: any) => {
-      this.loadRoles(this.pageIndex, this.pageSize);
+      this.loadRoles(this.pageIndex,this.pageSize);
       this.toastrService.success(res.msg, '');
       this.ngbModal.dismissAll();
     });
   }
 
-  // Update Modal Fcuntion
+  // Update Modal Fcuntion 
   updateParticularRole(data: any) {
     this.session.setNewUserInfo(data);
     const modalRef = this.ngbModal.open(AddRoleComponent, {
@@ -123,36 +114,38 @@ export class RoleComponent implements AfterViewInit {
     modalRef.componentInstance.data = data;
     modalRef.closed.subscribe((res: any) => {
       if (res?.status == 1) {
-        this.loadRoles(this.pageIndex, this.pageSize);
+        this.loadRoles(this.pageIndex,this.pageSize);
       }
       this.session.emptyData();
     });
   }
 
+  filterData: any;
+
   // Search Filter Fcuntion //
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
+    console.log(event);
     this.filterData = filterValue;
-    if (filterValue === '') {
-      this.loadRoles(this.pageIndex, this.pageSize);
+    if(filterValue === '') {
+      this.loadRoles(this.pageIndex,this.pageSize);
     }
   }
 
-  // Apply Function //
   applybtn() {
-    this.loadsearchRoles(1, this.pageSize, this.filterData);
+    this.loadsearchRoles(1,this.pageSize,this.filterData);
   }
 
-  // Cancel Function //
   cancelfilter() {
-    this.filterData = '';
-    this.loadRoles(this.pageIndex, this.pageSize);
+    console.log(this.filterData);
+    this.filterData = [''];
+    this.loadRoles(this.pageIndex,this.pageSize);
   }
 
-  // Pagination Next Page Function //
   getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
+    this.pageIndex = event.pageIndex+1;
     this.pageSize = event.pageSize;
-    this.loadRoles(this.pageIndex, this.pageSize);
+    this.loadRoles(this.pageIndex,this.pageSize);
   }
+
 }

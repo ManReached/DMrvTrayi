@@ -7,6 +7,7 @@ import {
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
@@ -19,7 +20,7 @@ import { AddProjectComponent } from 'src/app/shared/component/add-project/add-pr
   styleUrls: ['./project.component.scss'],
 })
 export class ProjectComponent implements AfterViewInit {
-  displayableProjectColumns = [
+  displayableRoleColumns = [
     'name',
     'typeOfPractice',
     'crops',
@@ -30,7 +31,7 @@ export class ProjectComponent implements AfterViewInit {
   dataSourceProjects: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-  emptyData = new MatTableDataSource([{ empty: 'row' }]);
+  noDataFound: boolean = false;
   idToBeDeleted: any;
   pageIndex = 1;
   pageSize = 10;
@@ -38,6 +39,7 @@ export class ProjectComponent implements AfterViewInit {
   filterData: any;
 
   constructor(
+    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -48,8 +50,7 @@ export class ProjectComponent implements AfterViewInit {
     this.getData();
   }
 
-  // Add Project Model Open Function
-  addProject() {
+  addClient() {
     const modalRef = this.ngbModal.open(AddProjectComponent, {
       centered: true,
       animation: true,
@@ -62,12 +63,10 @@ export class ProjectComponent implements AfterViewInit {
     });
   }
 
-  // ngAfterViewInit Function
   ngAfterViewInit() {
     this.dataSourceProjects.paginator = this.paginatorSectionRole;
   }
 
-  // Load All Project APIs Function
   loadProject(pageIndex: any, pageSize: any) {
     this._apiservice
       .getProjectpagesize(pageIndex, pageSize)
@@ -77,7 +76,6 @@ export class ProjectComponent implements AfterViewInit {
       });
   }
 
-  // Search Project Data APIs Function
   loadAllProjectsearch(pageIndex: any, pageSize: any, search: any) {
     this._apiservice
       .getProjectsearch(pageIndex, pageSize, search)
@@ -87,7 +85,6 @@ export class ProjectComponent implements AfterViewInit {
       });
   }
 
-  // Get All Data Function
   getData() {
     this.loadProject(this.pageIndex, this.pageSize);
     this.dataSourceProjects = new MatTableDataSource<any>();
@@ -118,10 +115,10 @@ export class ProjectComponent implements AfterViewInit {
     });
   }
 
-  // Open Model While Delete Project Function
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
+    console.log(this.idToBeDeleted);
   }
 
   // Delete API Function //
@@ -133,7 +130,6 @@ export class ProjectComponent implements AfterViewInit {
     });
   }
 
-  // Cancel Model Function
   cancel() {
     this.ngbModal.dismissAll();
   }
@@ -147,18 +143,15 @@ export class ProjectComponent implements AfterViewInit {
     }
   }
 
-  // Apply Filter Project Data Function
   applybtn() {
     this.loadAllProjectsearch(1, this.pageSize, this.filterData);
   }
 
-  // Cancel Filter Project Data Function
   cancelfilter() {
-    this.filterData = '';
+    this.filterData = [''];
     this.loadProject(this.pageIndex, this.pageSize);
   }
 
-  // Get Pagination Function
   getPageDetails(event: any) {
     this.pageIndex = event.pageIndex + 1;
     this.pageSize = event.pageSize;

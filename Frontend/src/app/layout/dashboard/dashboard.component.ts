@@ -1,6 +1,10 @@
-import { Component, OnInit , QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { GoogleMap, MapInfoWindow } from '@angular/google-maps';
+import { MatTabChangeEvent } from '@angular/material/tabs';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
-import { MapInfoWindow, MapMarker } from "@angular/google-maps";
+import { UserService } from 'src/app/services/helper/user.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -8,84 +12,241 @@ import { MapInfoWindow, MapMarker } from "@angular/google-maps";
   styleUrls: ['./dashboard.component.scss'],
 })
 export class DashboardComponent implements OnInit {
-  @ViewChildren(MapInfoWindow) infoWindowsView: QueryList<MapInfoWindow>;
-  @ViewChild(MapInfoWindow, { static: false }) infoWindow: MapInfoWindow;
-
-  firstLat: any;
-  firstLong: any;
+  display: any;
   DashboardData: any;
   dataSourceplot: any;
   loading = false;
+  @ViewChild(GoogleMap, { static: false }) map: GoogleMap;
+  @ViewChild(MapInfoWindow, { static: false }) infoWindow: MapInfoWindow;
+  zoom : number;
   public markers: any[];
   public mark: any[];
   mapCenter: google.maps.LatLng;
+  // {center: new google.maps.LatLng(this.latitute, this.longitute),zoom:13,};
+  // mapCenter: {lat: 37.421995, lng: -122.084092};
+  lat:  any;
+  lng:  any;
   plotData: any = [];
-  infoWindows: MapInfoWindow[] = [];
 
   mapOptions: google.maps.MapOptions = {
     mapTypeId: google.maps.MapTypeId.ROADMAP,
-    center: { lat: 22.6379589, lng: 75.8432163 },
-    zoom: 5,
+    // zoomControl: true,
+    // scrollwheel: false,
+    // disableDoubleClickZoom: true,
+    maxZoom: 12,
+    minZoom: 2,
   };
 
-  infoContent = '';
+  markerInfoContent = '';
+  markerOptions: google.maps.MarkerOptions = {
+    draggable: false,
+    animation: google.maps.Animation.DROP,
+  };
 
-  constructor(private _apiservice: ApiService) {
+  
+  constructor(
+    private router: Router,
+    private _apiservice : ApiService,
+    private toastrService: ToastrService,
+    private user: UserService
+  ) {
     this.markers = [];
     this.mark = [];
+    this.zoom = 6;
   }
 
-  //ngOninit Function
   ngOnInit(): void {
+    // this.markerfunction();
     this.getallPlotApifunction();
     this.loadData();
+    this.user.getPosition().then((pos: any) => {
+      this.lat = pos.lat;
+      this.lng = pos.lng;
+    });
   }
 
-  // get All Plot with marker APIs Function 
+
+  markerfunction() {
+    // this.getallPlotApifunction();
+    // this.markers.push({
+    //   position: {
+    //     lat: 11.155652643268542,
+    //     lng: 85.59674196690321
+    //   },
+    //   label: {
+    //     color: "black",
+    //     text: "MRV"
+    //   }
+    // });
+
+    // this.markers.push({
+    //   position: {
+    //     lat: 11.155652643268542,
+    //     lng: 85.59674196690321
+    //   },
+    //   // label: {
+    //   //   color: "black",
+    //   //   text: "MRV"
+    //   // }
+    // });
+
+    // this.markers.push({
+    //   position: {
+    //     lat: 14.155533174262388,
+    //     lng: 76.5967392846942
+    //   },
+    //   // label: {
+    //   //   color: "black",
+    //   //   text: "MRV"
+    //   // }
+    // });
+
+    // this.markers.push({
+    //   position: {
+    //     lat: 18.15551437,
+    //     lng: 83.596527
+    //   },
+    //   // label: {
+    //   //   color: "black",
+    //   //   text: "MRV",
+    //   //   font: "15px"
+    //   // }
+    // });
+
+    // this.markers.push({
+    //   position: {
+    //     lat: 18.75454541,
+    //     lng: 75.45698752
+    //   },
+    //   // label: {
+    //   //   color: "black",
+    //   //   text: "MRV",
+    //   //   font: "15px"
+    //   // }
+    // });
+
+    // this.markers.push({
+    //   position: {
+    //     lat: 20.75454541,
+    //     lng: 70.45698752
+    //   },
+    //   // label: {
+    //   //   color: "black",
+    //   //   text: "MRV",
+    //   //   font: "15px"
+    //   // }
+    // });
+  }
+  
+
+  firstLat: any;
+  firstLong: any;
+
   getallPlotApifunction() {
     this._apiservice.getallplot().subscribe((res: any) => {
       this.plotData = res.data;
+      console.log(this.plotData);
       for (let index = 0; index < this.plotData.length; index++) {
         const element = this.plotData[index];
+        // let position = {
+        //   lati : parseFloat(element.latitude),
+        //   long : parseFloat(element.longitude)   
+        // }
+        // this.getallPlotApifunction();
         this.markers.push({
           position: {
             lat: parseFloat(element.latitude),
-            lng: parseFloat(element.longitude),
+            lng: parseFloat(element.longitude)  
           },
+          // label: {
+          //   color: "black",
+          //   text: "MRV"
+          // },
           icon: {
-            url: 'assets/images/map-icon.svg',
+            // url: 'https://storage.googleapis.com/spatialized-io-assets/logos/spatialized-logo.png',
+            url: 'assets/images/map-marker.png',
             scaledSize: new google.maps.Size(28, 28),
+            // anchor: new google.maps.Point(18, 18),
           },
-          datas: {
-            p : element.landmarkOrAddress,
-          }
         });
+        // this.firstLat = parseFloat(element.latitude);
+        // this.firstLong = parseFloat(element.longitude);
+        // this.markers.push(position);
+        // console.log(position)
+        console.log(this.markers)
+        // console.log(this.firstLong)
       }
     });
   }
 
-  // get All count APIs Function
+  onTabChange(event: MatTabChangeEvent) {
+  }
+  
   loadData() {
     this._apiservice.getDashboardData().subscribe((res: any) => {
       this.DashboardData = res.data;
+      console.log(this.DashboardData);
     });
   }
 
+  mapClicked(event: MouseEvent) {
 
-  public openInfoWindow(marker: MapMarker,content: any) {
-    console.log(marker);
-    // console.log(infoWindow);
-    this.infoContent = content; // Set info window content
-    this.infoWindow.open(marker);
-  }  
+  }
 
-  // openInfo(marker: MapMarker, content) {
-  //   this.infoContent = content;
+  // openInfoWindow(event: MapMarker) {
   //   this.infoWindow.open(marker);
+  //   this.loadmarkerApi();
   // }
 
-  // mapClick(event: MouseEvent) {
-  //   this.center = event.latLng.toJSON(); // Update the map center to the clicked position
-  //   this.infoContent = `Clicked Location: ${event.latLng.lat()}, ${event.latLng.lng()}`; // Set info window content
+  loadmarkerApi() {
+    this._apiservice.getallplot().subscribe((res: any) => {
+      this.dataSourceplot = res.data;
+      for (let index = 0; index < res.data.length; index++) {
+        const element = res.data[index].plotBoundries;
+        console.log(element);
+      }
+      console.log(this.dataSourceplot);
+    });
+  }
+
+  // getCurrentLocation() {
+  //   this.loading = true;
+  //   navigator.geolocation.getCurrentPosition(
+  //     (position: GeolocationPosition) => {
+  //       this.loading = false;
+  //       const point: google.maps.LatLngLiteral = {
+  //         lat: position.coords.latitude,
+  //         lng: position.coords.longitude,
+  //       };
+
+  //       this.mapCenter = new google.maps.LatLng(point);
+  //       this.map.panTo(point);
+
+  //       this.markerInfoContent = "I'm here!";
+
+  //       this.markerOptions = {
+  //         draggable: false,
+  //         animation: google.maps.Animation.DROP,
+  //       };
+  //     },
+  //     (error) => {
+  //       this.loading = false;
+
+  //       if (error.PERMISSION_DENIED) {
+  //         this.toastrService.error("Couldn't get your location", 'Permission denied');
+  //       } else if (error.POSITION_UNAVAILABLE) {
+  //         this.toastrService.error(
+  //           "Couldn't get your location",
+  //           'Position unavailable'
+  //         );
+  //       } else if (error.TIMEOUT) {
+  //         this.toastrService.error("Couldn't get your location", 'Timed out');
+  //       } else {
+  //         this.toastrService.error(error.message, `Error: ${error.code}`);
+  //       }
+  //     },
+  //     { enableHighAccuracy: true }
+  //   );
   // }
+
 }

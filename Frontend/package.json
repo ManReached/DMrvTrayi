@@ -1,7 +1,6 @@
 {
   "name": "mrv",
   "version": "0.0.0",
-  "private": true,
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -9,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
+  "private": true,
   "dependencies": {
     "@angular/animations": "^16.2.0",
     "@angular/cdk": "^16.2.8",
@@ -23,19 +23,16 @@
     "@angular/router": "^16.2.0",
     "@material/dialog": "^14.0.0",
     "@ng-bootstrap/ng-bootstrap": "^15.1.1",
-    "@ng-select/ng-select": "^11.2.0",
+    "@ng-select/ng-select": "^12.0.6",
     "@popperjs/core": "^2.11.6",
     "@types/file-saver": "^2.0.7",
-    "angular-disable-browser-back-button": "^2.0.0",
     "bootstrap": "^5.2.3",
     "file-saver": "^2.0.5",
-    "firebase": "^12.7.0",
+    "firebase": "^12.1.0",
     "ng-multiselect-dropdown": "^1.0.0",
     "ngx-owl-carousel-o": "^16.0.0",
-    "ngx-pagination": "^6.0.3",
     "ngx-toastr": "^17.0.2",
     "rxjs": "~7.8.0",
-    "sweetalert2": "^11.22.0",
     "tslib": "^2.3.0",
     "xlsx": "^0.18.5",
     "zone.js": "~0.13.0"

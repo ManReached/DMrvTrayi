@@ -1,15 +1,7 @@
 import { Component } from '@angular/core';
-import {
-  FormBuilder,
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
@@ -35,7 +27,7 @@ export class AddVillageComponent {
   DistrcitselectName: any;
   BlocksId: any;
   BlocksName: any;
-  changedvalues: any = {};
+
 
   constructor(
     private modalService: NgbActiveModal,
@@ -53,119 +45,48 @@ export class AddVillageComponent {
       districtName: new FormControl(''),
       blockId: new FormControl('', [Validators.required]),
       blockName: new FormControl(''),
-      name: new FormControl('', [
-        Validators.required,
-        Validators.pattern("^[a-zA-Z -']+"),
-      ]),
-      status: new FormControl(true),
+      name: new FormControl('', [Validators.required,Validators.pattern("^[a-zA-Z -']+")]),
+      status: new FormControl(false)
     });
   }
 
-  // ngOnInit Function
   ngOnInit(): void {
     this.loadAllState();
-    // if (this?.data) {
-    //   this.session.currentMessage.subscribe((message) => (this.data = message));
-    //   this.addVillageForm.get('name')?.patchValue(this.data?.name);
-    //   this.addVillageForm
-    //     .get('stateId')
-    //     ?.patchValue(this.data?.stateId + ',' + this.data.stateName);
-    //   this.addVillageForm.get('stateName')?.patchValue(this.data?.stateName);
-    //   this.loadDistrictData(this.data?.stateId);
-    //   this.addVillageForm
-    //     .get('districtId')
-    //     ?.patchValue(this.data?.districtId + ',' + this.data.districtName);
-    //   this.addVillageForm
-    //     .get('districtName')
-    //     ?.patchValue(this.data?.districtName);
-    //   this.loadBlockData(this.data?.districtId);
-    //   this.addVillageForm
-    //     .get('blockId')
-    //     ?.patchValue(this.data?.blockId + ',' + this.data.blockName);
-    //   this.addVillageForm.get('blockName')?.patchValue(this.data?.blockName);
-    //   this.addVillageForm.get('id')?.patchValue(this.data?.id);
-    //   this.addVillageForm.get('status')?.patchValue(this.data?.status);
-    // }
-    if (this.data) {
-      console.log(this.data);
+    if (this?.data) {
+      this.session.currentMessage.subscribe((message) => (this.data = message));
       this.addVillageForm.get('name')?.patchValue(this.data?.name);
-      this.addVillageForm.get('stateId')?.patchValue(this.data?.stateId + ',' + this.data?.stateName);
+      this.addVillageForm.get('stateId')?.patchValue(this.data?.stateId + ',' + this.data.stateName);
       this.addVillageForm.get('stateName')?.patchValue(this.data?.stateName);
-      this.loadDistrictData(this.data?.stateId);
-      this.addVillageForm.get('districtId')?.patchValue(this.data?.districtId + ',' + this.data?.districtName);
+      this.loadStateData(this.data?.stateId);
+      this.addVillageForm.get('districtId')?.patchValue(this.data?.districtId + ',' + this.data.districtName);
       this.addVillageForm.get('districtName')?.patchValue(this.data?.districtName);
       this.loadBlockData(this.data?.districtId);
-      this.addVillageForm.get('blockId')?.patchValue(this.data?.blockId + ',' + this.data?.blockName);
+      this.addVillageForm.get('blockId')?.patchValue(this.data?.blockId + ',' + this.data.blockName);
       this.addVillageForm.get('blockName')?.patchValue(this.data?.blockName);
       this.addVillageForm.get('id')?.patchValue(this.data?.id);
       this.addVillageForm.get('status')?.patchValue(this.data?.status);
-
-      this.addVillageForm.get('name')?.valueChanges.subscribe((res) => {
-        this.changedvalues.name = res;
-      });
-
-      this.addVillageForm.get('stateId')?.valueChanges.subscribe((res) => {
-        this.changedvalues.stateId = res?.split(',')[0];
-        this.changedvalues.stateName = res?.split(',')[1];
-      });
-
-      this.addVillageForm.get('stateName')?.valueChanges.subscribe((res) => {
-        this.changedvalues.stateName = res;
-      });
-
-      this.addVillageForm.get('districtId')?.valueChanges.subscribe((res) => {
-        this.changedvalues.districtId = res?.split(',')[0];
-        this.changedvalues.districtName = res?.split(',')[1];
-      });
-
-      this.addVillageForm.get('districtName')?.valueChanges.subscribe((res) => {
-        this.changedvalues.districtName = res;
-      });
-
-      this.addVillageForm.get('blockId')?.valueChanges.subscribe((res) => {
-        this.changedvalues.blockId = res?.split(',')[0];
-        this.changedvalues.blockName = res?.split(',')[1];
-      });
-
-      this.addVillageForm.get('blockName')?.valueChanges.subscribe((res) => {
-        this.changedvalues.blockName = res;
-      });
-
-      this.addVillageForm.get('id')?.valueChanges.subscribe((res) => {
-        this.changedvalues.id = res;
-      });
-
-      this.addVillageForm.get('status')?.valueChanges.subscribe((res) => {
-        this.changedvalues.status = res;
-      });
-
     }
   }
 
-  // Model Close Function
   modalclose() {
     this.modalService.close();
   }
 
-  // FormControl Function
   get formData() {
     return this.addVillageForm.controls;
   }
 
-  // Validate Form Function
   validateForm() {
     for (let i in this.addVillageForm.controls)
       this.addVillageForm.controls[i].markAsTouched();
   }
 
-  // Load All State APIs Function
   loadAllState() {
     this._apiservice.getAllActiveStates(true).subscribe((res: any) => {
       this.dataState = res.data;
     });
   }
 
-  // Change District Function
   changeFunction(event: any) {
     this.editProductCondtion = event.target.value;
     this.DistrcitselectId = event.target.value.split(',')[0];
@@ -173,21 +94,18 @@ export class AddVillageComponent {
     this.loadBlockData(this.DistrcitselectId);
   }
 
-  // Change State Function
   changeStateFunction(event: any) {
     this.StateselectId = event.target.value.split(',')[0];
     this.StateselectName = event.target.value.split(',')[1];
-    this.loadDistrictData(this.StateselectId);
+    this.loadStateData(this.StateselectId);
   }
 
-  // Change Block Function
   changeBlockFunction(event: any) {
     this.BlocksId = event.target.value.split(',')[0];
     this.BlocksName = event.target.value.split(',')[1];
   }
 
-  // Load All Active District APIs Function
-  loadDistrictData(StateselectId: any) {
+  loadStateData(StateselectId: any) {
     this._apiservice
       .getParticularActiveDistrict(StateselectId, true)
       .subscribe((res: any) => {
@@ -195,7 +113,6 @@ export class AddVillageComponent {
       });
   }
 
-  // Load All Active District APIs Function
   loadBlockData(StatesId: any) {
     this._apiservice
       .getParticularActiveBlock(StatesId, true)
@@ -204,36 +121,39 @@ export class AddVillageComponent {
       });
   }
 
-  // OnSubmit Post & Edit APIs Function
   onSubmit(user: any): void {
+    console.log(user);
     let obj: any = {};
     if (!this.editProductCondtion) {
       obj = this.addVillageForm.value;
-      (obj.stateId = this.data?.stateId),
-        (obj.stateName = this.data?.stateName),
-        (obj.districtId = this.data?.districtId),
-        (obj.districtName = this.data?.districtName),
-        (obj.blockId = this.data?.blockId),
-        (obj.blockName = this.data?.blockName);
-    } else {
+      obj.stateId = this.data?.stateId,
+      obj.stateName = this.data?.stateName,
+      obj.districtId = this.data?.districtId,
+      obj.districtName = this.data?.districtName,
+      obj.blockId = this.data?.blockId,
+      obj.blockName = this.data?.blockName;
+    } 
+    else {
       obj = this.addVillageForm.value;
-      (obj.stateId = this.StateselectId),
-        (obj.stateName = this.StateselectName),
-        (obj.districtId = this.DistrcitselectId),
-        (obj.districtName = this.DistrcitselectName),
-        (obj.blockId = this.BlocksId),
-        (obj.blockName = this.BlocksName);
+      obj.stateId = this.StateselectId,
+      obj.stateName = this.StateselectName,
+      obj.districtId = this.DistrcitselectId,
+      obj.districtName = this.DistrcitselectName,
+      obj.blockId = this.BlocksId,
+      obj.blockName = this.BlocksName;
     }
+    console.log(obj);
     if (this.addVillageForm.valid) {
       if (!this.data) {
         this.addFormSubmitted = true;
         if (this.addVillageForm.valid) {
           this._apiservice.addVillage(obj).subscribe((res: any) => {
-            if (res?.status === true) {
+            if (res?.status == 1) {
+              console.log(res);
               this.modalService.close(res);
               this.addFormSubmitted = false;
               this.addVillageForm.reset();
-              this.router.navigate(['/Village']);
+              this.router.navigate(['/village']);
               this.toastrService.success(res.msg, '');
             } else {
               this.toastrService.error(res.msg, 'Error');
@@ -241,18 +161,21 @@ export class AddVillageComponent {
           });
         } else {
           this.addFormSubmitted = false;
+          // return;
         }
-      } else if (this.data) {
+      } 
+      else if(this.data){
         this.addFormSubmitted = true;
         if (this.addVillageForm.valid) {
           this._apiservice
-            .editVillage(this.changedvalues, this.data?.id)
+            .editVillage(obj, this.data?.id)
             .subscribe((res: any) => {
-              if (res?.status === true) {
+              if (res?.status == 1) {
+                console.log(res);
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addVillageForm.reset();
-                this.router.navigate(['/Village']);
+                this.router.navigate(['/village']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
@@ -260,9 +183,11 @@ export class AddVillageComponent {
             });
         } else {
           this.addFormSubmitted = false;
+          // return;
         }
       }
-    } else {
+    } 
+    else {
       this.validateForm();
     }
   }

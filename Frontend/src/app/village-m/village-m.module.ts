@@ -9,13 +9,11 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatCardModule } from '@angular/material/card';
-import { DownloadExcelModalComponent } from './village/download-excel-modal.component';
 
 
 @NgModule({
   declarations: [
-    VillageComponent,
-    DownloadExcelModalComponent
+    VillageComponent
   ],
   imports: [
     CommonModule,

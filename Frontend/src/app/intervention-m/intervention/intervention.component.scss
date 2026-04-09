@@ -129,25 +129,25 @@ td.mat-footer-cell {
   padding: 25px 20px;
 }
 
-// .filterbtn {
-//   color: white;
-//   border: none;
-//   padding: 20px;
-//   width: 100%;
-//   border-radius: 6px;
-//   font-size: 17px;
-//   &--apply {
-//     background: #008000;
-//     &:disabled {
-//       cursor: not-allowed;
-//       opacity: 0.75;
-//     }
-//   }
-//   &--cancel {
-//     background: #dc3545;
-//     &:disabled {
-//       cursor: not-allowed;
-//       opacity: 0.75;
-//     }
-//   }
-// }
+.filterbtn {
+  color: white;
+  border: none;
+  padding: 20px;
+  width: 100%;
+  border-radius: 6px;
+  font-size: 17px;
+  &--apply {
+    background: #008000;
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+  }
+  &--cancel {
+    background: #dc3545;
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+  }
+}

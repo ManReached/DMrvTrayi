@@ -1,15 +1,12 @@
 import { Component } from '@angular/core';
 import {
   FormBuilder,
-  AbstractControl,
   FormControl,
   FormGroup,
-  ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
@@ -29,8 +26,6 @@ export class AddDistrictComponent {
   StatesId: any;
   StatesName: any;
   StateList: any = [];
-  changedvalues: any = {};
-
 
   constructor(
     private modalService: NgbActiveModal,
@@ -42,78 +37,57 @@ export class AddDistrictComponent {
   ) {
     this.addFormSubmitted = false;
     this.addDistrictForm = this._FormBuilder.group({
-      name: new FormControl('', [
-        Validators.required,
-        Validators.pattern("^[a-zA-Z -']+"),
-      ]),
+      name: new FormControl('', [Validators.required,Validators.pattern("^[a-zA-Z -']+")]),
       stateId: new FormControl('', [Validators.required]),
       stateName: new FormControl(''),
-      status: new FormControl(true),
+      status: false,
     });
+    this.loadStateData();
   }
 
-  // FormData Control Function
+  onItemDistrictlect(event: any) {
+    console.log(event);
+  }
+
   get formData() {
     return this.addDistrictForm.controls;
   }
 
-  // Validate Form Function
   validateForm() {
     for (let i in this.addDistrictForm.controls)
       this.addDistrictForm.controls[i].markAsTouched();
   }
 
-  // ngOnInit Function
   ngOnInit(): void {
-    this.loadStateData();
-    this.session.currentMessage.subscribe((message) => (this.data = message));
     if (this?.data) {
+      this.session.currentMessage.subscribe((message) => (this.data = message));
       this.addDistrictForm.get('name')?.patchValue(this.data?.name);
       this.addDistrictForm.get('stateId')?.patchValue(this.data?.stateId + ',' + this.data?.stateName);
       this.addDistrictForm.get('stateName')?.patchValue(this.data?.stateName);
       this.addDistrictForm.get('id')?.patchValue(this.data?.id);
       this.addDistrictForm.get('status')?.patchValue(this.data?.status);
-      this.addDistrictForm.get('name')?.valueChanges.subscribe((res) => {
-        this.changedvalues.name = res;
-      });
-      this.addDistrictForm.get('stateId')?.valueChanges.subscribe((res) => {
-        this.changedvalues.stateId = res.split(',')[0];
-        this.changedvalues.stateName = res.split(',')[1];
-      });
-      this.addDistrictForm.get('stateName')?.valueChanges.subscribe((res) => {
-        this.changedvalues.stateName = res;
-      });
-      this.addDistrictForm.get('id')?.valueChanges.subscribe((res) => {
-        this.changedvalues.id = res;
-      });
-      this.addDistrictForm.get('status')?.valueChanges.subscribe((res) => {
-        this.changedvalues.status = res;
-      });
     }
   }
 
-  // Model Close Function
   modalclose() {
     this.modalService.close();
   }
 
-  // Chnage Function Select State
   changeFunction(event: any) {
     this.editProductCondtion = event.target.value;
     this.StatesId = event.target.value.split(',')[0];
     this.StatesName = event.target.value.split(',')[1];
   }
 
-  // Load State APIs Function
   loadStateData() {
     this._apiservice.getAllActiveStates(true).subscribe((res: any) => {
       this.StateList = res.data;
     });
   }
 
-  // OnSubmit Post & EDIT APIs Function
   onSubmit(user: any): void {
-    let obj: any = {}; 
+    console.log(user);
+    let obj: any = {};
     if (!this.editProductCondtion) {
       obj = this.addDistrictForm.value;
       obj.stateId = this.data?.stateId,
@@ -127,21 +101,17 @@ export class AddDistrictComponent {
       if (!this.data) {
         this.addFormSubmitted = true;
         if (this.addDistrictForm.valid) {
-          this._apiservice.addDistrict(obj).subscribe({
-            next: (res: any) => {
-              if (res?.status === true) {
-                this.modalService.close(res);
-                this.addFormSubmitted = false;
-                this.addDistrictForm.reset();
-                this.router.navigate(['/District']);
-                this.toastrService.success(res.msg, '');
-              } else {
-                this.toastrService.error(res.msg, 'Error');
-              }
-            },
-            error: (error) => {
-              this.toastrService.error(error.error.error, 'Error');
-            },
+          this._apiservice.addDistrict(obj).subscribe((res: any) => {
+            if (res?.status == 1) {
+              console.log(res);
+              this.modalService.close(res);
+              this.addFormSubmitted = false;
+              this.addDistrictForm.reset();
+              this.router.navigate(['/district']);
+              this.toastrService.success(res.msg, '');
+            } else {
+              this.toastrService.error(res.msg, 'Error');
+            }
           });
         } else {
           this.addFormSubmitted = false;
@@ -150,22 +120,20 @@ export class AddDistrictComponent {
       } else {
         this.addFormSubmitted = true;
         if (this.addDistrictForm.valid) {
-          this._apiservice.editDistrict(this.changedvalues, this.data?.id).subscribe({
-            next: (res: any) => {
-              if (res?.status === true) {
+          this._apiservice
+            .editDistrict(obj, this.data?.id)
+            .subscribe((res: any) => {
+              if (res?.status == 1) {
+                console.log(res);
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addDistrictForm.reset();
-                this.router.navigate(['/District']);
+                this.router.navigate(['/district']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
               }
-            },
-            error: (error) => {
-              this.toastrService.error(error.error.error, 'Error');
-            },
-          });
+            });
         } else {
           this.addFormSubmitted = false;
           return;
@@ -175,5 +143,4 @@ export class AddDistrictComponent {
       this.validateForm();
     }
   }
-  
 }

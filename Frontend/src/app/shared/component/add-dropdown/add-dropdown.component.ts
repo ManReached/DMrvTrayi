@@ -11,24 +11,16 @@ import { SessionService } from 'src/app/services/helper/session.service';
 @Component({
   selector: 'app-add-dropdown',
   templateUrl: './add-dropdown.component.html',
-  styleUrls: ['./add-dropdown.component.scss'],
+  styleUrls: ['./add-dropdown.component.scss']
 })
 export class AddDropdownComponent {
-  public data: any;
+  public data : any;
   addDropdownForm: FormGroup;
   addFormSubmitted: boolean;
   loading = true;
   submitted = false;
   public item: any;
-  heroes = [
-    'Dashboard',
-    'Farmer Profile',
-    'Reports',
-    'Data Collections',
-    'Configurations',
-    'Notifications',
-    'DataCollectorTransfer',
-  ];
+  heroes = [ 'Dashboard' , 'Farmer Profile' , 'Reports' , 'Data Collections' , 'Configurations' , 'Notifications'];
   dropdownSettings: IDropdownSettings = {};
 
   constructor(
@@ -36,8 +28,8 @@ export class AddDropdownComponent {
     private _FormBuilder: FormBuilder,
     private toastrService: ToastrService,
     private router: Router,
-    private _apiservice: ApiService,
-    private session: SessionService
+    private _apiservice : ApiService,
+    private session : SessionService
   ) {
     this.addFormSubmitted = false;
     this.addDropdownForm = this._FormBuilder.group({
@@ -47,24 +39,22 @@ export class AddDropdownComponent {
         [
           Validators.required,
           Validators.maxLength(150),
-          Validators.pattern('^[a-zA-Z ]*$'),
-        ],
+          Validators.pattern('^[a-zA-Z ]*$')
+        ]
       ],
-      userPermissions: [''],
+      userPermissions : [''],
       defaultPages: [''],
-      status: [true],
+      status: [true]
     });
   }
 
   ngOnInit(): void {
     this.FirstShow();
-    this.session.currentMessage.subscribe((message) => (this.data = message));
+    this.session.currentMessage.subscribe(message => this.data = message);
     this.addDropdownForm.get('name')?.patchValue(this.data?.name);
     this.addDropdownForm.get('id')?.patchValue(this.data?.id);
     this.addDropdownForm.get('status')?.patchValue(this.data?.status);
-    this.addDropdownForm
-      .get('userPermissions')
-      ?.patchValue(this.data?.userPermissions);
+    this.addDropdownForm.get('userPermissions')?.patchValue(this.data?.userPermissions);
   }
 
   FirstShow() {
@@ -77,16 +67,16 @@ export class AddDropdownComponent {
       // defaultOpen: false,
       singleSelection: false,
       defaultOpen: false,
-      idField: 'name',
-      textField: 'name',
-      selectAllText: 'Select All',
-      unSelectAllText: 'UnSelect All',
+      idField: "name",
+      textField: "name",
+      selectAllText: "Select All",
+      unSelectAllText: "UnSelect All",
       // itemsShowLimit: 3
     };
   }
 
   modalclose() {
-    this.modalService.close();
+      this.modalService.close();
   }
 
   onItemSelect(item: any) {

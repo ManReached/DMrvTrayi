@@ -29,7 +29,8 @@ export class VerifyPhoneComponent implements OnInit {
     private toastrService: ToastrService,
     private ngbModal: NgbModal,
     private _SessionService: SessionService
-  ) {
+  )
+  {
     this.phone = localStorage.getItem('userPhone');
     console.log(this.phone);
 
@@ -37,7 +38,7 @@ export class VerifyPhoneComponent implements OnInit {
     this.loginFormSubmitting = false;
     this.verifyForm = this._FormBuilder.group({
       phone: [this.phone, [Validators.required]],
-      otp: ['', [Validators.required]],
+      otp: ['', [Validators.required]]
     });
   }
 
@@ -45,7 +46,8 @@ export class VerifyPhoneComponent implements OnInit {
     return this.verifyForm.controls;
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+  }
 
   // only number accept function
   numberOnly(event: any): boolean {
@@ -63,21 +65,24 @@ export class VerifyPhoneComponent implements OnInit {
       this.loginFormSubmitting = true;
       this._apiService.verify(this.verifyForm.value).subscribe((res: any) => {
         this.loginFormSubmitting = false;
-        if (res.msg !== 'Invalid OTP!') {
+        if (res) {
+          // this.phoneid = this.loginForm.get('phone')?.value;
           console.log(res);
-          localStorage.setItem('Token', res.data?.token);
-          localStorage.setItem('userDetails', JSON.stringify(res.data));
-          localStorage.setItem('uid', res.data?.data?.id);
-          this.verifyFormSubmitted = false;
-          this.router.navigate(['/reset-password']);
-          this.toastrService.success(res.msg);
-        }
+            this._SessionService.setSesssion({ token: res.data?.token })
+            // this._SessionService.setSesssion({ email: res.data.email })
+            localStorage.setItem('userDetails', JSON.stringify(res.data));
+            localStorage.setItem('uid', JSON.stringify(res.data?.id));
+            this.verifyFormSubmitted = false;
+            this.router.navigate(['/dashboard']);
+            this.toastrService.success(res.msg);
+          }
         else {
           this.verifyFormSubmitted = false;
-          this.toastrService.error(res.msg, 'Not Found');
+          this.toastrService.error(res.msg , 'Not Found');
         }
       });
     } else {
+      return;
     }
   }
 }

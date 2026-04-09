@@ -41,8 +41,8 @@
   display: none !important;
 }
 
-::ng-deep .mdc-switch.mdc-switch--unselected .mdc-switch__handle {
-  margin-left: 5px !important;
+::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle {
+  margin-left: 5px;
 }
 
 ::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle-track {

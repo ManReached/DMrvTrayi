@@ -1,95 +1,108 @@
 <section class="auth__bg">
-    <div class="auth__container">
-        <!-- Left Side - Logo -->
-        <div class="auth__left">
-            <div class="brand__wrapper">
-                <img class="brand__logo" src="../../assets/images/trayi.png" alt="Trayi Logo" />
-                <!-- <h1 class="brand__name">Trayi</h1> -->
-            </div>
-        </div>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-8 col-xs-12">
+                <img class="mt-4" src="../../assets/images/main-logo-mrv.png" />
+                <div class="slider">
+                    <div class="slide-track">
+                        <div class="slide bg-red-500">
+                            <img src="../../assets/images/Crop Attributes.png" alt="">
+                        </div>
+                        <div class="slide bg-purple-500">
+                            <img src="../../assets/images/Crop Details.png" alt="">
+                        </div>
+                        <div class="slide bg-blue-500">
+                            <img src="../../assets/images/Crop Protection.png" alt="">
+                        </div>
+                        <div class="slide bg-indigo-500">
+                            <img src="../../assets/images/Extra Fields.png" alt="">
+                        </div>
+                        <div class="slide bg-pink-500">
+                            <img src="../../assets/images/Farmer Details.png" alt="">
+                        </div>
+                        <div class="slide bg-green-500">
+                            <img src="../../assets/images/Fertilizer Application.png" alt="">
+                        </div>
+                        <div class="slide bg-yellow-500">
+                            <img src="../../assets/images/Harvesting.png" alt="">
+                        </div>
+                        <div class="slide bg-red-500">
+                            <img src="../../assets/images/Land Details.png" alt="">
+                        </div>
+                        <div class="slide bg-gray-500">
+                            <img src="../../assets/images/Land Preperation.png" alt="">
+                        </div>
 
-        <!-- Right Side - OTP Verification Card -->
-        <div class="auth__right">
-            <div class="login__card">
-                <h2 class="card__title">Verify OTP</h2>
-
-                <div class="info-message">
-                    <i class="fa fa-mobile-alt"></i>
-                    <p>Please enter the OTP sent to your registered phone number</p>
+                        <div class="slide bg-red-500">
+                            <img src="../../assets/images/Plot Details.png" alt="">
+                        </div>
+                        <div class="slide bg-purple-500">
+                            <img src="../../assets/images/Soil Information.png" alt="">
+                        </div>
+                        <div class="slide bg-blue-500">
+                            <img src="../../assets/images/Sowing.png" alt="">
+                        </div>
+                        <div class="slide bg-indigo-500">
+                            <img src="../../assets/images/Transplanting.png" alt="">
+                        </div>
+                        <div class="slide bg-pink-500">
+                            <img src="../../assets/images/Weeding.png" alt="">
+                        </div>
+                    </div>
                 </div>
+            </div>
+            <div class="col-lg-4 p-0">
+                <div class="login-bg">
+                    <h2 class="font-weight-bold"> Verify to </h2>
+                    <img class="mb-5" src="../../assets/images/main-logo-mrv.png" />
 
-                <form [formGroup]="verifyForm">
-                    <!-- Phone Input (Read-only) -->
-                    <div class="form-group">
-                        <label for="phoneInput" class="form-label">
-                            Phone Number <span class="text-danger">*</span>
-                        </label>
-                        <input 
-                            id="phoneInput" 
-                            type="text" 
-                            [readonly]="true"
-                            formControlName="phone"
-                            class="form-control readonly-input" 
-                            placeholder="Enter phone number"
-                        />
-                        <span class="error-message"
-                            *ngIf="verifyForm.get('phone')?.invalid && (verifyFormSubmitted || verifyForm.controls.phone.touched)">
-                            <span *ngIf="verifyForm.controls.phone.errors?.required">
-                                Phone Number is required
-                            </span>
-                            <span *ngIf="verifyForm.controls.phone.errors?.pattern && !verifyForm.controls.phone.errors?.required">
-                                Enter valid number
-                            </span>
-                        </span>
+                    <div>
+                        <form [formGroup]="verifyForm">
+                            <div class="form-group">
+                                <label for="text" class="mb-2 fw-bold">Phone</label>
+                                <input type="text" minLength="1" maxLength="12" (keypress)="numberOnly($event)"
+                                    formControlName="phone" class="w-100 number-input"
+                                    placeholder="Enter phone Number">
+                                <span class="pt-2 text-left text-danger"
+                                    *ngIf="verifyForm.get('phone')?.invalid && (verifyFormSubmitted || verifyForm.controls.phone.touched)">
+                                    <span *ngIf="verifyForm.controls.phone.errors?.required">Phone Number is
+                                        required</span>
+                                    <span
+                                        *ngIf="verifyForm.controls.phone.errors?.pattern && !verifyForm.controls.phone.errors?.required">Enter
+                                        valid number</span>
+                                </span>
+                            </div>
+
+                            <div class="form-group mt-4">
+                                <label for="password" class="mb-2 fw-bold">OTP</label>
+                                <input formControlName="otp" name="password"
+                                    type="text" class="w-100 number-input" placeholder="Enter Otp">
+
+                                <span class="pt-2 text-left text-danger"
+                                    *ngIf="verifyForm.get('otp')?.invalid && (verifyFormSubmitted || verifyForm.controls.otp.touched)">
+                                    <span *ngIf="verifyForm.controls.otp.errors?.required">OTP is
+                                        required</span>
+                                    <span
+                                        *ngIf="verifyForm.controls.otp.errors?.pattern && !verifyForm.controls.otp.errors?.required">Enter
+                                        Password</span>
+                                </span>
+                            </div>
+
+                            <div class="form-group">
+                                <button (click)="loginDataSubmit()" class="mt-4 w-100 text-white" size="large"
+                                    [disabled]="verifyForm.invalid" type="submit">
+                                    Submit
+                                </button>
+                            </div>
+                        </form>
+
+
+                        <p class="text-center power-text"> Powered by </p>
+
+                        <img class="m-auto text-center d-block" width="200" src="../../assets/images/login-image.png" />
                     </div>
-
-                    <!-- OTP Input -->
-                    <div class="form-group">
-                        <label for="otpInput" class="form-label">
-                            OTP <span class="text-danger">*</span>
-                        </label>
-                        <input 
-                            id="otpInput" 
-                            type="text"
-                            formControlName="otp"
-                            class="form-control otp-input" 
-                            placeholder="Enter OTP"
-                            maxlength="6"
-                        />
-                        <span class="error-message"
-                            *ngIf="verifyForm.get('otp')?.invalid && (verifyFormSubmitted || verifyForm.controls.otp.touched)">
-                            <span *ngIf="verifyForm.controls.otp.errors?.required">
-                                OTP is required
-                            </span>
-                            <span *ngIf="verifyForm.controls.otp.errors?.pattern && !verifyForm.controls.otp.errors?.required">
-                                Enter valid OTP
-                            </span>
-                        </span>
-                    </div>
-
-                    <!-- Resend OTP -->
-                    <div class="resend-section">
-                        <p class="resend-text">Didn't receive the OTP?</p>
-                    </div>
-
-                    <!-- Submit Button -->
-                    <button 
-                        class="btn-submit" 
-                        type="submit" 
-                        (click)="loginDataSubmit()"
-                        [disabled]="verifyForm.invalid"
-                    >
-                        Verify & Submit
-                    </button>
-                </form>
-
-                <!-- Footer -->
-                <!-- <div class="card__footer">
-                    <p class="powered-text">Powered by</p>
-                    <img class="powered-logo" src="../../assets/images/login-image.png" alt="Powered by" />
-                </div> -->
+                </div>
             </div>
         </div>
     </div>
 </section>
-

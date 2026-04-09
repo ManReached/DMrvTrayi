@@ -40,17 +40,16 @@ export class InterventionComponent implements AfterViewInit {
   indexId: any = 0;
   dataCategory: any;
 
-  displayableInterColumns = [
+  displayableRoleColumns = [
     'name',
     'cropName',
     'cropTypeName',
     'status',
     'actions',
   ];
-  emptyData = new MatTableDataSource([{ emptyPro: 'row' }]);
   dataSourceIntervention: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
-  @ViewChild('paginatorSectionInter') paginatorSectionInter: MatPaginator;
+  @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
 
   noDataFound: boolean = false;
   User: any;
@@ -76,28 +75,30 @@ export class InterventionComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
-    // this.getData(this.indexId);
-    this.getData();
+    this.getData(this.indexId);
     this.loadAllCropType();
   }
 
   changCropTypeCropevent(event: any) {
     this.CropTypeSelectId = event.target.value.split(',')[0];
     this.CropTypeSelectName = event.target.value.split(',')[1];
+    console.log(this.CropTypeSelectId);
+    console.log(this.CropTypeSelectName);
     this.loadCrop(this.CropTypeSelectId);
   }
 
   changCropevent(event: any) {
     this.CropSelectId = event.target.value.split(',')[0];
     this.CropSelectName = event.target.value.split(',')[1];
-    this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
+    console.log(this.CropSelectId);
+    console.log(this.CropSelectName);
+    this.loadIntervention(this.CropSelectName,this.CropTypeSelectId,this.pageIndex,this.pageSize);
   }
 
   loadAllCropType() {
     this._apiservice.getAllActiveCropType(true).subscribe((res: any) => {
       this.dataCropTypeData = res.data;
-      this.CropTypeSelectName = res.data[0].name;
-      console.log(this.CropTypeSelectName);
+      console.log(this.dataCropTypeData);
     });
   }
 
@@ -107,16 +108,16 @@ export class InterventionComponent implements AfterViewInit {
     });
   }
 
-  loadIntervention(CropTypeSelectId: any,CropSelectName: any,pageIndex: any,pageSize: any) {
-    this._apiservice.getinterventionActivepagesize(CropTypeSelectId,CropSelectName,pageIndex,pageSize).subscribe((res: any) => {
-        this.dataSourceIntervention.data = res?.data;
+  loadIntervention(CropSelectName: any,CropTypeSelectId: any,pageIndex: any,pageSize: any) {
+    this._apiservice.getinterventionActivepagesize(CropSelectName,CropTypeSelectId,pageIndex,pageSize).subscribe((res: any) => {
+        this.dataSourceIntervention.data = res.data;
         this.count = res.total;
     });
   }
 
   loadInterventionsearch(CropTypeSelectId: any,CropSelectName: any,pageIndex: any,pageSize: any,search: any) {
     this._apiservice.getinterventionActivesearch(CropTypeSelectId,CropSelectName,true,pageIndex,pageSize,search).subscribe((res: any) => {
-        this.dataSourceIntervention.data = res?.data;
+        this.dataSourceIntervention.data = res.data;
         this.count = res.total;
     });
   }
@@ -129,16 +130,19 @@ export class InterventionComponent implements AfterViewInit {
     });
     modalRef.closed.subscribe((res: any) => {
       if (res?.status === true) {
+        console.log(res.status);
         this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
+        this.dataCropTypeData = [];
+        this.dataCrop = [];
       }
     });
   }
 
   ngAfterViewInit() {
-    this.dataSourceIntervention.paginator = this.paginatorSectionInter;
+    this.dataSourceIntervention.paginator = this.paginatorSectionRole;
   }
 
-  getData() {
+  getData(indexId: any) {
     this.dataSourceIntervention = new MatTableDataSource<any>();
   }
 
@@ -147,7 +151,7 @@ export class InterventionComponent implements AfterViewInit {
     const filterValue = (event.target as HTMLInputElement).value;
     this.filterData = filterValue;
     if (filterValue === '') {
-      this.loadIntervention(this.CropTypeSelectId, this.CropSelectName, this.pageIndex, this.pageSize);
+      this.loadIntervention(this.CropSelectName, this.CropTypeSelectId, this.pageIndex, this.pageSize);
     }
   }
 
@@ -156,8 +160,8 @@ export class InterventionComponent implements AfterViewInit {
   }
 
   cancelfilter() {
-    this.filterData = '';
-    this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
+    this.filterData = [''];
+    this.loadIntervention(this.CropSelectName,this.CropTypeSelectId,this.pageIndex,this.pageSize);
   }
 
   getPageDetails(event: any) {
@@ -167,6 +171,7 @@ export class InterventionComponent implements AfterViewInit {
   }
 
   updateParticularIntervention(data: any) {
+    console.log(data);
     this.session.setNewUserInfo(data);
     const modalRef = this.ngbModal.open(AddInterventionComponent, {
       size: 'lg',
@@ -177,6 +182,8 @@ export class InterventionComponent implements AfterViewInit {
     modalRef.closed.subscribe((res: any) => {
       if (res?.status === true) {
         this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
+        this.dataCropTypeData = [];
+        this.dataCrop = [];
       }
       this.session.emptyData();
     });
@@ -185,6 +192,7 @@ export class InterventionComponent implements AfterViewInit {
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
+    console.log(this.idToBeDeleted);
   }
 
   cancel() {
@@ -193,12 +201,14 @@ export class InterventionComponent implements AfterViewInit {
 
   // Delete API Function //
   deleteParticularIntervention() {
-    this._apiservice.deleteIntervention(this.idToBeDeleted).subscribe((res: any) => {
+    this._apiservice
+      .deleteIntervention(this.idToBeDeleted)
+      .subscribe((res: any) => {
         this.toastrService.success(res.msg, '');
-        this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
         this.ngbModal.dismissAll();
-        // this.dataCropTypeData = '';
-        // this.dataCrop = '';
+        this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
+        this.dataCropTypeData = [];
+        this.dataCrop = [];
       });
   }
 }

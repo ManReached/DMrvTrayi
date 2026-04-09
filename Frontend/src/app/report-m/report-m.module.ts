@@ -9,8 +9,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatCardModule } from '@angular/material/card';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { NgxPaginationModule } from 'ngx-pagination';
+import { NgSelectModule, NgOption } from '@ng-select/ng-select';
 
 
 @NgModule({
@@ -27,8 +26,7 @@ import { NgxPaginationModule } from 'ngx-pagination';
     MatPaginatorModule,
     MatTabsModule,
     MatCardModule,
-    NgSelectModule,
-    NgxPaginationModule
+    NgSelectModule
   ]
 })
 export class ReportMModule { }

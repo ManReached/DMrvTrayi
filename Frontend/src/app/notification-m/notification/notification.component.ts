@@ -1,12 +1,9 @@
-import {
-  AfterViewInit,
-  Component,
-  ViewChild,
-  TemplateRef,
-} from '@angular/core';
+import { AfterViewInit, Component, ViewChild, TemplateRef } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { MatTabChangeEvent } from '@angular/material/tabs';
+import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
@@ -19,24 +16,24 @@ import { AddNotificationComponent } from 'src/app/shared/component/add-notificat
   styleUrls: ['./notification.component.scss'],
 })
 export class NotificationComponent implements AfterViewInit {
-  displayableNotificationColumns = [
+  displayableRoleColumns = [
     'title',
     'description',
-    // 'status',
+    'status',
     'actions',
   ];
-
   dataSourceNotification: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-  emptyData = new MatTableDataSource([{ empty: 'row' }]);
+  noDataFound: boolean = false;
   idToBeDeleted: any;
   pageIndex = 1;
-  pageSize = 10;
+  pageSize = 20;
   count = 0;
   filterData: any;
 
   constructor(
+    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -47,7 +44,6 @@ export class NotificationComponent implements AfterViewInit {
     this.getData();
   }
 
-  // Add Notification Model Function
   addnotification() {
     const modalRef = this.ngbModal.open(AddNotificationComponent, {
       centered: true,
@@ -56,62 +52,52 @@ export class NotificationComponent implements AfterViewInit {
     });
     modalRef.closed.subscribe((res: any) => {
       if (res?.status == 1) {
-        this.loadNotification(this.pageIndex, this.pageSize);
+        this.loadNotification(this.pageIndex,this.pageSize);
       }
     });
   }
 
-  // ngAfterViewInit Function
   ngAfterViewInit() {
     this.dataSourceNotification.paginator = this.paginatorSectionRole;
   }
-
-  // Load All Notification APIs Function
-  loadNotification(pageIndex: any, pageSize: any) {
-    this._apiservice
-      .getNotification(pageIndex, pageSize)
-      .subscribe((res: any) => {
-        this.dataSourceNotification.data = res.data;
-        this.count = res.total;
-      });
+  
+  loadNotification(pageIndex: any,pageSize: any) {
+    this._apiservice.getNotification(pageIndex,pageSize).subscribe((res: any) => {
+      this.dataSourceNotification.data = res.data;
+      this.count = res.total;
+    });
   }
 
-  // Search APIs Function
-  loadNotificationsearch(pageIndex: any, pageSize: any, search: any) {
-    this._apiservice
-      .getNotificationsearch(pageIndex, pageSize, search)
-      .subscribe((res: any) => {
-        this.dataSourceNotification.data = res.data;
-        this.count = res.total;
-      });
+  loadClientsearch(pageIndex: any,pageSize: any,search: any) {
+    this._apiservice.getNotificationsearch(pageIndex,pageSize,search).subscribe((res: any) => {
+      this.dataSourceNotification.data = res.data;
+      this.count = res.total;
+    });
   }
 
-  // Open Model while Delete Notification Function
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
+    console.log(this.idToBeDeleted);
   }
 
-  // Cancel Model Function
   cancel() {
     this.ngbModal.dismissAll();
   }
 
-  // Get Data Function
+
   getData() {
-    this.loadNotification(this.pageIndex, this.pageSize);
+    this.loadNotification(this.pageIndex,this.pageSize);
     this.dataSourceNotification = new MatTableDataSource<any>();
   }
 
   // Delete API Function //
   deleteParticularClient() {
-    this._apiservice
-      .deletNotification(this.idToBeDeleted)
-      .subscribe((res: any) => {
-        this.loadNotification(this.pageIndex, this.pageSize);
-        this.toastrService.success(res.msg, '');
-        this.ngbModal.dismissAll();
-      });
+    this._apiservice.deletNotification(this.idToBeDeleted).subscribe((res: any) => {
+      this.loadNotification(this.pageIndex,this.pageSize);
+      this.toastrService.success(res.msg, '');
+      this.ngbModal.dismissAll();
+    });
   }
 
   // Update Modal Fcuntion //
@@ -125,36 +111,34 @@ export class NotificationComponent implements AfterViewInit {
     modalRef.componentInstance.data = data;
     modalRef.closed.subscribe((res: any) => {
       if (res?.status == 1) {
-        this.loadNotification(this.pageIndex, this.pageSize);
+        this.loadNotification(this.pageIndex,this.pageSize);
       }
       this.session.emptyData();
     });
   }
 
-  // Search Filter Fcuntion //
-  applyFilter(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value;
-    this.filterData = filterValue;
-    if (filterValue === '') {
-      this.loadNotification(this.pageIndex, this.pageSize);
+    // Search Filter Fcuntion //
+    applyFilter(event: Event) {
+      const filterValue = (event.target as HTMLInputElement).value;
+      this.filterData = filterValue;
+      if(filterValue === '') {
+        this.loadNotification(this.pageIndex,this.pageSize);
+      }
     }
-  }
+  
+    applybtn() {
+      this.loadClientsearch(1,this.pageSize,this.filterData);
+    }
+  
+    cancelfilter() {
+      this.filterData = [''];
+      this.loadNotification(this.pageIndex,this.pageSize);
+    }
+  
+    getPageDetails(event: any) {
+      this.pageIndex = event.pageIndex+1;
+      this.pageSize = event.pageSize;
+      this.loadNotification(this.pageIndex,this.pageSize);
+    }
 
-  // Apply Filter Data Function
-  applybtn() {
-    this.loadNotificationsearch(1, this.pageSize, this.filterData);
-  }
-
-  // Cancel Filter Data Function
-  cancelfilter() {
-    this.filterData = '';
-    this.loadNotification(this.pageIndex, this.pageSize);
-  }
-
-  // Get Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadNotification(this.pageIndex, this.pageSize);
-  }
 }

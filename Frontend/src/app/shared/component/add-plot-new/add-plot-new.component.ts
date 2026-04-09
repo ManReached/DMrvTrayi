@@ -20,7 +20,7 @@ export class AddPlotNewComponent implements OnInit {
   SelectStateCondition = true;
   SelectDistrictCondition = true;
   SelectBlockCondition = true;
-  editDataCondition: any;
+  editDataCondition : any;
   PlotDetailForm: FormGroup;
   dataState: any;
   dataDistrict: any;
@@ -32,11 +32,9 @@ export class AddPlotNewComponent implements OnInit {
   BlockSelectId: any;
   BlockSelectName: any;
   addFormSubmitted: boolean;
-  LastEvent: any = false;
+  LastEvent : any = false;
   routeSub: any;
   Landaddress: any;
-  dataVillage: any;
-  VillageSelectName: any;
 
   constructor(
     private fb: FormBuilder,
@@ -52,7 +50,7 @@ export class AddPlotNewComponent implements OnInit {
     this.getFarmerId = localStorage.getItem('FarmerId');
     this.routeSub = this.route.params.subscribe((params) => {
       this.getFarmerId = params['id'];
-    });
+    }); 
     this.findMe();
     this.loadState();
     this.PlotDetailForm = this.fb.group({
@@ -71,40 +69,29 @@ export class AddPlotNewComponent implements OnInit {
       totalLeasedLandInAcres: [''],
       leasedLandCostPerAcreForYear: [''],
       leasedLandPeriod: [''],
-      // methodOfCultivation: [''],
-      isSoliTestCompleted: false,
+      methodOfCultivation: [''],
+      isSoliTestCompleted: false
     });
   }
 
   loadState() {
-    this._apiservice.getAllActiveStates(true).subscribe((res: any) => {
+    this._apiservice.getAllStates().subscribe((res: any) => {
       this.dataState = res.data;
     });
   }
 
   loadAllDistrict(StateSelectId: any) {
-    this._apiservice
-      .getParticularActiveDistrict(StateSelectId, true)
-      .subscribe((res: any) => {
-        this.dataDistrict = res.data;
-      });
+    this._apiservice.getParticularDistrict(StateSelectId).subscribe((res: any) => {
+      this.dataDistrict = res.data;
+    });
   }
 
   loadBlock(DistrictSelectId: any) {
-    this._apiservice
-      .getParticularActiveBlock(DistrictSelectId, true)
-      .subscribe((res: any) => {
-        this.dataBlock = res.data;
-      });
+    this._apiservice.getParticularBlock(DistrictSelectId).subscribe((res: any) => {
+      this.dataBlock = res.data;
+    });
   }
 
-  loadVillage(BlockSelectId: any) {
-    this._apiservice
-      .getAllVillagebyid(BlockSelectId, true)
-      .subscribe((res: any) => {
-        this.dataVillage = res.data;
-      });
-  }
 
   statevent(event: any) {
     this.editDataCondition = event.target.value;
@@ -125,14 +112,8 @@ export class AddPlotNewComponent implements OnInit {
     this.SelectBlockCondition = false;
     this.BlockSelectId = event.target.value.split(',')[0];
     this.BlockSelectName = event.target.value.split(',')[1];
-    this.loadVillage(this.BlockSelectId);
   }
 
-  villagevent(event: any) {
-    this.SelectBlockCondition = false;
-    this.VillageSelectName = event.target.value;
-    console.log(this.VillageSelectName);
-  }
 
   findMe() {
     if (navigator.geolocation) {
@@ -147,16 +128,17 @@ export class AddPlotNewComponent implements OnInit {
     }
   }
 
-  checkStatus(event: any) {
+  checkStatus(event:any){
     this.LastEvent = event;
-    if (this.LastEvent == true) {
-    } else {
-      console.log(this.LastEvent + 'Is');
+    if(this.LastEvent == true){
+    }
+    else {
+      console.log(this.LastEvent+ 'Is');
     }
   }
-
-  onSubmitData(user: any) {
-    let obj: any = {};
+  
+  onSubmit() {
+    let obj : any = {};
     if (!this.editDataCondition) {
       obj = this.PlotDetailForm.value;
       // obj.stateId = this.data?.stateId,
@@ -165,47 +147,33 @@ export class AddPlotNewComponent implements OnInit {
       obj = this.PlotDetailForm.value;
       obj.farmerId = this.getFarmerId,
       obj.latitude = this.mylatlng.lat,
-      obj.longitude = this.mylatlng.lng;
+      obj.longitude = this.mylatlng.lng
       obj.stateId = this.StateSelectId,
       obj.stateName = this.StateSelectName,
       obj.districtId = this.DistrictSelectId,
       obj.districtName = this.DistrictSelectName,
       obj.blockId = this.BlockSelectId,
       obj.blockName = this.BlockSelectName,
-      obj.villageName = this.VillageSelectName,
       obj.plotBoundries = [
-          {
-            latitude: this.mylatlng.lat,
-            longitude: this.mylatlng.lng,
-          },
-      ];
+        {
+          latitude: this.mylatlng.lat,
+          longitude: this.mylatlng.lng
+        }
+      ]
     }
-    if (this.PlotDetailForm.valid) {
-      this.addFormSubmitted = true;
-      console.log(this.PlotDetailForm.value);
-      if (this.PlotDetailForm.valid) {
-        this._apiservice.addPlotDetail(obj).subscribe({
-          next: (res: any) => {
-            if (res?.status === true) {
-              this.addFormSubmitted = false;
-              this.PlotDetailForm.reset();
-              this.router.navigate(['data-collection/add-plot-detail/', this.getFarmerId]);
-              this.toastrService.success(res.msg, '');
-            } else {
-              this.toastrService.error(res.msg, 'Error');
-            }
-          },
-          error: (error) => {
-            this.toastrService.error(error.error.error, 'Error');
-          },
-        });
-      } else {
-        this.addFormSubmitted = false;
-        return;
-      }
-    } else {
-      this.validateForm();
-    }
+    this._apiservice
+      .addPlotDetail(obj)
+      .subscribe((res: any) => {
+        console.log(res);
+        if (res?.status == 1) {
+          console.log(res);
+          this.PlotDetailForm.reset();
+          this.router.navigate(['data-collection/add-plot-detail/', this.getFarmerId]);
+          this.toastrService.success(res.msg, '');
+        } else {
+          this.toastrService.error(res.msg, 'Error');
+        }
+      });
   }
 
   cancelData() {
@@ -213,14 +181,4 @@ export class AddPlotNewComponent implements OnInit {
     this.router.navigate(['data-collection']);
   }
 
-  // FromControl Function
-  get formData() {
-    return this.PlotDetailForm.controls;
-  }
-
-  // Validate Function
-  validateForm() {
-    for (let i in this.PlotDetailForm.controls)
-      this.PlotDetailForm.controls[i].markAsTouched();
-  }
 }

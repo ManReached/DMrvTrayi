@@ -2,11 +2,8 @@ import { Component } from '@angular/core';
 import {
   FormArray,
   FormBuilder,
-  AbstractControl,
   FormControl,
   FormGroup,
-  ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -59,17 +56,10 @@ export class AddInterventionComponent {
       cropTypeName: new FormControl(''),
       cropId: new FormControl('', [Validators.required]),
       cropName: new FormControl(''),
-      pop: this._FormBuilder.array([], [Validators.required]),
-      status: new FormControl(true),
+      pop: this._FormBuilder.array([]),
+      status: new FormControl(false),
       isBaselineDefault: new FormControl(false),
     });
-  }
-
-  noWhitespaceValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
-      const isWhitespace = (control.value || '').trim().length === 0;
-      return isWhitespace ? { whitespace: true } : null;
-    };
   }
 
   ngOnInit(): void {
@@ -165,8 +155,9 @@ export class AddInterventionComponent {
     let PopSelected = this.dataCategory.find(
       (s: any) => s.id == this.editDataCondition
     );
+    console.log(event.target);
     popForm.get('popName').setValue(PopSelected.modelName);
-    // popForm.get('activities').setValue('');
+    console.log(PopSelected);
     this.loadActivities(PopSelected.id, popForm);
   }
 
@@ -175,8 +166,10 @@ export class AddInterventionComponent {
     this.NewArrayData = [];
     const ActivityFinalArray = [];
     popForm.get('activities').setValue([]);
+
     for (let index = 0; index < item.length; index++) {
       const elementSecond = item[index];
+
       ActivityFinalArray.push(elementSecond.fieldName);
     }
     popForm.get('activities').setValue(ActivityFinalArray);
@@ -191,13 +184,11 @@ export class AddInterventionComponent {
   unselectAll(popForm: any) {
     popForm.get('activities').setValue([]);
   }
-
   clearFormArray(formArray: FormArray) {
     for (let i = 0; i < formArray?.controls?.length; i++) {
       formArray.removeAt(i);
     }
   }
-  
   loadAllCategory() {
     this._apiservice.getAllCategory().subscribe((res: any) => {
       this.dataCategory = res.data;
@@ -237,14 +228,13 @@ export class AddInterventionComponent {
   private addServiceGroup(data?: any): FormGroup {
     let selectedDistrict = [];
     return this._FormBuilder.group({
-      sno: [data?.sno || '' , [Validators.required]],
-      popId: [data?.popId || '', [Validators.required]],
+      sno: [data?.sno || ''],
+      popId: [data?.popId || ''],
       popName: [data?.popName || ''],
-      shortName: [data?.shortName || '', [Validators.required]],
-      status: [data?.status || '', [Validators.required]],
+      shortName: [data?.shortName || ''],
+      status: [data?.status || ''],
       activities: [data?.activities],
       activityList: [],
-      // selectDistricts: [data?.activities],
     });
   }
 
@@ -253,23 +243,95 @@ export class AddInterventionComponent {
     this.addPoProws.push(this.addServiceGroup(this.data));
   }
 
+  // onSubmit(user: any) {
+  //   console.log(user);
+  //   let obj: any = this.addInteventionForm.value;
+  //   const activityFirstArray = [];
+  //   for (let index = 0; index < obj.pop.length; index++) {
+  //     const element = obj.pop[index];
+  //     activityFirstArray.push({
+  //       popId: element.popId,
+  //       popName: element.popName,
+  //       shortName: element.shortName,
+  //       sno: element.sno,
+  //       status: element.status,
+  //       activities: element.activities,
+  //     });
+  //   }
+  //   console.log(activityFirstArray);
+  //   let objNew = {
+  //     cropId: this.CropSelectId,
+  //     cropName: this.CropSelectName,
+  //     cropTypeId: this.CropTypeSelectId,
+  //     cropTypeName: this.CropTypeSelectName,
+  //     isBaselineDefault: obj.isBaselineDefault,
+  //     name: obj.name,
+  //     pop: activityFirstArray,
+  //     status: obj.status,
+  //   };
+  //   (obj.pop = obj.pop.map((r: any) => {
+  //     delete r.activityList;
+  //     return r;
+  //   })),
+  //     (obj.cropTypeId = this.CropTypeSelectId),
+  //     (obj.cropTypeName = this.CropTypeSelectName),
+  //     (obj.cropId = this.CropSelectId),
+  //     (obj.cropName = this.CropSelectName);
+  //   if (!this.data) {
+  //     this.addFormSubmitted = true;
+  //     if (this.addInteventionForm.valid) {
+  //       this._apiservice.addIntervention(objNew).subscribe((res: any) => {
+  //         if (res?.status == 1) {
+  //           this.modalService.close(res);
+  //           this.addFormSubmitted = false;
+  //           this.addInteventionForm.reset();
+  //           this.router.navigate(['/intervention']);
+  //           this.toastrService.success(res.msg, '');
+  //         } else {
+  //           this.toastrService.error(res.msg, 'Error');
+  //         }
+  //       });
+  //     } else {
+  //       this.addFormSubmitted = false;
+  //       return;
+  //     }
+  //   } else {
+  //     this.addFormSubmitted = true;
+  //     if (this.addInteventionForm.valid) {
+  //       this._apiservice
+  //         .editIntervention(objNew, this.data?.id)
+  //         .subscribe((res: any) => {
+  //           if (res?.status == 1) {
+  //             console.log(res);
+  //             this.modalService.close(res);
+  //             this.addFormSubmitted = false;
+  //             this.addInteventionForm.reset();
+  //             this.router.navigate(['/intervention']);
+  //             this.toastrService.success(res.msg, '');
+  //           } else {
+  //             this.toastrService.error(res.msg, 'Error');
+  //           }
+  //         });
+  //     } else {
+  //       this.addFormSubmitted = false;
+  //       return;
+  //     }
+  //   }
+  // }
+
   onSubmit(user: any): void {
     console.log(user);
     let obj: any = this.addInteventionForm.value;
-    const activityFirstArray: any = [];
+    const activityFirstArray = [];
     for (let index = 0; index < obj.pop.length; index++) {
       const element = obj.pop[index];
-      let activity = [];
-      if(element.activities != null) {
-        activity = element.activities
-      }
       activityFirstArray.push({
         popId: element.popId,
         popName: element.popName,
         shortName: element.shortName,
         sno: element.sno,
         status: element.status,
-        activities: activity,
+        activities: element.activities,
       });
     }
     console.log(activityFirstArray);
@@ -283,34 +345,28 @@ export class AddInterventionComponent {
       pop: activityFirstArray,
       status: obj.status,
     };
-    (obj.pop = obj.pop.map((r: any) => {
+    obj.pop = obj.pop.map((r: any) => {
       delete r.activityList;
       return r;
-    })),
-      (obj.cropTypeId = this.CropTypeSelectId),
-      (obj.cropTypeName = this.CropTypeSelectName),
-      (obj.cropId = this.CropSelectId),
-      (obj.cropName = this.CropSelectName);
-    console.log(objNew);
+    }),
+      obj.cropTypeId = this.CropTypeSelectId,
+      obj.cropTypeName = this.CropTypeSelectName,
+      obj.cropId = this.CropSelectId,
+      obj.cropName = this.CropSelectName;
     if (this.addInteventionForm.valid) {
       if (!this.data) {
         this.addFormSubmitted = true;
         if (this.addInteventionForm.valid) {
-          this._apiservice.addIntervention(objNew).subscribe({
-            next: (res: any) => {
-              if (res?.status === true) {
-                this.modalService.close(res);
-                this.addFormSubmitted = false;
-                this.addInteventionForm.reset();
-                this.router.navigate(['/Intervention']);
-                this.toastrService.success(res.msg, '');
-              } else {
-                this.toastrService.error(res.msg, 'Error');
-              }
-            },
-            error: (error) => {
-              this.toastrService.error(error.error.error, 'Error');
-            },
+          this._apiservice.addIntervention(objNew).subscribe((res: any) => {
+            if (res?.status === true) {
+              this.modalService.close(res);
+              this.addFormSubmitted = false;
+              this.addInteventionForm.reset();
+              this.router.navigate(['/intervention']);
+              this.toastrService.success(res.msg, '');
+            } else {
+              this.toastrService.error(res.msg, 'Error');
+            }
           });
         } else {
           this.addFormSubmitted = false;
@@ -319,30 +375,26 @@ export class AddInterventionComponent {
       } else {
         this.addFormSubmitted = true;
         if (this.addInteventionForm.valid) {
-          this._apiservice.editIntervention(objNew, this.data?.id).subscribe({
-            next: (res: any) => {
+          this._apiservice
+            .editIntervention(objNew, this.data?.id)
+            .subscribe((res: any) => {
               if (res?.status == 1) {
                 console.log(res);
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addInteventionForm.reset();
-                this.router.navigate(['/Intervention']);
+                this.router.navigate(['/intervention']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
               }
-            },
-            error: (error) => {
-              this.toastrService.error(error.error.error, 'Error');
-            },
-          });
+            });
         } else {
           this.addFormSubmitted = false;
           return;
         }
       }
-    } 
-    else {
+    } else {
       this.validateForm();
     }
   }

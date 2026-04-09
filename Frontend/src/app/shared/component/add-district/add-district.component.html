@@ -25,17 +25,11 @@
 
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
                 <label>District Name <span class="text-danger">*</span></label>
-                <input oninput="this.value = this.value.toLowerCase()" class="form-control" #name formControlName="name"
-                    maxlength="20" trim placeholder="Enter District Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{name.value.length}}/20
-                </small>
+                <input type="text" placeholder="Enter District Name" class="form-control" name="name"
+                    formControlName="name" />
                 <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.name.errors.required">
-                        District is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
-                        Invalid District Name
+                        District Name is required
                     </div>
                 </div>
             </div>

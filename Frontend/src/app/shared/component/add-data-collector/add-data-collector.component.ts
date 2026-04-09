@@ -1,16 +1,14 @@
 import { Component, ViewChild } from '@angular/core';
 import {
-  FormArray,
   FormBuilder,
-  AbstractControl,
-  FormControl,
   FormGroup,
-  ValidationErrors,
-  ValidatorFn,
   Validators,
+  FormArray,
+  FormControl,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
@@ -23,11 +21,17 @@ const phonepanRegex = /^(\d{10}|\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3}))$/;
 })
 export class AddDataCollectorComponent {
   @ViewChild('myFileInput') myFileInput: any;
+  FirstSelect = true;
+  SecondSelect = true;
+  ThirdSelect = true;
   public data: any;
+  AllRoles: any;
   addDataForm: FormGroup;
   addFormSubmitted: boolean;
   loading = true;
   submitted = false;
+  public item: any;
+  dropdownSettings: IDropdownSettings = {};
   DistrictData: any;
   StateData: any;
   StateSelectId: any;
@@ -49,8 +53,7 @@ export class AddDataCollectorComponent {
   BlockSelectId: any;
   BlockSelectName: any;
   BlockData: any;
-  NewArrayBlockData: any = [];
-  SelectedBlocks: any[] = [];
+  FourthSelect = true;
 
   constructor(
     private modalService: NgbActiveModal,
@@ -62,10 +65,7 @@ export class AddDataCollectorComponent {
   ) {
     this.addFormSubmitted = false;
     this.addDataForm = this._FormBuilder.group({
-      fullName: new FormControl('', [
-        Validators.required,
-        Validators.pattern("^[a-zA-Z -']+"),
-      ]),
+      fullName: new FormControl('', [Validators.required]),
       email: new FormControl('', [
         Validators.required,
         Validators.pattern(
@@ -86,20 +86,70 @@ export class AddDataCollectorComponent {
         ])
       ),
       projects: new FormControl('', [Validators.required]),
-      status: new FormControl(true),
+      status: new FormControl(false),
     });
   }
 
-  // ngOnInit Function
+  NewArrayBlockData: any = [];
+
+  loadProject() {
+    this._apiservice.getActiveProject(true).subscribe((res: any) => {
+      this.AllProjects = res.data;
+    });
+  }
+
+  onItemSelect(item: any) {
+    let NewProjectArray = [];
+    console.log('onItemSelect', item);
+    this.NewArrayBlockData = [];
+    for (let index = 0; index < item.length; index++) {
+      const element = item[index];
+      console.log(element);
+      let obj: any = {};
+      (obj.projectId = element.id), (obj.name = element.name);
+      this.NewArrayBlockData.push(obj);
+      NewProjectArray.push(element.id);
+    }
+    this.addDataForm.get('projects')?.setValue(NewProjectArray);
+  }
+
+  onSelectAll() {
+    this.onItemSelect(this.AllProjects);
+  }
+
+  unselectAll() {
+    this.addDataForm.get('projects')?.setValue([]);
+  }
+
+  onItemDeSelect(item: any) {
+    console.log('onItem DeSelect', item);
+  }
+
+  onDropDownClose() {
+    console.log('dropdown closed');
+  }
+
+  get formData() {
+    return this.addDataForm.controls;
+  }
+
+  validateForm() {
+    for (let i in this.addDataForm.controls)
+      this.addDataForm.controls[i].markAsTouched();
+  }
+
   ngOnInit(): void {
+    console.log(this.data);
     this.loadState();
-    // this.loadProject();
+    this.loadRoles();
+    this.loadProject();
     this.loadSeparateRoles();
     this.session.currentMessage.subscribe((message) => (this.data = message));
     if (this.data) {
       this.editimageName = this.data.photo?.blobName;
-        this.loadAllDistrict(this.data.stateId);
-        this.loadAllBlock(this.data.districtId);
+      console.log(this.editimageName);
+      this.loadAllDistrict(this.data.stateId);
+      this.loadAllBlock(this.data.districtId);
       let proarray: any[''] = [];
       this.data.projects.forEach((element: any) => {
         proarray.push(element.projectId);
@@ -111,99 +161,46 @@ export class AddDataCollectorComponent {
       this.addDataForm.get('fullName')?.patchValue(this.data?.fullName);
       this.addDataForm.get('email')?.patchValue(this.data?.email);
       this.addDataForm.get('DCId')?.patchValue(this.data?.DCId);
-      this.addDataForm.get('roleId')?.patchValue(this.data.roleId + ',' + this.data.roleName);
+      this.addDataForm
+        .get('roleId')
+        ?.patchValue(this.data.roleId + ',' + this.data.roleName);
       this.addDataForm.get('roleName')?.patchValue(this.data.roleName);
-      this.addDataForm.get('stateId')?.patchValue(this.data.stateId + ',' + this.data.stateName);
+      this.addDataForm
+        .get('stateId')
+        ?.patchValue(this.data.stateId + ',' + this.data.stateName);
       this.addDataForm.get('stateName')?.patchValue(this.data.stateName);
-      this.addDataForm.get('districtId')?.patchValue(this.data.districtId + ',' + this.data.districtName);
+      this.addDataForm
+        .get('districtId')
+        ?.patchValue(this.data.districtId + ',' + this.data.districtName);
       this.addDataForm.get('districtName')?.patchValue(this.data.districtName);
-      if (Array.isArray(this.data.blocks) && this.data.blocks.length) {
-        const blockIds = this.data.blocks.map((b: any) => b.blockId);
-        const blockNames = this.data.blocks.map((b: any) => b.blockName);
-        this.addDataForm.get('blockId')?.patchValue(blockIds);
-        this.addDataForm.get('blockName')?.patchValue(blockNames.join(', '));
-        this.SelectedBlocks = this.data.blocks.map((b: any) => ({
-          blockId: b.blockId,
-          blockName: b.blockName,
-        }));
-        this.BlockSelectId = blockIds.join(',');
-        this.BlockSelectName = blockNames.join(', ');
-      } else {
-        this.addDataForm.get('blockId')?.patchValue([this.data.blockId]);
-        this.addDataForm.get('blockName')?.patchValue(this.data?.blockName);
-        this.SelectedBlocks = [
-          {
-            blockId: this.data.blockId,
-            blockName: this.data.blockName,
-          },
-        ];
-        this.BlockSelectId = this.data.blockId;
-        this.BlockSelectName = this.data.blockName;
+      this.addDataForm
+        .get('blockId')
+        ?.patchValue(this.data.blockId + ',' + this.data?.blockName);
+      this.addDataForm.get('blockName')?.patchValue(this.data?.blockName);
+      if (this.data) {
+        this.addDataForm
+          .get('phone')
+          ?.patchValue(this.data?.phone.slice(2, 12));
       }
-      console.log(this.data?.districtName);
-      console.log(this.data?.blockName);
-      this.addDataForm.get('phone')?.patchValue(this.data?.phone.slice(2, 12));
       this.addDataForm.get('password')?.patchValue(this.data?.password);
       this.addDataForm.get('status')?.patchValue(this.data?.status);
-      const initialBlockIdsForProject = Array.isArray(this.data.blocks) && this.data.blocks.length
-        ? this.data.blocks.map((b: any) => b.blockId).join(',')
-        : this.data.blockId;
-      this.loadProject(this.data?.stateId,this.data?.districtId,initialBlockIdsForProject);
     }
   }
 
-  // Load All Project APIs Function
-  loadProject(StateSelectId: any,DistrictSelectId: any, BlockSelectId: any) {
-    this._apiservice.getActiveProjectbyStateDisBlock(true,StateSelectId,DistrictSelectId,BlockSelectId).subscribe((res: any) => {
-      this.AllProjects = res.data;
-    });
-  }
-
-  onItemSelect(item: any) {
-    let NewProjectArray = [];
-    this.NewArrayBlockData = [];
-    for (let index = 0; index < item.length; index++) {
-      const element = item[index];
-      let obj: any = {};
-      (obj.projectId = element.id), (obj.name = element.name);
-      this.NewArrayBlockData.push(obj);
-      NewProjectArray.push(element.id);
-    }
-    this.addDataForm.get('projects')?.setValue(NewProjectArray);
-  }
-
-  // Select All Project Function
-  onSelectAll() {
-    this.onItemSelect(this.AllProjects);
-  }
-
-  // UnSelect All Project Function
-  unselectAll() {
-    this.addDataForm.get('projects')?.setValue([]);
-  }
-
-  // Form Data Function
-  get formData() {
-    return this.addDataForm.controls;
-  }
-
-  // Validate Form Function
-  validateForm() {
-    for (let i in this.addDataForm.controls)
-      this.addDataForm.controls[i].markAsTouched();
-  }
-
-  // Load Seperate Roles APIs Function
   loadSeparateRoles() {
-    let d = ('data collector').replace
-    this._apiservice.particularRoles('data collector').subscribe((res: any) => {
+    this._apiservice.particularRoles('data Collector').subscribe((res: any) => {
       this.SeparateRoles = res.data;
       this.RoleSelectId = res.data[0]?.id;
       this.RoleSelectName = res.data[0]?.name;
     });
   }
 
-  // Load All State APIs Function
+  loadRoles() {
+    this._apiservice.getRole().subscribe((res: any) => {
+      this.AllRoles = res.data;
+    });
+  }
+
   loadState() {
     this._apiservice.getAllActiveStates(true).subscribe((res: any) => {
       this.StateData = res.data;
@@ -219,21 +216,20 @@ export class AddDataCollectorComponent {
     return true;
   }
 
-  // Model Close Function
   modalclose() {
     this.modalService.close();
   }
 
-  // Select File Function
   onSelectFile(event: any): void {
     let data = [...event.target.files];
     this.uploadImages(data);
     this.myFileInput.nativeElement.value = '';
   }
 
-  // Upload Image APIs Function
   uploadImages(data: any) {
+    console.log(data);
     this.Fname = data[0].name;
+    console.log(this.Fname);
     const reader = new FileReader();
     const [file] = data;
     reader.readAsDataURL(file);
@@ -246,77 +242,26 @@ export class AddDataCollectorComponent {
       this.imageOriginalName = res.data.originalName;
       this.imageblobName = res.data.blobName;
       this.imageDataUrl = res.data.url;
+      console.log(this.imageDataUrl);
     });
   }
 
-  // Change State Select Function
   changevent(event: any) {
+    this.SecondSelect = false;
     this.editDataCondition = event.target.value;
     this.StateSelectId = event.target.value.split(',')[0];
     this.StateSelectName = event.target.value.split(',')[1];
     this.loadAllDistrict(this.StateSelectId);
   }
 
-  // Change District Select Function
-  changDistrictevent(event: any) {
-    this.DistrictSelectId = event.target.value.split(',')[0];
-    this.DistrictSelectName = event.target.value.split(',')[1];
-    console.log(this.DistrictSelectId);
-    console.log(this.DistrictSelectName);
-    if(this.DistrictSelectId) {
-      this.loadAllBlock(this.DistrictSelectId);
-    }
+  changBlockevent(event: any) {
+    this.FourthSelect = false;
+    this.BlockSelectId = event.target.value.split(',')[0];
+    this.BlockSelectName = event.target.value.split(',')[1];
+    console.log(this.BlockSelectId);
+    console.log(this.BlockSelectName);
   }
 
-  // Change Block Select Function
-  changBlockevent(selectedBlocks: any) {
-    this.SelectedBlocks = [];
-    this.BlockSelectId = '';
-    this.BlockSelectName = '';
-    if (!selectedBlocks || selectedBlocks.length === 0) {
-      this.addDataForm.get('blockId')?.setValue([]);
-      if (this?.data) {
-        this.addDataForm.get('projects')?.setValue('');
-      }
-      return;
-    }
-    const blockIds: any[] = [];
-    const blockNames: any[] = [];
-    for (let index = 0; index < selectedBlocks.length; index++) {
-      const element = selectedBlocks[index];
-      blockIds.push(element.id);
-      blockNames.push(element.name);
-      this.SelectedBlocks.push({
-        blockId: element.id,
-        blockName: element.name,
-      });
-    }
-    this.BlockSelectId = blockIds.join(',');
-    this.BlockSelectName = blockNames.join(', ');
-    this.addDataForm.get('blockId')?.setValue(blockIds);
-    if (this?.data) {
-      this.addDataForm.get('projects')?.setValue('');
-    }
-    this.loadProject(this.StateSelectId,this.DistrictSelectId,this.BlockSelectId);
-  }
-
-  onSelectAllBlocks() {
-    if (this.BlockData && this.BlockData.length) {
-      this.changBlockevent(this.BlockData);
-    }
-  }
-
-  unselectAllBlocks() {
-    this.SelectedBlocks = [];
-    this.BlockSelectId = '';
-    this.BlockSelectName = '';
-    this.addDataForm.get('blockId')?.setValue([]);
-    if (this?.data) {
-      this.addDataForm.get('projects')?.setValue('');
-    }
-  }
-
-  // Load All District APIs Function
   loadAllDistrict(StateSelectId: any) {
     this._apiservice
       .getParticularActiveDistrict(StateSelectId, true)
@@ -325,101 +270,99 @@ export class AddDataCollectorComponent {
       });
   }
 
-  // Load All Block APIs Function
+  changDistrictevent(event: any) {
+    this.ThirdSelect = false;
+    this.DistrictSelectId = event.target.value.split(',')[0];
+    this.DistrictSelectName = event.target.value.split(',')[1];
+    this.loadAllBlock(this.DistrictSelectId);
+  }
+
   loadAllBlock(DistrictSelectId: any) {
     this._apiservice
-      .getParticularActiveBlock(DistrictSelectId,true)
+      .getParticularActiveBlock(DistrictSelectId, true)
       .subscribe((res: any) => {
         this.BlockData = res.data;
       });
   }
 
-  // OnSubmit Post & Edit APIs Function
   onSubmit(user: any): void {
+    console.log(user);
     let obj: any = {};
     if (!this.editDataCondition) {
       obj = this.addDataForm.value;
-      obj.roleId = this.data?.roleId,
-      obj.roleName = this.data?.roleName,
-      obj.stateId = this.data?.stateId,
-      obj.stateName = this.data?.stateName,
-      obj.districtId = this.data?.districtId,
-      obj.districtName = this.data?.districtName,
-      obj.blockId = this.data?.blockId,
-      obj.blockName = this.data?.blockName,
-      obj.blocks = this.SelectedBlocks,
-      obj.projects = this.NewArrayBlockData,
-      obj.password = '123456',
-      obj.photo = {
+      (obj.roleId = this.data?.roleId),
+        (obj.roleName = this.data?.roleName),
+        (obj.stateId = this.data?.stateId),
+        (obj.stateName = this.data?.stateName),
+        (obj.districtId = this.data?.districtId),
+        (obj.districtName = this.data?.districtName),
+        (obj.blockId = this.data?.blockId),
+        (obj.blockName = this.data?.blockName),
+        (obj.projects = this.NewArrayBlockData),
+        (obj.password = '123456'),
+        (obj.photo = {
           originalName: this.imageOriginalName,
           blobName: this.imageblobName,
           url: this.imageDataUrl,
-      };
+        });
     } else {
       obj = this.addDataForm.value;
-      obj.blockId = this.BlockSelectId,
-      obj.blockName = this.BlockSelectName,
-      obj.blocks = this.SelectedBlocks,
-      obj.roleId = this.RoleSelectId,
-      obj.roleName = this.RoleSelectName,
-      obj.stateId = this.StateSelectId,
-      obj.stateName = this.StateSelectName,
-      obj.districtId = this.DistrictSelectId,
-      obj.districtName = this.DistrictSelectName,
-      obj.projects = this.NewArrayBlockData,
-      obj.password = '123456',
-      obj.photo = {
+      (obj.roleId = this.RoleSelectId),
+        (obj.roleName = this.RoleSelectName),
+        (obj.stateId = this.StateSelectId),
+        (obj.stateName = this.StateSelectName),
+        (obj.districtId = this.DistrictSelectId),
+        (obj.districtName = this.DistrictSelectName),
+        (obj.projects = this.NewArrayBlockData),
+        (obj.password = '123456'),
+        (obj.photo = {
           originalName: this.imageOriginalName,
           blobName: this.imageblobName,
           url: this.imageDataUrl,
-      }
+        }),
+        (obj.blockId = this.BlockSelectId),
+        (obj.blockName = this.BlockSelectName);
     }
     if (this.addDataForm.valid) {
       if (!this.data) {
         this.addFormSubmitted = true;
         if (this.addDataForm.valid) {
-          this._apiservice.addDataCollector(obj).subscribe({
-            next: (res: any) => {
-              if (res?.status === true) {
-                this.modalService.close(res);
-                this.addFormSubmitted = false;
-                this.addDataForm.reset();
-                this.router.navigate(['/DataCollectors']);
-                this.toastrService.success(res.msg, '');
-              } else {
-                this.toastrService.error(res.msg, 'Error');
-              }
-            },
-            error: (error) => {
-              this.toastrService.error(error.error.error, 'Error');
-            },
+          this._apiservice.addDataCollector(obj).subscribe((res: any) => {
+            if (res?.status == 1) {
+              console.log(res);
+              this.modalService.close(res);
+              this.addFormSubmitted = false;
+              this.addDataForm.reset();
+              this.router.navigate(['/data-collector']);
+              this.toastrService.success(res.msg, '');
+            } else {
+              this.toastrService.error(res.msg, 'Error');
+            }
           });
         } else {
           this.addFormSubmitted = false;
-          return;
+          // return;
         }
-      } else {
+      } else if (this.data) {
         this.addFormSubmitted = true;
         if (this.addDataForm.valid) {
-          this._apiservice.editDataCollector(obj, this.data?.id).subscribe({
-            next: (res: any) => {
-              if (res?.status === true) {
+          this._apiservice
+            .editDataCollector(obj, this.data?.id)
+            .subscribe((res: any) => {
+              if (res?.status == 1) {
+                console.log(res);
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addDataForm.reset();
-                this.router.navigate(['/DataCollectors']);
+                this.router.navigate(['/data-collector']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
               }
-            },
-            error: (error) => {
-              this.toastrService.error(error.error.error, 'Error');
-            },
-          });
+            });
         } else {
           this.addFormSubmitted = false;
-          return;
+          // return;
         }
       }
     } else {

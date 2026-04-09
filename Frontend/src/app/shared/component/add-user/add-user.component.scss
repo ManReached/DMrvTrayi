@@ -71,8 +71,8 @@
   display: none !important;
 }
 
-::ng-deep .mdc-switch.mdc-switch--unselected .mdc-switch__handle {
-  margin-left: 5px !important;
+::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle {
+  margin-left: 5px;
 }
 
 ::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle-track {
@@ -111,6 +111,9 @@
 
 ::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
   border-radius: 50px !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
   height: 24px !important;
 }
 
