@@ -1,0 +1,95 @@
+<section class="auth__bg">
+    <div class="auth__container">
+        <!-- Left Side - Logo -->
+        <div class="auth__left">
+            <div class="brand__wrapper">
+                <img class="brand__logo" src="../../assets/images/trayi.png" alt="Trayi Logo" />
+                <!-- <h1 class="brand__name">Trayi</h1> -->
+            </div>
+        </div>
+
+        <!-- Right Side - OTP Verification Card -->
+        <div class="auth__right">
+            <div class="login__card">
+                <h2 class="card__title">Verify OTP</h2>
+
+                <div class="info-message">
+                    <i class="fa fa-mobile-alt"></i>
+                    <p>Please enter the OTP sent to your registered phone number</p>
+                </div>
+
+                <form [formGroup]="verifyForm">
+                    <!-- Phone Input (Read-only) -->
+                    <div class="form-group">
+                        <label for="phoneInput" class="form-label">
+                            Phone Number <span class="text-danger">*</span>
+                        </label>
+                        <input 
+                            id="phoneInput" 
+                            type="text" 
+                            [readonly]="true"
+                            formControlName="phone"
+                            class="form-control readonly-input" 
+                            placeholder="Enter phone number"
+                        />
+                        <span class="error-message"
+                            *ngIf="verifyForm.get('phone')?.invalid && (verifyFormSubmitted || verifyForm.controls.phone.touched)">
+                            <span *ngIf="verifyForm.controls.phone.errors?.required">
+                                Phone Number is required
+                            </span>
+                            <span *ngIf="verifyForm.controls.phone.errors?.pattern && !verifyForm.controls.phone.errors?.required">
+                                Enter valid number
+                            </span>
+                        </span>
+                    </div>
+
+                    <!-- OTP Input -->
+                    <div class="form-group">
+                        <label for="otpInput" class="form-label">
+                            OTP <span class="text-danger">*</span>
+                        </label>
+                        <input 
+                            id="otpInput" 
+                            type="text"
+                            formControlName="otp"
+                            class="form-control otp-input" 
+                            placeholder="Enter OTP"
+                            maxlength="6"
+                        />
+                        <span class="error-message"
+                            *ngIf="verifyForm.get('otp')?.invalid && (verifyFormSubmitted || verifyForm.controls.otp.touched)">
+                            <span *ngIf="verifyForm.controls.otp.errors?.required">
+                                OTP is required
+                            </span>
+                            <span *ngIf="verifyForm.controls.otp.errors?.pattern && !verifyForm.controls.otp.errors?.required">
+                                Enter valid OTP
+                            </span>
+                        </span>
+                    </div>
+
+                    <!-- Resend OTP -->
+                    <div class="resend-section">
+                        <p class="resend-text">Didn't receive the OTP?</p>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button 
+                        class="btn-submit" 
+                        type="submit" 
+                        (click)="loginDataSubmit()"
+                        [disabled]="verifyForm.invalid"
+                    >
+                        Verify & Submit
+                    </button>
+                </form>
+
+                <!-- Footer -->
+                <!-- <div class="card__footer">
+                    <p class="powered-text">Powered by</p>
+                    <img class="powered-logo" src="../../assets/images/login-image.png" alt="Powered by" />
+                </div> -->
+            </div>
+        </div>
+    </div>
+</section>
+

@@ -1,0 +1,10 @@
+node_modules
+package-lock.json
+.env
+.env.dev
+.prettierrc
+mrvtraryi-firebase-adminsdk-fbsvc-6be4d1d446.json
+.DS_Store
+mrvTrayi.pem
+environment.prod.ts
+environment.ts

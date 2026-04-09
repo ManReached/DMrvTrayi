@@ -1,0 +1,209 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Intervention</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Intervention</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <div class="border-round-set">
+        <form [formGroup]="addInteventionForm">
+            <div class="row">
+
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Intervention Name <span class="text-danger">*</span></label>
+                        <input class="form-control input-type border-12" formControlName="name" type="text"
+                            placeholder="Enter Intervention Name" />
+                        <span class="text-left text-danger"
+                            *ngIf="addInteventionForm.get('name')?.invalid && (addFormSubmitted || addInteventionForm.controls.name.touched)">
+                            <small *ngIf="addInteventionForm.controls.name.errors?.required">Name is required</small>
+                            <small
+                                *ngIf="addInteventionForm.controls.name.errors?.pattern && !addInteventionForm.controls.name.errors?.required">Please
+                                enter
+                                valid name</small>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Select Crop Type <span class="text-danger">*</span></label>
+                        <option class="position--set" *ngIf="FirstSelect">Select Crop Type</option>
+                        <select class="form-select text-capitalize" formControlName="cropTypeId"
+                            (change)="changCropTypevent($event)">
+                            <option hidden value="" selected>Select Crop Type</option>
+                            <option class="text-capitalize" *ngFor="let data of dataCroptype"
+                                value="{{data.id+','+data.name}}">{{data.name}}</option>
+                        </select>
+                        <span class="text-left text-danger"
+                            *ngIf="addInteventionForm.get('cropTypeId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropTypeId.touched)">
+                            <small *ngIf="addInteventionForm.controls.cropTypeId.errors?.required">Crop Type is
+                                required</small>
+                            <small
+                                *ngIf="addInteventionForm.controls.cropTypeId.errors?.pattern && !addInteventionForm.controls.cropTypeId.errors?.required">Please
+                                enter
+                                valid type</small>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="form-group">
+                        <label>Select Crop Name <span class="text-danger">*</span></label>
+                        <option class="position--set" *ngIf="SecondSelect">Select Crop Name</option>
+                        <select class="form-select text-capitalize" formControlName="cropId"
+                            (change)="changCropevent($event)">
+                            <option hidden value="" selected>Select Crop Name</option>
+                            <option class="text-capitalize" *ngFor="let data of dataCrop"
+                                value="{{data.id+','+data.name}}">{{data.name}}</option>
+                        </select>
+                        <span class="text-left text-danger"
+                            *ngIf="addInteventionForm.get('cropId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropId.touched)">
+                            <small *ngIf="addInteventionForm.controls.cropId.errors?.required">Crop Name is
+                                required</small>
+                            <small
+                                *ngIf="addInteventionForm.controls.cropId.errors?.pattern && !addInteventionForm.controls.cropId.errors?.required">Please
+                                enter
+                                valid name</small>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div formArrayName='pop'>
+                <div class="bg-change row" *ngFor="let subgroup of addPoProws.controls; let idx = index;"
+                    [formGroupName]="idx">
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            <label>Choose Category <span class="text-danger">*</span></label>
+                            <select class="form-select text-capitalize" formControlName="popId"
+                                (change)="changCategoryevent($event,subgroup)">
+                                <option hidden value="" selected>Select Category Name</option>
+                                <option class="text-capitalize" *ngFor="let data of dataCategory" value="{{data.id}}">
+                                    {{data.modelName}}</option>
+                            </select>
+                            <span class="text-left text-danger"
+                                *ngIf="addInteventionForm.get('popId')?.invalid && (addFormSubmitted || addInteventionForm.controls.popId.touched)">
+                                <small *ngIf="addInteventionForm.controls.popId.errors?.required">Category Name is
+                                    required</small>
+                                <small
+                                    *ngIf="addInteventionForm.controls.popId.errors?.pattern && !addInteventionForm.controls.popId.errors?.required">Please
+                                    enter
+                                    valid name</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            <label>Sr No <span class="text-danger">*</span></label>
+                            <input class="form-control input-type border-12" minLength="1" maxLength="12"
+                                (keypress)="numberOnly($event)" formControlName="sno" type="text"
+                                placeholder="Enter Sr Number" />
+
+                            <span class="text-left text-danger"
+                                *ngIf="addInteventionForm.get('sno')?.invalid && (addFormSubmitted || addInteventionForm.controls.sno.touched)">
+                                <small *ngIf="addInteventionForm.controls.sno.errors?.required">Sr No is
+                                    required</small>
+                                <small
+                                    *ngIf="addInteventionForm.controls.sno.errors?.pattern && !addInteventionForm.controls.sno.errors?.required">Please
+                                    enter
+                                    valid value</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            <label>Enter Short Name <span class="text-danger">*</span></label>
+                            <input class="form-control input-type border-12" formControlName="shortName" type="text"
+                                placeholder="Enter Short Name" />
+
+                            <span class="text-left text-danger"
+                                *ngIf="addInteventionForm.get('shortName')?.invalid && (addFormSubmitted || addInteventionForm.controls.shortName.touched)">
+                                <small *ngIf="addInteventionForm.controls.shortName.errors?.required">Short Name is
+                                    required</small>
+                                <small
+                                    *ngIf="addInteventionForm.controls.shortName.errors?.pattern && !addInteventionForm.controls.shortName.errors?.required">Please
+                                    enter
+                                    valid name</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            <label>Select Activities</label>
+                            <ng-select [clearSearchOnAdd]="true" [closeOnSelect]="false" clearAllText="Clear"
+                                [items]="subgroup.get('activityList')?.value"
+                                (change)="onItemActivityselect($event,subgroup)" formControlName="selectDistricts"
+                                class="form-set" bindLabel="fieldName" bindValue="fieldName" [multiple]="true"
+                                placeholder="Select Activity">
+
+                                <ng-template ng-header-tmp>
+                                    <button (click)="onItemActivityselect(subgroup.get('activityList')?.value,subgroup)"
+                                        class="selectbtn">Select all</button>
+                                    <button (click)="unselectAll(subgroup)" class="selectbtn">Unselect all</button>
+                                </ng-template>
+                                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                    <div class="">
+                                        <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                                            [ngModelOptions]="{standalone: true}" />
+                                        {{item['fieldName']}}
+                                    </div>
+                                </ng-template>
+
+                            </ng-select>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="form-group mt-2">
+                            <label for="">Status</label>
+                            <div>
+                                <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="form-group mt-2 pull-right">
+                            <button class="button adddeletebutton adddeletebutton--deletebtn"
+                                (click)="removeservice(idx)"> Delete <i class="fa fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <button class="adddeletebutton adddeletebutton--addFieldButton"
+                    (click)="addPoPButton(addPoProws.controls.length)"> Add New POP <i class="fa fa-plus"></i></button>
+
+            </div>
+
+            <div class="col-lg-6">
+                <div class="form-group mt-2">
+                    <label for="">Status</label>
+                    <div>
+                        <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="form-group mt-2">
+                    <label for="">IsBaseline Default</label>
+                    <div>
+                        <mat-slide-toggle formControlName="isBaselineDefault"></mat-slide-toggle>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer-1 mt-4">
+                <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+                <button type="button" [disabled]="addInteventionForm.invalid" class="border-0 btn-submit"
+                    (click)="submit()">SAVE</button>
+            </div>
+        </form>
+    </div>
+</div>

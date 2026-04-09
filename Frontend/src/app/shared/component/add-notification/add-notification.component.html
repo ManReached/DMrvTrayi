@@ -1,0 +1,66 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Notification</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Notification</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="addNotificationForm" (ngSubmit)="onSubmit(addNotificationForm.value)">
+        <div class="row">
+
+            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.title.valid && formData.title.touched}">
+                <label>Title <span class="text-danger">*</span></label>
+                <input trim class="form-control input-type border-12" formControlName="title" maxlength="20" #title placeholder="Enter Title" />
+                <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                    {{title.value.length}}/20
+                </small>
+                <div *ngIf="formData.title.touched && formData.title.errors" style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.title.errors.required">
+                        Title is required
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.description.valid && formData.description.touched}">
+                <label>Description <span class="text-danger">*</span></label>
+                <textarea trim class="form-control input-type border-12" formControlName="description"
+                    placeholder="Enter Description" cols="30" rows="2" maxlength="200" #description></textarea>
+                <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                    {{description.value.length}}/200
+                </small>
+                <div *ngIf="formData.description.touched && formData.description.errors" style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.description.errors.required">
+                        Description is required
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.roleId.valid && formData.roleId.touched}">
+                <label>Select Role <span class="text-danger">*</span></label>
+                <select class="form-select text-capitalize" formControlName="roleId" (change)="changeFunction($event)">
+                    <option hidden value="" selected>Select Role</option>
+                    <option class="text-capitalize" *ngFor="let data of dataSourceRole"
+                        value="{{data.id+','+data.name}}">{{data.name}}</option>
+                </select>
+                <div *ngIf="formData.roleId.touched && formData.roleId.errors" style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.roleId.errors.required">
+                        Role is required
+                    </div>
+                </div>
+            </div>
+
+            <!-- <div class="col-lg-12">
+                <div class="form-group mt-2">
+                    <label for="">Status</label>
+                    <div>
+                        <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                    </div>
+                </div>
+            </div> -->
+            <div class="modal-footer-1 mt-4">
+                <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+                <button type="submit" class="border-0 btn-submit">SAVE</button>
+            </div>
+        </div>
+    </form>
+</div>

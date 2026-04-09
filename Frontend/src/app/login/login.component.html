@@ -1,0 +1,123 @@
+<section class="auth__bg">
+    <div class="auth__container">
+        <!-- Left Side - Full Logo Background -->
+        <div class="auth__left">
+            <div class="brand__wrapper">
+                <img class="brand__logo" src="../../assets/images/trayi.png" alt="Trayi Logo" />
+                <!-- <h1 class="brand__name">Trayi</h1> -->
+            </div>
+        </div>
+
+        <!-- Right Side - Login Card -->
+        <div class="auth__right">
+            <div class="login__card">
+                <h2 class="card__title">Welcome to Trayi</h2>
+
+                <mat-tab-group class="custom-tabs">
+                    <!-- Verified Tab -->
+                    <mat-tab label="Verified">
+                        <div class="tab__content">
+                            <form [formGroup]="loginForm" (ngSubmit)="loginDataSubmit(loginForm.value)">
+                                <!-- Phone Input -->
+                                <div class="form-group"
+                                    [ngClass]="{'has-error': !formData.phone.valid && formData.phone.touched}">
+                                    <label for="loginInput" class="form-label">
+                                        Login <span class="text-danger">*</span>
+                                    </label>
+                                    <input id="loginInput" type="text" minLength="1" maxLength="10"
+                                        (keypress)="numberOnly($event)" formControlName="phone" class="form-control"
+                                        placeholder="Enter phone number">
+                                    <div *ngIf="formData.phone.touched && formData.phone.errors" class="error-message">
+                                        <div *ngIf="formData.phone.errors.required">
+                                            Phone Number is required
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Password Input -->
+                                <div class="form-group"
+                                    [ngClass]="{'has-error': !formData.password.valid && formData.password.touched}">
+                                    <label for="passwordInput" class="form-label">
+                                        Password <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="password-wrapper">
+                                        <input trim id="passwordInput" formControlName="password"
+                                            [type]="showPassword ? 'text' : 'password'" class="form-control"
+                                            placeholder="Enter password">
+                                        <span class="eye-button" (click)="showPassword = !showPassword">
+                                            <i class="fa" [class.fa-eye-slash]="!showPassword"
+                                                [class.fa-eye]="showPassword"></i>
+                                        </span>
+                                    </div>
+                                    <div class="error-message"
+                                        *ngIf="loginForm.get('password')?.errors && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)">
+                                        <div *ngIf="loginForm.get('password')?.hasError('required')">
+                                            Password is required
+                                        </div>
+                                        <div *ngIf="loginForm.get('password')?.hasError('pattern')">
+                                            Password must be between 1 and 15 characters long and contain at least one
+                                            alphanumeric and one special character
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Forgot Password -->
+                                <div class="forgot-password">
+                                    <a class="forgot-link" (click)="forgot()">Forgot Password?</a>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button class="btn-submit" type="submit">Sign in</button>
+                            </form>
+
+                            <!-- Footer -->
+                            <div class="card__footer">
+                                <!-- <p class="powered-text">Powered by</p>
+                                <img class="powered-logo" src="../../assets/images/login-image.png" alt="Powered by" /> -->
+                                <div class="footer-links">
+                                    <a routerLink="/contact" class="footer-link">Contact Us</a>
+                                    <span class="divider">|</span>
+                                    <a routerLink="/privacy" class="footer-link">Privacy Policy</a>
+                                </div>
+                            </div>
+                        </div>
+                    </mat-tab>
+
+                    <!-- Non-Verified Tab -->
+                    <mat-tab label="Non-Verified">
+                        <div class="tab__content">
+                            <form [formGroup]="loginOtpForm" (ngSubmit)="loginOtpSubmit(loginOtpForm.value)">
+                                <!-- Phone Input -->
+                                <div class="form-group"
+                                    [ngClass]="{'has-error': !loginOtpForm.get('phone')?.valid && loginOtpForm.get('phone')?.touched}">
+                                    <label for="otpLoginInput" class="form-label">
+                                        Login with OTP <span class="text-danger">*</span>
+                                    </label>
+                                    <input id="otpLoginInput" type="text" minLength="1" maxLength="10"
+                                        (keypress)="numberOnly($event)" formControlName="phone" class="form-control"
+                                        placeholder="Enter phone number">
+                                    <div *ngIf="loginOtpForm.get('phone')?.touched && loginOtpForm.get('phone')?.errors"
+                                        class="error-message">
+                                        <div *ngIf="loginOtpForm.get('phone')?.errors?.['required']">
+                                            Phone Number is required
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button class="btn-submit" type="submit">Submit</button>
+                            </form>
+
+                            <!-- Footer -->
+                            <div class="card__footer">
+                                <!-- <p class="powered-text">Powered by</p>
+                                <img class="powered-logo" src="../../assets/images/login-image.png" alt="Powered by" /> -->
+                                <a routerLink="/privacy" class="footer-link single">Privacy Policy</a>
+                            </div>
+                        </div>
+                    </mat-tab>
+                </mat-tab-group>
+            </div>
+        </div>
+    </div>
+</section>

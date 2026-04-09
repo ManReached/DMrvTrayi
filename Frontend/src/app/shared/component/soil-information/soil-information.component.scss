@@ -1,0 +1,139 @@
+.margin-5 {
+  margin: 5px;
+  h1 {
+    color: white;
+    margin: 10px;
+  }
+  .white-bg {
+    background-color: white;
+    border-radius: 6px;
+    padding: 20px;
+    margin: 10px;
+    .form-control,
+    .form-select {
+      margin-bottom: 10px;
+      border-radius: 6px;
+      font-size: 17px;
+      padding: 18px 16px;
+      border: 1px solid #68553B;
+    }
+    .form-group {
+      label {
+        color: #68553B;
+        margin-bottom: 10px;
+        font-size: 20px;
+        font-weight: 400;
+      }
+    }
+  }
+  .modal-footer-1 {
+    .btn-cancel {
+      padding: 20px 30px;
+      background-color: #dc3545;
+      border-radius: 6px;
+      color: #fff;
+    }
+    .btn-submit {
+      background: #68553B;
+      padding: 20px 40px;
+      border-radius: 6px;
+      color: white;
+      &:disabled {
+        opacity: .75;
+      }
+    }
+  }
+}
+
+.plot-text {
+  padding: 20px 15px 0;
+  font-size: 25px;
+  letter-spacing: 0.75px;
+}
+
+.card-data-set {
+  .dotted-border {
+    border-bottom: 2px dotted #68553b;
+    padding-bottom: 20px;
+    img {
+      width: 75px;
+      height: 75px;
+      border-radius: 50px;
+      object-fit: cover;
+      border: 2px solid #68553b;
+    }
+    h3 {
+      margin-left: 15px;
+      font-size: 19px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      color: #68553b;
+    }
+    .font-20 {
+      font-size: 20px;
+      align-items: center;
+      display: flex;
+      height: 45%;
+      cursor: pointer;
+    }
+  }
+}
+
+.rdio {
+  position: relative;
+  input[type="radio"] {
+    opacity: 0;
+  }
+  label {
+    padding: 0 15px;
+    cursor: pointer;
+    font-size: 18px;
+    color: #3f3f3f;
+    &:before {
+      width: 22px;
+      height: 22px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      content: "";
+      display: inline-block;
+      border-radius: 50px;
+      border: 1px solid #333;
+      background: #fff;
+    }
+  }
+  input[type="radio"] {
+    &:disabled + label {
+      color: #999;
+      &:before {
+        background-color: #333;
+      }
+    }
+    &:checked + label::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      display: inline-block;
+      font-size: 20px;
+      width: 12px;
+      height: 12px;
+      background-color: #333;
+      border-radius: 50px;
+    }
+  }
+}
+
+.rdio-default input[type="radio"]:checked + label:before {
+  border-color: #333;
+}
+
+.rdio-primary input[type="radio"]:checked + label {
+  &:before {
+    border-color: #333;
+  }
+  &::after {
+    background-color: #333;
+  }
+}

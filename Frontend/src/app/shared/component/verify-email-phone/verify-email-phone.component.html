@@ -1,0 +1,40 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title">Please Verify Your Email Or Phone</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="addStateForm">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Phone Number<span class="text-danger">*</span></label>
+                    <input class="form-control input-type border-12" formControlName="name" placeholder="Enter Phone Number" />
+                    <span class="text-left text-danger" *ngIf="addStateForm.get('name')?.invalid && (addFormSubmitted || addStateForm.controls.name.touched)">
+                      <small *ngIf="addStateForm.controls.name.errors?.required">Name is required</small>
+                    <small *ngIf="addStateForm.controls.name.errors?.pattern && !addStateForm.controls.name.errors?.required">Please enter
+                        valid name</small>
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Otp <span class="text-danger">*</span></label>
+                    <input class="form-control input-type border-12" formControlName="name" placeholder="Enter Otp" />
+                    <span class="text-left text-danger" *ngIf="addStateForm.get('name')?.invalid && (addFormSubmitted || addStateForm.controls.name.touched)">
+                      <small *ngIf="addStateForm.controls.name.errors?.required">Name is required</small>
+                    <small *ngIf="addStateForm.controls.name.errors?.pattern && !addStateForm.controls.name.errors?.required">Please enter
+                        valid name</small>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="modal-footer-1 mt-4">
+            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+            <button type="button" [disabled]="addStateForm.invalid" class="border-0 btn-submit" (click)="submit()">SUBMIT</button>
+        </div>
+    </form>
+</div>

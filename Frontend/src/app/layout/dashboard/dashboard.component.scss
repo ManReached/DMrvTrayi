@@ -1,0 +1,45 @@
+.white-border {
+  border: 2px solid white;
+  border-radius: 6px;
+  padding: 0px;
+  .service-provide-box-design {
+    background-color: white;
+    border-radius: 6px;
+    padding: 20px;
+    .download-i {
+      float: right;
+      margin-top: -20px;
+    }
+  }
+}
+
+.first-1 {
+  background-size: 100%;
+  background-repeat: no-repeat;
+  height: 275px;
+  padding: 35px;
+  &--FirstImage {
+    background-image: url("../../../assets/images/dash-1.png");
+  }
+  &--SecondImage {
+    background-image: url("../../../assets/images/dash-2.webp");
+  }
+  &--ThirdImage {
+    background-image: url("../../../assets/images/dash-3.webp");
+  }
+  &--FourthImage {
+    background-image: url("../../../assets/images/dash-4.webp");
+  }
+  h3 {
+    font-weight: 500;
+    font-size: 23px;
+    color: #fff;
+  }
+  h1 {
+    font-size: 50px;
+    font-weight: 700;
+    color: #000;
+    margin-top: 25px;
+    margin-bottom: 10px;
+  }
+}
