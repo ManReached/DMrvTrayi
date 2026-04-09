@@ -1,8 +1,12 @@
 import { Component } from '@angular/core';
 import {
+  FormArray,
   FormBuilder,
+  AbstractControl,
   FormControl,
   FormGroup,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -44,9 +48,11 @@ export class AddCropTypeComponent {
 
   ngOnInit(): void {
     this.session.currentMessage.subscribe((message) => (this.data = message));
-    this.addCropTypeForm.get('name')?.patchValue(this.data?.name);
-    this.addCropTypeForm.get('id')?.patchValue(this.data?.id);
-    this.addCropTypeForm.get('status')?.patchValue(this.data?.status);
+    if(this.data) {
+      this.addCropTypeForm.get('name')?.patchValue(this.data?.name);
+      this.addCropTypeForm.get('id')?.patchValue(this.data?.id);
+      this.addCropTypeForm.get('status')?.patchValue(this.data?.status);
+    }
   }
 
   modalclose() {
@@ -70,42 +76,48 @@ export class AddCropTypeComponent {
         if (this.addCropTypeForm.valid) {
           this._apiservice
             .addCropType(this.addCropTypeForm.value)
-            .subscribe((res: any) => {
+            .subscribe( { next: (res: any) => {
               if (res?.status == 1) {
                 console.log(res);
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addCropTypeForm.reset();
-                this.router.navigate(['/croptype']);
+                this.router.navigate(['/Croptype']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
               }
+            },
+            error: (error) => {
+              this.toastrService.error(error.error.error, 'Error');
+            },
             });
         } else {
           this.addFormSubmitted = false;
-          // return;
         }
       } else if (this.data) {
         this.addFormSubmitted = true;
         if (this.addCropTypeForm.valid) {
           this._apiservice
             .editCropType(this.addCropTypeForm.value, this.data?.id)
-            .subscribe((res: any) => {
+            .subscribe( { next: (res: any) => {
               if (res?.status == 1) {
                 console.log(res);
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addCropTypeForm.reset();
-                this.router.navigate(['/croptype']);
+                this.router.navigate(['/Croptype']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
               }
+            },
+            error: (error) => {
+              this.toastrService.error(error.error.error, 'Error');
+            },
             });
         } else {
           this.addFormSubmitted = false;
-          // return;
         }
       }
     } else {

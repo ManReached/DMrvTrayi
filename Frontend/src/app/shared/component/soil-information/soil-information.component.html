@@ -1,0 +1,281 @@
+<div class="margin-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <h1 class="text-dark"> Soil Information </h1>
+        </div>
+        <form [formGroup]="addSoilForm">
+            <div class="white-bg">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="form-group">
+                            <label class="mb-3 label-set"> Soil Test  </label>
+                            <div class="radiobuttons d-flex">
+                                <div class="rdio rdio-primary radio-inline">
+                                    <input name="isSoilTest" (change)="checkStatus(true)" id="radioBankY" [value]="true" type="radio"
+                                        formControlName="isSoilTest" checked>
+                                    <label for="radioBankY">Yes</label>
+                                </div>
+                                <div class="rdio rdio-primary radio-inline">
+                                    <input name="isSoilTest" (change)="checkStatus(false)" id="radioBankN" [value]="false" type="radio"
+                                        formControlName="isSoilTest">
+                                    <label for="radioBankN">No</label>
+                                </div>
+                            </div>
+                            <span class="text-danger"
+                                *ngIf="addSoilForm.get('isSoilTest')?.invalid && (addFormSubmitted || addSoilForm.controls.isSoilTest.touched)">
+                                <small *ngIf="addSoilForm.controls.isSoilTest.errors?.required">Test
+                                    is required</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Soil Texture <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Soli Texture" class="form-control" formControlName="soilTexture" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('soilTexture')?.invalid && (addFormSubmitted || addSoilForm.controls.soilTexture.touched)">
+                                <small *ngIf="addSoilForm.controls.soilTexture.errors?.required">Soil Texture is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.soilTexture.errors?.pattern && !addSoilForm.controls.soilTexture.errors?.required">Please
+                                    enter
+                                    valid texture</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>PH Level <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter PH Level" class="form-control" formControlName="phLevel" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('phLevel')?.invalid && (addFormSubmitted || addSoilForm.controls.phLevel.touched)">
+                                <small *ngIf="addSoilForm.controls.phLevel.errors?.required">PH Level is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.phLevel.errors?.pattern && !addSoilForm.controls.phLevel.errors?.required">Please
+                                    enter
+                                    valid level</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Bulk Density <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Bulk Density" class="form-control" formControlName="bulkDensity" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('bulkDensity')?.invalid && (addFormSubmitted || addSoilForm.controls.bulkDensity.touched)">
+                                <small *ngIf="addSoilForm.controls.bulkDensity.errors?.required">Bulk Density is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.bulkDensity.errors?.pattern && !addSoilForm.controls.bulkDensity.errors?.required">Please
+                                    enter
+                                    valid density</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Oraganic Corbon <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Oraganic Corbon" class="form-control" formControlName="oraganicCorbon" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('oraganicCorbon')?.invalid && (addFormSubmitted || addSoilForm.controls.oraganicCorbon.touched)">
+                                <small *ngIf="addSoilForm.controls.oraganicCorbon.errors?.required">Oraganic Corbon is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.oraganicCorbon.errors?.pattern && !addSoilForm.controls.oraganicCorbon.errors?.required">Please
+                                    enter
+                                    valid oraganic corbon</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Total N <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Total N" class="form-control" formControlName="totalN" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('totalN')?.invalid && (addFormSubmitted || addSoilForm.controls.totalN.touched)">
+                                <small *ngIf="addSoilForm.controls.totalN.errors?.required">Total N is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.totalN.errors?.pattern && !addSoilForm.controls.totalN.errors?.required">Please
+                                    enter
+                                    valid total</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-P <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available P" class="form-control" formControlName="availableP" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableP')?.invalid && (addFormSubmitted || addSoilForm.controls.availableP.touched)">
+                                <small *ngIf="addSoilForm.controls.availableP.errors?.required">Available-P is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableP.errors?.pattern && !addSoilForm.controls.availableP.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-K <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available K" class="form-control" formControlName="availableK" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableK')?.invalid && (addFormSubmitted || addSoilForm.controls.availableK.touched)">
+                                <small *ngIf="addSoilForm.controls.availableK.errors?.required">Available-K is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableK.errors?.pattern && !addSoilForm.controls.availableK.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-Ca <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available Ca" class="form-control" formControlName="availableCa" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableCa')?.invalid && (addFormSubmitted || addSoilForm.controls.availableCa.touched)">
+                                <small *ngIf="addSoilForm.controls.availableCa.errors?.required">Available-Ca is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableCa.errors?.pattern && !addSoilForm.controls.availableCa.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-Mg <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available Mg" class="form-control" formControlName="availableMg" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableMg')?.invalid && (addFormSubmitted || addSoilForm.controls.availableMg.touched)">
+                                <small *ngIf="addSoilForm.controls.availableMg.errors?.required">Available-Mg is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableMg.errors?.pattern && !addSoilForm.controls.availableMg.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-Zn <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available Zn" class="form-control" formControlName="availableZn" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableZn')?.invalid && (addFormSubmitted || addSoilForm.controls.availableZn.touched)">
+                                <small *ngIf="addSoilForm.controls.availableZn.errors?.required">Available-Zn is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableZn.errors?.pattern && !addSoilForm.controls.availableZn.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-CU <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available CU" class="form-control" formControlName="availableCU" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableCU')?.invalid && (addFormSubmitted || addSoilForm.controls.availableCU.touched)">
+                                <small *ngIf="addSoilForm.controls.availableCU.errors?.required">Available-CU is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableCU.errors?.pattern && !addSoilForm.controls.availableCU.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-Fe <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available Fe" class="form-control" formControlName="availableFe" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableFe')?.invalid && (addFormSubmitted || addSoilForm.controls.availableFe.touched)">
+                                <small *ngIf="addSoilForm.controls.availableFe.errors?.required">Available-Fe is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableFe.errors?.pattern && !addSoilForm.controls.availableFe.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-Mn <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available Mn" class="form-control" formControlName="availableMn" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableMn')?.invalid && (addFormSubmitted || addSoilForm.controls.availableMn.touched)">
+                                <small *ngIf="addSoilForm.controls.availableMn.errors?.required">Available-Mn is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableMn.errors?.pattern && !addSoilForm.controls.availableMn.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-S <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available S" class="form-control" formControlName="availableS" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableS')?.invalid && (addFormSubmitted || addSoilForm.controls.availableS.touched)">
+                                <small *ngIf="addSoilForm.controls.availableS.errors?.required">Available-S is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableS.errors?.pattern && !addSoilForm.controls.availableS.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6" *ngIf="LastEvent == true">
+                        <div class="form-group">
+                            <label>Available-B <span class="text-danger">*</span></label>
+                            <input type="text" placeholder="Enter Available B" class="form-control" formControlName="availableB" />
+                            <span class="text-left text-danger"
+                                *ngIf="addSoilForm.get('availableB')?.invalid && (addFormSubmitted || addSoilForm.controls.availableB.touched)">
+                                <small *ngIf="addSoilForm.controls.availableB.errors?.required">Available-B is
+                                    required</small>
+                                <small
+                                    *ngIf="addSoilForm.controls.availableB.errors?.pattern && !addSoilForm.controls.availableB.errors?.required">Please
+                                    enter
+                                    valid available</small>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer-1 mt-4">
+                    <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+                    <button type="button" [disabled]="addSoilForm.invalid" class="border-0 btn-submit"
+                        (click)="submit()">SAVE</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

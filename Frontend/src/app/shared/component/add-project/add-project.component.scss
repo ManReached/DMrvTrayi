@@ -236,3 +236,30 @@
 ::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
   top: 20px;
 }
+
+::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+  color: #333 !important;
+}
+
+.custom-model {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 20%;
+  background: #fff;
+  margin: 0 auto;
+  z-index: 1060;
+  padding: 25px;
+  border-radius: 6px;
+  width: 30%;
+  .btn-cancel {
+    background: #b9e4c9;
+    padding: 13px 25px;
+    border-radius: 6px;
+  }
+  .btn-submit {
+    background: #68553B;
+    padding: 13px 25px;
+    border-radius: 6px;
+  }
+}

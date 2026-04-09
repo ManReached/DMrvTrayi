@@ -5,6 +5,8 @@ import { ToastrService } from 'ngx-toastr';
 import { ApiService } from '../services/api.service';
 import { SessionService } from '../services/helper/session.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { MatTabChangeEvent } from '@angular/material/tabs';
+const phonepanRegex = /^(\d{10}|\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3}))$/;
 
 @Component({
   selector: 'app-login',
@@ -17,11 +19,15 @@ export class LoginComponent implements OnInit {
   public showPasswordOnPress: boolean;
   phoneid: any;
   loginForm: FormGroup;
+  loginOtpForm: FormGroup;
   loginFormSubmitted: boolean;
   loginFormSubmitting: boolean;
   userData: any;
   Latitude: any;
   Longitude: any;
+
+  /** Admin | Client toggle */
+  userType: 'admin' | 'client' = 'admin';
 
   constructor(
     private router: Router,
@@ -30,13 +36,27 @@ export class LoginComponent implements OnInit {
     private toastrService: ToastrService,
     private ngbModal: NgbModal,
     private _SessionService: SessionService
-  )
-  {
+  ) {
     this.loginFormSubmitted = false;
     this.loginFormSubmitting = false;
     this.loginForm = this._FormBuilder.group({
-      phone: ['', [Validators.required]],
-      password: ['', [Validators.required]],
+      phone: [
+        '',
+        Validators.compose([
+          Validators.required,
+          Validators.pattern(phonepanRegex),
+        ])
+      ],
+      password: ['', [Validators.required]]
+    });
+    this.loginOtpForm = this._FormBuilder.group({
+      phone: [
+        '',
+        Validators.compose([
+          Validators.required,
+          Validators.pattern(phonepanRegex),
+        ])
+      ]
     });
   }
 
@@ -44,7 +64,15 @@ export class LoginComponent implements OnInit {
     return this.loginForm.controls;
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
+
+  /** Switch between Admin and Client user types */
+  setUserType(type: 'admin' | 'client') {
+    this.userType = type;
+    this.loginFormSubmitted = false;
+    this.loginForm.reset();
+    this.loginOtpForm.reset();
+  }
 
   // only number accept function
   numberOnly(event: any): boolean {
@@ -56,48 +84,134 @@ export class LoginComponent implements OnInit {
     return true;
   }
 
+  // Forgot button Function
   forgot() {
+    localStorage.setItem('loginType', this.userType);
     this.router.navigate(['/forgot-password']);
   }
 
-  loginDataSubmit() {
+  // FormControl Function
+  get formData() {
+    return this.loginForm.controls;
+  }
+
+  // Validate Function
+  validateForm() {
+    for (let i in this.loginForm.controls)
+      this.loginForm.controls[i].markAsTouched();
+  }
+
+  // Submit Data with verified Function
+  loginDataSubmit(user: any) {
     this.loginFormSubmitted = true;
     if (this.loginForm.valid) {
       this.loginFormSubmitting = true;
-      this._apiService.login(this.loginForm.value).subscribe((res: any) => {
-        console.log(res);
-        this.loginFormSubmitting = false;
-        if (res) {
-          this.phoneid = this.loginForm.get('phone')?.value;
+
+      const loginCall = this.userType === 'client'
+        ? this._apiService.clientLogin(this.loginForm.value)
+        : this._apiService.login(this.loginForm.value);
+
+      loginCall.subscribe({
+        next: (res: any) => {
           console.log(res);
-          if(res.msg == 'Number/Email Not found') {
-            this.toastrService.error(res.msg);
-          }
-          else if(res.msg == 'Please verify your Number!') {
+          this.loginFormSubmitting = false;
+          if (res) {
             this.phoneid = this.loginForm.get('phone')?.value;
-            localStorage.setItem('userPhone', this.phoneid);
-            this.router.navigate(['/verify-phone']);
+            if (res.msg == 'Number/Email Not found') {
+              this.toastrService.error(res.msg);
+            }
+            else if (res.msg == 'InValid Password!') {
+              this.toastrService.error(res.msg);
+            }
+            else if (res.status == false) {
+              this.toastrService.error(res.msg);
+            }
+            else if (res.msg !== 'signIn successfully!') {
+              this.toastrService.success(res.msg);
+              this.phoneid = this.loginForm.get('phone')?.value;
+              localStorage.setItem('userPhone', this.phoneid);
+              localStorage.setItem('loginType', this.userType);
+              setTimeout(() => {
+                this.router.navigate(['/verify-phone']);
+              }, 1000);
+            }
+            else if (res.msg == 'signIn successfully!') {
+              this._SessionService.setSesssion({ token: res.data?.token })
+              localStorage.setItem('userDetails', JSON.stringify(res.data));
+              localStorage.setItem('uid', JSON.stringify(res.data?.data?.id));
+              localStorage.setItem('userPermission', res.data?.data?.userPermissions);
+              localStorage.setItem('loginType', this.userType);
+              console.log(res.data?.data?.userPermissions);
+              this.loginFormSubmitted = false;
+              this.router.navigate(['/Dashboard']);
+              this.toastrService.success(res.msg);
+            }
+            else {
+              this.toastrService.error(res.msg, 'Not Found');
+            }
           }
-          else if(res.msg == 'signIn successfully!') {
-            this._SessionService.setSesssion({ token: res.data?.token })
-            localStorage.setItem('userDetails', JSON.stringify(res.data));
-            localStorage.setItem('uid', JSON.stringify(res.data?.id));
-            localStorage.setItem('userPermission',res.data.roleName);
+          else {
+            this.toastrService.error(res.msg, 'Not Found');
             this.loginFormSubmitted = false;
-            this.router.navigate(['/dashboard']);
-            this.toastrService.success(res.msg);
           }
-        } 
-        else {
-          console.log('123');
-          this.toastrService.error(res.msg , 'Not Found');
-          this.loginFormSubmitted = false;
-        }
+        },
+        error: (error) => {
+          this.toastrService.error(error.msg, 'Error');
+        },
       });
-    } 
+    }
     else {
-      return;
-      // this.toastrService.error(res.msg , 'Not Found');
+      this.validateForm();
+    }
+  }
+
+  loginOtpSubmit(user: any) {
+    this.loginFormSubmitted = true;
+    if (this.loginOtpForm.valid) {
+      this.loginFormSubmitting = true;
+
+      const otpCall = this.userType === 'client'
+        ? this._apiService.clientForgotPhone(this.loginOtpForm.value)
+        : this._apiService.forgotPhone(this.loginOtpForm.value);
+
+      otpCall.subscribe({
+        next: (res: any) => {
+          console.log(res);
+          this.loginFormSubmitting = false;
+          if (res) {
+            this.phoneid = this.loginOtpForm.get('phone')?.value;
+            if (res.msg == 'Number/Email Not found') {
+              this.toastrService.error(res.msg);
+            }
+            else if (res.status == false) {
+              this.toastrService.error(res.msg);
+            }
+            else if (res.msg !== 'signIn successfully!') {
+              this.toastrService.success(res.msg);
+              this.phoneid = this.loginOtpForm.get('phone')?.value;
+              localStorage.setItem('userPhone', this.phoneid);
+              localStorage.setItem('loginType', this.userType);
+              setTimeout(() => {
+                this.router.navigate(['/verify-phone']);
+              }, 1000);
+            }
+            else {
+              this.toastrService.error(res.msg, 'Not Found');
+            }
+          }
+          else {
+            console.log('123');
+            this.toastrService.error(res.msg, 'Not Found');
+            this.loginFormSubmitted = false;
+          }
+        },
+        error: (error) => {
+          this.toastrService.error(error.msg, 'Error');
+        },
+      });
+    }
+    else {
+      this.validateForm();
     }
   }
 

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -52,5 +53,5 @@ export class SessionService {
   setFormData(data: any) {
     this.formData = { ...this.formData, ...data };
   }
-  
+
 }

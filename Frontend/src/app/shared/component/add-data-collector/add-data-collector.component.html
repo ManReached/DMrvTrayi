@@ -5,16 +5,22 @@
     <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
 </div>
 <div class="modal-body">
-    <form [formGroup]="addDataForm" (ngSubmit)="onSubmit(addDataForm.value)">
+    <form [formGroup]="addDataForm">
         <div class="row">
             <div class="form-group col-lg-6"
                 [ngClass]="{'has-error': !formData.fullName.valid && formData.fullName.touched}">
                 <label>Data Collector Name <span class="text-danger">*</span></label>
-                <input class="form-control input-type border-12" formControlName="fullName"
+                <input trim class="form-control" #fullName formControlName="fullName" maxlength="30"
                     placeholder="Enter Data Collector Name" />
+                <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                    {{fullName.value.length}}/30
+                </small>
                 <div *ngIf="formData.fullName.touched && formData.fullName.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.fullName.errors.required">
                         Data Collector Name is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.fullName.errors.pattern">
+                        Invalid Data Collector Name
                     </div>
                 </div>
             </div>
@@ -22,7 +28,7 @@
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.email.valid && formData.email.touched}">
                 <div class="">
                     <label>Email <span class="text-danger">*</span></label>
-                    <input class="form-control input-type border-12" formControlName="email"
+                    <input oninput="this.value = this.value.toLowerCase()" trim class="form-control input-type border-12" formControlName="email"
                         placeholder="Enter Email" />
                     <div *ngIf="formData.email.touched && formData.email.errors" style="margin-top:10px">
                         <div class="alert alert-danger" *ngIf="formData.email.errors.required">
@@ -69,12 +75,23 @@
             <div class="form-group col-lg-6"
                 [ngClass]="{'has-error': !formData.blockId.valid && formData.blockId.touched}">
                 <label>Block <span class="text-danger">*</span></label>
-                <select class="form-select text-capitalize" formControlName="blockId"
-                    (change)="changBlockevent($event)">
-                    <option hidden value="" selected>Select Block</option>
-                    <option class="text-capitalize" *ngFor="let data of BlockData" value="{{data.id+','+data.name}}">
-                        {{data.name}}</option>
-                </select>
+                <ng-select [items]="BlockData" class="form-set" bindLabel="name" bindValue="id" [multiple]="true"
+                    [clearSearchOnAdd]="true" [closeOnSelect]="false" placeholder="Select Blocks"
+                    formControlName="blockId" (change)="changBlockevent($event)">
+
+                    <ng-template ng-header-tmp>
+                        <button (click)="onSelectAllBlocks()" class="selectbtn">Select all</button>
+                        <button (click)="unselectAllBlocks()" class="selectbtn">Unselect all</button>
+                    </ng-template>
+
+                    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                        <div class="">
+                            <input id="block-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                                [ngModelOptions]="{standalone: true}" />
+                            {{item['name']}}
+                        </div>
+                    </ng-template>
+                </ng-select>
                 <div *ngIf="formData.blockId.touched && formData.blockId.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.blockId.errors.required">
                         Block Name is required
@@ -159,7 +176,7 @@
         </div>
         <div class="modal-footer-1 mt-4">
             <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-            <button type="submit" class="border-0 btn-submit">SAVE</button>
+            <button type="submit" class="border-0 btn-submit" (click)="onSubmit(addDataForm.value)">SAVE</button>
         </div>
     </form>
 </div>

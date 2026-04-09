@@ -1,0 +1,154 @@
+import {
+  AfterViewInit,
+  Component,
+  ViewChild,
+  TemplateRef,
+} from '@angular/core';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ToastrService } from 'ngx-toastr';
+import { ApiService } from 'src/app/services/api.service';
+import { SessionService } from 'src/app/services/helper/session.service';
+import { AddChemicalNameComponent } from 'src/app/shared/component/add-chemicalname/add-chemicalname.component';
+
+@Component({
+  selector: 'app-chemicalname',
+  templateUrl: './checmicalname.component.html',
+  styleUrls: ['./checmicalname.component.scss'],
+})
+export class ChecmicalnameComponent implements AfterViewInit {
+  displayableChemicalColumns = ['name', 'status', 'actions'];
+  dataSourcechemicaltype: MatTableDataSource<any>;
+  @ViewChild(MatSort) sort: MatSort;
+  @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
+  emptyData = new MatTableDataSource([{ empty: 'row' }]);
+  idToBeDeleted: any;
+  pageIndex = 1;
+  pageSize = 10;
+  count = 0;
+  filterData: any;
+
+  constructor(
+    private ngbModal: NgbModal,
+    private toastrService: ToastrService,
+    private _apiservice: ApiService,
+    private session: SessionService
+  ) {}
+
+  ngOnInit(): void {
+    this.getData();
+  }
+
+  // Add Crop Type Model Function
+  addChemicalModal() {
+    const modalRef = this.ngbModal.open(AddChemicalNameComponent, {
+      centered: true,
+      animation: true,
+      size: 'lg',
+    });
+    modalRef.closed.subscribe((res: any) => {
+      if (res?.status == 1) {
+        this.loadchemicalnames(this.pageIndex, this.pageSize);
+      }
+    });
+  }
+
+  // ngAferViewInit Function
+  ngAfterViewInit() {
+    this.dataSourcechemicaltype.paginator = this.paginatorSectionRole;
+  }
+
+  // Load All Croptype APIs Function
+  loadchemicalnames(pageIndex: any, pageSize: any) {
+    this._apiservice
+      .getAllChemicalNamespagesize(pageIndex, pageSize)
+      .subscribe((res: any) => {
+        this.dataSourcechemicaltype.data = res.data;
+        this.count = res.total;
+      });
+  }
+
+  // Search Croptype Data APIs Function
+  loadchemicalnamesearch(pageIndex: any, pageSize: any, search: any) {
+    this._apiservice
+      .getAllChemicalNamessearch(pageIndex, pageSize, search)
+      .subscribe((res: any) => {
+        this.dataSourcechemicaltype.data = res.data;
+        this.count = res.total;
+      });
+  }
+
+  // Open Model While Delete CropType Function
+  openModal(template: TemplateRef<any>, id: any) {
+    const modalRef = this.ngbModal.open(template);
+    this.idToBeDeleted = id;
+  }
+
+  // Cancel Function
+  cancel() {
+    this.ngbModal.dismissAll();
+  }
+
+  // Get Data Function
+  getData() {
+    this.loadchemicalnames(this.pageIndex, this.pageSize);
+    this.dataSourcechemicaltype = new MatTableDataSource<any>();
+  }
+
+  // Delete API Function //
+  deleteParticularChemical() {
+    this._apiservice
+      .deleteChemicaal(this.idToBeDeleted)
+      .subscribe((res: any) => {
+        this.loadchemicalnames(this.pageIndex, this.pageSize);
+        this.toastrService.success(res.msg, '');
+        this.ngbModal.dismissAll();
+      });
+  }
+
+  // Update Modal Fcuntion //
+  updateParticularCrhemical(data: any) {
+    this.session.setNewUserInfo(data);
+    const modalRef = this.ngbModal.open(AddChemicalNameComponent, {
+      size: 'lg',
+      centered: true,
+      animation: true,
+    });
+    modalRef.componentInstance.data = data;
+    modalRef.closed.subscribe((res: any) => {
+      if (res?.status == 1) {
+        this.loadchemicalnames(this.pageIndex, this.pageSize);
+      }
+      this.session.emptyData();
+    });
+  }
+
+  // Search Filter Fcuntion //
+  applyFilter(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.filterData = filterValue;
+    if (filterValue === '') {
+      this.loadchemicalnames(this.pageIndex, this.pageSize);
+    }
+  }
+
+  // Apply Filter with data Fcuntion //
+  applybtn() {
+    this.loadchemicalnamesearch(1, this.pageSize, this.filterData);
+  }
+
+  // Cancel Filter with data Fcuntion //
+  cancelfilter() {
+    this.filterData = '';
+    this.loadchemicalnames(this.pageIndex, this.pageSize);
+  }
+
+  // Pagination Fcuntion //
+  getPageDetails(event: any) {
+    this.pageIndex = event.pageIndex + 1;
+    this.pageSize = event.pageSize;
+    this.loadchemicalnames(this.pageIndex, this.pageSize);
+  }
+}

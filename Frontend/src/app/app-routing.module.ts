@@ -1,8 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { LoginComponent } from './login/login.component';
 import { VerifyPhoneComponent } from './verify-phone/verify-phone.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
+import { PrivacyComponent } from './privacy/privacy.component';
+import { ContactUsComponent } from './contact-us/contact-us.component';
 
 const routes: Routes = [
   {
@@ -14,12 +18,24 @@ const routes: Routes = [
     component: LoginComponent,
   },
   {
+    path: 'privacy',
+    component: PrivacyComponent,
+  },
+  {
+    path: 'contact',
+    component: ContactUsComponent,
+  },
+  {
     path: 'verify-phone',
-    component: VerifyPhoneComponent,
+    component: VerifyPhoneComponent
   },
   {
     path: 'forgot-password',
     component: ForgotPasswordComponent,
+  },
+  {
+    path: 'reset-password',
+    component: ResetPasswordComponent,
   },
   {
     path: '',
@@ -27,8 +43,13 @@ const routes: Routes = [
   },
 ];
 
+
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule]
 })
-export class AppRoutingModule { }
+export class AppRoutingModule { 
+
+  constructor(private router: Router) {}
+
+}

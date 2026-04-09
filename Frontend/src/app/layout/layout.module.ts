@@ -6,8 +6,8 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { LayoutComponent } from './layout.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
-// import { AgmCoreModule } from '@agm/core';
 import { GoogleMapsModule } from "@angular/google-maps";
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 
 @NgModule({
@@ -20,13 +20,10 @@ import { GoogleMapsModule } from "@angular/google-maps";
     CommonModule,
     LayoutRoutingModule,
     FormsModule,
+    NgbModule,
     ReactiveFormsModule,
     MatTabsModule,
     GoogleMapsModule
-    // AgmCoreModule.forRoot({
-      // apiKey: 'AIzaSyDC9TvQPnLNFftSC9MVb2voI7NH9_3YLPI',
-      // apiKey: 'AIzaSyA6x1X4S9T4avAdRvqgE6j4hqa1X09AeKo'
-    // })
   ],
   providers: [],
 })

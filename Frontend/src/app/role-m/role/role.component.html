@@ -1,8 +1,8 @@
 <section class="m-3">
-    <div class="container">
+    <div class="container-fluid">
         <div class="mt-4 row">
             <div class="col-lg-12 overflow-scroll-mobile">
-                <div class="container mt-2 mb-3">
+                <div class="container-fluid mt-2 mb-3">
                     <div class="row minus-margin-add">
                         <div class="col-3">
                             <button class="create-btn border-0 font-600" (click)="addRole()"> Create New Role <span> +
@@ -14,22 +14,24 @@
                                 <div class="col-lg-8">
                                     <div class="form-group has-search position-relative">
                                         <i class="fa fa-search form-control-feedback"></i>
-                                        <input type="text" [(ngModel)]="filterData" class="form-control" placeholder="Search with only Name"
-                                            (keyup)="applyFilter($event)">
+                                        <input type="text" [(ngModel)]="filterData" class="form-control"
+                                            placeholder="Search with only Name" (keyup)="applyFilter($event)" />
                                     </div>
                                 </div>
                                 <div class="col-lg-2">
-                                    <button [disabled]="!filterData" class="filterbtn filterbtn--apply" (click)="applybtn()">Apply</button>
+                                    <button [disabled]="!filterData" class="filterbtn filterbtn--apply"
+                                        (click)="applybtn()">Apply</button>
                                 </div>
                                 <div class="col-lg-2">
-                                    <button [disabled]="!filterData" class="filterbtn filterbtn--cancel" (click)="cancelfilter()">Cancel</button>
+                                    <button [disabled]="!filterData" class="filterbtn filterbtn--cancel"
+                                        (click)="cancelfilter()">Cancel</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <table mat-table [dataSource]="dataSourceRole" matSort class="w-100 multi-template-rows-table d-table">
+                
+                <table mat-table [dataSource]="dataSourceRole.data.length > 0 && dataSourceRole.filteredData.length > 0 ? dataSourceRole : emptyData" matSort class="w-100 multi-template-rows-table d-table">
 
                     <ng-container [matColumnDef]="'name'">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header
@@ -101,7 +103,6 @@
                         <td class="pt-15">
                             <i (click)="updateParticularRole(row)"
                                 class="color-0953E3 me-2 ms-2 cursor-pointer fa fa-pencil"></i>
-                            <!-- <i (click)="deleteParticularRole(row._id)" class="text-danger me-2 ms-2 cursor-pointer fa fa-trash"></i> -->
                             <i (click)="openModal(template,row.id)"
                                 class="text-danger me-2 ms-2 cursor-pointer fa fa-trash"></i>
                         </td>
@@ -110,11 +111,19 @@
             </td>
             </ng-container>
 
+            <ng-container matColumnDef="empty-row">
+                <mat-cell class="custom-section" *matCellDef="let element">No Data</mat-cell>
+            </ng-container>
+
             <tr mat-header-row *matHeaderRowDef="displayableRoleColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayableRoleColumns;"></tr>
+            <tr mat-row *matRowDef="let row; columns: dataSourceRole.data.length > 0 && dataSourceRole.filteredData.length > 0 ? displayableRoleColumns : ['empty-row'];"></tr>
+
             </table>
-            
-                <mat-paginator class="mt-3 rounded-3" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]" aria-label="Select page" showFirstLastButtons hidePageSize="true" [length]="count" (page)="getPageDetails($event)" [hidden]="!(dataSourceRole.data && dataSourceRole.data.length)"></mat-paginator>
+
+            <mat-paginator class="mt-3 rounded-3" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
+                aria-label="Select page" showFirstLastButtons hidePageSize="true" [length]="count"
+                (page)="getPageDetails($event)"
+                [hidden]="!(dataSourceRole.data && dataSourceRole.data.length)"></mat-paginator>
         </div>
     </div>
     </div>

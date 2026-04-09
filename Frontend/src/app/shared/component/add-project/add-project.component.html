@@ -24,8 +24,11 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label>Project Name <span class="text-danger">*</span></label>
-                                    <input class="form-control input-type border-12" formControlName="name"
-                                        placeholder="Enter Project Name" />
+                                    <input trim class="form-control input-type border-12" maxlength="20" #name formControlName="name" placeholder="Enter Project Name" />
+                                        <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                                            {{name.value.length}}/20
+                                        </small>
+
                                     <span class="text-left text-danger"
                                         *ngIf="addProjectForm.get('name')?.invalid && (addFormSubmitted || addProjectForm.controls.name.touched)">
                                         <small *ngIf="addProjectForm.controls.name.errors?.required">Project Name is
@@ -41,8 +44,11 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label>Project Short Name <span class="text-danger">*</span></label>
-                                    <input class="form-control input-type border-12" formControlName="shortName"
+                                    <input trim class="form-control input-type border-12" maxlength="5" #shortName formControlName="shortName"
                                         placeholder="Project Short Name" />
+                                        <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                                            {{shortName.value.length}}/5
+                                        </small>
                                     <span class="text-left text-danger"
                                         *ngIf="addProjectForm.get('shortName')?.invalid && (addFormSubmitted || addProjectForm.controls.shortName.touched)">
                                         <small *ngIf="addProjectForm.controls.shortName.errors?.required">Project Short
@@ -58,11 +64,10 @@
                             <div class="col-lg-6">
                                 <div class="form-group">
                                     <label>Type Of Practice <span class="text-danger">*</span></label>
-                                    <option *ngIf="typeSelect" class="position--set">Please Select</option>
-                                    <select class="form-select text-capitalize" formControlName="typeOfPractice"
-                                        (change)="typeEvent($event)">
+                                    <select class="form-select text-capitalize" formControlName="typeOfPractice">
                                         <option value="" hidden selected>Please Select</option>
-                                        <option value="{{item.name}}" *ngFor="let item of dataSourcepratice">{{item.name}}</option>
+                                        <option value="{{item.name}}" *ngFor="let item of dataSourcepratice">
+                                            {{item.name}}</option>
                                     </select>
                                     <span class="text-left text-danger"
                                         *ngIf="addProjectForm.get('typeOfPractice')?.invalid && (addFormSubmitted || addProjectForm.controls.typeOfPractice.touched)">
@@ -90,7 +95,9 @@
 
                     <!-- <button [disabled]="!addProjectForm.valid" (click)="next()" type="button" name="next"
                         class="mt-4 m-auto text-center d-flex align-items-center justify-content-center TwoButton TwoButton--nextButton">Next</button> -->
-                        <button [disabled]="!(addProjectForm.get('name')?.valid && addProjectForm.get('shortName')?.valid && addProjectForm.get('typeOfPractice')?.valid )" (click)="next()" type="button" name="next"
+                    <button
+                        [disabled]="!(addProjectForm.get('name')?.valid && addProjectForm.get('shortName')?.valid && addProjectForm.get('typeOfPractice')?.valid )"
+                        (click)="next()" type="button" name="next"
                         class="mt-4 m-auto text-center d-flex align-items-center justify-content-center TwoButton TwoButton--nextButton">Next</button>
                 </fieldset>
 
@@ -114,8 +121,11 @@
                                     </div>
                                     <div class="col-lg-6">
                                         <div class="form-group mt-2 pull-right">
-                                            <button class="button TwoButton TwoButton--deletebtn"
+                                            <!-- <button class="button TwoButton TwoButton--deletebtn" (click)="openRegionModal(template,ix)"
                                                 (click)="removeRegionservice(ix)"> Delete <i
+                                                    class="fa fa-trash"></i></button> -->
+                                            <button class="button TwoButton TwoButton--deletebtn"
+                                                (click)="openRegionModal(closeData,ix)"> Delete <i
                                                     class="fa fa-trash"></i></button>
                                         </div>
                                     </div>
@@ -198,7 +208,7 @@
                                                     <button (click)="unselectBlockAll(subregiongroup)"
                                                         class="selectbtn">Unselect all</button>
                                                 </ng-template>
-                                                
+
                                                 <ng-template ng-option-tmp let-item="item" let-item$="item$"
                                                     let-index="index">
                                                     <div class="">
@@ -209,8 +219,8 @@
                                                     </div>
                                                 </ng-template>
 
-                                            </ng-select> 
-                                            
+                                            </ng-select>
+
                                             <span class="text-left text-danger"
                                                 *ngIf="addProjectForm.get('blocks')?.invalid && (addFormSubmitted || addProjectForm.controls.blocks.touched)">
                                                 <small *ngIf="addProjectForm.controls.blocks.errors?.required">Block
@@ -220,7 +230,7 @@
                                                     *ngIf="addProjectForm.controls.blocks.errors?.pattern && !addProjectForm.controls.blocks.errors?.required">Please
                                                     enter
                                                     valid select</small>
-                                            </span> 
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -231,8 +241,8 @@
                         value="Previous" />
                     <!-- <input [disabled]="!disableSecond" (click)="next()" type="button" name="next"
                         class="TwoButton TwoButton--nextButton" value="Next" /> -->
-                        <input [disabled]="!this.addProjectForm.get('regions')?.valid" (click)="next()" type="button" name="next"
-                        class="TwoButton TwoButton--nextButton" value="Next" />
+                    <input [disabled]="this.NextDisable && !this.addProjectForm.get('regions')?.valid && !this.addProjectForm.get('stateName')?.valid" (click)="next()" type="button"
+                        name="next" class="TwoButton TwoButton--nextButton" value="Next" />
 
                 </fieldset>
 
@@ -256,8 +266,11 @@
 
                                     <div class="col-lg-6">
                                         <div class="form-group pull-right">
-                                            <button class="button TwoButton TwoButton--deletebtn"
+                                            <!-- <button class="button TwoButton TwoButton--deletebtn"
                                                 (click)="removeservice(idx)"> Delete <i
+                                                    class="fa fa-trash"></i></button> -->
+                                            <button class="button TwoButton TwoButton--deletebtn"
+                                                (click)="openCropModal(closeCropData,idx)"> Delete <i
                                                     class="fa fa-trash"></i></button>
                                         </div>
                                     </div>
@@ -289,28 +302,28 @@
                                         <div class="form-group">
                                             <label>Select Crop Name <span class="text-danger">*</span></label>
                                             <ng-select [items]="subgroup.get('cropList')?.value"
-                                            (change)="onItemCropSelect($event,subgroup)" class="form-set"
-                                            bindLabel="name" bindValue="id" [multiple]="true" placeholder="Select Crop Name"
-                                            formControlName="selectCrops">
+                                                (change)="onItemCropSelect($event,subgroup)" class="form-set"
+                                                bindLabel="name" bindValue="id" [multiple]="true"
+                                                placeholder="Select Crop Name" formControlName="selectCrops">
 
-                                            <ng-template ng-header-tmp>
-                                                <button
-                                                    (click)="onItemCropSelect(subgroup.get('cropList')?.value,subgroup)"
-                                                    class="selectbtn">Select all</button>
-                                                <button (click)="unselectCropAll(subgroup)"
-                                                    class="selectbtn">Unselect all</button>
-                                            </ng-template>
-                                            
-                                            <ng-template ng-option-tmp let-item="item" let-item$="item$"
-                                                let-index="index">
-                                                <div class="">
-                                                    <input id="item-{{index}}" type="checkbox"
-                                                        [ngModel]="item$.selected"
-                                                        [ngModelOptions]="{standalone: true}" />
-                                                    {{item['name']}}
-                                                </div>
-                                            </ng-template>
-                                        </ng-select>
+                                                <ng-template ng-header-tmp>
+                                                    <button
+                                                        (click)="onItemCropSelect(subgroup.get('cropList')?.value,subgroup)"
+                                                        class="selectbtn">Select all</button>
+                                                    <button (click)="unselectCropAll(subgroup)"
+                                                        class="selectbtn">Unselect all</button>
+                                                </ng-template>
+
+                                                <ng-template ng-option-tmp let-item="item" let-item$="item$"
+                                                    let-index="index">
+                                                    <div class="">
+                                                        <input id="item-{{index}}" type="checkbox"
+                                                            [ngModel]="item$.selected"
+                                                            [ngModelOptions]="{standalone: true}" />
+                                                        {{item['name']}}
+                                                    </div>
+                                                </ng-template>
+                                            </ng-select>
                                             <span class="text-left text-danger"
                                                 *ngIf="addProjectForm.get('selectCrops')?.invalid && (addFormSubmitted || addProjectForm.controls.selectCrops.touched)">
                                                 <small *ngIf="addProjectForm.controls.selectCrops.errors?.required">Crop
@@ -328,29 +341,31 @@
                                         <div class="form-group">
                                             <label>Select Intervention Name <span class="text-danger">*</span></label>
                                             <ng-select [items]="subgroup.get('interventionList')?.value"
-                                            (change)="onItemInterventionSelect($event,subgroup)" class="form-set"
-                                            bindLabel="name" bindValue="id" [multiple]="true" formControlName="interventionList" placeholder="Select Intervention Name"
-                                            formControlName="selectInterventions">
+                                                (change)="onItemInterventionSelect($event,subgroup)" class="form-set"
+                                                bindLabel="name" bindValue="id" [multiple]="true"
+                                                formControlName="interventionList"
+                                                placeholder="Select Intervention Name"
+                                                formControlName="selectInterventions">
 
-                                            <ng-template ng-header-tmp>
-                                                <button
-                                                    (click)="onItemInterventionSelect(subgroup.get('interventionList')?.value,subgroup)"
-                                                    class="selectbtn">Select all</button>
-                                                <button (click)="unselectInterAll(subgroup)"
-                                                    class="selectbtn">Unselect all</button>
-                                            </ng-template>
-                                            
-                                            <ng-template ng-option-tmp let-item="item" let-item$="item$"
-                                                let-index="index">
-                                                <div class="">
-                                                    <input id="item-{{index}}" type="checkbox"
-                                                        [ngModel]="item$.selected"
-                                                        [ngModelOptions]="{standalone: true}" />
-                                                    {{item['name']}}
-                                                </div>
-                                            </ng-template>
+                                                <ng-template ng-header-tmp>
+                                                    <button
+                                                        (click)="onItemInterventionSelect(subgroup.get('interventionList')?.value,subgroup)"
+                                                        class="selectbtn">Select all</button>
+                                                    <button (click)="unselectInterAll(subgroup)"
+                                                        class="selectbtn">Unselect all</button>
+                                                </ng-template>
 
-                                        </ng-select>
+                                                <ng-template ng-option-tmp let-item="item" let-item$="item$"
+                                                    let-index="index">
+                                                    <div class="">
+                                                        <input id="item-{{index}}" type="checkbox"
+                                                            [ngModel]="item$.selected"
+                                                            [ngModelOptions]="{standalone: true}" />
+                                                        {{item['name']}}
+                                                    </div>
+                                                </ng-template>
+
+                                            </ng-select>
                                             <span class="text-left text-danger"
                                                 *ngIf="addProjectForm.get('interventions')?.invalid && (addFormSubmitted || addProjectForm.controls.interventions.touched)">
                                                 <small
@@ -372,10 +387,28 @@
                         class="TwoButton TwoButton--prevButton">Previous</button>
                     <!-- <button [disabled]="!disableInter" (click)="submit()" type="submit" name="submit"
                         class="TwoButton TwoButton--nextButton">Submit</button> -->
-                        <button [disabled]="!this.addProjectForm.get('crops')?.valid" (click)="submit()" type="submit" name="submit"
-                        class="TwoButton TwoButton--nextButton">Submit</button>
+                    <button [disabled]="this.SecondDisable && !this.addProjectForm.get('crops')?.valid" (click)="submit()" type="submit"
+                        name="submit" class="TwoButton TwoButton--nextButton">Submit</button>
+
                 </fieldset>
             </form>
         </div>
+    </div>
+</div>
+
+
+<div *ngIf="closeData" class="box-shadow border custom-model">
+    <div class="body1 text-center">
+        <h2 class="mb-5"> Are you sure want to delete this record? </h2>
+        <button type="button" class="btn btn-cancel text-white me-4" (click)="cancelregionsection()">No</button>
+        <button type="button" class="btn btn-submit text-white" (click)="deleteParticularRegionForm()">Yes</button>
+    </div>
+</div>
+
+<div *ngIf="closeCropData" class="box-shadow border custom-model">
+    <div class="body1 text-center">
+        <h2 class="mb-5"> Are you sure want to delete this record? </h2>
+        <button type="button" class="btn btn-cancel text-white me-4" (click)="cancelCropsection()">No</button>
+        <button type="button" class="btn btn-submit text-white" (click)="deleteParticularCropForm()">Yes</button>
     </div>
 </div>

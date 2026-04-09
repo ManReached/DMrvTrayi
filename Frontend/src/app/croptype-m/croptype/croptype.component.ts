@@ -1,9 +1,12 @@
-import { AfterViewInit, Component, ViewChild, TemplateRef } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ViewChild,
+  TemplateRef,
+} from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { MatTabChangeEvent } from '@angular/material/tabs';
-import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
@@ -16,23 +19,18 @@ import { AddCropTypeComponent } from 'src/app/shared/component/add-croptype/add-
   styleUrls: ['./croptype.component.scss'],
 })
 export class CropTypeComponent implements AfterViewInit {
-  displayableRoleColumns = [
-    'name',
-    'status',
-    'actions',
-  ];
+  displayableCropTypeColumns = ['name', 'status', 'actions'];
   dataSourcecroptype: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-  noDataFound: boolean = false;
+  emptyData = new MatTableDataSource([{ empty: 'row' }]);
   idToBeDeleted: any;
   pageIndex = 1;
   pageSize = 10;
   count = 0;
   filterData: any;
-  
+
   constructor(
-    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -43,6 +41,7 @@ export class CropTypeComponent implements AfterViewInit {
     this.getData();
   }
 
+  // Add Crop Type Model Function
   addCropModal() {
     const modalRef = this.ngbModal.open(AddCropTypeComponent, {
       centered: true,
@@ -56,35 +55,43 @@ export class CropTypeComponent implements AfterViewInit {
     });
   }
 
+  // ngAferViewInit Function
   ngAfterViewInit() {
     this.dataSourcecroptype.paginator = this.paginatorSectionRole;
   }
 
+  // Load All Croptype APIs Function
   loadcroptype(pageIndex: any, pageSize: any) {
-    this._apiservice.getAllCropTypepagesize(pageIndex,pageSize).subscribe((res: any) => {
-      this.dataSourcecroptype.data = res.data;
-      this.count = res.total;
-    });
+    this._apiservice
+      .getAllCropTypepagesize(pageIndex, pageSize)
+      .subscribe((res: any) => {
+        this.dataSourcecroptype.data = res.data;
+        this.count = res.total;
+      });
   }
 
-  loadcroptypesearch(pageIndex: any, pageSize: any,search: any) {
-    this._apiservice.getAllCropTypesearch(pageIndex,pageSize,search).subscribe((res: any) => {
-      this.dataSourcecroptype.data = res.data;
-      this.count = res.total;
-    });
+  // Search Croptype Data APIs Function
+  loadcroptypesearch(pageIndex: any, pageSize: any, search: any) {
+    this._apiservice
+      .getAllCropTypesearch(pageIndex, pageSize, search)
+      .subscribe((res: any) => {
+        this.dataSourcecroptype.data = res.data;
+        this.count = res.total;
+      });
   }
 
+  // Open Model While Delete CropType Function
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
-    console.log(this.idToBeDeleted);
   }
 
+  // Cancel Function
   cancel() {
     this.ngbModal.dismissAll();
   }
 
-
+  // Get Data Function
   getData() {
     this.loadcroptype(this.pageIndex, this.pageSize);
     this.dataSourcecroptype = new MatTableDataSource<any>();
@@ -92,11 +99,13 @@ export class CropTypeComponent implements AfterViewInit {
 
   // Delete API Function //
   deleteParticularCropType() {
-    this._apiservice.deleteCropType(this.idToBeDeleted).subscribe((res: any) => {
-      this.loadcroptype(this.pageIndex, this.pageSize);
-      this.toastrService.success(res.msg, '');
-      this.ngbModal.dismissAll();
-    });
+    this._apiservice
+      .deleteCropType(this.idToBeDeleted)
+      .subscribe((res: any) => {
+        this.loadcroptype(this.pageIndex, this.pageSize);
+        this.toastrService.success(res.msg, '');
+        this.ngbModal.dismissAll();
+      });
   }
 
   // Update Modal Fcuntion //
@@ -120,20 +129,23 @@ export class CropTypeComponent implements AfterViewInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.filterData = filterValue;
-    if(filterValue === '') {
+    if (filterValue === '') {
       this.loadcroptype(this.pageIndex, this.pageSize);
     }
   }
 
+  // Apply Filter with data Fcuntion //
   applybtn() {
     this.loadcroptypesearch(1, this.pageSize, this.filterData);
   }
 
+  // Cancel Filter with data Fcuntion //
   cancelfilter() {
-    this.filterData = [''];
+    this.filterData = '';
     this.loadcroptype(this.pageIndex, this.pageSize);
   }
 
+  // Pagination Fcuntion //
   getPageDetails(event: any) {
     this.pageIndex = event.pageIndex + 1;
     this.pageSize = event.pageSize;

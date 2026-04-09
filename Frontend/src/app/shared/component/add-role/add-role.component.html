@@ -5,28 +5,40 @@
     <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
 </div>
 <div class="modal-body">
-    <form [formGroup]="addRoleForm" (ngSubmit)="onSubmit(addRoleForm.value)">
+    <!-- <form [formGroup]="addRoleForm" (ngSubmit)="onSubmit(addRoleForm.value)"> -->
+        <form [formGroup]="addRoleForm">
         <div class="row">
-
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
-                <label>Role Name <span class="text-danger">*</span></label>
-                <input type="text" placeholder="Enter Role Name" class="form-control" name="name"
-                    formControlName="name" />
+                <label for="nameInput">Role Name <span class="text-danger">*</span></label>
+                <input minLength="1" maxLength="25" id="nameInput" oninput="this.value = this.value.toLowerCase()" class="form-control input-type border-12" #name formControlName="name" trim
+                    placeholder="Enter Role Name" />
+                <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                    {{name.value.length}}/25
+                </small>
                 <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.name.errors.required">
                         Role Name is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
+                        Invalid Role Name
                     </div>
                 </div>
             </div>
 
             <div class="form-group col-lg-6"
                 [ngClass]="{'has-error': !formData.description.valid && formData.description.touched}">
-                <label>Description <span class="text-danger">*</span></label>
-                <textarea class="form-control input-type border-12" formControlName="description"
-                    placeholder="Enter Description" cols="30" rows="2" maxlength="150" #description></textarea>
+                <label for="descriptionInput">Description <span class="text-danger">*</span></label>
+                <textarea id="descriptionInput" class="form-control input-type border-12" #description formControlName="description" maxlength="50"
+                    placeholder="Enter Description" trim cols="30" rows="2"></textarea>
+                <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                    {{description.value.length}}/50
+                </small>
                 <div *ngIf="formData.description.touched && formData.description.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.description.errors.required">
                         Description is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.description.errors.pattern">
+                        Invalid Description
                     </div>
                 </div>
             </div>
@@ -36,9 +48,9 @@
         <div class="col-lg-12">
             <div class="form-group"
                 [ngClass]="{'has-error': !formData.userPermissions.valid && formData.userPermissions.touched}">
-                <label>Permission <span class="text-danger">*</span></label>
+                <label for="permissionInput">Permission <span class="text-danger">*</span></label>
 
-                <ng-select [clearSearchOnAdd]="true" [closeOnSelect]="false" clearAllText="Clear" [items]="heroes"
+                <ng-select id="permissionInput" [clearSearchOnAdd]="true" [closeOnSelect]="false" clearAllText="Clear" [items]="heroes"
                     formControlName="userPermissions" class="form-set" [multiple]="true"
                     placeholder="Select Permission">
 
@@ -59,7 +71,7 @@
                 <div *ngIf="formData.userPermissions.touched && formData.userPermissions.errors"
                     style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.userPermissions.errors.required">
-                        Permissions is required
+                        Permissions are required
                     </div>
                 </div>
 
@@ -68,15 +80,15 @@
 
         <div class="col-lg-12">
             <div class="form-group mt-2">
-                <label for="">Status</label>
-                <div>
+                <label for="statusInput">Status</label>
+                <div id="statusInput">
                     <mat-slide-toggle formControlName="status"></mat-slide-toggle>
                 </div>
             </div>
         </div>
         <div class="form-group modal-footer-1 mt-4">
             <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-            <button type="submit" class="border-0 btn-submit">SAVE</button>
+            <button type="submit" class="border-0 btn-submit" (click)="onSubmit(addRoleForm.value)">SAVE</button>
         </div>
     </form>
 </div>

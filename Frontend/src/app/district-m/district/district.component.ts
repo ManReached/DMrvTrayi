@@ -2,7 +2,6 @@ import { AfterViewInit, Component, ViewChild, TemplateRef } from '@angular/core'
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
@@ -15,7 +14,7 @@ import { AddDistrictComponent } from 'src/app/shared/component/add-district/add-
   styleUrls: ['./district.component.scss'],
 })
 export class DistrictComponent implements AfterViewInit {
-  displayableRoleColumns = [
+  displayableDistrictColumns = [
     'stateName',
     'name',
     'status',
@@ -24,7 +23,7 @@ export class DistrictComponent implements AfterViewInit {
   dataSourceDistrict: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-  noDataFound: boolean = false;
+  emptyData = new MatTableDataSource([{ empty: 'row' }]);
   idToBeDeleted: any;
   pageIndex = 1;
   pageSize = 10;
@@ -32,7 +31,6 @@ export class DistrictComponent implements AfterViewInit {
   filterData: any;
 
   constructor(
-    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -43,6 +41,7 @@ export class DistrictComponent implements AfterViewInit {
     this.getData();
   }
 
+  // Add District Model Open Function
   addloadAllDistrict() {
     const modalRef = this.ngbModal.open(AddDistrictComponent, {
       centered: true,
@@ -60,16 +59,18 @@ export class DistrictComponent implements AfterViewInit {
     this.dataSourceDistrict.paginator = this.paginatorSectionRole;
   }
 
+  // Model Open while Delete District Fcuntion
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
-    console.log(this.idToBeDeleted);
   }
 
+  // Cancel Model Function
   cancel() {
     this.ngbModal.dismissAll();
   }
 
+  // Load All District APIs Function
   loadAllDistrict(pageIndex: any,pageSize: any) {
     this._apiservice.getAllDistrictpagesize(pageIndex,pageSize).subscribe((res: any) => {
       this.dataSourceDistrict.data = res.data;
@@ -77,13 +78,15 @@ export class DistrictComponent implements AfterViewInit {
     });
   }
 
-  loadAlldisearch(pageIndex: any,pageSize: any,search: any) {
-    this._apiservice.getAllDistrictsearch(1,pageSize,search).subscribe((res: any) => {
+  // Search District APIs Function
+  loadAlldisearch(page: any, pageSize: any, search: any) {
+    this._apiservice.getAllDistrictsearch(page, pageSize, search).subscribe((res: any) => {
       this.dataSourceDistrict.data = res.data;
       this.count = res.total;
     });
   }
 
+  // Get Data With ngAfterViewInit Function
   getData() {
     this.loadAllDistrict(this.pageIndex,this.pageSize);
     this.dataSourceDistrict = new MatTableDataSource<any>();
@@ -118,25 +121,34 @@ export class DistrictComponent implements AfterViewInit {
   // Search Filter Fcuntion //
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
-    console.log(event);
     this.filterData = filterValue;
     if(filterValue === '') {
       this.loadAllDistrict(this.pageIndex,this.pageSize);
     }
   }
 
+  // Apply Filter Function
   applybtn() {
     this.loadAlldisearch(1,this.pageSize,this.filterData);
   }
 
+  // Cancel Filter Function
   cancelfilter() {
-    console.log(this.filterData);
-    this.filterData = [''];
+    this.filterData = '';
     this.loadAllDistrict(this.pageIndex,this.pageSize);
   }
+
+  // Pagination Function
   getPageDetails(event: any) {
     this.pageIndex = event.pageIndex+1;
     this.pageSize = event.pageSize;
     this.loadAllDistrict(this.pageIndex,this.pageSize);
   }
+  
+  getPageDetailsFilterData(event: any) {
+    this.pageIndex = event.pageIndex+1;
+    this.pageSize = event.pageSize;
+    this.loadAlldisearch(this.pageIndex,this.pageSize,this.filterData);
+  }
+  
 }

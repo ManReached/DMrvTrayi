@@ -6,7 +6,7 @@ import {
 } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 const apiUrl = environment.api;
 
@@ -14,7 +14,7 @@ const apiUrl = environment.api;
   providedIn: 'root',
 })
 export class ApiService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   private handleError(error: any) {
     // Your error handling logic goes here
@@ -37,6 +37,50 @@ export class ApiService {
     return this.http.post(url, info);
   }
 
+  // reset(info: any,id: any) {
+  //   let url = `${apiUrl}/update?id=${id}`;
+  //   return this.http.post(url, info);
+  // }
+
+  reset(info: any, id: any) {
+    let url = `${apiUrl}/update?id=${id}`;
+    return this.http
+      .post(url, info, {
+        headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') },
+      })
+      .pipe(
+        map((data) => {
+          return data;
+        })
+      );
+  }
+
+  /*--- Client Auth APIs ---*/
+  clientLogin(info: any) {
+    let url = `${apiUrl}/client/login`;
+    return this.http.post(url, info);
+  }
+
+  clientForgotPhone(info: any) {
+    let url = `${apiUrl}/client/loginWithOTP`;
+    return this.http.post(url, info);
+  }
+
+  clientVerifyNumber(info: any) {
+    let url = `${apiUrl}/client/verifyNumber`;
+    return this.http.post(url, info);
+  }
+
+  clientVerifyEmail(info: any) {
+    let url = `${apiUrl}/client/verifyEmail`;
+    return this.http.post(url, info);
+  }
+
+  clientUpdate(info: any, id: any) {
+    let url = `${apiUrl}/client?id=${id}`;
+    return this.http.post(url, info);
+  }
+
   /*--- Roles Module APIs ---*/
   getRole() {
     let url = `${apiUrl}/roles`;
@@ -48,12 +92,12 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getpagesizeRole(page: any,size: any) {
+  getpagesizeRole(page: any, size: any) {
     let url = `${apiUrl}/roles/?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getpagesizeRolesearch(page: any,size: any,search: any) {
+  getpagesizeRolesearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/roles/?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -79,12 +123,12 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getUserpagesize(page: any,size: any) {
+  getUserpagesize(page: any, size: any) {
     let url = `${apiUrl}/alladminusers/?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getpagesizeUsersearch(page: any,size: any,search: any) {
+  getpagesizeUsersearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/alladminusers/?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -121,12 +165,22 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getClientspagesize(page: any,size: any) {
+  getClientsbyId(id: any, page: any, size: any) {
+    let url = `${apiUrl}/clients?id=${id}&page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+
+  getClientspagesize(page: any, size: any) {
     let url = `${apiUrl}/clients?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getClientsearch(page: any,size: any,search: any) {
+  getClientstatus(status: any) {
+    let url = `${apiUrl}/clients?status=${status}`;
+    return this.http.get(url);
+  }
+
+  getClientsearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/clients?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -149,6 +203,25 @@ export class ApiService {
   /*--- Data-Collector Module APIs ---*/
   getDashboardData() {
     let url = `${apiUrl}/dashboard/stats`;
+    let loginType = localStorage.getItem('loginType');
+    if (loginType === 'client') {
+      let clientId = localStorage.getItem('uid')?.replace(/['"]+/g, '');
+      url = `${apiUrl}/dashboard/stats?clientId=${clientId}`;
+    }
+    // return this.http.get(url);
+    return this.http
+      .get(url, {
+        headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') },
+      })
+      .pipe(
+        map((data) => {
+          return data;
+        })
+      );
+  }
+
+  getSeasonIdData(id: any) {
+    let url = `${apiUrl}/seasondetails?id=${id}`;
     return this.http.get(url);
   }
 
@@ -157,13 +230,26 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getDataCollectorwithpage(page: any,size: any) {
-    let url = `${apiUrl}/dataCollectors?page=${page}&size=${size}`;
+  getActiveDataCollector(status: any) {
+    let url = `${apiUrl}/dataCollectors?status=${status}`;
     return this.http.get(url);
   }
 
-  getDataCollectorsearch(page: any,size: any,search: any) {
+  getDataCollectorwithpage(page: any, size: any) {
+    let url = `${apiUrl}/dataCollectors?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getDCtransferWithpage(page: any, size: any) {
+    let url = `${apiUrl}/dctransfer?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+
+  getDataCollectorsearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/dataCollectors?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+  getDcTransferSearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/dctransfer?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
 
@@ -174,6 +260,10 @@ export class ApiService {
 
   addDataCollector(info: any) {
     let url = `${apiUrl}/dataCollector`;
+    return this.http.post(url, info);
+  }
+  transferDataCollector(info: any) {
+    let url = `${apiUrl}/dctransfer`;
     return this.http.post(url, info);
   }
 
@@ -188,12 +278,12 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getAllStatespagesize(page: any,size: any) {
+  getAllStatespagesize(page: any, size: any) {
     let url = `${apiUrl}/states?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getAllStatessearch(page: any,size: any,search: any) {
+  getAllStatessearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/states?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -202,7 +292,6 @@ export class ApiService {
     let url = `${apiUrl}/states/?status=${status}`;
     return this.http.get(url);
   }
-
 
   addState(info: any) {
     let url = `${apiUrl}/state`;
@@ -225,13 +314,13 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getAllDistrictpagesize(page: any,size: any) {
+  getAllDistrictpagesize(page: any, size: any) {
     let url = `${apiUrl}/districts/?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getAllDistrictsearch(page: any,size: any,search: any) {
-    let url = `${apiUrl}/districts/?page=${page}&size=${size}&search=${search}`;
+  getAllDistrictsearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/districts/?search=${search}&page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
@@ -245,7 +334,7 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getParticularActiveDistrict(stateId: any,status: any) {
+  getParticularActiveDistrict(stateId: any, status: any) {
     let url = `${apiUrl}/districts/?stateId=${stateId}&status=${status}`;
     return this.http.get(url);
   }
@@ -266,13 +355,19 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getAllVillagepagesize(page: any,size: any) {
+  getAllVillagepagesize(page: any, size: any) {
     let url = `${apiUrl}/village?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getAllVillagesearch(page: any,size: any,search: any) {
-    let url = `${apiUrl}/village?page=${page}&size=${size}&search=${search}`;
+  getAllVillagebyid(blockId: any, status: any) {
+    let url = `${apiUrl}/village?blockId=${blockId}&status=${status}`;
+    return this.http.get(url);
+  }
+
+  getAllVillagesearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/village/?page=${page}&size=${size}&search=${search}`;
+
     return this.http.get(url);
   }
 
@@ -297,12 +392,12 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getAllBlockpagesize(page: any,size: any) {
+  getAllBlockpagesize(page: any, size: any) {
     let url = `${apiUrl}/blocks?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getAllBlocksearch(page: any,size: any,search: any) {
+  getAllBlocksearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/blocks?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -314,6 +409,11 @@ export class ApiService {
 
   getParticularActiveBlock(districtId: any, status: any) {
     let url = `${apiUrl}/blocks?districtId=${districtId}&status=${status}`;
+    return this.http.get(url);
+  }
+
+  getParticularActiveBlock1(districtId: any) {
+    let url = `${apiUrl}/blocks?districtId=${districtId}`;
     return this.http.get(url);
   }
 
@@ -337,13 +437,17 @@ export class ApiService {
     let url = `${apiUrl}/farmerdetails`;
     return this.http.get(url);
   }
+  getAllFarmerDcId(dcId: any) {
+    let url = `${apiUrl}/farmerdetails?dcId=${dcId}`;
+    return this.http.get(url);
+  }
 
   getAllFarmerpagesize(page: any, size: any) {
     let url = `${apiUrl}/farmerdetails?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getAllFarmersearch(page: any, size: any,search: any) {
+  getAllFarmersearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/farmerdetails?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -373,14 +477,78 @@ export class ApiService {
     let url = `${apiUrl}/cropTypes?page=${page}&size=${size}`;
     return this.http.get(url);
   }
+  getAllMAchineType() {
+    let url = `${apiUrl}/machineTypes`;
+    return this.http.get(url);
+  }
 
-  getAllCropTypesearch(page: any, size: any,search: any) {
+  getAllMachineTypepagesize(page: any, size: any) {
+    let url = `${apiUrl}/machineTypes?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getAllChemicalNamespagesize(page: any, size: any) {
+    let url = `${apiUrl}/chemicalnames?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getAllBrandspagesize(page: any, size: any) {
+    let url = `${apiUrl}/brands?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getAllSeedNamespagesize(page: any, size: any) {
+    let url = `${apiUrl}/seedtreatmentnames?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getAllFertilizerpagesize(page: any, size: any) {
+    let url = `${apiUrl}/fertilizers?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getAllSeedTreatmentpagesize(page: any, size: any) {
+    let url = `${apiUrl}/seedtreatmenttypes?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getAllMachineTypesearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/machineTypes?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+  getAllChemicalNamessearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/chemicalnames?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+  getAllBrandsTypesearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/brands?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+  getAllSeedNamessearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/seedtreatmentnames?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+  getAllFertilizersearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/fertilizers?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+  getAllSeedTreatmentsearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/seedtreatmenttypes?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+  getAllCropTypesearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/cropTypes?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
 
   getAllActiveCropType(status: any) {
     let url = `${apiUrl}/cropTypes/?status=${status}`;
+    return this.http.get(url);
+  }
+  getAllActiveMachineType(status: any) {
+    let url = `${apiUrl}/machineTypes/?status=${status}`;
+    return this.http.get(url);
+  }
+  getAllActiveSeedTreatmentType(status: any) {
+    let url = `${apiUrl}/seedtreatmenttypes/?status=${status}`;
+    return this.http.get(url);
+  }
+  getAllActiveMachineBrands(status: any) {
+    let url = `${apiUrl}/brands/?status=${status}`;
     return this.http.get(url);
   }
 
@@ -398,8 +566,32 @@ export class ApiService {
     let url = `${apiUrl}/cropType/?id=${id}`;
     return this.http.delete(url);
   }
+  deleteMachineType(id: any) {
+    let url = `${apiUrl}/machineType/?id=${id}`;
+    return this.http.delete(url);
+  }
+  deleteChemicaal(id: any) {
+    let url = `${apiUrl}/chemicalname/?id=${id}`;
+    return this.http.delete(url);
+  }
+  deleteBrand(id: any) {
+    let url = `${apiUrl}/brand/?id=${id}`;
+    return this.http.delete(url);
+  }
+  deleteSeedName(id: any) {
+    let url = `${apiUrl}/seedtreatmentname/?id=${id}`;
+    return this.http.delete(url);
+  }
+  deleteFertilizer(id: any) {
+    let url = `${apiUrl}/fertilizer/?id=${id}`;
+    return this.http.delete(url);
+  }
+  deleteSeedTreatment(id: any) {
+    let url = `${apiUrl}/seedtreatmenttype/?id=${id}`;
+    return this.http.delete(url);
+  }
 
-   /* --- Crop Module API --- */
+  /* --- Crop Module API --- */
   getAllCrop() {
     let url = `${apiUrl}/crops`;
     return this.http.get(url);
@@ -415,18 +607,30 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getperticularCropagesize(cropTypeId: any,page: any, size: any) {
+  getperticularCropagesize(cropTypeId: any, page: any, size: any) {
     let url = `${apiUrl}/crops/?cropTypeId=${cropTypeId}&page=${page}&size=${size}`;
     return this.http.get(url);
   }
+  getperticularBrandagesize(machineTypeId: any, page: any, size: any) {
+    let url = `${apiUrl}/brands/?machineTypeId=${machineTypeId}&page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+  getperticularBrandsearch(
+    machineTypeId: any,
+    page: any,
+    size: any,
+    search: any
+  ) {
+    let url = `${apiUrl}/brands/?machineTypeId=${machineTypeId}&page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
 
-  getperticularCropsearch(cropTypeId: any,page: any, size: any,search: any) {
+  getperticularCropsearch(cropTypeId: any, page: any, size: any, search: any) {
     let url = `${apiUrl}/crops/?cropTypeId=${cropTypeId}&page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
 
-
-  getperticularActiveCrop(cropTypeId: any,status: any) {
+  getperticularActiveCrop(cropTypeId: any, status: any) {
     let url = `${apiUrl}/crops/?cropTypeId=${cropTypeId}&status=${status}`;
     return this.http.get(url);
   }
@@ -434,6 +638,54 @@ export class ApiService {
   addCrop(info: any) {
     let url = `${apiUrl}/crop`;
     return this.http.post(url, info);
+  }
+  addMachineBrand(info: any) {
+    let url = `${apiUrl}/brand`;
+    return this.http.post(url, info);
+  }
+  addMachineChemical(info: any) {
+    let url = `${apiUrl}/chemicalname`;
+    return this.http.post(url, info);
+  }
+  editChemicalName(info: any, id: any) {
+    let url = `${apiUrl}/chemicalname/?id=${id}`;
+    return this.http.post(url, info, id);
+  }
+  editMachineBrand(info: any, id: any) {
+    let url = `${apiUrl}/brand/?id=${id}`;
+    return this.http.post(url, info, id);
+  }
+  addSeedTreatmentName(info: any) {
+    let url = `${apiUrl}/seedtreatmentname`;
+    return this.http.post(url, info);
+  }
+  editSeedTreatmentName(info: any, id: any) {
+    let url = `${apiUrl}/seedtreatmentname/?id=${id}`;
+    return this.http.post(url, info, id);
+  }
+  addMachineType(info: any) {
+    let url = `${apiUrl}/machineType`;
+    return this.http.post(url, info);
+  }
+  editMachineType(info: any, id: any) {
+    let url = `${apiUrl}/machineType?id=${id}`;
+    return this.http.post(url, info, id);
+  }
+  addFertilizer(info: any) {
+    let url = `${apiUrl}/fertilizer`;
+    return this.http.post(url, info);
+  }
+  editFertilizer(info: any, id: any) {
+    let url = `${apiUrl}/fertilizer?id=${id}`;
+    return this.http.post(url, info, id);
+  }
+  addSeedTreatment(info: any) {
+    let url = `${apiUrl}/seedtreatmenttype`;
+    return this.http.post(url, info);
+  }
+  editSeedTreatment(info: any, id: any) {
+    let url = `${apiUrl}/seedtreatmenttype?id=${id}`;
+    return this.http.post(url, info, id);
   }
 
   editCrop(info: any, id: any) {
@@ -446,8 +698,8 @@ export class ApiService {
     return this.http.delete(url);
   }
 
-   /* --- Category Module API --- */
-   getAllCategory() {
+  /* --- Category Module API --- */
+  getAllCategory() {
     let url = `${apiUrl}/categories`;
     return this.http.get(url);
   }
@@ -467,7 +719,7 @@ export class ApiService {
     return this.http.post(url, info, id);
   }
 
-  particularActiveCategory(id: any,status: any) {
+  particularActiveCategory(id: any, status: any) {
     let url = `${apiUrl}/categories/?id=${id}&status=${status}`;
     return this.http.get(url);
   }
@@ -487,12 +739,11 @@ export class ApiService {
   //   return this.http.post(url, info);
   // }
 
-
   // addImages(files: FileList){
   //   var formData = new FormData();
   //   Array.from(files).forEach(f => formData.append('file',f))
   //   let url = `${apiUrl}/upload`;
-  //   return this.http.post(url, formData, {reportProgress: true, observe: 'events'})      
+  //   return this.http.post(url, formData, {reportProgress: true, observe: 'events'})
   // }
 
   addImages(info: any) {
@@ -507,12 +758,12 @@ export class ApiService {
     return this.http.get(url);
   }
 
-  getProjectpagesize(page: any,size: any) {
+  getProjectpagesize(page: any, size: any) {
     let url = `${apiUrl}/projects?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getProjectsearch(page: any,size: any,search: any) {
+  getProjectsearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/projects?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -522,16 +773,25 @@ export class ApiService {
     return this.http.get(url);
   }
 
+  getActiveProjectbyStateDisBlock(
+    status: any,
+    stateId: any,
+    districtId: any,
+    blockId: any
+  ) {
+    let url = `${apiUrl}/projects/?status=${status}&stateId=${stateId}&districtId=${districtId}&blockId=${blockId}`;
+    return this.http.get(url);
+  }
+
   addMultipleCrops(info: any) {
     let url = `${apiUrl}/multicrops`;
     return this.http.post(url, info);
   }
 
-  addMultipleIntervention(info: any,status:any) {
+  addMultipleIntervention(info: any, status: any) {
     let url = `${apiUrl}/multiInterventions/?status=${status}`;
     return this.http.post(url, info);
   }
-
 
   editProject(info: any, id: any) {
     let url = `${apiUrl}/projects/?id=${id}`;
@@ -543,7 +803,7 @@ export class ApiService {
     return this.http.post(url, info);
   }
 
-  addMultipleBlock(info: any,status: any) {
+  addMultipleBlock(info: any, status: any) {
     let url = `${apiUrl}/multiblocks/?status=${status}`;
     return this.http.post(url, info);
   }
@@ -564,24 +824,39 @@ export class ApiService {
   //   return this.http.get(url);
   // }
 
-  getinterventionActive(cropName: any,cropTypeId: any,status: any) {
+  getinterventionActive(cropName: any, cropTypeId: any, status: any) {
     let url = `${apiUrl}/interventions/?cropName=${cropName}&cropTypeId=${cropTypeId}&status=${status}`;
     return this.http.get(url);
   }
 
-  getinterventionActivepagesize(cropName: any,cropTypeId: any,page: any,size: any) {
-    let url = `${apiUrl}/interventions/?cropName=${cropName}&cropTypeId=${cropTypeId}&page=${page}&size=${size}`;
+  getinterventionActivepagesize(
+    cropTypeId: any,
+    cropName: any,
+    page: any,
+    size: any
+  ) {
+    // let url = `${apiUrl}/interventions/?cropName=${cropName}&cropTypeId=${cropTypeId}&page=${page}&size=${size}`;
+    let url = `${apiUrl}/interventions/?cropTypeId=${cropTypeId}&cropName=${cropName}&page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-
-  getinterventionActivesearch(cropTypeId: any,cropName: any,status: any,page: any,size: any,search: any) {
+  getinterventionActivesearch(
+    cropTypeId: any,
+    cropName: any,
+    status: any,
+    page: any,
+    size: any,
+    search: any
+  ) {
     let url = `${apiUrl}/interventions/?cropTypeId=${cropTypeId}&cropName=${cropName}&status=${status}&page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
 
-
-  getinterventionbtBaseLineDynamic(cropTypeId: any,cropName: any,isBaselineDefault: any) {
+  getinterventionbtBaseLineDynamic(
+    cropTypeId: any,
+    cropName: any,
+    isBaselineDefault: any
+  ) {
     let url = `${apiUrl}/interventions/?cropTypeId=${cropTypeId}&cropName=${cropName}&isBaselineDefault=${isBaselineDefault}`;
     return this.http.get(url);
   }
@@ -591,7 +866,7 @@ export class ApiService {
     return this.http.post(url, info);
   }
 
-  editIntervention(info: any,id: any) {
+  editIntervention(info: any, id: any) {
     let url = `${apiUrl}/intervention/?id=${id}`;
     return this.http.post(url, info);
   }
@@ -604,6 +879,11 @@ export class ApiService {
   /* --- Reports ---- */
   getResource() {
     let url = `${apiUrl}/resource`;
+    let loginType = localStorage.getItem('loginType');
+    if (loginType === 'client') {
+      let clientId = localStorage.getItem('uid')?.replace(/['"]+/g, '');
+      url = `${apiUrl}/resource?clientId=${clientId}`;
+    }
     return this.http.get(url);
   }
 
@@ -619,6 +899,11 @@ export class ApiService {
 
   postReport(info: any, resource: any) {
     let url = `${apiUrl}/reports/?resource=${resource}`;
+    let loginType = localStorage.getItem('loginType');
+    if (loginType === 'client') {
+      let clientId = localStorage.getItem('uid')?.replace(/['"]+/g, '');
+      url = `${apiUrl}/reports/?resource=${resource}&clientId=${clientId}`;
+    }
     return this.http.post(url, info, resource);
   }
 
@@ -627,24 +912,29 @@ export class ApiService {
     return this.http.post(url, info);
   }
 
+  postPartidata(info: any, clientId: any) {
+    let url = `${apiUrl}/farmersreportswithpops/?clientId=${clientId}`;
+    return this.http.post(url, info);
+  }
+
   /* ---- Practice APIs Module ---- */
-  
+
   addPractice(info: any) {
     let url = `${apiUrl}/pratice`;
     return this.http.post(url, info);
   }
 
-  editPractice(info: any,id: any) {
+  editPractice(info: any, id: any) {
     let url = `${apiUrl}/pratice/?id=${id}`;
     return this.http.post(url, info);
   }
 
-  getpratice(page: any,size: any) {
+  getpratice(page: any, size: any) {
     let url = `${apiUrl}/pratice/?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-    getpraticesearch(page: any,size: any,search: any) {
+  getpraticesearch(page: any, size: any, search: any) {
     let url = `${apiUrl}/pratice/?page=${page}&size=${size}&search=${search}`;
     return this.http.get(url);
   }
@@ -666,75 +956,79 @@ export class ApiService {
     return this.http.post(url, info);
   }
 
-  editSeed(info: any,id: any) {
+  editSeed(info: any, id: any) {
     let url = `${apiUrl}/seedVarity/?id=${id}`;
     return this.http.post(url, info);
   }
 
-  getseed(page: any,size: any) {
+  getseed(page: any, size: any) {
     let url = `${apiUrl}/seedVarity/?page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
-  getseedbyid(cropId: any ,page: any,size: any) {
+  getseedbyid(cropId: any, page: any, size: any) {
     let url = `${apiUrl}/seedVarity/?cropId=${cropId}&page=${page}&size=${size}`;
     return this.http.get(url);
   }
 
+  getseedactivebyid(cropId: any, status: any) {
+    let url = `${apiUrl}/seedVarity/?cropId=${cropId}&status=${status}`;
+    return this.http.get(url);
+  }
 
   deletseed(id: any) {
     let url = `${apiUrl}/seedVarity/?id=${id}`;
     return this.http.delete(url);
   }
 
-    /* ---- Notification APIs Module ---- */
+  /* ---- Notification APIs Module ---- */
 
-    addNotification(info: any) {
-      let url = `${apiUrl}/notification`;
-      return this.http.post(url, info);
-    }
-  
-    editNotification(info: any,id: any) {
-      let url = `${apiUrl}/notification/?id=${id}`;
-      return this.http.post(url, info);
-    }
-  
-    getNotification(page: any,size: any) {
-      let url = `${apiUrl}/notification/?page=${page}&size=${size}`;
-      return this.http.get(url);
-    }
+  addNotification(info: any) {
+    let url = `${apiUrl}/notification`;
+    return this.http.post(url, info);
+  }
 
-    getNotificationsearch(page: any,size: any,search: any) {
-      let url = `${apiUrl}/notification/?page=${page}&size=${size}&search=${search}`;
-      return this.http.get(url);
-    }
-  
-    deletNotification(id: any) {
-      let url = `${apiUrl}/notification/?id=${id}`;
-      return this.http.delete(url);
-    }
+  editNotification(info: any, id: any) {
+    let url = `${apiUrl}/notification/?id=${id}`;
+    return this.http.post(url, info);
+  }
 
-    /* ---- Famer Q&A APIs Module ---- */
+  getNotification(page: any, size: any) {
+    let url = `${apiUrl}/notification/?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
 
-    getfaq(page: any,size: any) {
-      let url = `${apiUrl}/farmerFAQ/?page=${page}&size=${size}`;
-      return this.http.get(url);
-    }
+  getNotificationsearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/notification/?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
 
-    addfaq(info: any) {
-      let url = `${apiUrl}/farmerFAQ`;
-      return this.http.post(url, info);
-    }
+  deletNotification(id: any) {
+    let url = `${apiUrl}/notification/?id=${id}`;
+    return this.http.delete(url);
+  }
 
-    editfaq(info: any,id: any) {
-      let url = `${apiUrl}/farmerFAQ/?id=${id}`;
-      return this.http.post(url, info);
-    }
+  /* ---- Famer Q&A APIs Module ---- */
 
-    deletfaq(id: any) {
-      let url = `${apiUrl}/farmerFAQ/?id=${id}`;
-      return this.http.delete(url);
-    }
+  getfaq(page: any, size: any) {
+    let url = `${apiUrl}/farmerFAQ/?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+
+  addfaq(info: any) {
+    let url = `${apiUrl}/farmerFAQ`;
+    return this.http.post(url, info);
+  }
+
+  editfaq(info: any, id: any) {
+    let url = `${apiUrl}/farmerFAQ/?id=${id}`;
+    return this.http.post(url, info);
+  }
+
+  deletfaq(id: any) {
+    let url = `${apiUrl}/farmerFAQ/?id=${id}`;
+    return this.http.delete(url);
+  }
 
   /* --- Farmer Module ---- */
 
@@ -743,9 +1037,43 @@ export class ApiService {
     return this.http.post(url, info);
   }
 
+  addSoliDetail(info: any) {
+    let url = `${apiUrl}/soilInformation`;
+    return this.http.post(url, info);
+  }
+
+  addSeedData(info: any) {
+    let url = `${apiUrl}/seeddetails`;
+    return this.http.post(url, info);
+  }
+
+  addSowingData(info: any) {
+    let url = `${apiUrl}/sowing`;
+    return this.http.post(url, info);
+  }
+
+  addWeddingData(info: any) {
+    let url = `${apiUrl}/weeding`;
+    return this.http.post(url, info);
+  }
+
+  addHarvestData(info: any) {
+    let url = `${apiUrl}/harvesting`;
+    return this.http.post(url, info);
+  }
+
   getallplot() {
     let url = `${apiUrl}/plotdetails`;
-    return this.http.get(url);
+    // return this.http.get(url);
+    return this.http
+      .get(url, {
+        headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') },
+      })
+      .pipe(
+        map((data) => {
+          return data;
+        })
+      );
   }
 
   getplot(farmerId: any) {
@@ -753,10 +1081,14 @@ export class ApiService {
     return this.http.get(url);
   }
 
-
   addCropDetail(info: any) {
     let url = `${apiUrl}/seasondetails`;
     return this.http.post(url, info);
+  }
+  downloadVillageExcel(params: any): Observable<Blob> {
+    return this.http.post(`${apiUrl}/villagesreport`, params, {
+      responseType: 'blob', // Important: specify blob response type
+    });
   }
 
   // handle errors

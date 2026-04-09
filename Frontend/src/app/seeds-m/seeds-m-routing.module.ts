@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { SeedsComponent } from './seeds/seeds.component';
+import { AuthGuard } from '../auth.guard';
 
 const routes: Routes = [
   {
@@ -8,7 +9,8 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        component: SeedsComponent
+        component: SeedsComponent,
+        canActivate: [AuthGuard]
       }
     ]
   }

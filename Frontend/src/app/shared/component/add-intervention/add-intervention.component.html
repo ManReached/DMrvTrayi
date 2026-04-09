@@ -6,23 +6,21 @@
 </div>
 <div class="modal-body">
     <div class="border-round-set">
-        <form [formGroup]="addInteventionForm" (ngSubmit)="onSubmit(addInteventionForm.value)">
+        <form [formGroup]="addInteventionForm">
             <div class="row">
 
-                <div class="form-group col-lg-6"
-                    [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
+                <div class="form-group col-lg-6">
                     <label>Intervention Name <span class="text-danger">*</span></label>
-                    <input class="form-control input-type border-12" formControlName="name" type="text"
+                    <input trim class="form-control input-type border-12" formControlName="name" type="text"
                         placeholder="Enter Intervention Name" />
-                    <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
-                        <div class="alert alert-danger" *ngIf="formData.name.errors.required">
-                            Intervention Name is required
-                        </div>
-                    </div>
+                    <span class="text-left text-danger"
+                        *ngIf="addInteventionForm.get('name')?.invalid && (addFormSubmitted || addInteventionForm.controls.name.touched)">
+                        <small *ngIf="addInteventionForm.controls.name.errors?.required">Intervention Name is
+                            required</small>
+                    </span>
                 </div>
 
-                <div class="form-group col-lg-6"
-                    [ngClass]="{'has-error': !formData.cropTypeId.valid && formData.cropTypeId.touched}">
+                <div class="form-group col-lg-6">
                     <div class="">
                         <label>Select Crop Type <span class="text-danger">*</span></label>
                         <select class="form-select text-capitalize" formControlName="cropTypeId"
@@ -31,16 +29,15 @@
                             <option class="text-capitalize" *ngFor="let data of dataCroptype"
                                 value="{{data.id+','+data.name}}">{{data.name}}</option>
                         </select>
-                        <div *ngIf="formData.cropTypeId.touched && formData.cropTypeId.errors" style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.cropTypeId.errors.required">
-                                Crop Type is required
-                            </div>
-                        </div>
+                        <span class="text-left text-danger"
+                            *ngIf="addInteventionForm.get('cropTypeId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropTypeId.touched)">
+                            <small *ngIf="addInteventionForm.controls.cropTypeId.errors?.required">Crop Type is
+                                required</small>
+                        </span>
                     </div>
                 </div>
 
-                <div class="form-group col-lg-6"
-                    [ngClass]="{'has-error': !formData.cropId.valid && formData.cropId.touched}">
+                <div class="form-group col-lg-6">
                     <label>Select Crop Name <span class="text-danger">*</span></label>
                     <select class="form-select text-capitalize" formControlName="cropId"
                         (change)="changCropevent($event)">
@@ -48,11 +45,10 @@
                         <option class="text-capitalize" *ngFor="let data of dataCrop" value="{{data.id+','+data.name}}">
                             {{data.name}}</option>
                     </select>
-                    <div *ngIf="formData.cropId.touched && formData.cropId.errors" style="margin-top:10px">
-                        <div class="alert alert-danger" *ngIf="formData.cropId.errors.required">
-                            Crop Name is required
-                        </div>
-                    </div>
+                    <span class="text-left text-danger"
+                        *ngIf="addInteventionForm.get('cropId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropId.touched)">
+                        <small *ngIf="addInteventionForm.controls.cropId.errors?.required">Crop Name is required</small>
+                    </span>
                 </div>
             </div>
 
@@ -71,10 +67,6 @@
                             *ngIf="addInteventionForm.get('popId')?.invalid && (addFormSubmitted || addInteventionForm.controls.popId.touched)">
                             <small *ngIf="addInteventionForm.controls.popId.errors?.required">Category Name is
                                 required</small>
-                            <small
-                                *ngIf="addInteventionForm.controls.popId.errors?.pattern && !addInteventionForm.controls.popId.errors?.required">Please
-                                enter
-                                valid name</small>
                         </span>
                     </div>
 
@@ -88,26 +80,18 @@
                             *ngIf="addInteventionForm.get('sno')?.invalid && (addFormSubmitted || addInteventionForm.controls.sno.touched)">
                             <small *ngIf="addInteventionForm.controls.sno.errors?.required">Sr No is
                                 required</small>
-                            <small
-                                *ngIf="addInteventionForm.controls.sno.errors?.pattern && !addInteventionForm.controls.sno.errors?.required">Please
-                                enter
-                                valid value</small>
                         </span>
                     </div>
 
                     <div class="form-group col-lg-6">
                         <label>Enter Short Name <span class="text-danger">*</span></label>
-                        <input class="form-control input-type border-12" formControlName="shortName" type="text"
-                            placeholder="Enter Sr Number" />
+                        <input trim class="form-control input-type border-12" formControlName="shortName" type="text"
+                            placeholder="Enter Short Name" />
 
                         <span class="text-left text-danger"
                             *ngIf="addInteventionForm.get('shortName')?.invalid && (addFormSubmitted || addInteventionForm.controls.shortName.touched)">
                             <small *ngIf="addInteventionForm.controls.shortName.errors?.required">Short Name is
                                 required</small>
-                            <small
-                                *ngIf="addInteventionForm.controls.shortName.errors?.pattern && !addInteventionForm.controls.shortName.errors?.required">Please
-                                enter
-                                valid name</small>
                         </span>
                     </div>
 
@@ -139,10 +123,15 @@
 
                     <div class="col-lg-6">
                         <div class="form-group mt-2">
-                            <label for="">Status</label>
+                            <label for="">Status <span class="text-danger">*</span></label>
                             <div>
                                 <mat-slide-toggle formControlName="status"></mat-slide-toggle>
                             </div>
+                            <span class="text-left text-danger"
+                                *ngIf="addInteventionForm.get('status')?.invalid && (addFormSubmitted || addInteventionForm.controls.status.touched)">
+                                <small *ngIf="addInteventionForm.controls.status.errors?.required">Status is
+                                    required</small>
+                            </span>
                         </div>
                     </div>
 
@@ -181,7 +170,8 @@
 
             <div class="modal-footer-1 mt-4">
                 <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-                <button type="submit" class="border-0 btn-submit">SAVE</button>
+                <button type="submit" [disabled]="addInteventionForm.invalid"
+                    (click)="onSubmit(addInteventionForm.value)" class="border-0 btn-submit">SAVE</button>
             </div>
         </form>
     </div>

@@ -1,0 +1,338 @@
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title">Transfer Data Collector</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="addDataForm">
+        <div class="row">
+            <!-- Source Data Collector -->
+            <div class="form-group col-lg-6"
+                [ngClass]="{'has-error': !formData.dc_transfer_from_id.valid && formData.dc_transfer_from_id.touched}">
+                <label>Source Data Collector Name <span class="text-danger">*</span></label>
+                <select class="form-select text-capitalize" 
+                        formControlName="dc_transfer_from_id" 
+                        (change)="onSourceDataCollectorChange($event)">
+                    <option value="" hidden>Select Source Data Collector</option>
+                    <option class="text-capitalize" 
+                            *ngFor="let collector of dataCollectors" 
+                            value="{{collector.id+','+collector.fullName}}">
+                        {{collector.fullName}}
+                    </option>
+                </select>
+                <div *ngIf="formData.dc_transfer_from_id.touched && formData.dc_transfer_from_id.errors" 
+                     style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_from_id.errors.required">
+                        Source Data Collector is required
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Data Collector -->
+            <div class="form-group col-lg-6"
+                [ngClass]="{'has-error': !formData.dc_transfer_to_id.valid && formData.dc_transfer_to_id.touched}">
+                <label>Target Data Collector Name <span class="text-danger">*</span></label>
+                <select class="form-select text-capitalize" 
+                        formControlName="dc_transfer_to_id" 
+                        (change)="onTargetDataCollectorChange($event)">
+                    <option value="" hidden>Select Target Data Collector</option>
+                    <option class="text-capitalize" 
+                            *ngFor="let collector of dataCollectors" 
+                            value="{{collector.id+','+collector.fullName}}">
+                        {{collector.fullName}}
+                    </option>
+                </select>
+                <div *ngIf="formData.dc_transfer_to_id.touched && formData.dc_transfer_to_id.errors" 
+                     style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_to_id.errors.required">
+                        Target Data Collector is required
+                    </div>
+                </div>
+            </div>
+
+            <!-- Source Contact Number -->
+            <div class="form-group col-lg-6" 
+                [ngClass]="{'has-error': !formData.dc_transfer_from_phone_number.valid && formData.dc_transfer_from_phone_number.touched}">
+                <label>Source Contact Number <span class="text-danger">*</span></label>
+                <input class="form-control input-type border-12" 
+                       type="text" 
+                       readonly
+                       minLength="12" 
+                       maxLength="12"
+                       (keypress)="numberOnly($event)" 
+                       formControlName="dc_transfer_from_phone_number" 
+                       placeholder="Source Contact Number" />
+                <div *ngIf="formData.dc_transfer_from_phone_number.touched && formData.dc_transfer_from_phone_number.errors" 
+                     style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_from_phone_number.errors.required">
+                        Source Phone is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_from_phone_number.errors.pattern">
+                        Source Phone must be 12 digits
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Contact Number -->
+            <div class="form-group col-lg-6" 
+                [ngClass]="{'has-error': !formData.dc_transfer_to_phone_number.valid && formData.dc_transfer_to_phone_number.touched}">
+                <label>Target Contact Number <span class="text-danger">*</span></label>
+                <input class="form-control input-type border-12" 
+                       type="text" 
+                       readonly
+                       minLength="12" 
+                       maxLength="12"
+                       (keypress)="numberOnly($event)" 
+                       formControlName="dc_transfer_to_phone_number" 
+                       placeholder="Target Contact Number" />
+                <div *ngIf="formData.dc_transfer_to_phone_number.touched && formData.dc_transfer_to_phone_number.errors" 
+                     style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_to_phone_number.errors.required">
+                        Target Phone is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_to_phone_number.errors.pattern">
+                        Target Phone must be 12 digits
+                    </div>
+                </div>
+            </div>
+
+            <!-- Source Email -->
+            <div class="form-group col-lg-6" 
+                [ngClass]="{'has-error': !formData.dc_transfer_from_email.valid && formData.dc_transfer_from_email.touched}">
+                <label>Source Email <span class="text-danger">*</span></label>
+                <input oninput="this.value = this.value.toLowerCase()" 
+                       trim 
+                       readonly
+                       class="form-control input-type border-12" 
+                       formControlName="dc_transfer_from_email"
+                       placeholder="Enter source email" />
+                <div *ngIf="formData.dc_transfer_from_email.touched && formData.dc_transfer_from_email.errors" 
+                     style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_from_email.errors.required">
+                        Source Email is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_from_email.errors.pattern">
+                        Source Email is not valid
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Email -->
+            <div class="form-group col-lg-6" 
+                [ngClass]="{'has-error': !formData.dc_transfer_to_email.valid && formData.dc_transfer_to_email.touched}">
+                <label>Target Email <span class="text-danger">*</span></label>
+                <input oninput="this.value = this.value.toLowerCase()" 
+                       trim 
+                       readonly
+                       class="form-control input-type border-12" 
+                       formControlName="dc_transfer_to_email"
+                       placeholder="Enter target email" />
+                <div *ngIf="formData.dc_transfer_to_email.touched && formData.dc_transfer_to_email.errors" 
+                     style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_to_email.errors.required">
+                        Target Email is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.dc_transfer_to_email.errors.pattern">
+                        Target Email is not valid
+                    </div>
+                </div>
+            </div>
+
+            <!-- Select Farmers -->
+            <div class="form-group col-lg-12"
+                [ngClass]="{'has-error': !formData.farmers.valid && formData.farmers.touched}">
+                <label>Select Farmers <span class="text-danger">*</span></label>
+                
+                <!-- Filter Toggle Button -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <button type="button" 
+                            class="btn btn-outline-primary btn-sm" 
+                            (click)="toggleFilters()"
+                            [disabled]="!selectedDataCollectorId">
+                        <i class="fas fa-filter me-1"></i>
+                        {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+                    </button>
+                    <small class="text-muted" *ngIf="selectedDataCollectorId">
+                        {{ filteredFarmers.length }} farmer(s) available
+                    </small>
+                </div>
+
+                <!-- Filter Section -->
+                <div *ngIf="showFilters && selectedDataCollectorId" class="filter-section mb-3 p-3 border rounded">
+                    <div class="row">
+                        <!-- State Filter -->
+                        <div class="col-md-3">
+                            <label class="form-label">States</label>
+                            <div class="filter-options">
+                                <div class="form-check" *ngFor="let state of states">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           [id]="'state-' + state.id"
+                                           [checked]="isStateSelected(state.id)"
+                                           (change)="onStateChange(state.id, $event)">
+                                    <label class="form-check-label" [for]="'state-' + state.id">
+                                        {{state.name}}
+                                    </label>
+                                </div>
+                                <div *ngIf="states.length === 0" class="text-muted">No states available</div>
+                            </div>
+                        </div>
+
+                        <!-- District Filter -->
+                        <div class="col-md-3">
+                            <label class="form-label">Districts</label>
+                            <div class="filter-options">
+                                <div class="form-check" *ngFor="let district of districts">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           [id]="'district-' + district.id"
+                                           [checked]="isDistrictSelected(district.id)"
+                                           [disabled]="selectedStates.length === 0"
+                                           (change)="onDistrictChange(district.id, $event)">
+                                    <label class="form-check-label" [for]="'district-' + district.id">
+                                        {{district.name}}
+                                    </label>
+                                </div>
+                                <div *ngIf="districts.length === 0" class="text-muted">
+                                    {{selectedStates.length === 0 ? 'Select states first' : 'No districts available'}}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Block Filter -->
+                        <div class="col-md-3">
+                            <label class="form-label">Blocks</label>
+                            <div class="filter-options">
+                                <div class="form-check" *ngFor="let block of blocks">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           [id]="'block-' + block.id"
+                                           [checked]="isBlockSelected(block.id)"
+                                           [disabled]="selectedDistricts.length === 0"
+                                           (change)="onBlockChange(block.id, $event)">
+                                    <label class="form-check-label" [for]="'block-' + block.id">
+                                        {{block.name}}
+                                    </label>
+                                </div>
+                                <div *ngIf="blocks.length === 0" class="text-muted">
+                                    {{selectedDistricts.length === 0 ? 'Select districts first' : 'No blocks available'}}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Village Filter -->
+                        <div class="col-md-3">
+                            <label class="form-label">Villages</label>
+                            <div class="filter-options">
+                                <div class="form-check" *ngFor="let village of villages">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           [id]="'village-' + village.id"
+                                           [checked]="isVillageSelected(village.id)"
+                                           [disabled]="selectedBlocks.length === 0"
+                                           (change)="onVillageChange(village.id, $event)">
+                                    <label class="form-check-label" [for]="'village-' + village.id">
+                                        {{village.name}}
+                                    </label>
+                                </div>
+                                <div *ngIf="villages.length === 0" class="text-muted">
+                                    {{selectedBlocks.length === 0 ? 'Select blocks first' : 'No villages available'}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filter Summary -->
+                    <div class="row mt-3" *ngIf="selectedStates.length > 0 || selectedDistricts.length > 0 || selectedBlocks.length > 0 || selectedVillages.length > 0">
+                        <div class="col-12">
+                            <div class="filter-summary">
+                                <strong>Active Filters:</strong>
+                                <span *ngIf="selectedStates.length > 0" class="badge bg-primary me-2">
+                                    {{selectedStates.length}} State(s)
+                                </span>
+                                <span *ngIf="selectedDistricts.length > 0" class="badge bg-info me-2">
+                                    {{selectedDistricts.length}} District(s)
+                                </span>
+                                <span *ngIf="selectedBlocks.length > 0" class="badge bg-success me-2">
+                                    {{selectedBlocks.length}} Block(s)
+                                </span>
+                                <span *ngIf="selectedVillages.length > 0" class="badge bg-warning me-2">
+                                    {{selectedVillages.length}} Village(s)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Clear Filters Button -->
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <button type="button" 
+                                    class="btn btn-outline-secondary btn-sm" 
+                                    (click)="clearFilters()"
+                                    [disabled]="selectedStates.length === 0 && selectedDistricts.length === 0 && selectedBlocks.length === 0 && selectedVillages.length === 0">
+                                <i class="fas fa-times me-1"></i>
+                                Clear All Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Farmers Selection -->
+                <ng-select [clearSearchOnAdd]="true" 
+                           [closeOnSelect]="false" 
+                           clearAllText="Clear" 
+                           [items]="filteredFarmers"
+                           (change)="onItemSelect($event)" 
+                           formControlName="farmers" 
+                           class="form-set" 
+                           bindLabel="farmerName"
+                           bindValue="id" 
+                           [multiple]="true" 
+                           placeholder="Select Farmers"
+                           [disabled]="!selectedDataCollectorId">
+                    <ng-template ng-header-tmp>
+                        <button (click)="onSelectAll()" class="selectbtn">Select all</button>
+                        <button (click)="unselectAll()" class="selectbtn">Unselect all</button>
+                    </ng-template>
+                    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                        <input id="item-{{index}}" 
+                               type="checkbox" 
+                               [ngModelOptions]="{standalone: true}" 
+                               [ngModel]="item$.selected"/> 
+                        {{item['farmerName'] || item['name']}}
+                        <small class="text-muted d-block">
+                            {{item['stateName']}} - {{item['districtName']}} - {{item['blockName']}} - {{item['villageName']}}
+                        </small>
+                    </ng-template>
+                </ng-select>
+
+                <div *ngIf="formData.farmers.touched && formData.farmers.errors" style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.farmers.errors.required">
+                        Please select at least one farmer to transfer
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="col-lg-12">
+                <div class="form-group mt-2">
+                    <label for="">Status</label>
+                    <div>
+                        <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group modal-footer-1 mt-4">
+            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+            <button type="button"
+                    class="border-0 btn-submit"
+                    [disabled]="loading"
+                    (click)="checkBeforeAdd()">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                TRANSFER
+            </button>
+        </div>
+    </form>
+</div>

@@ -7,14 +7,11 @@ import {
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { OwlOptions } from 'ngx-owl-carousel-o';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
 import { AddCropComponent } from 'src/app/shared/component/add-crop/add-crop.component';
-import { AddFieldComponent } from 'src/app/shared/component/add-field/add-field.component';
 
 @Component({
   selector: 'app-crop',
@@ -25,57 +22,20 @@ export class CropComponent implements AfterViewInit {
   viewMode = 'tab2';
   idToBeDeleted: any;
   tab: any = 0;
-  customOptions: OwlOptions = {
-    loop: true,
-    mouseDrag: true,
-    touchDrag: false,
-    pullDrag: false,
-    dots: false,
-    margin: 10,
-    navSpeed: 700,
-    navText: ['<i class="fa fa-angle-left">', '<i class="fa fa-angle-right">'],
-    responsive: {
-      0: {
-        items: 1,
-      },
-      400: {
-        items: 2,
-      },
-      740: {
-        items: 3,
-      },
-      940: {
-        items: 5,
-      },
-    },
-    nav: true,
-  };
-
-  displayableRoleColumns = ['cropTypeName', 'name', 'status', 'actions'];
+  displayableCropColumns = ['cropTypeName', 'name', 'status', 'actions'];
   dataSourceCrop: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-
-  noDataFound: boolean = false;
-  User: any;
-  Operation: any;
-  FilterData: any;
-  PostData: any;
-  FirstEvent: any;
-  SeDisId: any;
-  PerMi: any;
-  Common: any;
-  FinalBlockId: any;
+  emptyData = new MatTableDataSource([{ empty: 'row' }]);
   dataCropType: any;
   firstCount = 0;
   FirstGetId: any;
   pageIndex = 1;
-  pageSize = 20;
+  pageSize = 10;
   count = 0;
   filterData: any;
 
   constructor(
-    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -87,12 +47,12 @@ export class CropComponent implements AfterViewInit {
     this.getData(this.FirstGetId);
   }
 
+  // Crop Type Cliked Function
   firstActive(id: any, i: any) {
     this.FirstGetId = id;
     this.getData(this.FirstGetId);
     if (i == 0) {
       this.tab = 0;
-      console.log(this.tab);
     }
     if (i) {
       this.tab = i;
@@ -109,6 +69,7 @@ export class CropComponent implements AfterViewInit {
     }
   }
 
+  // Add Crop Name Model Function
   addCropModal() {
     const modalRef = this.ngbModal.open(AddCropComponent, {
       centered: true,
@@ -122,18 +83,21 @@ export class CropComponent implements AfterViewInit {
     });
   }
 
+  // ngAfterViewInit Function
   ngAfterViewInit() {
     this.dataSourceCrop.paginator = this.paginatorSectionRole;
   }
 
+  // Load All CropType APIs Function
   loadAllCropType() {
-    this._apiservice.getAllCropType().subscribe((res: any) => {
+    this._apiservice.getAllActiveCropType(true).subscribe((res: any) => {
       this.dataCropType = res.data;
       this.FirstGetId = res.data[0].id;
       this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
     });
   }
 
+  // Load All Crop APIs Function
   loadCrop(FirstGetId: any, pageIndex: any, pageSize: any) {
     this._apiservice
       .getperticularCropagesize(FirstGetId, pageIndex, pageSize)
@@ -143,15 +107,17 @@ export class CropComponent implements AfterViewInit {
       });
   }
 
-  loadCropsearch(FirstGetId: any, pageIndex: any, pageSize: any,search: any) {
+  // Search Data with CropName APIs Function
+  loadCropsearch(FirstGetId: any, pageIndex: any, pageSize: any, search: any) {
     this._apiservice
-      .getperticularCropsearch(FirstGetId, pageIndex, pageSize,search)
+      .getperticularCropsearch(FirstGetId, pageIndex, pageSize, search)
       .subscribe((res: any) => {
         this.dataSourceCrop.data = res.data;
         this.count = res.total;
       });
   }
 
+  // Get Data Function
   getData(FirstGetId: any) {
     this.loadCrop(FirstGetId, this.pageIndex, this.pageSize);
     this.dataSourceCrop = new MatTableDataSource<any>();
@@ -161,32 +127,37 @@ export class CropComponent implements AfterViewInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.filterData = filterValue;
-    if(filterValue === '') {
+    if (filterValue === '') {
       this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
     }
   }
 
+  // Apply Filter Data Function
   applybtn() {
-    this.loadCropsearch(this.FirstGetId,1, this.pageSize, this.filterData);
+    this.loadCropsearch(this.FirstGetId, 1, this.pageSize, this.filterData);
   }
 
+  // Cancel Filter Data Function
   cancelfilter() {
-    this.filterData = [''];
+    this.filterData = '';
     this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
   }
 
+  // Pagination Function
   getPageDetails(event: any) {
     this.pageIndex = event.pageIndex + 1;
     this.pageSize = event.pageSize;
     this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
   }
 
+  // Open Model while Delete Crop Name Function
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
     console.log(this.idToBeDeleted);
   }
 
+  // Close Model Function
   cancel() {
     this.ngbModal.dismissAll();
   }

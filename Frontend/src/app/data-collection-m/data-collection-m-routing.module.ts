@@ -7,6 +7,9 @@ import { AddPlotDetailComponent } from '../shared/component/add-plot-detail/add-
 import { CropDetailBaselineComponent } from '../shared/component/crop-detail-baseline/crop-detail-baseline.component';
 import { CropDetailDynamicComponent } from '../shared/component/crop-detail-dynamic/crop-detail-dynamic.component';
 import { AddPlotNewComponent } from '../shared/component/add-plot-new/add-plot-new.component';
+import { SoilInformationComponent } from '../shared/component/soil-information/soil-information.component';
+import { PoPListComponent } from '../shared/component/pop-list/pop-list.component';
+import { AuthGuard } from '../auth.guard';
 
 const routes: Routes = [
   {
@@ -14,31 +17,48 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        component: DataCollectionComponent
+        component: DataCollectionComponent,
+        // canActivate: [AuthGuard]
       },
       {
         path: 'add-farmer',
-        component: AddFarmerComponent
+        component: AddFarmerComponent,
+        // canActivate: [AuthGuard]
       },
       {
         path: 'viewedit-farmer',
-        component: ViewEditFarmerComponent
+        component: ViewEditFarmerComponent,
+        // canActivate: [AuthGuard]
       },
       {
         path: 'add-plot-detail/:id',
-        component: AddPlotDetailComponent
+        component: AddPlotDetailComponent,
+        // canActivate: [AuthGuard]
       },
       {
         path: 'add-plot-new/:id',
-        component: AddPlotNewComponent
+        component: AddPlotNewComponent,
+        // canActivate: [AuthGuard]
+      },
+      {
+        path: 'pop-list',
+        component: PoPListComponent,
+        // canActivate: [AuthGuard]
       },
       {
         path: 'crop-detail-baseline/:id',
-        component: CropDetailBaselineComponent
+        component: CropDetailBaselineComponent,
+        // canActivate: [AuthGuard]
       },
       {
         path: 'crop-detail-dynamic/:id',
-        component: CropDetailDynamicComponent
+        component: CropDetailDynamicComponent,
+        // canActivate: [AuthGuard]
+      },
+      {
+        path: 'soil-information/:id',
+        component: SoilInformationComponent,
+        // canActivate: [AuthGuard]
       },
     ]
   }

@@ -10,6 +10,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
+import { UserService } from 'src/app/services/helper/user.service';
 
 @Component({
   selector: 'app-add-notification',
@@ -23,7 +24,6 @@ export class AddNotificationComponent {
   addFormSubmitted: boolean;
   loading = true;
   submitted = false;
-  public item: any;
   DataCroptype: any;
   RoleSelectId: any;
   RoleSelectName: any;
@@ -37,7 +37,8 @@ export class AddNotificationComponent {
     private toastrService: ToastrService,
     private router: Router,
     private _apiservice: ApiService,
-    private session: SessionService
+    private session: SessionService,
+    private userservice : UserService
   ) {
     this.addFormSubmitted = false;
     this.addNotificationForm = this._FormBuilder.group({
@@ -45,7 +46,7 @@ export class AddNotificationComponent {
       description: new FormControl('', [Validators.required]),
       roleId: new FormControl('', [Validators.required]),
       roleName: new FormControl(''),
-      status: new FormControl(true),
+      // status: new FormControl(true),
     });
   }
 
@@ -66,35 +67,38 @@ export class AddNotificationComponent {
     }
   }
 
+  // Change Role Select Function
   changeFunction(event: any) {
-    this.FirstRole = false;
     this.editNotificationCondition = event.target.value;
     this.RoleSelectId = event.target.value.split(',')[0];
     this.RoleSelectName = event.target.value.split(',')[1];
   }
 
+  // Model Close Function
   modalclose() {
     this.modalService.close();
   }
 
-  // Load Role API Call
+  // Load Role API Function
   loadRoles() {
     this._apiservice.getRoleActive(true).subscribe((res: any) => {
       this.dataSourceRole = res.data;
     });
   }
 
+  // Form Data Function
   get formData() {
     return this.addNotificationForm.controls;
   }
 
+  // Validate Function
   validateForm() {
     for (let i in this.addNotificationForm.controls)
       this.addNotificationForm.controls[i].markAsTouched();
   }
 
+  // OnSubmit Post APIs Function
   onSubmit(user: any): void {
-    console.log(user);
     let obj: any = {};
     if (!this.editNotificationCondition) {
       obj = this.addNotificationForm.value;
@@ -108,12 +112,11 @@ export class AddNotificationComponent {
         this.addFormSubmitted = true;
         if (this.addNotificationForm.valid) {
           this._apiservice.addNotification(obj).subscribe((res: any) => {
-            if (res?.status == 1) {
-              console.log(res);
+            if (res?.status === true) {
               this.modalService.close(res);
               this.addFormSubmitted = false;
               this.addNotificationForm.reset();
-              this.router.navigate(['/notification']);
+              this.router.navigate(['/Notification']);
               this.toastrService.success(res.msg, '');
             } else {
               this.toastrService.error(res.msg, 'Error');
@@ -121,7 +124,6 @@ export class AddNotificationComponent {
           });
         } else {
           this.addFormSubmitted = false;
-          // return;
         }
       } else if (this.data) {
         this.addFormSubmitted = true;
@@ -129,12 +131,11 @@ export class AddNotificationComponent {
           this._apiservice
             .editNotification(obj, this.data?.id)
             .subscribe((res: any) => {
-              if (res?.status == 1) {
-                console.log(res);
+              if (res?.status === true) {
                 this.modalService.close(res);
                 this.addFormSubmitted = false;
                 this.addNotificationForm.reset();
-                this.router.navigate(['/notification']);
+                this.router.navigate(['/Notification']);
                 this.toastrService.success(res.msg, '');
               } else {
                 this.toastrService.error(res.msg, 'Error');
@@ -142,7 +143,6 @@ export class AddNotificationComponent {
             });
         } else {
           this.addFormSubmitted = false;
-          // return;
         }
       }
     } else {

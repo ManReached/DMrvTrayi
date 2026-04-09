@@ -1,4 +1,4 @@
-<div class="container background-set mt-5 position-relative">
+<div class="container background-set mt-5  w-100">
     <div class="row">
         <h1 class="col-12 p-0 text-dark font-600"> Farmer Profile / 4335165 </h1>
     </div>
@@ -294,7 +294,7 @@
                         </div>
 
                         <div class="col-lg-6">
-                            <h1> Bund Preparation </h1>
+                            <h1> Plot Bund Preparation </h1>
                             <h2> [Date of Operation] , [Brand of the machine] , [Labor] </h2>
                             <p> Fill out the above mentioned data points to complete the section </p>
                             <small> Last updated on 15 May 2023 8:30 am </small>
@@ -498,11 +498,9 @@
                             </div>
                         </div>
 
-                        <div class="col-lg-6">
+                        <!-- <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Farmer code <span class="text-danger">*</span></label>
-                                <!-- <input [ngClass]="{ 'bg-litigation cursor' : tasks.matterType == 'LITIGATION', 'bg-arbitration cursor' : tasks.matterType == 'ARBITRATION' }" formControlName="farmerCode" type="text" class="tab-input"
-                                    placeholder="Enter Farmer Code" /> -->
                                     <input [readonly]="this.data" formControlName="farmerCode" type="text" class="tab-input"
                                     placeholder="Enter Farmer Code" />
                                 <span class="text-danger"
@@ -515,7 +513,7 @@
                                         valid code</span>
                                 </span>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="col-lg-6">
                             <div class="form-group">
@@ -540,7 +538,7 @@
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Date of Registration <span
                                         class="text-danger">*</span></label>
-                                <input formControlName="dateOfRegistration" type="datetime-local"
+                                <input formControlName="dateOfRegistration"
                                     (blur)="dateevent($event)" class="tab-input" placeholder="" />
                                 <span class="text-danger"
                                     *ngIf="addFormerForm.get('dateOfRegistration')?.invalid && (addFormSubmitted || addFormerForm.controls.dateOfRegistration.touched)">
@@ -558,8 +556,6 @@
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Farmer Category <span
                                         class="text-danger">*</span></label>
-                                <option class="position--set" *ngIf="FarmerCategoryoption">Select Farmer Category
-                                </option>
                                 <select type="text" class="form-select" formControlName="farmerCategory" (change)="Fcategory($event)">
                                     <option value="" selected hidden>Select Farmer Category</option>
                                     <option class="text-capitalize" value="Lead Farmer">Lead Farmer</option>
@@ -582,7 +578,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> State </label>
-                                <option *ngIf="SelectStateCondition" class="position--set">Select State</option>
                                 <select type="text" class="form-select" formControlName="stateId" (change)="statevent($event)">
                                     <option value="" hidden selected>Select State</option>
                                     <option class="text-capitalize" *ngFor="let data of dataState"
@@ -603,7 +598,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> District </label>
-                                <option *ngIf="SelectDistrictCondition" class="position--set">Select District</option>
                                 <select formControlName="districtId" type="text" class="form-select"
                                     (change)="districtevent($event)">
                                     <option value="" hidden selected>Select District</option>
@@ -625,7 +619,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Block </label>
-                                <option *ngIf="SelectBlockCondition" class="position--set">Select Block</option>
                                 <select formControlName="blockId" type="text" class="form-select"
                                     (change)="blockevent($event)">
                                     <option value="" hidden selected>Select Block</option>
@@ -647,10 +640,9 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Village Name </label>
-                                <option *ngIf="SelectVillageCondition" class="position--set">Select Village</option>
                                 <select formControlName="villageName" type="text" class="form-select" (change)="villagEvent($event)">
                                     <option value="" hidden selected>Select Village</option>
-                                    <option class="text-capitalize" *ngFor="let data of dataBlock"
+                                    <option class="text-capitalize" *ngFor="let data of dataVillage"
                                         value="{{data.name}}">{{data.name}}</option>
                                 </select>
                                 <span class="text-danger"
@@ -667,15 +659,35 @@
 
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="mb-3 label-set"> Village Code </label>
-                                <input formControlName="VillageCode" type="text" class="tab-input"
-                                    placeholder="Enter Village Code" />
+                                <label class="mb-3 label-set"> Projects </label>
+                                <select formControlName="projectId" type="text" class="form-select" (change)="projectEvent($event)">
+                                    <option value="" hidden selected>Select Project</option>
+                                    <option class="text-capitalize" *ngFor="let data of dataProject"
+                                        value="{{data.id+','+data.name}}">{{data.name}}</option>
+                                </select>
                                 <span class="text-danger"
-                                    *ngIf="addFormerForm.get('VillageCode')?.invalid && (addFormSubmitted || addFormerForm.controls.VillageCode.touched)">
-                                    <small *ngIf="addFormerForm.controls.VillageCode.errors?.required">Village Code is
+                                    *ngIf="addFormerForm.get('projectId')?.invalid && (addFormSubmitted || addFormerForm.controls.projectId.touched)">
+                                    <small *ngIf="addFormerForm.controls.projectId.errors?.required">Project Name is
                                         required</small>
                                     <span
-                                        *ngIf="addFormerForm.controls.VillageCode.errors?.pattern && !addFormerForm.controls.VillageCode.errors?.required">Please
+                                        *ngIf="addFormerForm.controls.projectId.errors?.pattern && !addFormerForm.controls.projectId.errors?.required">Please
+                                        enter
+                                        valid name</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <label class="mb-3 label-set"> Village Code </label>
+                                <input formControlName="villageCode" type="text" class="tab-input"
+                                    placeholder="Enter Village Code" />
+                                <span class="text-danger"
+                                    *ngIf="addFormerForm.get('villageCode')?.invalid && (addFormSubmitted || addFormerForm.controls.villageCode.touched)">
+                                    <small *ngIf="addFormerForm.controls.villageCode.errors?.required">Village Code is
+                                        required</small>
+                                    <span
+                                        *ngIf="addFormerForm.controls.villageCode.errors?.pattern && !addFormerForm.controls.villageCode.errors?.required">Please
                                         enter
                                         valid code</span>
                                 </span>
@@ -684,8 +696,27 @@
 
                         <div class="col-lg-6">
                             <div class="form-group">
+                                <label class="mb-3 label-set"> Gender </label>
+                                <select formControlName="gender" type="text" class="form-select">
+                                    <option value="" hidden selected>Please Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="FeMale">FeMale</option>
+                                </select>
+                                <span class="text-danger"
+                                    *ngIf="addFormerForm.get('gender')?.invalid && (addFormSubmitted || addFormerForm.controls.gender.touched)">
+                                    <small *ngIf="addFormerForm.controls.gender.errors?.required">Gender is
+                                        required</small>
+                                    <span
+                                        *ngIf="addFormerForm.controls.gender.errors?.pattern && !addFormerForm.controls.gender.errors?.required">Please
+                                        enter
+                                        valid gender</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="form-group">
                                 <label class="mb-3 label-set"> Age </label>
-                                <option *ngIf="SelectAgeCondition" class="position--set">Select Age</option>
                                 <select formControlName="age" type="text" class="form-select" (change)="agEvent($event)">
                                     <option value="" hidden selected>Please Select Age</option>
                                     <option value="1">1</option>
@@ -760,11 +791,10 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Education </label>
-                                <option *ngIf="SelectEducationCondition" class="position--set">Select Education</option>
                                 <select formControlName="educationInYears" type="text" class="form-select" (change)="educationEvent($event)">
                                     <option value="" hidden selected>Please Select Education</option>
                                     <option value="Primary">Primary</option>
-                                    <option value="Upper primary">Upper primary</option>
+                                   <option value="Upper Primary">Upper Primary</option>
                                     <option value="Secondary">Secondary</option>
                                     <option value="Higher secondary">Higher secondary</option>
                                     <option value="UG">UG</option>
@@ -787,7 +817,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Select Data Collector </label>
-                                <option *ngIf="SelectDcCondition" class="position--set">Select Data Collector</option>
                                 <select formControlName="dcId" type="text" class="form-select"
                                     (change)="changDataevent($event)">
                                     <option value="" hidden selected>Select Data Collector</option>
@@ -811,7 +840,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Marital Status </label>
-                                <option *ngIf="SelectMarriedCondition" class="position--set">Select Marital Status</option>
                                 <select formControlName="maritalStatus" type="text" class="form-select" (change)="marriedEvent($event)">
                                     <option value="" hidden selected>Please Select Marital Status</option>
                                     <option value="Married">Married</option>
@@ -834,7 +862,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Family Size </label>
-                                <option *ngIf="SelectFamilyCondition" class="position--set">Select Family Size</option>
                                 <select formControlName="familySize" type="text" class="form-select" (change)="familyEvent($event)">
                                     <option value="" hidden selected>Please Select Size</option>
                                     <option value="1">1</option>
@@ -897,7 +924,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Farm experince (in years) </label>
-                                <option *ngIf="SelectFarmCondition" class="position--set">Select Experience</option>
                                 <select formControlName="farmExperience" type="text" class="form-select" (change)="farmEvent($event)">
                                     <option value="" hidden selected>Please Select Experience</option>
                                     <option value="10yr">10 yr</option>
@@ -923,7 +949,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Distance to the main market yard (km) </label>
-                                <option *ngIf="SelectDistanceCondition" class="position--set">Select Distance</option>
                                 <select formControlName="distanceToTheMainMarketYard" type="text" class="form-select" (change)="distancEvent($event)">
                                     <option value="" hidden selected>Please Select Distance</option>
                                     <option value="1km">1km</option>
@@ -931,7 +956,7 @@
                                     <option value="3-5km">3-5km</option>
                                     <option value="5-7km">5-7km</option>
                                     <option value="7-9km">7-9km</option>
-                                    <option value="9km">9km</option>
+                                    <option value=">9km">9km</option>
                                 </select>
                                 <span class="text-danger"
                                     *ngIf="addFormerForm.get('distanceToTheMainMarketYard')?.invalid && (addFormSubmitted || addFormerForm.controls.distanceToTheMainMarketYard.touched)">
@@ -950,7 +975,6 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <label class="mb-3 label-set"> Distance to the main road (km) </label>
-                                <option *ngIf="SelectDistanceRoadCondition" class="position--set">Select Distance</option>
                                 <select formControlName="distanceToTheMainRoad" type="text" class="form-select" (change)="distanceRoadEvent($event)">
                                     <option value="" hidden selected>Please Select Distance</option>
                                     <option value="<1km">1km</option>
@@ -1056,13 +1080,13 @@
                                 <label class="mb-3 label-set"> Opted for crop insurance </label>
                                 <div class="radiobuttons d-flex">
                                     <div class="rdio rdio-primary radio-inline">
-                                        <input name="optedforCropInsurance" id="radiocropY" [value]="true" type="radio"
-                                            formControlName="optedforCropInsurance" checked>
+                                        <input name="optedForCropInsurance" id="radiocropY" [value]="true" type="radio"
+                                            formControlName="optedForCropInsurance" checked>
                                         <label for="radiocropY">Yes</label>
                                     </div>
                                     <div class="rdio rdio-primary radio-inline">
-                                        <input name="optedforCropInsurance" id="radiocropN" [value]="false" type="radio"
-                                            formControlName="optedforCropInsurance">
+                                        <input name="optedForCropInsurance" id="radiocropN" [value]="false" type="radio"
+                                            formControlName="optedForCropInsurance">
                                         <label for="radiocropN">No</label>
                                     </div>
                                 </div>
@@ -1110,22 +1134,22 @@
                                 <label class="mb-3 label-set"> Having livestock </label>
                                 <div class="radiobuttons d-flex">
                                     <div class="rdio rdio-primary radio-inline">
-                                        <input name="havingLivestock" id="radiohavingliveY" [value]="true" type="radio"
-                                            formControlName="havingLivestock" checked>
+                                        <input name="havingLiveStock" id="radiohavingliveY" [value]="true" type="radio"
+                                            formControlName="havingLiveStock" checked>
                                         <label for="radiohavingliveY">Yes</label>
                                     </div>
                                     <div class="rdio rdio-primary radio-inline">
-                                        <input name="havingLivestock" id="radiohavingliveN" [value]="false" type="radio"
-                                            formControlName="havingLivestock">
+                                        <input name="havingLiveStock" id="radiohavingliveN" [value]="false" type="radio"
+                                            formControlName="havingLiveStock">
                                         <label for="radiohavingliveN">No</label>
                                     </div>
                                 </div>
                                 <span class="text-danger"
-                                    *ngIf="addFormerForm.get('havingLivestock')?.invalid && (addFormSubmitted || addFormerForm.controls.havingLivestock.touched)">
-                                    <small *ngIf="addFormerForm.controls.havingLivestock.errors?.required">Having
+                                    *ngIf="addFormerForm.get('havingLiveStock')?.invalid && (addFormSubmitted || addFormerForm.controls.havingLiveStock.touched)">
+                                    <small *ngIf="addFormerForm.controls.havingLiveStock.errors?.required">Having
                                         livestock is required</small>
                                     <span
-                                        *ngIf="addFormerForm.controls.havingLivestock.errors?.pattern && !addFormerForm.controls.havingLivestock.errors?.required">Please
+                                        *ngIf="addFormerForm.controls.havingLiveStock.errors?.pattern && !addFormerForm.controls.havingLiveStock.errors?.required">Please
                                         enter valid livestock</span>
                                 </span>
                             </div>
@@ -1336,11 +1360,11 @@
                 </div>
             </div>
 
-            <div class="modal-footer-1 mt-4">
+            <!-- <div class="modal-footer-1 mt-4">
                 <button type="button" class="border-0 btn-cancel me-4" (click)="prevStepFirst()">Cancel</button>
                 <button type="button" class="border-0 btn-submit" [disabled]="addFormerForm.invalid"
                     (click)="submit()">Save & Next</button>
-            </div>
+            </div> -->
         </form>
 
         <form [formGroup]="addKeeparoneForm" [hidden]="currentStep !== 1">
@@ -2147,7 +2171,7 @@
                                     <td>Ploughing</td>
                                     <td>Puddling</td>
                                     <td>Levelling</td>
-                                    <td>Bund Preparation</td>
+                                    <td>Plot Bund Preparation</td>
                                 </tr>
 
                                 <tr>

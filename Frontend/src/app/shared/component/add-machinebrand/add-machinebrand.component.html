@@ -1,0 +1,60 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Crop</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Crop</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="addMachineTypeForm" (ngSubmit)="onSubmit(addMachineTypeForm.value)">
+        <div class="row">
+
+            <div class="form-group col-lg-6"
+                [ngClass]="{'has-error': !formData.machineTypeId.valid && formData.machineTypeId.touched}">
+                <label>Machine Type <span class="text-danger">*</span></label>
+                <select class="form-select text-capitalize" formControlName="machineTypeId"
+                    (change)="changCropevent($event)">
+                    <option value="" hidden>Select Crop Type</option>
+                    <option class="text-capitalize" *ngFor="let data of DataCroptype" value="{{data.id+','+data.name}}">
+                        {{data.name}}</option>
+                </select>
+                <div *ngIf="formData.machineTypeId.touched && formData.machineTypeId.errors" style="margin-top:10px">
+                    <div class="alert alert-danger" *ngIf="formData.machineTypeId.errors.required">
+                        Machine Type Name is required
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
+                <div class="">
+                    <label>Brand Name <span class="text-danger">*</span></label>
+                    <input trim class="form-control" #name formControlName="name" maxlength="30"
+                        placeholder="Enter Crop Name" />
+                    <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                        {{name.value.length}}/30
+                    </small>
+                    <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
+                        <div class="alert alert-danger" *ngIf="formData.name.errors.required">
+                            Crop Name is required
+                        </div>
+                        <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
+                            Invalid Crop Name
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="form-group mt-2">
+                <label for="">Status</label>
+                <div>
+                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer-1 mt-4">
+            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+            <button type="submit" class="border-0 btn-submit">SAVE</button>
+        </div>
+    </form>
+</div>

@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { OperationComponent } from './operation/operation.component';
+import { AuthGuard } from '../auth.guard';
 
 const routes: Routes = [
   {
@@ -8,7 +9,8 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        component: OperationComponent
+        component: OperationComponent,
+        canActivate: [AuthGuard]
       }
     ]
   }

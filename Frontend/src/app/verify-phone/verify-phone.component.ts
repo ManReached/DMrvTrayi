@@ -22,6 +22,9 @@ export class VerifyPhoneComponent implements OnInit {
   Latitude: any;
   Longitude: any;
 
+  /** Read the user type saved at login time */
+  loginType: string;
+
   constructor(
     private router: Router,
     private _FormBuilder: FormBuilder,
@@ -29,16 +32,16 @@ export class VerifyPhoneComponent implements OnInit {
     private toastrService: ToastrService,
     private ngbModal: NgbModal,
     private _SessionService: SessionService
-  )
-  {
+  ) {
     this.phone = localStorage.getItem('userPhone');
-    console.log(this.phone);
+    this.loginType = localStorage.getItem('loginType') || 'admin';
+    console.log(this.phone, 'loginType:', this.loginType);
 
     this.verifyFormSubmitted = false;
     this.loginFormSubmitting = false;
     this.verifyForm = this._FormBuilder.group({
       phone: [this.phone, [Validators.required]],
-      otp: ['', [Validators.required]]
+      otp: ['', [Validators.required]],
     });
   }
 
@@ -46,8 +49,7 @@ export class VerifyPhoneComponent implements OnInit {
     return this.verifyForm.controls;
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void { }
 
   // only number accept function
   numberOnly(event: any): boolean {
@@ -63,26 +65,28 @@ export class VerifyPhoneComponent implements OnInit {
     this.verifyFormSubmitted = true;
     if (this.verifyForm.valid) {
       this.loginFormSubmitting = true;
-      this._apiService.verify(this.verifyForm.value).subscribe((res: any) => {
+
+      const verifyCall = this.loginType === 'client'
+        ? this._apiService.clientVerifyNumber(this.verifyForm.value)
+        : this._apiService.verify(this.verifyForm.value);
+
+      verifyCall.subscribe((res: any) => {
         this.loginFormSubmitting = false;
-        if (res) {
-          // this.phoneid = this.loginForm.get('phone')?.value;
+        if (res.msg !== 'Invalid OTP!') {
           console.log(res);
-            this._SessionService.setSesssion({ token: res.data?.token })
-            // this._SessionService.setSesssion({ email: res.data.email })
-            localStorage.setItem('userDetails', JSON.stringify(res.data));
-            localStorage.setItem('uid', JSON.stringify(res.data?.id));
-            this.verifyFormSubmitted = false;
-            this.router.navigate(['/dashboard']);
-            this.toastrService.success(res.msg);
-          }
+          localStorage.setItem('Token', res.data?.token);
+          this._SessionService.setSesssion({ token: res.data?.token }); // Fix: Interceptor needs lowercase 'token'
+          localStorage.setItem('userDetails', JSON.stringify(res.data));
+          localStorage.setItem('uid', res.data?.data?.id);
+          this.verifyFormSubmitted = false;
+          this.router.navigate(['/reset-password']);
+          this.toastrService.success(res.msg);
+        }
         else {
           this.verifyFormSubmitted = false;
-          this.toastrService.error(res.msg , 'Not Found');
+          this.toastrService.error(res.msg, 'Not Found');
         }
       });
-    } else {
-      return;
     }
   }
 }

@@ -16,6 +16,7 @@
   overflow-x: clip;
   margin-bottom: 25px;
   height: 100%;
+  width: 265px;
 }
 
 .custom-logout {
@@ -34,40 +35,13 @@
 
 .sidebar-close .hamburger-menu {
   position: fixed;
-  top: 40px;
-  width: 35px;
-  height: 35px;
-  margin: 0;
-  border-radius: 6px;
-  background-color: white;
-  left: 5%;
-}
-/* Hamburger Menu */
-.hamburger-menu {
-  position: fixed;
-  top: 20px;
-  width: 35px;
-  height: 35px;
-  margin: 0;
-  border-radius: 6px;
-  background-color: white;
-  left: 14%;
+  left: 30px;
+  top: 15px;
 }
 
 .label-hamburger-menu {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   cursor: pointer;
   transition: 0.5s ease;
-}
-
-.label-hamburger-menu .bar {
-  width: 20px;
-  height: 3px;
-  background-color: #68553B;
-  transition: 0.4s ease;
 }
 
 .label-hamburger-menu .bar:not(:first-child) {
@@ -78,26 +52,18 @@
   display: none;
 }
 
-#checkbox-hamburger-menu:checked + .label-hamburger-menu {
-  transform: translate(-50%, -50%) rotateY(180deg);
+.sidebar-close .secondShow {
+  display: none;
 }
-
-#checkbox-hamburger-menu:checked + .label-hamburger-menu .bar {
-  width: 20px;
-  transform: rotateY(180deg) rotateX(360deg);
+.sidebar-close .firstShow {
+  display: block;
 }
-
-#checkbox-hamburger-menu:checked + .label-hamburger-menu .bar:first-child {
-  transform: translateY(7px) rotate(-45deg);
+.firstShow {
+  display: none;
 }
-
-#checkbox-hamburger-menu:checked + .label-hamburger-menu .bar:nth-child(2) {
-  opacity: 0;
-}
-
-#checkbox-hamburger-menu:checked + .label-hamburger-menu .bar:nth-child(3) {
-  transform: translateY(-10px) rotate(45deg);
-}
+.secondShow {
+  display: block;
+} 
 
 /* Sidebar */
 .sidebar {
@@ -105,6 +71,23 @@
   background-color: #fff;
   z-index: 100;
   transition: all 0.5s ease;
+  .nav-links {
+    width: 260px;
+    padding-bottom: 150px;
+    padding-left: 0;
+    li {
+      i {
+        height: 30px;
+        min-width: 60px;
+        text-align: center;
+        display: grid;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        align-items: center;
+      }
+    }
+  }
 }
 
 .sidebar.sidebar-close {
@@ -116,8 +99,6 @@
 }
 
 .sidebar .logo-details .logo {
-  height: 40px;
-  width: 100%;
   background-color: transparent;
   justify-content: center;
   align-items: center;
@@ -132,12 +113,6 @@
   border-radius: 3px;
 }
 
-.sidebar .nav-links {
-  width: 260px;
-  padding-bottom: 150px;
-  padding-left: 0;
-}
-
 .sidebar .nav-links::-webkit-scrollbar {
   display: none;
 }
@@ -148,8 +123,7 @@
 
 .sidebar .nav-links > li {
   position: relative;
-  width: -moz-fit-content;
-  width: fit-content;
+  width: 100%;
   margin: 10px 0;
   align-items: center;
   justify-content: center;
@@ -181,21 +155,46 @@
 .font-20 {
   font-size: 20px !important;
 }
-
-.sidebar .nav-links li i {
-  height: 30px;
-  min-width: 60px;
-  text-align: center;
-  display: grid;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  align-items: center;
-}
-
 .sidebar .nav-links li.showMenu i.arrow {
   transform: rotate(-180deg);
+  transition: transform 0.3s ease;
 }
+
+.sidebar ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.sidebar li {
+  margin-bottom: 10px;
+}
+
+.sidebar li a {
+  display: block;
+  text-decoration: none;
+  color: white;
+  padding: 10px;
+}
+
+.sub-menu {
+  display: none;
+}
+
+.sub-menu.open {
+  display: block;
+}
+
+.rotate {
+  transform: rotate(180deg);
+}
+
+.pull-right-custom {
+  text-align: end;
+  float: right;
+  font-size: 20px;
+  cursor: pointer;
+}
+
 
 /* a Tag */
 .sidebar .nav-links li a {
@@ -227,9 +226,9 @@
 
 /* Sub Menu */
 .sidebar .nav-links li .sub-menu {
-  padding: 10px 10px 10px 25px;
+  padding: 10px 10px 10px 50px;
   background: #68553B;
-  display: none;
+  // display: none;
   transition: all 0.4s ease;
 }
 
@@ -250,8 +249,21 @@
   padding-left: 10px;
 }
 
-.sidebar .nav-links li .sub-menu li:hover a,
-.sidebar .nav-links li .sub-menu li.active a {
+.sidebar .nav-links li .sub-menu a.active {
+  background-color: white;
+  color: #68553B;  
+}
+
+li.second-active.active {
+  background-color: white !important;
+  border-radius: 6px;
+  a {
+    color: #68553B !important;
+  }
+}
+.sidebar .nav-links li .sub-menu li:hover a
+// .sidebar .nav-links li .sub-menu li.active a 
+{
   color: #68553B;
   background-color: #fff;
   padding-left: 20px;
@@ -294,6 +306,27 @@
   font-weight: 600;
   display: block;
 }
+
+
+.sidebar li {
+  margin-bottom: 10px;
+}
+
+.sidebar li a {
+  display: block;
+  text-decoration: none;
+  // color: white;
+  padding: 10px;
+}
+
+.sub-menu {
+  display: none;
+}
+
+.sub-menu.open {
+  display: block;
+}
+
 
 /* li:first-child contain .link_name */
 .sidebar.sidebar-close .nav-links li .sub-menu li:first-child {
@@ -434,6 +467,21 @@
   background-position: center;
   background-size: 48%;
 }
+.datatransferIcon {
+  background-image: url("../../../assets/images/sidebar-icons/dc_non_active.png");
+  height: 32px !important;
+  width: 32px !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 48%;
+}
+.sidebar .nav-links li.active .datatransferIcon {
+  background-image: url("../../../assets/images/sidebar-icons/dc_active.png");
+  height: 50px;
+  width: 50px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
 
 .sidebar .nav-links li.active .notiIcon {
   background-image: url("../../../assets/images/sidebar-icons/notification.png");
@@ -530,6 +578,22 @@
 
 .sidebar .nav-links li.active .globeIcon {
   background-image: url("../../../assets/images/sidebar-icons/global-active.png");
+  height: 45px;
+  width: 45px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.projectsIcon {
+  background-image: url("../../../assets/images/sidebar-icons/projects-active.png");
+  height: 30px !important;
+  width: 30px !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 44%;
+}
+
+.sidebar .nav-links li.active .projectsIcon {
+  background-image: url("../../../assets/images/sidebar-icons/projects.png");
   height: 45px;
   width: 45px;
   background-repeat: no-repeat;

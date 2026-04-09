@@ -1,8 +1,8 @@
 <section class="m-3">
-    <div class="container">
+    <div class="container-fluid">
         <div class="mt-4 row">
             <div class="col-lg-12 overflow-scroll-mobile">
-                <div class="container mt-2 mb-3">
+                <div class="container-fluid mt-2 mb-3">
                     <div class="row minus-margin-add">
                         <div class="col-3">
                             <button class="create-btn border-0 font-600" (click)="addClient()"> Create New Client <span>
@@ -30,7 +30,7 @@
                     </div>
                 </div>
 
-                <table mat-table [dataSource]="dataSourceClient" matSort class="w-100 multi-template-rows-table d-table">
+                <table mat-table [dataSource]="dataSourceClient.data.length > 0 && dataSourceClient.filteredData.length > 0 ? dataSourceClient : emptyData" matSort class="w-100 multi-template-rows-table d-table">
 
                     <ng-container [matColumnDef]="'fullName'">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header
@@ -67,7 +67,7 @@
                         </th>
                         <td class="border-0" mat-cell *matCellDef="let row;let i = index" cellspacing="'10px'">
                             <ng-container>
-                                <div class="pt-15 text-capitalize color-004225 font-weight-500">
+                                <div class="pt-15 color-004225 font-weight-500">
                                     <span> {{row.email}} </span>
                                 </div>
                             </ng-container>
@@ -113,17 +113,24 @@
                         <td class="border-0" mat-cell *matCellDef="let row;let i = index" cellspacing="'10px'">
                             <ng-container>
                                 <div class="content">
-                        <td class="pt-15">
+                        <td class="pt-15 d-lg-flex">
                             <i (click)="updateParticularClient(row)" class="color-0953E3 me-2 ms-2 cursor-pointer fa fa-pencil"></i>
                             <i (click)="openModal(template,row.id)" class="text-danger me-2 ms-2 cursor-pointer fa fa-trash"></i>
+                            <i (click)="reportbtn(templateParti,row.id)" class="text-warning me-2 ms-2 cursor-pointer fa fa-download"></i>
+                            <!-- <button (click)="reportbtn(templateParti,row.id)" class="report-btn">Download Report</button> -->
                         </td>
             </div>
             </ng-container>
             </td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="displayableRoleColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayableRoleColumns;"></tr>
+            <ng-container matColumnDef="empty-row">
+                <mat-cell class="custom-section" *matCellDef="let element">No Data</mat-cell>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayableClientColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: dataSourceClient.data.length > 0 && dataSourceClient.filteredData.length > 0 ? displayableClientColumns : ['empty-row'];"></tr>
+
             </table>
 
                 <mat-paginator class="mt-3 rounded-3" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]" aria-label="Select page" showFirstLastButtons hidePageSize="true" [length]="count" (page)="getPageDetails($event)" [hidden]="!(dataSourceClient.data && dataSourceClient.data.length)"></mat-paginator>
@@ -137,5 +144,41 @@
         <h2 class="mb-5"> Are you sure want to delete this record? </h2>
         <button type="button" class="btn btn-cancel text-white me-4" (click)="cancel()">No</button>
         <button type="button" class="btn btn-submit text-white" (click)="deleteParticularClient()">Yes</button>
+    </div>
+</ng-template>
+
+
+<ng-template #templateParti>
+    <div class="modal-body">
+
+        <div class="row mt-5">
+
+            <div *ngIf="isLoading" id="spinner">
+            </div>
+            
+            <div class="col-6">
+                <div class="form-group form-group--New">
+                    <label for="Start" class="label">Start Date</label>
+                    <input type="date" (blur)="startDatewithpopSeperatefunction($event)"
+                        class="form-control-1" />
+                </div>
+            </div>
+
+            <div class="col-6">
+                <div class="form-group form-group--New">
+                    <label for="End" class="label">End Date</label>
+                    <input type="date" (blur)="endDatewithpopSeperatefunction($event)"
+                        class="form-control-1" />
+                </div>
+            </div>
+
+            <div class="col-lg-12">
+                <div class="form-group">
+                    <button (click)="cancelmodal()"
+                        class="threeBtn threeBtn--Cancel w-auto mt-4 me-4">Cancel</button>
+                    <button [disabled]="buttonDisable" (click)="downloadAsPDFSeperate()" class="w-auto threeBtn threeBtn--Apply">Submit</button>
+                </div>
+            </div>
+        </div>
     </div>
 </ng-template>

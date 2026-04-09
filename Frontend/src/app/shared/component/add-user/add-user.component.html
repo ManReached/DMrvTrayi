@@ -11,7 +11,7 @@
             <div class="form-group col-lg-6"
                 [ngClass]="{'has-error': !formData.fullName.valid && formData.fullName.touched}">
                 <label>User Name <span class="text-danger">*</span></label>
-                <input type="text" placeholder="Enter User Name" class="form-control" name="name"
+                <input type="text" placeholder="Enter User Name" class="form-control" trim name="name"
                     formControlName="fullName" />
                 <div *ngIf="formData.fullName.touched && formData.fullName.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.fullName.errors.required">
@@ -26,7 +26,7 @@
                 <select class="form-select text-capitalize border-12 mb-2" formControlName="roleId"
                     (change)="changeFunction($event)">
                     <option value="" hidden>Select Role</option>
-                    <option class="text-capitalize" *ngFor="let data of Roles" value="{{data.id+','+data.name}}">
+                    <option class="text-capitalize" *ngFor="let data of Roles" value="{{data.id+','+data.name+','+data.userPermissions}}">
                         {{data.name}}</option>
                 </select>
                 <div *ngIf="formData.roleId.touched && formData.roleId.errors" style="margin-top:10px">
@@ -38,16 +38,19 @@
 
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.email.valid && formData.email.touched}">
                 <label>Email <span class="text-danger">*</span></label>
-                <input type="text" placeholder="Enter Email" class="form-control" name="email"
+                <input trim type="text" oninput="this.value = this.value.toLowerCase()" placeholder="Enter Email" class="form-control" name="email"
                     formControlName="email" />
                 <div *ngIf="formData.email.touched && formData.email.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.email.errors.required">
                         Email is required
                     </div>
+                    <div class="alert alert-danger" *ngIf="formData.email.errors.pattern">
+                        Email is not valid
+                    </div>
                 </div>
             </div>
 
-            <div class="form-group col-lg-6"
+            <!-- <div class="form-group col-lg-6"
                 [ngClass]="{'has-error': !formData.password.valid && formData.password.touched}">
                 <label>Password <span class="text-danger">*</span></label>
                 <div class="form-group inner-addon right-addon">
@@ -67,11 +70,15 @@
                             <div class="alert alert-danger" *ngIf="formData.password.errors.required">
                                 Password is required
                             </div>
+                            <div class="text-danger" *ngIf="addUserForm.get('password')?.hasError('pattern')">Password must be between 1 and 15 characters long and contain at least one alphanumeric and one special character</div>
+                            <div class="text-danger" *ngIf="formData.password.errors?.['required'] || formData.password.errors?.['whitespace']">
+                                Please enter valid password
+                              </div>
                         </div>
 
                     </div>
                 </div>
-            </div>
+            </div> -->
 
             <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.phone.valid && formData.phone.touched}">
                 <label>Contact Number <span class="text-danger">*</span></label>
@@ -79,7 +86,10 @@
                     (keypress)="numberOnly($event)" formControlName="phone" placeholder="Enter Contact Number" />
                 <div *ngIf="formData.phone.touched && formData.phone.errors" style="margin-top:10px">
                     <div class="alert alert-danger" *ngIf="formData.phone.errors.required">
-                        Phone is required
+                        Contact Number is required
+                    </div>
+                    <div class="alert alert-danger" *ngIf="formData.phone.errors.pattern">
+                        Number is not valid
                     </div>
                 </div>
             </div>

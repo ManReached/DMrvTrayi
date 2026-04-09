@@ -7,7 +7,6 @@ import {
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
@@ -20,10 +19,11 @@ import { AddDataCollectorComponent } from 'src/app/shared/component/add-data-col
   styleUrls: ['./data-collector.component.scss'],
 })
 export class DataCollectorComponent implements AfterViewInit {
-  displayableRoleColumns = ['fullName', 'email', 'phone', 'status', 'actions'];
+  displayableDataColumns = ['fullName', 'email', 'phone', 'status','otp','actions'];
   dataSourceDataCollect: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
+  emptyData = new MatTableDataSource([{ empty: 'row' }]);
   idToBeDeleted: any;
   pageIndex = 1;
   pageSize = 10;
@@ -31,7 +31,6 @@ export class DataCollectorComponent implements AfterViewInit {
   filterData: any;
 
   constructor(
-    private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -56,20 +55,23 @@ export class DataCollectorComponent implements AfterViewInit {
     });
   }
 
+  // ngAfterViewInit Function
   ngAfterViewInit() {
     this.dataSourceDataCollect.paginator = this.paginatorSectionRole;
   }
 
+  // Model Open While Delete DC Function
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
-    console.log(this.idToBeDeleted);
   }
 
+  // Model Close Function
   cancel() {
     this.ngbModal.dismissAll();
   }
 
+  // Load All DC APIs Function
   loadDataCollector(pageIndex: any, pageSize: any) {
     this._apiservice
       .getDataCollectorwithpage(pageIndex, pageSize)
@@ -79,6 +81,7 @@ export class DataCollectorComponent implements AfterViewInit {
       });
   }
 
+  // Search Data & Filter APIs Function
   loadDataCollectorsearch(pageIndex: any, pageSize: any, search: any) {
     this._apiservice
       .getDataCollectorsearch(pageIndex, pageSize, search)
@@ -116,6 +119,7 @@ export class DataCollectorComponent implements AfterViewInit {
     });
   }
 
+  // Get Data Function
   getData() {
     this.loadDataCollector(this.pageIndex, this.pageSize);
     this.dataSourceDataCollect = new MatTableDataSource<any>();
@@ -130,15 +134,18 @@ export class DataCollectorComponent implements AfterViewInit {
     }
   }
 
+  // Apply Filter Data Function
   applybtn() {
     this.loadDataCollectorsearch(1, this.pageSize, this.filterData);
   }
 
+  // Cancel Filter Data Function
   cancelfilter() {
-    this.filterData = [''];
+    this.filterData = '';
     this.loadDataCollector(this.pageIndex, this.pageSize);
   }
 
+  // Pagination Function
   getPageDetails(event: any) {
     this.pageIndex = event.pageIndex + 1;
     this.pageSize = event.pageSize;

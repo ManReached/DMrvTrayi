@@ -1,17 +1,11 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 const phonepanRegex = /^(\d{10}|\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3}))$/;
 const gstinRegex = /[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[0-9]{1}[A-Z]{2}/;
 const panRegex = /[A-Z]{5}[0-9]{4}[A-Z]{1}/;
 const pincodeRegex = /[0-9]{6}/;
-
-// ifscCode: ['', [Validators.required, Validators.pattern('^[A-Z]{4}0[0-9]{6}$')]] 
 
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -24,7 +18,7 @@ import { SessionService } from 'src/app/services/helper/session.service';
   styleUrls: ['./add-farmer.component.scss'],
 })
 export class AddFarmerComponent implements OnInit {
-  LastEvent : any = false;
+  LastEvent: any = false;
   FarmerCategoryoption = true;
   SelectStateCondition = true;
   SelectDistrictCondition = true;
@@ -39,17 +33,22 @@ export class AddFarmerComponent implements OnInit {
   SelectDistanceCondition = true;
   SelectDistanceRoadCondition = true;
   ParticularId: any;
+  dataProject: any;
+  ProjectSelectId: any;
+  ProjectSelectName: any;
   dataState: any;
   dataDistrict: any;
   dataBlock: any;
+  dataVillage: any;
   dataCollect: any;
-  editDataCondition : any;
-  StateSelectId : any;
-  StateSelectName : any;
-  DistrictSelectId : any;
-  DistrictSelectName : any;
-  BlockSelectId : any;
-  BlockSelectName : any;
+  editDataCondition: any;
+  StateSelectId: any;
+  StateSelectName: any;
+  DistrictSelectId: any;
+  DistrictSelectName: any;
+  BlockSelectId: any;
+  BlockSelectName: any;
+  VillageSelectName: any;
   DcSelectId: any;
   DcSelectName: any;
   public progress: number;
@@ -142,9 +141,12 @@ export class AddFarmerComponent implements OnInit {
     this.progr = 0;
     this.addFormSubmitted = false;
     this.addFormerForm = this._FormBuilder.group({
-      farmerName: ['', [Validators.required, Validators.pattern('^[a-zA-Z \-\']+')]],
+      farmerName: [
+        '',
+        [Validators.required, Validators.pattern("^[a-zA-Z -']+")],
+      ],
       farmerMobile: ['', [Validators.required]],
-      farmerCode: ['', [Validators.required]],
+      // farmerCode: ['', [Validators.required]],
       farmerCategory: ['', [Validators.required]],
       dcId: ['', [Validators.required]],
       dcName: [''],
@@ -154,22 +156,29 @@ export class AddFarmerComponent implements OnInit {
       districtName: [''],
       blockId: ['', [Validators.required]],
       blockName: [''],
+      projectId: ['', [Validators.required]],
+      projectName: [''],
       dateOfRegistration: ['2023-12-13T06:27:25.139Z'],
+      // dateOfRegistration: [''],
       villageName: ['', [Validators.required]],
-      VillageCode: ['', [Validators.required]],
+      villageCode: ['', [Validators.required]],
       age: ['', [Validators.required]],
+      gender: ['', [Validators.required]],
       maritalStatus: ['', [Validators.required]],
       familySize: ['', [Validators.required]],
-      membershipInFamilysOriganization: ['' , [Validators.required]],
+      membershipInFamilysOriganization: ['', [Validators.required]],
       farmExperience: ['', [Validators.required]],
       distanceToTheMainMarketYard: ['', [Validators.required]],
       distanceToTheMainRoad: ['', [Validators.required]],
       havingKisanCreditCard: ['', [Validators.required]],
-      optedForInstitutionalCropLoanInThisCroppingSeason: ['', [Validators.required]],
+      optedForInstitutionalCropLoanInThisCroppingSeason: [
+        '',
+        [Validators.required],
+      ],
       ifOptedFromTheCropLoanThenWhichBank: ['', [Validators.required]],
-      optedforCropInsurance: ['', [Validators.required]],
+      optedForCropInsurance: ['', [Validators.required]],
       havingAssuredIrrigation: ['', [Validators.required]],
-      havingLivestock: ['', [Validators.required]],
+      havingLiveStock: ['', [Validators.required]],
       addOffFarmIncome: ['', [Validators.required]],
       havingAJobCardUnderMGNREGA: ['', [Validators.required]],
       havingTelevision: ['', [Validators.required]],
@@ -198,7 +207,7 @@ export class AddFarmerComponent implements OnInit {
       leasedlandperiod: ['', [Validators.required]],
       rantedland: ['', [Validators.required]],
       rentplot: ['', [Validators.required]],
-      methodcultivation: ['', [Validators.required]]
+      methodcultivation: ['', [Validators.required]],
     });
 
     this.addKeeparthreeForm = this._FormBuilder.group({
@@ -228,7 +237,7 @@ export class AddFarmerComponent implements OnInit {
       secondarytill: ['', [Validators.required]],
       depthofsecondarytillage: ['', [Validators.required]],
       dateofsecondarytillage: ['', [Validators.required]],
-      costRsacre: ['', [Validators.required]]
+      costRsacre: ['', [Validators.required]],
     });
 
     this.addKeeparSixForm = this._FormBuilder.group({
@@ -276,13 +285,13 @@ export class AddFarmerComponent implements OnInit {
       hiredmale: ['', [Validators.required]],
       hiredamount: ['', [Validators.required]],
       contractual: ['', [Validators.required]],
-      costacre: ['', [Validators.required]]
+      costacre: ['', [Validators.required]],
     });
 
     this.addKeeparnineForm = this._FormBuilder.group({
       totalnumber: ['', [Validators.required]],
       averagenumber: ['', [Validators.required]],
-      drainage: ['', [Validators.required]]
+      drainage: ['', [Validators.required]],
     });
 
     this.addKeeparTenForm = this._FormBuilder.group({
@@ -300,7 +309,7 @@ export class AddFarmerComponent implements OnInit {
       domesticfemale: ['', [Validators.required]],
       contractual: ['', [Validators.required]],
       costacre: ['', [Validators.required]],
-      uploadpicture:  ['', [Validators.required]]
+      uploadpicture: ['', [Validators.required]],
     });
 
     this.addKeeparElevanForm = this._FormBuilder.group({
@@ -316,14 +325,12 @@ export class AddFarmerComponent implements OnInit {
       hiredmale: ['', [Validators.required]],
       hiredamount: ['', [Validators.required]],
       contractual: ['', [Validators.required]],
-      costacre: ['', [Validators.required]]
-
+      costacre: ['', [Validators.required]],
     });
 
-    this.addKeeparTwivelForm = this._FormBuilder.group({
-    });
+    this.addKeeparTwivelForm = this._FormBuilder.group({});
 
-    this.addKeeparThirtyForm = this._FormBuilder.group({ 
+    this.addKeeparThirtyForm = this._FormBuilder.group({
       sowingdepth: ['', [Validators.required]],
       croppingdensity: ['', [Validators.required]],
       plantheight: ['', [Validators.required]],
@@ -333,7 +340,7 @@ export class AddFarmerComponent implements OnInit {
       tillers: ['', [Validators.required]],
       aboveground: ['', [Validators.required]],
       grainyield: ['', [Validators.required]],
-      yieldacre: ['', [Validators.required]]
+      yieldacre: ['', [Validators.required]],
     });
 
     this.addKeeparFortyForm = this._FormBuilder.group({
@@ -345,7 +352,7 @@ export class AddFarmerComponent implements OnInit {
       labourapplicable: ['', [Validators.required]],
       wagesmale: ['', [Validators.required]],
       wagesamount: ['', [Validators.required]],
-      quintals: ['', [Validators.required]]
+      quintals: ['', [Validators.required]],
     });
 
     this.addKeeparFiftyForm = this._FormBuilder.group({
@@ -358,16 +365,14 @@ export class AddFarmerComponent implements OnInit {
       hiredno: ['', [Validators.required]],
       hiredfemale: ['', [Validators.required]],
       wagesmale: ['', [Validators.required]],
-      wagesamount: ['', [Validators.required]],  
+      wagesamount: ['', [Validators.required]],
       domesticmale: ['', [Validators.required]],
       domesticfemale: ['', [Validators.required]],
       costacre: ['', [Validators.required]],
-      contractual: ['', [Validators.required]]
+      contractual: ['', [Validators.required]],
     });
 
-    this.addKeeparOperationForm = this._FormBuilder.group({
-     
-    });
+    this.addKeeparOperationForm = this._FormBuilder.group({});
 
     this.addKeeparSixtyForm = this._FormBuilder.group({
       dateofoperationapplicable: ['', [Validators.required]],
@@ -379,12 +384,12 @@ export class AddFarmerComponent implements OnInit {
       hiredno: ['', [Validators.required]],
       hiredfemale: ['', [Validators.required]],
       wagesmale: ['', [Validators.required]],
-      wagesamount: ['', [Validators.required]],  
+      wagesamount: ['', [Validators.required]],
       domesticmale: ['', [Validators.required]],
       domesticfemale: ['', [Validators.required]],
       machinecostacre: ['', [Validators.required]],
       costacre: ['', [Validators.required]],
-      contractual: ['', [Validators.required]]
+      contractual: ['', [Validators.required]],
     });
 
     this.addKeeparSevantyForm = this._FormBuilder.group({
@@ -397,83 +402,85 @@ export class AddFarmerComponent implements OnInit {
       hiredno: ['', [Validators.required]],
       hiredfemale: ['', [Validators.required]],
       wagesmale: ['', [Validators.required]],
-      wagesamount: ['', [Validators.required]],  
+      wagesamount: ['', [Validators.required]],
       domesticmale: ['', [Validators.required]],
       domesticfemale: ['', [Validators.required]],
       machinecostacre: ['', [Validators.required]],
       costacre: ['', [Validators.required]],
       contractual: ['', [Validators.required]],
       transportationcostharvest: ['', [Validators.required]],
-      neteconomic:['', [Validators.required]]
+      neteconomic: ['', [Validators.required]],
     });
 
     this.formObserver = this.addFormerForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChanged(this.addFormerForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChanged(this.addFormerForm));
 
     this.formObservertwo = this.addKeeparoneForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedtwo(this.addKeeparoneForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedtwo(this.addKeeparoneForm));
 
     this.formObserverfour = this.addKeeparthreeForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedforth(this.addKeeparthreeForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedforth(this.addKeeparthreeForm));
 
     this.formObserverfive = this.addKeeparfiveForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedfive(this.addKeeparfiveForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedfive(this.addKeeparfiveForm));
 
     this.formObserverSix = this.addKeeparSixForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedSix(this.addKeeparSixForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedSix(this.addKeeparSixForm));
 
     this.formObserverSevan = this.addKeeparSevanForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedSevan(this.addKeeparSevanForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedSevan(this.addKeeparSevanForm));
 
     this.formObserverEight = this.addKeeparEightForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedEight(this.addKeeparEightForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedEight(this.addKeeparEightForm));
 
     this.formObservernine = this.addKeeparnineForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedNine(this.addKeeparnineForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedNine(this.addKeeparnineForm));
 
     this.formObserverTen = this.addKeeparTenForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedTen(this.addKeeparTenForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedTen(this.addKeeparTenForm));
 
     this.formObserverElevan = this.addKeeparElevanForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedElevan(this.addKeeparElevanForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedElevan(this.addKeeparElevanForm));
 
     this.formObserverTwivel = this.addKeeparTwivelForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedTwivel(this.addKeeparTwivelForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedTwivel(this.addKeeparTwivelForm));
 
     this.formObserverThirty = this.addKeeparThirtyForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedThirty(this.addKeeparThirtyForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedThirty(this.addKeeparThirtyForm));
 
     this.formObserverForty = this.addKeeparFortyForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedForty(this.addKeeparFortyForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedForty(this.addKeeparFortyForm));
 
     this.formObserverFifty = this.addKeeparFiftyForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedFifty(this.addKeeparFiftyForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedFifty(this.addKeeparFiftyForm));
 
     this.formObserveroperation = this.addKeeparOperationForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedOperation(this.addKeeparOperationForm));
+      .pipe(debounceTime(500))
+      .subscribe(() =>
+        this.onFormChangedOperation(this.addKeeparOperationForm)
+      );
 
     this.formObserverSixty = this.addKeeparSixtyForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedSixty(this.addKeeparSixtyForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedSixty(this.addKeeparSixtyForm));
 
     this.formObserverSevanty = this.addKeeparSevantyForm.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe(() => this.onFormChangedSevanty(this.addKeeparSevantyForm));
+      .pipe(debounceTime(500))
+      .subscribe(() => this.onFormChangedSevanty(this.addKeeparSevantyForm));
   }
 
   onFormChanged(addFormerForm: FormGroup): void {
@@ -541,7 +548,8 @@ export class AddFarmerComponent implements OnInit {
   }
 
   onFormChangedSevanty(addKeeparSevantyForm: FormGroup): void {
-    this.progressSevanty = this.calculateFormProgressSevanty(addKeeparSevantyForm);
+    this.progressSevanty =
+      this.calculateFormProgressSevanty(addKeeparSevantyForm);
   }
 
   ngOnDestroy() {
@@ -563,226 +571,304 @@ export class AddFarmerComponent implements OnInit {
     this.formObserverSevanty.unsubscribe();
     this.formObserveroperation.unsubscribe();
   }
+  fetchFarmerData = () => {
+    const farmerId = localStorage.getItem('FarmerId');
+    this._apiservice.editFarmer({}, farmerId).subscribe((res: any) => {
+      console.log(res.data, '====res.data');
+      this.data = res.data;
+      if (this.data?.farmerName) {
+        this.FarmerCategoryoption = false;
+        this.SelectStateCondition = false;
+        this.SelectDistrictCondition = false;
+        this.SelectBlockCondition = false;
+        this.SelectVillageCondition = false;
+        this.SelectAgeCondition = false;
+        this.SelectEducationCondition = false;
+        this.SelectDcCondition = false;
+        this.SelectMarriedCondition = false;
+        this.SelectFamilyCondition = false;
+        this.SelectFarmCondition = false;
+        this.SelectDistanceCondition = false;
+        this.SelectDistanceRoadCondition = false;
+      }
+      if (this?.data) {
+        this.addFormerForm.get('farmerName')?.patchValue(this.data?.farmerName);
+        this.addFormerForm
+          .get('farmerMobile')
+          ?.patchValue(this.data?.farmerMobile);
+        // this.addFormerForm.get('farmerCode')?.patchValue(this.data?.farmerCode);
+        this.addFormerForm
+          .get('farmerCategory')
+          ?.patchValue(this.data?.farmerCategory);
+        this.addFormerForm
+          .get('dcId')
+          ?.patchValue(this.data.dcId + ',' + this.data.dcName);
+        this.addFormerForm.get('dcName')?.patchValue(this.data.dcName);
+        if (this.data.stateId) {
+          this.loadAllDistrict(this.data.stateId);
+          this.loadBlock(this.data.districtId);
+          this.loadVillage(this.data.blockId);
+        }
+        this.addFormerForm
+          .get('stateId')
+          ?.patchValue(this.data.stateId + ',' + this.data.stateName);
+        this.addFormerForm.get('stateName')?.patchValue(this.data.stateName);
+        this.addFormerForm
+          .get('districtId')
+          ?.patchValue(this.data.districtId + ',' + this.data.districtName);
+        this.addFormerForm
+          .get('districtName')
+          ?.patchValue(this.data.districtName);
+        this.addFormerForm
+          .get('blockId')
+          ?.patchValue(this.data.blockId + ',' + this.data.blockName);
+        this.addFormerForm.get('blockName')?.patchValue(this.data.blockName);
+        this.addFormerForm
+          .get('dateOfRegistration')
+          ?.patchValue(this.data.dateOfRegistration);
+        this.addFormerForm
+          .get('villageName')
+          ?.patchValue(this.data.villageName);
+        this.addFormerForm
+          .get('villageCode')
+          ?.patchValue(this.data.villageCode);
+        this.addFormerForm
+          .get('projectId')
+          ?.patchValue(this.data.projectId + ',' + this.data.projectName);
+        this.addFormerForm
+          .get('projectName')
+          ?.patchValue(this.data.projectName);
+        this.addFormerForm.get('age')?.patchValue(this.data.age);
+        this.addFormerForm.get('gender')?.patchValue(this.data.gender);
+        this.addFormerForm
+          .get('maritalStatus')
+          ?.patchValue(this.data.maritalStatus);
+        this.addFormerForm.get('familySize')?.patchValue(this.data.familySize);
+        this.addFormerForm
+          .get('membershipInFamilysOriganization')
+          ?.patchValue(this.data.membershipInFamilysOriganization);
+        this.addFormerForm
+          .get('farmExperience')
+          ?.patchValue(this.data.farmExperience);
+        this.addFormerForm
+          .get('distanceToTheMainMarketYard')
+          ?.patchValue(this.data.distanceToTheMainMarketYard);
+        this.addFormerForm
+          .get('distanceToTheMainRoad')
+          ?.patchValue(this.data.distanceToTheMainRoad);
+        this.addFormerForm
+          .get('havingKisanCreditCard')
+          ?.patchValue(this.data.havingKisanCreditCard);
+        this.addFormerForm
+          .get('optedForInstitutionalCropLoanInThisCroppingSeason')
+          ?.patchValue(
+            this.data.optedForInstitutionalCropLoanInThisCroppingSeason
+          );
+        this.addFormerForm
+          .get('ifOptedFromTheCropLoanThenWhichBank')
+          ?.patchValue(this.data.ifOptedFromTheCropLoanThenWhichBank);
+        this.addFormerForm
+          .get('optedForCropInsurance')
+          ?.patchValue(this.data.optedForCropInsurance);
+        this.addFormerForm
+          .get('havingAssuredIrrigation')
+          ?.patchValue(this.data.havingAssuredIrrigation);
+        this.addFormerForm
+          .get('havingLiveStock')
+          ?.patchValue(this.data.havingLiveStock);
+        this.addFormerForm
+          .get('addOffFarmIncome')
+          ?.patchValue(this.data.addOffFarmIncome);
+        this.addFormerForm
+          .get('havingAJobCardUnderMGNREGA')
+          ?.patchValue(this.data.havingAJobCardUnderMGNREGA);
+        this.addFormerForm
+          .get('havingTelevision')
+          ?.patchValue(this.data.havingTelevision);
+        this.addFormerForm
+          .get('havingSmartPhone')
+          ?.patchValue(this.data.havingSmartPhone);
+        this.addFormerForm
+          .get('educationInYears')
+          ?.patchValue(this.data.educationInYears);
+        this.addFormerForm
+          .get('havingBankAccount')
+          ?.patchValue(this.data.havingBankAccount);
+        if (this.data.havingBankAccount == true) {
+          this.LastEvent = true;
+        }
+        this.addFormerForm.get('bankName')?.patchValue(this.data.bankName);
+        this.addFormerForm.get('branchName')?.patchValue(this.data.branchName);
+        this.addFormerForm.get('ISFCCode')?.patchValue(this.data.ISFCCode);
+        this.addFormerForm
+          .get('accountNumber')
+          ?.patchValue(this.data.accountNumber);
+      }
+    });
+  };
 
   ngOnInit(): void {
     this.loadState();
     this.loadDataCollector();
-    console.log(this.data);
+    this.loadProject();
+    this.fetchFarmerData();
     this.session.currentMessage.subscribe((message) => (this.data = message));
-    if(this.data?.farmerName) {
-      this.FarmerCategoryoption = false;
-      this.SelectStateCondition = false;
-      this.SelectDistrictCondition = false;
-      this.SelectBlockCondition = false;
-      this.SelectVillageCondition = false;
-      this.SelectAgeCondition = false;
-      this.SelectEducationCondition = false;
-      this.SelectDcCondition = false;
-      this.SelectMarriedCondition = false;
-      this.SelectFamilyCondition = false;
-      this.SelectFarmCondition = false;
-      this.SelectDistanceCondition = false;
-      this.SelectDistanceRoadCondition = false;
-    }
-    this.addFormerForm.get('farmerName')?.patchValue(this.data?.farmerName);
-    this.addFormerForm.get('farmerMobile')?.patchValue(this.data?.farmerMobile);
-    this.addFormerForm.get('farmerCode')?.patchValue(this.data?.farmerCode);
-    this.addFormerForm.get('farmerCategory')?.patchValue(this.data?.farmerCategory);
-    this.addFormerForm.get('dcId')?.patchValue(this.data.dcId + ',' + this.data.dcName);
-    this.addFormerForm.get('dcName')?.patchValue(this.data.dcName);
-    if(this.data.stateId) {
-      this.loadAllDistrict(this.data.stateId);
-      this.loadBlock(this.data.districtId);
-    }
-    this.addFormerForm.get('stateId')?.patchValue(this.data.stateId + ',' + this.data.stateName);
-    this.addFormerForm.get('stateName')?.patchValue(this.data.stateName);
-    this.addFormerForm.get('districtId')?.patchValue(this.data.districtId + ',' + this.data.districtName);
-    this.addFormerForm.get('districtName')?.patchValue(this.data.districtName);
-    this.addFormerForm.get('blockId')?.patchValue(this.data.blockId + ',' + this.data.blockName);
-    this.addFormerForm.get('blockName')?.patchValue(this.data.blockName);
-    this.addFormerForm.get('dateOfRegistration')?.patchValue(this.data.dateOfRegistration);
-    this.addFormerForm.get('villageName')?.patchValue(this.data.villageName);
-    this.addFormerForm.get('VillageCode')?.patchValue(this.data.VillageCode);
-    this.addFormerForm.get('age')?.patchValue(this.data.age);
-    this.addFormerForm.get('maritalStatus')?.patchValue(this.data.maritalStatus);
-    this.addFormerForm.get('familySize')?.patchValue(this.data.familySize);
-    this.addFormerForm.get('membershipInFamilysOriganization')?.patchValue(this.data.membershipInFamilysOriganization);
-    this.addFormerForm.get('farmExperience')?.patchValue(this.data.farmExperience);
-    this.addFormerForm.get('distanceToTheMainMarketYard')?.patchValue(this.data.distanceToTheMainMarketYard);
-    this.addFormerForm.get('distanceToTheMainRoad')?.patchValue(this.data.distanceToTheMainRoad);
-    this.addFormerForm.get('havingKisanCreditCard')?.patchValue(this.data.havingKisanCreditCard);
-    this.addFormerForm.get('optedForInstitutionalCropLoanInThisCroppingSeason')?.patchValue(this.data.optedForInstitutionalCropLoanInThisCroppingSeason);
-    this.addFormerForm.get('ifOptedFromTheCropLoanThenWhichBank')?.patchValue(this.data.ifOptedFromTheCropLoanThenWhichBank);
-    this.addFormerForm.get('optedforCropInsurance')?.patchValue(this.data.optedforCropInsurance);
-    this.addFormerForm.get('havingAssuredIrrigation')?.patchValue(this.data.havingAssuredIrrigation);
-    this.addFormerForm.get('havingLivestock')?.patchValue(this.data.havingLivestock);
-    this.addFormerForm.get('addOffFarmIncome')?.patchValue(this.data.addOffFarmIncome);
-    this.addFormerForm.get('havingAJobCardUnderMGNREGA')?.patchValue(this.data.havingAJobCardUnderMGNREGA);
-    this.addFormerForm.get('havingTelevision')?.patchValue(this.data.havingTelevision);
-    this.addFormerForm.get('havingSmartPhone')?.patchValue(this.data.havingSmartPhone);
-    this.addFormerForm.get('educationInYears')?.patchValue(this.data.educationInYears);
-    this.addFormerForm.get('havingBankAccount')?.patchValue(this.data.havingBankAccount);
-    if(this.data.havingBankAccount == true) {
-      this.LastEvent = true;
-    }
-    this.addFormerForm.get('bankName')?.patchValue(this.data.bankName);
-    this.addFormerForm.get('branchName')?.patchValue(this.data.branchName);
-    this.addFormerForm.get('ISFCCode')?.patchValue(this.data.ISFCCode);
-    this.addFormerForm.get('accountNumber')?.patchValue(this.data.accountNumber);
   }
 
   calculateFormProgress(addFormerForm: FormGroup): number {
     const controlCountFirst = Object.keys(addFormerForm.controls).length;
     console.log(controlCountFirst);
     let validCo = 0;
-    for( const [keyss, value] of Object.entries(addFormerForm.controls)) {
+    for (const [keyss, value] of Object.entries(addFormerForm.controls)) {
       if (value.valid) validCo++;
     }
-    return validCo / controlCountFirst * 100;
+    return (validCo / controlCountFirst) * 100;
   }
 
   calculateFormProgresstwo(addKeeparoneForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparoneForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparoneForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparoneForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressfour(addKeeparthreeForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparthreeForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparthreeForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparthreeForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressfive(addKeeparfiveForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparfiveForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparfiveForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparfiveForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressSix(addKeeparSixForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparSixForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparSixForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparSixForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressSevan(addKeeparSevanForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparSevanForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparSevanForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparSevanForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressEight(addKeeparEightForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparEightForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparEightForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparEightForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressnine(addKeeparnineForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparnineForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparnineForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparnineForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressTen(addKeeparTenForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparTenForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparTenForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparTenForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressElevan(addKeeparElevanForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparElevanForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparElevanForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparElevanForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressTwivel(addKeeparTwivelForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparTwivelForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparTwivelForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparTwivelForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressThirty(addKeeparThirtyForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparThirtyForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparThirtyForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparThirtyForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressForty(addKeeparFortyForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparFortyForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparFortyForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparFortyForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressFifty(addKeeparFiftyForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparFiftyForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparFiftyForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparFiftyForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressOperation(addKeeparOperationForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparOperationForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparOperationForm.controls)) {
+    for (const [key, value] of Object.entries(
+      addKeeparOperationForm.controls
+    )) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressSixty(addKeeparSixtyForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparSixtyForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparSixtyForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparSixtyForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   calculateFormProgressSevanty(addKeeparSevantyForm: FormGroup): number {
     const controlCount = Object.keys(addKeeparSevantyForm.controls).length;
     let validCount = 0;
-    for( const [key, value] of Object.entries(addKeeparSevantyForm.controls)) {
+    for (const [key, value] of Object.entries(addKeeparSevantyForm.controls)) {
       if (value.valid) validCount++;
     }
-    return validCount / controlCount * 100;
+    return (validCount / controlCount) * 100;
   }
 
   // only number accept function
@@ -828,27 +914,45 @@ export class AddFarmerComponent implements OnInit {
   }
 
   loadState() {
-    this._apiservice.getAllStates().subscribe((res: any) => {
+    this._apiservice.getAllActiveStates(true).subscribe((res: any) => {
       this.dataState = res.data;
       this.ParticularId = res.data.id;
     });
   }
 
   loadAllDistrict(StateSelectId: any) {
-    this._apiservice.getParticularDistrict(StateSelectId).subscribe((res: any) => {
-      this.dataDistrict = res.data;
-    });
+    this._apiservice
+      .getParticularActiveDistrict(StateSelectId, true)
+      .subscribe((res: any) => {
+        this.dataDistrict = res.data;
+      });
   }
 
   loadBlock(DistrictSelectId: any) {
-    this._apiservice.getParticularBlock(DistrictSelectId).subscribe((res: any) => {
-      this.dataBlock = res.data;
-    });
+    this._apiservice
+      .getParticularActiveBlock(DistrictSelectId, true)
+      .subscribe((res: any) => {
+        this.dataBlock = res.data;
+      });
+  }
+
+  loadVillage(BlockSelectId: any) {
+    this._apiservice
+      .getAllVillagebyid(BlockSelectId, true)
+      .subscribe((res: any) => {
+        this.dataVillage = res.data;
+      });
   }
 
   loadDataCollector() {
-    this._apiservice.getDataCollector().subscribe((res: any) => {
+    this._apiservice.getActiveDataCollector(true).subscribe((res: any) => {
       this.dataCollect = res.data;
+    });
+  }
+
+  loadProject() {
+    this._apiservice.getActiveProject(true).subscribe((res: any) => {
+      this.dataProject = res.data;
     });
   }
 
@@ -858,6 +962,11 @@ export class AddFarmerComponent implements OnInit {
     this.StateSelectId = event.target.value.split(',')[0];
     this.StateSelectName = event.target.value.split(',')[1];
     this.loadAllDistrict(this.StateSelectId);
+  }
+
+  projectEvent(event: any) {
+    this.ProjectSelectId = event.target.value.split(',')[0];
+    this.ProjectSelectName = event.target.value.split(',')[1];
   }
 
   districtevent(event: any) {
@@ -871,10 +980,13 @@ export class AddFarmerComponent implements OnInit {
     this.SelectBlockCondition = false;
     this.BlockSelectId = event.target.value.split(',')[0];
     this.BlockSelectName = event.target.value.split(',')[1];
+    this.loadVillage(this.BlockSelectId);
   }
 
   villagEvent(event: any) {
     this.SelectVillageCondition = false;
+    this.VillageSelectName = event.target.value;
+    console.log(this.VillageSelectName);
   }
 
   agEvent(event: any) {
@@ -911,7 +1023,6 @@ export class AddFarmerComponent implements OnInit {
     this.SelectFarmCondition = false;
   }
 
-
   onChangeHalfScoresErrorsCount(event: any) {
     console.log(event.target.value);
   }
@@ -928,19 +1039,21 @@ export class AddFarmerComponent implements OnInit {
     let obj: any = {};
     if (!this.editDataCondition) {
       obj = this.addFormerForm.value;
-      obj.dcId = this.data?.roleId,
-      obj.dcName = this.data?.roleName;
+      (obj.dcId = this.data?.roleId), (obj.dcName = this.data?.roleName);
     } else {
       obj = this.addFormerForm.value;
-      obj.dcId = this.DcSelectId, 
-      obj.dcName = this.DcSelectName;
-      obj.stateId = this.StateSelectId, 
-      obj.stateName = this.StateSelectName;
-      obj.districtId = this.DistrictSelectId, 
-      obj.districtName = this.DistrictSelectName;
-      obj.blockId = this.BlockSelectId, 
-      obj.blockName = this.BlockSelectName;
+      (obj.dcId = this.DcSelectId), (obj.dcName = this.DcSelectName);
+      (obj.stateId = this.StateSelectId),
+        (obj.stateName = this.StateSelectName);
+      (obj.districtId = this.DistrictSelectId),
+        (obj.districtName = this.DistrictSelectName);
+      (obj.blockId = this.BlockSelectId),
+        (obj.blockName = this.BlockSelectName),
+        (obj.villageName = this.VillageSelectName),
+        (obj.projectId = this.ProjectSelectId),
+        (obj.projectName = this.ProjectSelectName);
     }
+    console.log(obj);
     if (!this.data) {
       this.addFormSubmitted = true;
       if (this.addFormerForm.valid) {
@@ -989,12 +1102,11 @@ export class AddFarmerComponent implements OnInit {
     this.FarmerCategoryoption = false;
   }
 
-  checkStatus(event:any){
+  checkStatus(event: any) {
     this.LastEvent = event;
-    if(this.LastEvent == true){
-    }
-    else {
-      console.log(this.LastEvent+ 'Is');
+    if (this.LastEvent == true) {
+    } else {
+      console.log(this.LastEvent + 'Is');
     }
   }
 }

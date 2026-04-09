@@ -1,4 +1,9 @@
-import { AfterViewInit, Component, TemplateRef, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -14,28 +19,12 @@ import { AddModelComponent } from 'src/app/shared/component/add-model/add-model.
   styleUrls: ['./model.component.scss'],
 })
 export class ModelComponent implements AfterViewInit {
-  viewMode = 'tab2';
-  idToBeDeleted: any;
-  tab: any = 0;
-
-  displayableRoleColumns = ['name', 'shortName', 'status', 'actions'];
+  displayablePracticeColumns = ['name', 'shortName', 'status', 'actions'];
   dataSourcepratice: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
-
-  noDataFound: boolean = false;
-  User: any;
-  Operation: any;
-  FilterData: any;
-  PostData: any;
-  FirstEvent: any;
-  SeDisId: any;
-  PerMi: any;
-  Common: any;
-  FinalBlockId: any;
-  dataCropType: any;
-  firstCount = 0;
-  FirstGetId: any;
+  emptyData = new MatTableDataSource([{ empty: 'row' }]);
+  idToBeDeleted: any;
   pageIndex = 1;
   pageSize = 10;
   count = 0;
@@ -48,10 +37,12 @@ export class ModelComponent implements AfterViewInit {
     private _session: SessionService
   ) {}
 
+  // ngOnInit Function
   ngOnInit(): void {
     this.getData();
   }
 
+  // Add Practice Model Function
   addModal() {
     const modalRef = this.ngbModal.open(AddModelComponent, {
       centered: true,
@@ -65,24 +56,30 @@ export class ModelComponent implements AfterViewInit {
     });
   }
 
+  // ngAfterViewInit Function
   ngAfterViewInit() {
     this.dataSourcepratice.paginator = this.paginatorSectionRole;
   }
 
+  // Load All Practice APIs Function
   loadPractice(pageIndex: any, pageSize: any) {
     this._apiservice.getpratice(pageIndex, pageSize).subscribe((res: any) => {
-        this.dataSourcepratice.data = res.data;
-        this.count = res.total;
-      });
-  }
-
-  loadsearchPractice(pageIndex: any,pageSize: any,search: any) {
-    this._apiservice.getpraticesearch(pageIndex,pageSize,search).subscribe((res: any) => {
       this.dataSourcepratice.data = res.data;
       this.count = res.total;
     });
   }
 
+  // Search Data APIs Function
+  loadsearchPractice(pageIndex: any, pageSize: any, search: any) {
+    this._apiservice
+      .getpraticesearch(pageIndex, pageSize, search)
+      .subscribe((res: any) => {
+        this.dataSourcepratice.data = res.data;
+        this.count = res.total;
+      });
+  }
+
+  // Get Data Function
   getData() {
     this.loadPractice(this.pageIndex, this.pageSize);
     this.dataSourcepratice = new MatTableDataSource<any>();
@@ -92,32 +89,36 @@ export class ModelComponent implements AfterViewInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.filterData = filterValue;
-    if(filterValue === '') {
-      this.loadPractice(this.pageIndex,this.pageSize);
+    if (filterValue === '') {
+      this.loadPractice(this.pageIndex, this.pageSize);
     }
   }
 
+  // Apply Filter Data Function
   applybtn() {
-    this.loadsearchPractice(1,this.pageSize,this.filterData);
+    this.loadsearchPractice(1, this.pageSize, this.filterData);
   }
 
+  // Cancel Filter Data Function
   cancelfilter() {
-    this.filterData = [''];
+    this.filterData = '';
     this.loadPractice(this.pageIndex, this.pageSize);
   }
 
+  // Pagination Function
   getPageDetails(event: any) {
     this.pageIndex = event.pageIndex + 1;
     this.pageSize = event.pageSize;
     this.loadPractice(this.pageIndex, this.pageSize);
   }
 
+  // Model Open While Delete Practice Function
   openModal(template: TemplateRef<any>, id: any) {
     const modalRef = this.ngbModal.open(template);
     this.idToBeDeleted = id;
-    console.log(this.idToBeDeleted);
   }
 
+  // Cancel Model Function
   cancel() {
     this.ngbModal.dismissAll();
   }
@@ -141,7 +142,7 @@ export class ModelComponent implements AfterViewInit {
     });
     modalRef.componentInstance.data = data;
     modalRef.closed.subscribe((res: any) => {
-      if (res?.status == 1) {
+      if (res?.status === true) {
         this.loadPractice(this.pageIndex, this.pageSize);
       }
       this._session.emptyData();
