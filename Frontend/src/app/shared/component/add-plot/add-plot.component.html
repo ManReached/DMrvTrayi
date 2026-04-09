@@ -1,0 +1,110 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!item">Add New Plot</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="item">Edit Plot</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="addPlotForm">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Choose Client Name <span class="text-danger">*</span></label>
+                    <!-- <select class="form-control input-type border-12" formControlName="fullName"> -->
+                        <select class="form-control input-type border-12">
+                        <option value="" selected hidden>Choose Client Name</option>
+                        <option value="Vishal">Vishal</option>
+                        <option value="Panchal">Panchal</option>
+                    </select>
+                    <!-- <span class="text-left text-danger" *ngIf="addPlotForm.get('fullName')?.invalid && (addFormSubmitted || addPlotForm.controls.fullName.touched)">
+                      <small *ngIf="addPlotForm.controls.fullName.errors?.required">Full Name is required</small>
+                    <small *ngIf="addPlotForm.controls.fullName.errors?.pattern && !addPlotForm.controls.fullName.errors?.required">Please enter
+                        valid fullname</small>
+                    </span> -->
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Cultivation Year <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control input-type border-12" formControlName="email" placeholder="Enter Email" />
+                    <span class="text-left text-danger" *ngIf="addPlotForm.get('email')?.invalid && (addFormSubmitted || addPlotForm.controls.email.touched)">
+                      <small *ngIf="addPlotForm.controls.email.errors?.required">Year is required</small>
+                    <small *ngIf="addPlotForm.controls.email.errors?.pattern && !addPlotForm.controls.email.errors?.required">Please enter
+                        valid year</small>
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Choose Crop Type <span class="text-danger">*</span></label>
+                    <select class="form-control input-type border-12">
+                        <option value="" selected hidden>Choose Crop Type</option>
+                        <option value="Cereal">Cereal</option>
+                    </select>
+                    <!-- <span class="text-left text-danger" *ngIf="addPlotForm.get('clientId')?.invalid && (addFormSubmitted || addPlotForm.controls.clientId.touched)">
+                      <small *ngIf="addPlotForm.controls.clientId.errors?.required">Client Id is required</small>
+                    <small *ngIf="addPlotForm.controls.clientId.errors?.pattern && !addPlotForm.controls.clientId.errors?.required">Please enter
+                        valid id</small>
+                    </span> -->
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Choose Crop Name <span class="text-danger">*</span></label>
+                    <select class="form-control input-type border-12">
+                        <option value="" selected hidden>Choose Crop Name</option>
+                        <option value="Paddy">Paddy</option>
+                    </select>
+                    <!-- <span class="text-left text-danger" *ngIf="addPlotForm.get('location')?.invalid && (addFormSubmitted || addPlotForm.controls.location.touched)">
+                      <small *ngIf="addPlotForm.controls.location.errors?.required">Location is required</small>
+                    <small *ngIf="addPlotForm.controls.location.errors?.pattern && !addPlotForm.controls.location.errors?.required">Please enter
+                        valid location</small>
+                    </span> -->
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Season <span class="text-danger">*</span></label>
+                    <select class="form-control input-type border-12">
+                        <option value="" selected hidden>Choose Season</option>
+                        <option value="Rabi">Rabi Season</option>
+                    </select>
+                    <!-- <span class="text-left text-danger" *ngIf="addPlotForm.get('phone')?.invalid && (addFormSubmitted || addPlotForm.controls.phone.touched)">
+                      <small *ngIf="addPlotForm.controls.phone.errors?.required">Phone Number is required</small>
+                    <small *ngIf="addPlotForm.controls.phone.errors?.pattern && !addPlotForm.controls.phone.errors?.required">Please enter
+                        valid number</small>
+                    </span> -->
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Baseline or Dynamic <span class="text-danger">*</span></label>
+                    <ng-multiselect-dropdown class="form-select mb-0" [placeholder]="'Select Permission'" formControlName="userPermissions" [settings]="dropdownSettings" [data]="heroes">
+                    </ng-multiselect-dropdown>
+                    <!-- <span class="text-left text-danger" *ngIf="addPlotForm.get('alternatePhone')?.invalid && (addFormSubmitted || addPlotForm.controls.alternatePhone.touched)">
+                      <small *ngIf="addPlotForm.controls.alternatePhone.errors?.required">Alternate Number is required</small>
+                    <small *ngIf="addPlotForm.controls.alternatePhone.errors?.pattern && !addPlotForm.controls.alternatePhone.errors?.required">Please enter
+                        valid alternate contact number</small>
+                    </span> -->
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="form-group mt-2">
+                <label for="">Status</label>
+                <div>
+                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer-1 mt-4">
+            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+            <button type="button" [disabled]="addPlotForm.invalid" class="border-0 btn-submit" (click)="submit()">SAVE</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,37 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!item">Add New Category</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="item">Edit Category</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="addClientForm">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Category Name <span class="text-danger">*</span></label>
+                    <input class="form-control input-type border-12" formControlName="name" placeholder="Enter Category Name" />
+                    <span class="text-left text-danger" *ngIf="addClientForm.get('name')?.invalid && (addFormSubmitted || addClientForm.controls.name.touched)">
+                      <small *ngIf="addClientForm.controls.name.errors?.required">Name is required</small>
+                    <small *ngIf="addClientForm.controls.name.errors?.pattern && !addClientForm.controls.name.errors?.required">Please enter
+                        valid name</small>
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-12">
+            <div class="form-group mt-2">
+                <label for="">Status</label>
+                <div>
+                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer-1 mt-4">
+            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+            <button type="button" [disabled]="addClientForm.invalid" class="border-0 btn-submit" (click)="submit()">SAVE</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,106 @@
+<section class="m-3">
+    <div class="container">
+        <div class="mt-4 row">
+            <div class="col-lg-12 overflow-scroll-mobile">
+                <div class="container mt-2 mb-3">
+                    <div class="row">
+                        <div class="col-4">
+                            <button class="create-btn border-0 font-600" (click)="addFieldModal()"> Create New Model
+                                <span>
+                                    +
+                                </span></button>
+                        </div>
+                        <div class="col-4 hidden-sm hidden-xs"></div>
+                        <div class="col-4">
+                            <div class="form-group has-search position-relative">
+                                <i class="fa fa-search form-control-feedback"></i>
+                                <input type="text" class="form-control" placeholder="Search"
+                                    (keyup)="applyFilter($event)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-lg-3" *ngFor="let data of dataCategory; index as i">
+                            <div class="slide">
+                                <button class="tab-slider--trigger text-capitalize" [ngClass]="{'active': tab === i}"
+                                    (click)="firstActive(data.id,i
+                                        )">{{data.modelName}}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="" [ngSwitch]="viewMode">
+                    <table multiTemplateDataRows mat-table [dataSource]="dataSourceField" matSort
+                        class="w-100 multi-template-rows-table d-table" *ngIf="dataSourceField">
+
+                        <ng-container [matColumnDef]="'fieldName'">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-white border-0 th-head">
+                                Field Name
+                            </th>
+                            <td class="border-0" mat-cell *matCellDef="let row;let i = index" cellspacing="'10px'">
+                                <ng-container>
+                                    <div class="pt-15 color-004225 font-weight-500">
+                                        <span> {{row.fieldName}} </span>
+                                    </div>
+                                </ng-container>
+                            </td>
+                        </ng-container>
+
+                        <ng-container [matColumnDef]="'status'">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-white border-0 th-head">
+                                Status
+                            </th>
+                            <td class="border-0" mat-cell *matCellDef="let row;let i = index" cellspacing="'10px'">
+                                <ng-container *ngIf="row.status == true">
+                                    <ng-container>
+                                        <div class="pt-15 text-success">
+                                            Active
+                                        </div>
+                                    </ng-container>
+                                    <ng-container *ngIf="row.status == false">
+                                        <div class="pt-15 text-danger">
+                                            InActive
+                                        </div>
+                                    </ng-container>
+                                </ng-container>
+                            </td>
+                        </ng-container>
+
+                        <ng-container [matColumnDef]="'actions'">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-white th-head border-0">
+                                Action </th>
+                            <td class="border-0" mat-cell *matCellDef="let row;let i = index" cellspacing="'10px'">
+                                <ng-container>
+                                    <div class="content">
+                            <td class="pt-15">
+                                <i (click)="updateParticularField(row,row._id)"
+                                    class="color-0953E3 me-2 ms-2 cursor-pointer fa fa-pencil"></i>
+                                <!-- <i (click)="openModal(template,row._id)" class="text-danger me-2 ms-2 cursor-pointer fa fa-trash"></i> -->
+                            </td>
+                </div>
+                </ng-container>
+                </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayableRoleColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayableRoleColumns;"></tr>
+
+                </table>
+
+                <mat-paginator #paginatorSectionRole="matPaginator" [length]="dataSourceField.data.length"
+                    [pageSize]="10" [pageSizeOptions]="[10, 20, 30]" aria-label="Select page"></mat-paginator>
+            </div>
+        </div>
+    </div>
+    </div>
+</section>
+
+<ng-template #template>
+    <div class="modal-body text-center">
+        <h2 class="mb-5"> Are you sure want to delete this record? </h2>
+        <button type="button" class="btn btn-cancel text-white me-4" (click)="cancel()">No</button>
+        <button type="button" class="btn btn-submit text-white" (click)="deleteParticularField()">Yes</button>
+    </div>
+</ng-template>

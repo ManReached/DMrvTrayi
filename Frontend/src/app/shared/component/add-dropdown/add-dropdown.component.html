@@ -1,0 +1,49 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!item">Add New Dropdown</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="item">Edit Dropdown</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="addDropdownForm">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label>Dropdown Name <span class="text-danger">*</span></label>
+                    <input class="form-control input-type border-12" formControlName="name" placeholder="Enter Dropdown Name" />
+                    <span class="text-left text-danger" *ngIf="addDropdownForm.get('name')?.invalid && (addFormSubmitted || addDropdownForm.controls.name.touched)">
+                      <small *ngIf="addDropdownForm.controls.name.errors?.required">Name is required</small>
+                    <small *ngIf="addDropdownForm.controls.name.errors?.pattern && !addDropdownForm.controls.name.errors?.required">Please enter
+                        valid name</small>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="form-group">
+                <label>Select Fields</label>
+                <!-- <ng-multiselect-dropdown class="form-select mb-0" [placeholder]="'Select Permission'" formControlName="userPermissions" [settings]="dropdownSettings" [data]="heroes">
+                </ng-multiselect-dropdown> -->
+
+                <ng-multiselect-dropdown class="form-select mb-0" [placeholder]="'Select Fields'" [data]="heroes" [settings]="dropdownSettings" formControlName="userPermissions"
+                (onDropDownClose)="onDropDownClose()" (onSelect)="onItemSelect($event)" (onSelectAll)="onSelectAll($event)">
+            </ng-multiselect-dropdown>
+
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="form-group mt-2">
+                <label for="">Status</label>
+                <div>
+                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer-1 mt-4">
+            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+            <button type="button" [disabled]="addDropdownForm.invalid" class="border-0 btn-submit" (click)="submit()">SAVE</button>
+        </div>
+    </form>
+</div>

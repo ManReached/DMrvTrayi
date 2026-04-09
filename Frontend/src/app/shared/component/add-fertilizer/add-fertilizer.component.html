@@ -1,0 +1,45 @@
+<!-- <div #content let-modal> -->
+<div class="modal-header border-0">
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Crop</h5>
+    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Crop</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
+</div>
+<div class="modal-body">
+    <form [formGroup]="addFertilizerForm" (ngSubmit)="onSubmit(addFertilizerForm.value)">
+        <div class="row">
+
+           
+            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
+                <div class="">
+                    <label>Fertilizer Name <span class="text-danger">*</span></label>
+                    <input trim class="form-control" #name formControlName="name" maxlength="30"
+                        placeholder="Enter Fertilizer Name" />
+                    <small class="dis-inline lineH-1 float-right input-hint mb-0">
+                        {{name.value.length}}/30
+                    </small>
+                    <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
+                        <div class="alert alert-danger" *ngIf="formData.name.errors.required">
+                            Fertilizer Name is required
+                        </div>
+                        <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
+                            Invalid Fertilizer Name
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-12">
+            <div class="form-group mt-2">
+                <label for="">Status</label>
+                <div>
+                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer-1 mt-4">
+            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
+            <button type="submit" class="border-0 btn-submit">SAVE</button>
+        </div>
+    </form>
+</div>

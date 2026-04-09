@@ -1,0 +1,117 @@
+::ng-deep .modal-content {
+  border-radius: 32px;
+  padding: 25px 20px;
+  margin: 0 auto;
+  .form-control,
+  .form-select {
+    // background: rgba(251, 255, 247, 0.7);
+    margin-bottom: 10px;
+    border-radius: 12px;
+    padding: 18px 16px;
+    border: 1px solid #b9e4c9;
+  }
+  .form-group {
+    label {
+      color: #356859;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 400;
+    }
+  }
+  .btn-close {
+    width: 0px;
+    height: 0px;
+    padding: 12px;
+    color: #000;
+    border: 2px solid #000;
+    border-radius: 50px;
+    font-size: 10px !important;
+    &:focus {
+      box-shadow: none;
+    }
+  }
+}
+
+::ng-deep .dropdown-btn {
+  border: none !important;
+  padding: 0 !important;
+}
+
+::ng-deep .dropdown-multiselect__caret {
+  display: none !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle {
+  margin-left: 5px;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle-track {
+  width: calc(100% - var(--mdc-switch-handle-width, 25px)) !important;
+}
+
+::ng-deep .mdc-switch__handle::before,
+::ng-deep .mdc-switch__handle::after {
+  width: 75% !important;
+  height: 75% !important;
+  top: 2.5px !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__icon,
+::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__icon {
+  display: none !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__handle::after,
+::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__handle::after {
+  background: white !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::after {
+  background: blue !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__shadow {
+  box-shadow: none !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::before {
+  background: blue !important;
+  opacity: .45 !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
+  border-radius: 50px !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
+  height: 24px !important;
+}
+
+::ng-deep .mat-mdc-slide-toggle .mdc-switch {
+  width: 45px !important;
+}
+
+
+.modal-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #356859;
+}
+
+.modal-footer-1 {
+  .btn-cancel {
+    background-color: #dc3545;
+    padding: 20px 30px;
+    border-radius: 12px;
+    color: #37966f;
+  }
+  .btn-submit {
+    background: #fd5523;
+    padding: 20px 40px;
+    border-radius: 12px;
+    color: white;
+    &:disabled {
+      opacity: .5;
+    }
+  }
+}

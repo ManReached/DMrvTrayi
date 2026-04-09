@@ -1,0 +1,304 @@
+  <!-- <div class="sidebar sidebar-block scrollbar" [class.sidebar-close]="!openSidebar" id="style-3"> -->
+    <div class="sidebar scrollbar" [class.sidebar-close]="openSidebar" #scroller1>
+        <div class="force-overflow"></div>
+        <div class="logo-details">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="logo"></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="home-header pull-right pt-4">
+                        <div class="hamburger-menu">
+                            <input type="checkbox" id="checkbox-hamburger-menu" [(ngModel)]="openSidebar" />
+                            <label class="label-hamburger-menu" for="checkbox-hamburger-menu">
+                                <i class="firstShow fa fa-bars fa-2x"></i>
+                                <i class="secondShow fa fa-times fa-2x"></i>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <ul class="nav-links" id="nav-links" *ngIf="this.PerMi !== 'SuperAdmin'">
+            <li *ngIf="PerMi.includes('Dashboard')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/Dashboard">
+                    <i class="dashIcon"></i>
+                    <span class="link_name">Dashboard</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Profile')" (click)="openside()" routerLinkActive="active">
+                <div class="dropdown-title">
+                    <a>
+                        <i class="profileIcon"></i>
+                        <span class="link_name">Profile</span>
+                    </a>
+                    <i (click)="toggleSubMenu(0)" [class.rotate]="activeSubMenuIndex === 0" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 0">
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Role">Role</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/User">User</a></li>
+                </ul>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Regions')" (click)="openside()" routerLinkActive="active">
+                <div class="dropdown-title">
+                    <a>
+                        <i class="regionIcon"></i>
+                        <span class="link_name">Region</span>
+                    </a>
+                    <i (click)="toggleSubMenu(1)" [class.rotate]="activeSubMenuIndex === 1" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 1">
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/State" class="">State</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/District" class="">District</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Block" class="">Block</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Village" class="">Village</a></li>
+                </ul>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Practice')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/Practice">
+                    <i class="projectIcon"></i>
+                    <span class="link_name">Practices</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Projects')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/Projects">
+                    <i class="projectsIcon"></i>
+                    <span class="link_name">Project</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Clients')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/Clients">
+                    <i class="clientIcon"></i>
+                    <span class="link_name">Clients</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('DataCollectors')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/DataCollectors">
+                    <i class="dcIcon"></i>
+                    <span class="link_name">Data Collector</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Farmers')" routerLinkActive="active">
+                <a routerLink="/Farmers">
+                    <i class="farmerIcon"></i>
+                    <span class="link_name">Farmers</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Configurations')" (click)="openside()" routerLinkActive="active" #itemElI>
+                <div class="dropdown-title">
+                    <a>
+                        <i class="interIcon"></i>
+                        <span class="link_name">Configurations</span>
+                    </a>
+                    <i (click)="toggleSubMenu(2)" [class.rotate]="activeSubMenuIndex === 2" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 2">
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/CropType" class="">Crop Type</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Crop" class="">Crop</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Seeds" class="">Seed Varieties</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Intervention" class="">Interventions</a></li>
+                </ul>
+            </li>
+            <li *ngIf="PerMi?.includes('MasterScreens')" (click)="openside()" routerLinkActive="active" #itemElI>
+                <div class="dropdown-title">
+                    <a>
+                        <i class="interIcon"></i>
+                        <span class="link_name">MasterScreens</span>
+                    </a>
+                    <i (click)="toggleSubMenu(3)" [class.rotate]="activeSubMenuIndex === 3" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 3">
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Machinetype" class="">Machine Type</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Machinebrand" class="">Brand Of Machine</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Chemicalname" class="">Chemical Names</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Fertilizer" class="">Fertilizer Types</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/SeedTreatment" class="">Seed Treatment Types</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/SeedTreatmentnames" class="">Seed Treatment Names</a></li>
+
+                </ul>
+            </li>
+    
+            <!-- <li *ngIf="PerMi?.includes('Farmers Q&A')" routerLinkActive="active">
+                <a routerLink="/qa">
+                    <i class="farmerIcon"></i>
+                    <span class="link_name">Farmers Q&A</span>
+                </a>
+            </li> -->
+    
+            <li *ngIf="PerMi?.includes('Reports')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/Reports">
+                    <i class="reportIcon"></i>
+                    <span class="link_name">Reports</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi?.includes('Notifications')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/Notifications">
+                    <i class="notiIcon"></i>
+                    <span class="link_name">Notifications</span>
+                </a>
+            </li>
+                  <li *ngIf="PerMi?.includes('DataCollectorTransfer')" (click)="toggleMain(0)" routerLinkActive="active">
+                <a routerLink="/dctransfer">
+                    <i class="datatransferIcon"></i>
+                    <span class="link_name">DataCollector Transfer</span>
+                </a>
+            </li>
+
+            <a (click)="logout()" class="custom-logout text-decoration-none my-1">
+                <i class="fa fa-sign-out font-23"></i>
+                <span class="ms-3"> Logout </span> </a>
+        </ul>
+    
+        <ul class="nav-links" id="nav-links" *ngIf="this.PerMi == 'SuperAdmin'">
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Dashboard">
+                    <i class="dashIcon"></i>
+                    <span class="link_name">Dashboard</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" (click)="openside()" routerLinkActive="active" #itemEl>
+                <div class="dropdown-title">
+                    <a>
+                        <i class="profileIcon"></i>
+                        <span class="link_name">Profile</span>
+                    </a>
+                    <i (click)="toggleSubMenu(0)" [class.rotate]="activeSubMenuIndex === 0" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 0">
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Role" class="">Role</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/User" class="">User</a></li>
+                </ul>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" (click)="openside()" routerLinkActive="active" #itemElR>
+                <!-- <li (click)="openside()" routerLinkActive="active" #itemElR> -->
+                <div class="dropdown-title">
+                    <a>
+                        <i class="regionIcon"></i>
+                        <span class="link_name">Region</span>
+                    </a>
+                    <i (click)="toggleSubMenu(1)" [class.rotate]="activeSubMenuIndex === 1" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 1">
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/State" class="">State</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/District" class="">District</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Block" class="">Block</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Village" class="">Village</a></li>
+                </ul>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Practice">
+                    <i class="projectIcon"></i>
+                    <span class="link_name">Practices</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Projects">
+                    <i class="projectsIcon"></i>
+                    <span class="link_name">Project</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Clients">
+                    <i class="clientIcon"></i>
+                    <span class="link_name">Clients</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Data-Collectors">
+                    <i class="dcIcon"></i>
+                    <span class="link_name">Data Collector</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Farmers" class="dropdown-title">
+                    <i class="farmerIcon"></i>
+                    <span class="link_name">Farmers</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" (click)="openside()" routerLinkActive="active" #itemElI>
+                <div class="dropdown-title">
+                    <a>
+                        <i class="interIcon"></i>
+                        <span class="link_name">Configurations</span>
+                    </a>
+                    <i (click)="toggleSubMenu(2)" [class.rotate]="activeSubMenuIndex === 2" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 2">
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Croptype" class="">Crop Type</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Crop" class="">Crop</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Seeds" class="">Seed Varieties</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Configurations" class="">Interventions</a></li>
+                </ul>
+            </li>
+            <li *ngIf="PerMi?.includes('MasterScreens')" (click)="openside()" routerLinkActive="active" #itemElI>
+                <div class="dropdown-title">
+                    <a>
+                        <i class="interIcon"></i>
+                        <span class="link_name">MasterScreens</span>
+                    </a>
+                    <i (click)="toggleSubMenu(3)" [class.rotate]="activeSubMenuIndex === 3" class='font-20 fa fa-angle-down arrow'></i>
+                </div>
+                <ul class="sub-menu" [class.open]="activeSubMenuIndex === 3">
+                    
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Machinetype" class="">Machine Type</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Machinebrand" class="">Brand Of Machine</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Chemicalname" class="">Chemical Names</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/Fertilizer" class="">Fertilizer Types</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/SeedTreatment" class="">Seed Treatment Types</a></li>
+                    <li routerLinkActive="active" class="second-active"><a routerLink="/SeedTreatmentnames" class="">Seed Treatment Names</a></li>
+
+                </ul>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Qa">
+                    <i class="farmerIcon"></i>
+                    <span class="link_name">Farmers Q&A</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Reports">
+                    <i class="reportIcon"></i>
+                    <span class="link_name">Reports</span>
+                </a>
+            </li>
+    
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/Notification">
+                    <i class="notiIcon"></i>
+                    <span class="link_name">Notifications</span>
+                </a>
+            </li>
+            <li *ngIf="PerMi.includes('SuperAdmin')" routerLinkActive="active">
+                <a routerLink="/dctransfer">
+                    <i class="datatransferIcon"></i>
+                 <span class="link_name">DataCollector Transfer</span>
+
+                </a>
+            </li>
+    
+          
+            <a (click)="logout()" class="custom-logout text-decoration-none my-1">
+                <i class="fa fa-sign-out font-23"></i>
+                <span class="ms-3"> Logout </span> </a>
+        </ul>
+    
+    </div>
