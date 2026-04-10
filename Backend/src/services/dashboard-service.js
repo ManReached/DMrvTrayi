@@ -2739,7 +2739,6 @@ class Service {
         projectId,
       } = req.query;
 
-      // 🔹 STEP 1: Build Farmer Filter
       let farmerFilter = {};
 
       if (stateId) farmerFilter.stateId = stateId;
@@ -2750,15 +2749,14 @@ class Service {
       if (dcId) farmerFilter.dcId = dcId;
       if (projectId) farmerFilter.projectId = projectId;
 
-      // 🔹 STEP 2: Get Farmers
       const farmers = await FarmerRepository.find(farmerFilter);
 
       if (!farmers.length) {
         return {
-        status: false,
-        msg: "No farmers found for given filters",
-        data: []
-      };
+          status: false,
+          msg: "No farmers found for given filters",
+          data: [],
+        };
       }
 
       const farmerIds = farmers.map((f) => f.id);
@@ -2766,19 +2764,16 @@ class Service {
       const farmerMap = {};
       farmers.forEach((f) => (farmerMap[f.id] = f));
 
-      // 🔹 STEP 3: Get Plots
       const plots = await PlotRepository.find({
         farmerId: { $in: farmerIds },
       });
 
-      // 🔹 STEP 4: Get DCs
       const dcIds = [...new Set(farmers.map((f) => f.dcId))];
       const dcs = await DCRepository.find({ id: { $in: dcIds } });
 
       const dcMap = {};
       dcs.forEach((dc) => (dcMap[dc.id] = dc));
 
-      // 🔥 STEP 5: GENERATE KML
       let kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
 <Document>
@@ -2788,33 +2783,18 @@ class Service {
         const farmer = farmerMap[plot.farmerId];
         const dc = dcMap[farmer?.dcId];
 
-        const lat = parseFloat(plot.latitude);
-        const lng = parseFloat(plot.longitude);
-
-        if (!lat || !lng) continue;
-
         const description = `
         <![CDATA[
-        <b>Farmer:</b> ${farmer?.farmerName}<br/>
-        <b>Mobile:</b> ${farmer?.farmerMobile}<br/>
-        <b>DC:</b> ${dc?.fullName}<br/>
-        <b>Project:</b> ${farmer?.projectName}<br/>
-        <b>State:</b> ${plot.stateName}<br/>
-        <b>District:</b> ${plot.districtName}<br/>
-        <b>Block:</b> ${plot.blockName}<br/>
-        <b>Village:</b> ${plot.villageName}<br/>
-        <b>Area:</b> ${plot.totalAreaUnderProjectInAcres} acres
+        <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
+        <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
+        <b>DC:</b> ${dc?.fullName || "-"}<br/>
+        <b>Project:</b> ${farmer?.projectName || "-"}<br/>
+        <b>State:</b> ${plot.stateName || "-"}<br/>
+        <b>District:</b> ${plot.districtName || "-"}<br/>
+        <b>Block:</b> ${plot.blockName || "-"}<br/>
+        <b>Village:</b> ${plot.villageName || "-"}<br/>
+        <b>Area:</b> ${plot.totalAreaUnderProjectInAcres || 0} acres
         ]]>`;
-
-        // 📍 POINT
-        kml += `
-  <Placemark>
-    <name>${farmer.farmerName}</name>
-    <description>${description}</description>
-    <Point>
-      <coordinates>${lng},${lat},0</coordinates>
-    </Point>
-  </Placemark>`;
 
         // 🟩 POLYGON
         if (plot.plotBoundries?.length) {
@@ -2826,9 +2806,10 @@ class Service {
           const first = plot.plotBoundries[0];
           coords += ` ${first.longitude},${first.latitude},0`;
 
+          // 🔥 Polygon with description
           kml += `
   <Placemark>
-    <name>${farmer.farmerName}</name>
+    <name>${farmer?.farmerName || "Plot"}</name>
     <Polygon>
       <outerBoundaryIs>
         <LinearRing>
@@ -2839,6 +2820,21 @@ class Service {
       </outerBoundaryIs>
     </Polygon>
   </Placemark>`;
+
+          // 📍 POINT at FIRST coordinate
+          const firstLat = parseFloat(first.latitude);
+          const firstLng = parseFloat(first.longitude);
+
+          if (!isNaN(firstLat) && !isNaN(firstLng)) {
+            kml += `
+  <Placemark>
+    <name>${farmer?.farmerName || "Point"}</name>
+    <description>${description}</description>
+    <Point>
+      <coordinates>${firstLng},${firstLat},0</coordinates>
+    </Point>
+  </Placemark>`;
+          }
         }
       }
 
@@ -2846,20 +2842,18 @@ class Service {
 </Document>
 </kml>`;
 
-      // 🔹 RESPONSE DOWNLOAD
       return {
-      status: true,
-      msg: "KML generated successfully",
-      kml
-    };
+        status: true,
+        msg: "KML generated successfully",
+        kml,
+      };
     } catch (error) {
       console.error(error);
-          return {
-      status: false,
-      msg: "Error generating KML",
-      error: error.message
-    };
-
+      return {
+        status: false,
+        msg: "Error generating KML",
+        error: error.message,
+      };
     }
   }
   async UpdateAllForSingleDatabase() {
