@@ -1091,6 +1091,16 @@ export class ApiService {
     });
   }
 
+  getKmlReport(body: any) {
+    return this.http.post(
+      `${apiUrl}/kmlreport`,
+      body,
+      {
+        responseType: 'text' // MUST for XML
+      }
+    );
+  }
+
   // handle errors
   private handleCatchError<T>(err: HttpErrorResponse) {
     if (!environment.production) {
