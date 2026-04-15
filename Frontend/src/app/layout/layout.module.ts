@@ -10,11 +10,14 @@ import { GoogleMapsModule } from "@angular/google-maps";
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 
+import { KmlMapCleanComponent } from './kml-map-clean/kml-map-clean.component';
+
 @NgModule({
   declarations: [
     SidebarComponent,
     DashboardComponent,
-    LayoutComponent
+    LayoutComponent,
+    KmlMapCleanComponent
   ],
   imports: [
     CommonModule,

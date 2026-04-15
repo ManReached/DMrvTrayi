@@ -43,14 +43,7 @@
                                 <div class="row">
                                     <div class="white-border">
                                         <div class="col-lg-12 p-4">
-                                            <google-map width="100%" height="800px" [options]="mapOptions"
-                                                [center]="mapCenter">
-                                                <map-marker *ngFor="let marker of markers" [position]="marker.position"
-                                                    (mapClick)="openInfoWindow(marker,infoWindow)" [icon]="marker.icon">
-                                                    <map-info-window #infoWindow="mapInfoWindow"> Content of {{
-                                                        marker.landmarkOrAddress }} ...</map-info-window>
-                                                </map-marker>
-                                            </google-map>
+                                            <app-kml-map-clean></app-kml-map-clean>
                                         </div>
                                     </div>
                                 </div>
