@@ -1,0 +1,66 @@
+# CI/CD Workflow for StringBio Backend
+# Deployment: AWS EC2 via SSH
+# Process Manager: PM2
+
+name: Backend Deployment
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'Backend/**'
+
+jobs:
+  deploy:
+    name: Deploy Backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to EC2 via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          script_stop: true # Stop execution if any command fails
+          script: |
+            # Determine environment-specific variables
+            if [[ "${{ github.ref_name }}" == "dev" ]]; then
+              DEPLOY_PATH="~/trayi-dev/Backend"
+              PM2_NAME="trayi-dev"
+              BRANCH="dev"
+            else
+              DEPLOY_PATH="~/StringBio-prod/DMrvTrayi/Backend"
+              PM2_NAME="trayi-prod"
+              BRANCH="main"
+            fi
+
+            echo "🚀 Starting Deployment for Branch: $BRANCH"
+            echo "📂 Path: $DEPLOY_PATH"
+            echo "🔄 PM2: $PM2_NAME"
+
+            # 1. Navigate to directory
+            cd "$DEPLOY_PATH" || { echo "❌ Directory not found!"; exit 1; }
+
+            # 2. Pull latest code safely
+            echo "📥 Fetching and resetting to origin/$BRANCH..."
+            git fetch origin "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+
+            # 3. Install production dependencies
+            echo "📦 Installing production dependencies..."
+            npm install --production
+
+            # 4. Restart or Start PM2 process
+            echo "🔄 Restarting PM2 process: $PM2_NAME..."
+            pm2 restart "$PM2_NAME" || pm2 start server.js --name "$PM2_NAME"
+            
+            # 5. Save PM2 state
+            pm2 save
+
+            echo "✅ Backend Deployment Successful!"

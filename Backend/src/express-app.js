@@ -69,6 +69,8 @@ const {
   irrigationBaseline,
 } = require("./api");
 
+const healthRoutes = require("./routes/health.routes");
+
 module.exports = async (app) => {
   app.use(expressApp.json({ limit: "10mb" }));
   app.use(expressApp.urlencoded({ extended: true, limit: "10mb" }));
@@ -114,6 +116,9 @@ module.exports = async (app) => {
   app.get("/", (req, res) => {
     res.send("Mrv-lite APIs");
   });
+
+  // Health check routes
+  app.use("/health", healthRoutes);
 
   //api
   dashBoard(app);

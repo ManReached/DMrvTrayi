@@ -1,26 +1,5 @@
 {
-  "projects": {},
-  "targets": {
-    "mrvtrayi": {
-      "hosting": {
-        "prod": [
-          "mrvtrayi"
-        ],
-        "dev": [
-          "mrvtrayi-dev"
-        ]
-      }
-    }
-  },
-  "etags": {},
-  "hosting": [
-    {
-      "target": "prod",
-      "public": "dist"
-    },
-    {
-      "target": "dev",
-      "public": "dist"
-    }
-  ]
+  "projects": {
+    "default": "mrvtrayi"
+  }
 }
