@@ -1,5 +1,7 @@
 {
-  "projects": {},
+  "projects": {
+    "default": "mrvtrayi"
+  },
   "targets": {
     "mrvtrayi": {
       "hosting": {
@@ -11,16 +13,5 @@
         ]
       }
     }
-  },
-  "etags": {},
-  "hosting": [
-    {
-      "target": "prod",
-      "public": "dist"
-    },
-    {
-      "target": "dev",
-      "public": "dist"
-    }
-  ]
+  }
 }
