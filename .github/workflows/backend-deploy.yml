@@ -1,7 +1,3 @@
-# CI/CD Workflow for StringBio Backend
-# Deployment: AWS EC2 via SSH
-# Process Manager: PM2
-
 name: Backend Deployment
 
 on:
@@ -14,34 +10,34 @@ on:
 
 jobs:
   deploy:
-    name: Deploy Backend
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Verify SSH Key Format (Debug)
+      - name: Debug SSH Key
         run: |
-          if [ -z "${{ secrets.EC2_SSH_KEY }}" ]; then
-            echo "❌ EC2_SSH_KEY is empty!"
-            exit 1
-          fi
-          echo "🔍 Verifying SSH Key multi-line format..."
+          echo "Lines in key:"
           echo "${{ secrets.EC2_SSH_KEY }}" | wc -l
+          echo "First line:"
+          echo "${{ secrets.EC2_SSH_KEY }}" | head -1
+          echo "Last line:"
+          echo "${{ secrets.EC2_SSH_KEY }}" | tail -1
 
-      - name: Deploy to EC2 via SSH
+      - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: 22
-          script_stop: true # Stop execution if any command fails
+          debug: true
           script: |
-            # Enable strict error handling
             set -e
 
-            # Determine environment-specific variables
+            echo "🔥 Connected to EC2"
+
             if [[ "${{ github.ref_name }}" == "dev" ]]; then
               DEPLOY_PATH="/home/ec2-user/trayi-dev/Backend"
               PM2_NAME="trayi-dev"
@@ -52,37 +48,30 @@ jobs:
               BRANCH="main"
             fi
 
-            echo "🚀 Starting Deployment for Branch: $BRANCH"
-            echo "📂 Deployment Path: $DEPLOY_PATH"
-            echo "🔄 PM2 Process Name: $PM2_NAME"
+            echo "📂 Using path: $DEPLOY_PATH"
 
-            # 1. Ensure directory exists and navigate to it
-            echo "📂 Preparing deployment directory..."
-            mkdir -p "$DEPLOY_PATH"
-            cd "$DEPLOY_PATH"
-            echo "📍 Current Directory: $(pwd)"
+            mkdir -p $DEPLOY_PATH
+            cd $DEPLOY_PATH
 
-            # 2. Pull latest code safely
-            echo "📥 Fetching and resetting to origin/$BRANCH..."
-            git fetch origin "$BRANCH"
-            git reset --hard "origin/$BRANCH"
+            if [ ! -d ".git" ]; then
+              echo "📥 Cloning repo..."
+              git clone -b $BRANCH https://github.com/${{ github.repository }} .
+            else
+              echo "🔄 Updating repo..."
+              git fetch origin $BRANCH
+              git reset --hard origin/$BRANCH
+            fi
 
-            # 3. Install production dependencies
-            echo "📦 Installing production dependencies..."
+            echo "📦 Installing dependencies..."
             npm install --production
 
-            # 4. Restart or Start PM2 process
-            echo "🔄 Managing PM2 process: $PM2_NAME..."
-            if pm2 describe "$PM2_NAME" > /dev/null 2>&1; then
-              echo "✅ Process exists, restarting..."
-              pm2 restart "$PM2_NAME"
+            echo "🚀 Restarting PM2..."
+            if pm2 describe $PM2_NAME > /dev/null 2>&1; then
+              pm2 restart $PM2_NAME
             else
-              echo "🆕 Process does not exist, starting..."
-              pm2 start server.js --name "$PM2_NAME"
+              pm2 start server.js --name $PM2_NAME
             fi
-            
-            # 5. Save PM2 state
-            echo "💾 Saving PM2 state..."
+
             pm2 save
 
-            echo "✅ Backend Deployment Successful for $BRANCH!"
+            echo "✅ Deployment done"
