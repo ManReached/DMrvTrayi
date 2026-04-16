@@ -1,0 +1,65 @@
+# CI/CD Workflow for StringBio Frontend
+# Deployment: Firebase Hosting
+
+name: Frontend Deployment
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'Frontend/**'
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: Frontend
+        run: |
+          echo " Installing Frontend dependencies..."
+          npm install
+
+      - name: Build Project
+        working-directory: Frontend
+        run: |
+          if [[ "${{ github.ref_name }}" == "dev" ]]; then
+            echo "🏗️ Building Frontend for Development..."
+            npm run build:dev
+          else
+            echo "🏗️ Building Frontend for Production..."
+            npm run build:prod
+          fi
+
+      - name: Deploy to Firebase Hosting
+        working-directory: Frontend
+        run: |
+          # Determine Firebase Project based on branch
+          if [[ "${{ github.ref_name }}" == "dev" ]]; then
+            FIREBASE_PROJECT="mrvtrayi-dev"
+            TARGET="dev"
+          else
+            FIREBASE_PROJECT="mrvtrayi"
+            TARGET="prod"
+          fi
+          
+          echo " Deploying to Firebase Project: $FIREBASE_PROJECT ($TARGET)"
+          
+          # Use npx firebase-tools as requested
+          npx firebase-tools deploy --only hosting --project "$FIREBASE_PROJECT" --token "${{ secrets.FIREBASE_TOKEN }}"
+
+      - name: Log Deployment Success
+        run: |
+          echo " Frontend successfully deployed to ${{ github.ref_name == 'dev' && 'Development' || 'Production' }}!"
