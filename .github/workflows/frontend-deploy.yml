@@ -38,7 +38,7 @@ jobs:
           if [[ "${{ github.ref_name }}" == "dev" ]]; then
             echo "🏗️ Building Frontend for Development..."
             npm run build:dev
-          else
+          elif [[ "${{ github.ref_name }}" == "main" ]]; then
             echo "🏗️ Building Frontend for Production..."
             npm run build:prod
           fi
@@ -49,7 +49,7 @@ jobs:
           # Determine Firebase Project based on branch
           if [[ "${{ github.ref_name }}" == "dev" ]]; then
             FIREBASE_PROJECT="mrvtrayi-dev"
-          else
+          elif [[ "${{ github.ref_name }}" == "main" ]]; then
             FIREBASE_PROJECT="mrvtrayi"
           fi
           
@@ -60,4 +60,4 @@ jobs:
 
       - name: Log Deployment Success
         run: |
-          echo "✅ Frontend successfully deployed to ${{ github.ref_name == 'dev' && 'Development' || 'Production' }}!"
+          echo "✅ Frontend successfully deployed to ${{ github.ref_name }}!"
