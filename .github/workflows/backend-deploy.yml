@@ -16,7 +16,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 🔍 DEBUG KEY FORMAT (CRITICAL)
       - name: Debug SSH Key
         run: |
           echo "Lines in key:"
@@ -26,7 +25,6 @@ jobs:
           echo "Last line:"
           echo "${{ secrets.EC2_SSH_KEY }}" | tail -1
 
-      # 🚀 DEPLOY
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -35,7 +33,6 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           port: 22
           debug: true
-
           script: |
             set -e
 
@@ -56,9 +53,8 @@ jobs:
             mkdir -p $DEPLOY_PATH
             cd $DEPLOY_PATH
 
-            # 🧠 IMPORTANT: HANDLE FIRST TIME CLONE
             if [ ! -d ".git" ]; then
-              echo "📥 First time clone..."
+              echo "📥 Cloning repo..."
               git clone -b $BRANCH https://github.com/${{ github.repository }} .
             else
               echo "🔄 Updating repo..."
@@ -70,7 +66,11 @@ jobs:
             npm install --production
 
             echo "🚀 Restarting PM2..."
-            pm2 restart $PM2_NAME || pm2 start server.js --name $PM2_NAME
+            if pm2 describe $PM2_NAME > /dev/null 2>&1; then
+              pm2 restart $PM2_NAME
+            else
+              pm2 start server.js --name $PM2_NAME
+            fi
 
             pm2 save
 
