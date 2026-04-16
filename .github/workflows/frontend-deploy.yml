@@ -1,5 +1,5 @@
 # CI/CD Workflow for StringBio Frontend
-# Deployment: Firebase Hosting
+# Deployment: Firebase Hosting (Direct Project Deployment)
 
 name: Frontend Deployment
 
@@ -29,7 +29,7 @@ jobs:
       - name: Install Dependencies
         working-directory: Frontend
         run: |
-          echo " Installing Frontend dependencies..."
+          echo "📦 Installing Frontend dependencies..."
           npm install
 
       - name: Build Project
@@ -38,28 +38,26 @@ jobs:
           if [[ "${{ github.ref_name }}" == "dev" ]]; then
             echo "🏗️ Building Frontend for Development..."
             npm run build:dev
-          else
+          elif [[ "${{ github.ref_name }}" == "main" ]]; then
             echo "🏗️ Building Frontend for Production..."
             npm run build:prod
           fi
 
-      - name: Deploy to Firebase Hosting
+      - name: Deploy to Firebase
         working-directory: Frontend
         run: |
           # Determine Firebase Project based on branch
           if [[ "${{ github.ref_name }}" == "dev" ]]; then
             FIREBASE_PROJECT="mrvtrayi-dev"
-            TARGET="dev"
-          else
+          elif [[ "${{ github.ref_name }}" == "main" ]]; then
             FIREBASE_PROJECT="mrvtrayi"
-            TARGET="prod"
           fi
           
-          echo " Deploying to Firebase Project: $FIREBASE_PROJECT ($TARGET)"
+          echo "🚀 Deploying to Firebase Project: $FIREBASE_PROJECT"
           
-          # Use npx firebase-tools as requested
-          npx firebase-tools deploy --only hosting --project "$FIREBASE_PROJECT" --token "${{ secrets.FIREBASE_TOKEN }}"
+          # Direct project deployment (No --only hosting, No target logic)
+          npx firebase-tools deploy --project "$FIREBASE_PROJECT" --token "${{ secrets.FIREBASE_TOKEN }}"
 
       - name: Log Deployment Success
         run: |
-          echo " Frontend successfully deployed to ${{ github.ref_name == 'dev' && 'Development' || 'Production' }}!"
+          echo "✅ Frontend successfully deployed to ${{ github.ref_name }}!"
