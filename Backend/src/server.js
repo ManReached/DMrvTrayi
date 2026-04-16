@@ -4,7 +4,6 @@ const http = require('http')
 const databaseConnection = require('./database/connection');
 const expressApp = require('./express-app');
 require('./jobs')
-
 const StartServer = async () => {
 
     const app = express();
