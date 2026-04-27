@@ -2728,134 +2728,224 @@ class Service {
   }
   //new one
   async KMLReport(req) {
-    try {
-      const {
-        stateId,
-        districtId,
-        blockId,
-        villageId,
-        dcId,
-        farmerId,
-        projectId,
-      } = req.query;
+  try {
+    const {
+      stateId,
+      districtId,
+      blockId,
+      villageId,
+      dcId,
+      farmerId,
+      projectId,
+      cultivationYear,
+      seasonName,
+      createdAt,  
+    } = req.query;
 
-      let farmerFilter = {};
+    const farmerCodes = req.body.farmerCodes || [];
 
-      if (stateId) farmerFilter.stateId = stateId;
-      if (districtId) farmerFilter.districtId = districtId;
-      if (blockId) farmerFilter.blockId = blockId;
-      if (villageId) farmerFilter.villageId = villageId;
-      if (farmerId) farmerFilter.id = farmerId;
-      if (dcId) farmerFilter.dcId = dcId;
-      if (projectId) farmerFilter.projectId = projectId;
+    let farmerFilter = {};
 
-      const farmers = await FarmerRepository.find(farmerFilter);
+    if (stateId) farmerFilter.stateId = stateId;
+    if (districtId) farmerFilter.districtId = districtId;
+    if (blockId) farmerFilter.blockId = blockId;
+    if (villageId) farmerFilter.villageId = villageId;
+    if (farmerId) farmerFilter.id = farmerId;
+    if (dcId) farmerFilter.dcId = dcId;
+    if (projectId) farmerFilter.projectId = projectId;
 
-      if (!farmers.length) {
-        return {
-          status: false,
-          msg: "No farmers found for given filters",
-          data: [],
-        };
-      }
+    // ✅ Normalize
+    const normalizedCodes = [...new Set(
+      (Array.isArray(farmerCodes) ? farmerCodes : [])
+        .map(c => c.trim().toUpperCase())
+    )];
 
-      const farmerIds = farmers.map((f) => f.id);
+    if (normalizedCodes.length) {
+      farmerFilter.farmerCode = { $in: normalizedCodes };
+    }
 
-      const farmerMap = {};
-      farmers.forEach((f) => (farmerMap[f.id] = f));
+    // 🟢 Fetch farmers
+    const farmers = await FarmerRepository.find(farmerFilter);
 
-      const plots = await PlotRepository.find({
-        farmerId: { $in: farmerIds },
-      });
+    const farmerMap = {};
+    farmers.forEach(f => (farmerMap[f.id] = f));
 
-      const dcIds = [...new Set(farmers.map((f) => f.dcId))];
-      const dcs = await DCRepository.find({ id: { $in: dcIds } });
+    const farmerIds = farmers.map(f => f.id);
 
-      const dcMap = {};
-      dcs.forEach((dc) => (dcMap[dc.id] = dc));
+    // 🔴 1. NOT IN DB
+    const foundCodes = new Set(
+      farmers.map(f => f.farmerCode?.toUpperCase())
+    );
 
-      let kml = `<?xml version="1.0" encoding="UTF-8"?>
+    const notInDB = normalizedCodes.filter(
+      code => !foundCodes.has(code)
+    );
+
+    // 🟢 Seasons
+    let seasonFilter = {
+      farmerId: { $in: farmerIds },
+    };
+
+    if (cultivationYear) seasonFilter.cultivationYear = cultivationYear;
+    if (seasonName) seasonFilter.seasonName = seasonName;
+
+    if (createdAt && !isNaN(new Date(createdAt))) {
+      seasonFilter.createdAt = {
+        $gte: new Date(createdAt),
+      };
+    }
+
+    const seasons = await SeasonRepository.find(seasonFilter);
+
+    const farmersWithSeasons = new Set(
+      seasons.map(s => s.farmerId)
+    );
+
+    // 🔴 2. NO SEASONS
+    const farmersWithoutSeasons = farmers
+      .filter(f => !farmersWithSeasons.has(f.id))
+      .map(f => f.farmerCode);
+
+    // 🟢 Plot IDs
+    const validPlotIds = [...new Set(seasons.map(s => s.plotId))];
+
+    const seasonMap = {};
+    seasons.forEach(s => {
+      seasonMap[s.plotId] = s;
+    });
+
+    // 🟢 Plots
+    const plots = await PlotRepository.find({
+      farmerId: { $in: farmerIds },
+      id: { $in: validPlotIds },
+    });
+
+    const farmersWithPlots = new Set(
+      plots.map(p => p.farmerId)
+    );
+
+    // 🔴 3. NO PLOTS
+    const farmersWithoutPlots = farmers
+      .filter(f => !farmersWithPlots.has(f.id))
+      .map(f => f.farmerCode);
+
+    // 🟢 DCs
+    const dcIds = [...new Set(farmers.map(f => f.dcId))];
+    const dcs = await DCRepository.find({ id: { $in: dcIds } });
+
+    const dcMap = {};
+    dcs.forEach(dc => (dcMap[dc.id] = dc));
+
+    // 🔥 TRACKING
+    const farmersInKML = new Set();
+    const farmersWithoutBoundaries = new Set();
+
+    // 🟢 KML START
+    let kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
 <Document>
   <name>Filtered Farm Plots</name>`;
 
-      for (const plot of plots) {
-        const farmer = farmerMap[plot.farmerId];
-        const dc = dcMap[farmer?.dcId];
+    // 🟢 Step 8: Loop plots
+    for (const plot of plots) {
+      const farmer = farmerMap[plot.farmerId];
+      const dc = dcMap[farmer?.dcId];
+      const season = seasonMap[plot.id];
 
-        const description = `
-        <![CDATA[
-        <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
-        <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
-        <b>DC:</b> ${dc?.fullName || "-"}<br/>
-        <b>Project:</b> ${farmer?.projectName || "-"}<br/>
-        <b>State:</b> ${plot.stateName || "-"}<br/>
-        <b>District:</b> ${plot.districtName || "-"}<br/>
-        <b>Block:</b> ${plot.blockName || "-"}<br/>
-        <b>Village:</b> ${plot.villageName || "-"}<br/>
-        <b>Area:</b> ${plot.totalAreaUnderProjectInAcres || 0} acres
-        ]]>`;
+      if (!plot.plotBoundries?.length) {
+        farmersWithoutBoundaries.add(farmer?.farmerCode);
+        continue;
+      }
 
-        // 🟩 POLYGON
-        if (plot.plotBoundries?.length) {
-          let coords = plot.plotBoundries
-            .map((b) => `${b.longitude},${b.latitude},0`)
-            .join(" ");
+      farmersInKML.add(farmer?.farmerCode?.toUpperCase());
 
-          // close polygon
-          const first = plot.plotBoundries[0];
-          coords += ` ${first.longitude},${first.latitude},0`;
+      const description = `
+      <![CDATA[
+      <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
+      <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
+      <b>DC:</b> ${dc?.fullName || "-"}<br/>
+      <b>Project:</b> ${farmer?.projectName || "-"}<br/>
+      <b>State:</b> ${plot.stateName || "-"}<br/>
+      <b>District:</b> ${plot.districtName || "-"}<br/>
+      <b>Block:</b> ${plot.blockName || "-"}<br/>
+      <b>Village:</b> ${plot.villageName || "-"}<br/>
+      <b>Area:</b> ${plot.totalAreaUnderProjectInAcres || 0} acres<br/>
+      <b>Season:</b> ${season?.seasonName || "-"}<br/>
+      <b>Year:</b> ${season?.cultivationYear || "-"}<br/>
+      <b>Crop:</b> ${season?.cropName || "-"}<br/>
+      ]]>`;
 
-          // 🔥 Polygon with description
-          kml += `
+      let coords = plot.plotBoundries
+        .map(b => `${b.longitude},${b.latitude},0`)
+        .join(" ");
+
+      const first = plot.plotBoundries[0];
+      coords += ` ${first.longitude},${first.latitude},0`;
+
+      kml += `
   <Placemark>
     <name>${farmer?.farmerName || "Plot"}</name>
     <Polygon>
       <outerBoundaryIs>
         <LinearRing>
-          <coordinates>
-            ${coords}
-          </coordinates>
+          <coordinates>${coords}</coordinates>
         </LinearRing>
       </outerBoundaryIs>
     </Polygon>
   </Placemark>`;
 
-          // 📍 POINT at FIRST coordinate
-          const firstLat = parseFloat(first.latitude);
-          const firstLng = parseFloat(first.longitude);
-
-          if (!isNaN(firstLat) && !isNaN(firstLng)) {
-            kml += `
+      kml += `
   <Placemark>
     <name>${farmer?.farmerName || "Point"}</name>
     <description>${description}</description>
     <Point>
-      <coordinates>${firstLng},${firstLat},0</coordinates>
+      <coordinates>${first.longitude},${first.latitude},0</coordinates>
     </Point>
   </Placemark>`;
-          }
-        }
-      }
+    }
 
-      kml += `
+    kml += `
 </Document>
 </kml>`;
 
-      return {
-        status: true,
-        msg: "KML generated successfully",
-        kml,
-      };
-    } catch (error) {
-      console.error(error);
-      return {
-        status: false,
-        msg: "Error generating KML",
-        error: error.message,
-      };
-    }
+    // 🔴 FINAL MISSING
+    const missingFarmerCodes = normalizedCodes.filter(
+      code => !farmersInKML.has(code)
+    );
+
+    // 🔥 DEBUG REPORT
+    console.log("===== DEBUG REPORT =====");
+    console.log("Not in DB:", notInDB);
+    console.log("No Seasons:", farmersWithoutSeasons);
+    console.log("No Plots:", farmersWithoutPlots);
+    console.log("No Boundaries:", [...farmersWithoutBoundaries]);
+    console.log("Final Missing:", missingFarmerCodes);
+
+    return {
+      status: true,
+      msg: "KML generated successfully",
+      //totalRequested: normalizedCodes.length,
+      // farmersInKML: farmersInKML.size,
+      // missingFarmerCodes,
+      // debug: {
+      //   notInDB,
+      //   farmersWithoutSeasons,
+      //   farmersWithoutPlots,
+      //   farmersWithoutBoundaries: [...//farmersWithoutBoundaries],
+      // },
+      kml,
+    };
+
+  } catch (error) {
+    console.error("KML ERROR:", error);
+    return {
+      status: false,
+      msg: "Error generating KML",
+      error: error.message,
+    };
   }
+}
+
   async UpdateAllForSingleDatabase() {
     // Update all documents in the Repository collection
     const updateResult = await Repository.updateMany(
