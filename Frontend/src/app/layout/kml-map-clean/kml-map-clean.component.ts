@@ -1,5 +1,7 @@
 import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { ApiService } from '../../services/api.service';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 declare const google: any;
 
@@ -10,16 +12,61 @@ declare const google: any;
 })
 export class KmlMapCleanComponent implements OnInit, AfterViewInit {
   map: any;
+  kmlLayer: any = null;
+  blobData: Blob | null = null;
 
-  constructor(private api: ApiService) {}
+  filters: any = {
+    cultivationYear: '',
+    seasonName: '',
+    createdAt: ''
+  };
+
+  farmerCodesStr: string = '';
+  farmerCodes: string[] = [];
+  searchSubject: Subject<string> = new Subject<string>();
+
+  seasonsList = ['Rabi', 'Kharif', 'Zaid'];
+  yearsList: string[] = [];
+  projectId: string = '';
+
+  constructor(private api: ApiService) {
+    const currentYear = new Date().getFullYear();
+    this.yearsList = [
+      String(currentYear),
+      String(currentYear - 1),
+      String(currentYear - 2),
+      String(currentYear - 3)
+    ];
+
+    // Extract projectId from logged-in user
+    try {
+      if (localStorage.getItem('userDetails')) {
+        const details: any = localStorage.getItem('userDetails');
+        const userInformation = JSON.parse(details);
+        if (userInformation?.data?.data?.projects && userInformation.data.data.projects.length > 0) {
+          this.projectId = userInformation.data.data.projects[0].projectId;
+        }
+      }
+    } catch (e) {
+      console.error("Error extracting projectId", e);
+    }
+
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe((searchValue) => {
+      this.farmerCodes = searchValue ? searchValue.split(',').map(s => s.trim()).filter(s => s) : [];
+    });
+  }
 
   ngOnInit() {
     console.log("✅ COMPONENT LOADED");
-    this.fetchKml();
   }
 
   ngAfterViewInit() {
     this.initMap();
+    // Load default KML
+    this.fetchKMLData();
   }
 
   initMap() {
@@ -29,109 +76,113 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
     });
   }
 
-  fetchKml() {
-    console.log("🔥 CALLING POST API");
-    this.api.getKmlReport({
-      dcId: '79de5567-27ba-4e7d-852c-ca3e816b2fc1',
-      stateId: '',
-      districtId: '',
-      blockId: '',
-      villageId: '',
-      farmerId: '',
-      projectId: ''
-    }).subscribe({
-      next: (res) => {
-        console.log("✅ API RESPONSE", res);
-        this.parseKml(res);
-      },
-      error: (err) => {
-        console.error("❌ API ERROR", err);
-      }
-    });
+  onSearchChange(event: any) {
+    this.searchSubject.next(this.farmerCodesStr);
   }
 
-  parseKml(xml: string) {
-    const parser = new DOMParser();
-    const kml = parser.parseFromString(xml, "text/xml");
-
-    const placemarks = kml.getElementsByTagName("Placemark");
-
-    console.log("📍 TOTAL PLACES:", placemarks.length);
-
-    for (let i = 0; i < placemarks.length; i++) {
-      const name = placemarks[i].getElementsByTagName("name")[0]?.textContent;
-      const description = placemarks[i].getElementsByTagName("description")[0]?.textContent;
-
-      // POINT (Marker)
-      const point = placemarks[i].getElementsByTagName("Point")[0];
-
-      if (point) {
-        const coordsEl = point.getElementsByTagName("coordinates")[0];
-        if (coordsEl && coordsEl.textContent) {
-          const coordText = coordsEl.textContent.trim();
-          const [lng, lat] = coordText.split(",");
-          this.addMarker(parseFloat(lat), parseFloat(lng), name, description);
-        }
-      }
-
-      // POLYGON (Land)
-      const polygon = placemarks[i].getElementsByTagName("Polygon")[0];
-
-      if (polygon) {
-        const coordsEl = polygon.getElementsByTagName("coordinates")[0];
-        if (coordsEl && coordsEl.textContent) {
-          const coordText = coordsEl.textContent.trim();
-          const coords = coordText.split(" ");
-
-          const path = coords.map(c => {
-            const [lng, lat] = c.split(",");
-            return {
-              lat: parseFloat(lat),
-              lng: parseFloat(lng)
-            };
-          });
-
-          this.addPolygon(path, name, description);
-        }
-      }
+  onSeasonChange(event: any) {
+    const value = event.target.value;
+    if (event.target.checked) {
+      const seasons = this.filters.seasonName ? this.filters.seasonName.split(',') : [];
+      seasons.push(value);
+      this.filters.seasonName = seasons.join(',');
+    } else {
+      const seasons = this.filters.seasonName ? this.filters.seasonName.split(',') : [];
+      this.filters.seasonName = seasons.filter((s: string) => s !== value).join(',');
     }
   }
 
-  addMarker(lat: number, lng: number, name: string | undefined | null, description: string | undefined | null) {
-    const marker = new google.maps.Marker({
-      position: { lat, lng },
-      map: this.map,
-      icon: {
-        url: 'assets/images/map-icon.svg',
-        scaledSize: new google.maps.Size(28, 28)
+  applyFilters() {
+    this.fetchKMLData();
+  }
+
+  resetFilters() {
+    this.filters = {
+      cultivationYear: '',
+      seasonName: '',
+      createdAt: ''
+    };
+    this.farmerCodesStr = '';
+    this.farmerCodes = [];
+    
+    // Uncheck checkboxes
+    const checkboxes = document.querySelectorAll('.form-check-input');
+    checkboxes.forEach((cb: any) => cb.checked = false);
+
+    this.fetchKMLData();
+  }
+
+  fetchKMLData() {
+    console.log("🔥 CALLING KML API");
+    
+    const cleanFilters: any = {};
+    Object.keys(this.filters).forEach(key => {
+      if (this.filters[key]) {
+        cleanFilters[key] = this.filters[key];
       }
     });
 
-    const info = new google.maps.InfoWindow();
+    if (this.projectId) {
+      cleanFilters.projectId = this.projectId;
+    }
 
-    marker.addListener("click", () => {
-      info.setContent(`<b>${name || 'No Name'}</b><br/>${description || ''}`);
-      info.open(this.map, marker);
+    this.api.fetchKMLBlob({ farmerCodes: this.farmerCodes }, cleanFilters).subscribe({
+      next: (blob: Blob) => {
+        this.blobData = blob;
+        this.loadKMLToMap(blob);
+      },
+      error: (err) => {
+        console.error("❌ API ERROR", err);
+        if (this.kmlLayer) {
+          this.kmlLayer.setMap(null);
+          this.kmlLayer = null;
+        }
+        this.blobData = null;
+      }
     });
   }
 
-  addPolygon(path: any[], name: string | undefined | null, description: string | undefined | null) {
-    const polygon = new google.maps.Polygon({
-      paths: path,
-      strokeColor: "#FFFF00", // Yellow border
-      strokeOpacity: 1.0,
-      strokeWeight: 2,
-      fillColor: "#006400", // Dark green fill
-      fillOpacity: 0.5,
-      map: this.map
-    });
+  loadKMLToMap(blob: Blob) {
+    if (this.kmlLayer) {
+      this.kmlLayer.setMap(null);
+      this.kmlLayer = null;
+    }
 
-    const info = new google.maps.InfoWindow();
+    // Convert blob to File and upload to get a public URL for Google Maps KML Layer
+    const file = new File([blob], `map_${Date.now()}.kml`, { type: 'application/vnd.google-earth.kml+xml' });
+    const formData = new FormData();
+    formData.append('image', file); // The backend upload endpoint expects 'image'
 
-    polygon.addListener("click", (e: any) => {
-      info.setContent(`<b>${name || 'No Name'}</b><br/>${description || ''}`);
-      info.setPosition(e.latLng);
-      info.open(this.map);
+    this.api.addImages(formData).subscribe({
+      next: (res: any) => {
+        if (res.status && res.data && res.data.url) {
+          const publicUrl = res.data.url;
+          console.log("✅ KML Uploaded to public URL:", publicUrl);
+
+          this.kmlLayer = new google.maps.KmlLayer({
+            url: publicUrl,
+            map: this.map,
+            preserveViewport: false,
+            suppressInfoWindows: false
+          });
+        }
+      },
+      error: (err) => {
+        console.error("❌ Failed to upload KML to temporary storage", err);
+      }
     });
+  }
+
+  downloadKML() {
+    if (!this.blobData) {
+      console.warn("No KML data available to download");
+      return;
+    }
+    const url = URL.createObjectURL(this.blobData);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `farmer-data.kml`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 }
