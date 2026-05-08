@@ -1101,6 +1101,13 @@ export class ApiService {
     );
   }
 
+  fetchKMLBlob(body: any = {}, params: any = {}) {
+    return this.http.post(`${apiUrl}/kmlreport`, body, {
+      params,
+      responseType: 'blob'
+    });
+  }
+
   // handle errors
   private handleCatchError<T>(err: HttpErrorResponse) {
     if (!environment.production) {

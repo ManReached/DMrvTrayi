@@ -1,1 +1,42 @@
-<div id="map" style="height: 500px; width: 100%"></div>
+<div class="filter-panel card p-3 mb-4 shadow-sm">
+  <div class="row g-3">
+    <!-- Created At -->
+    <div class="col-md-3">
+      <label class="form-label">Created At (>=)</label>
+      <input type="date" class="form-control" [(ngModel)]="filters.createdAt">
+    </div>
+
+    <!-- Cultivation Year -->
+    <div class="col-md-3">
+      <label class="form-label">Cultivation Year</label>
+      <select class="form-select" [(ngModel)]="filters.cultivationYear">
+        <option value="">All Years</option>
+        <option *ngFor="let year of yearsList" [value]="year">{{ year }}</option>
+      </select>
+    </div>
+
+    <!-- Season Name -->
+    <div class="col-md-3">
+      <label class="form-label d-block">Season Name</label>
+      <div class="form-check form-check-inline" *ngFor="let season of seasonsList">
+        <input class="form-check-input" type="checkbox" [value]="season" (change)="onSeasonChange($event)">
+        <label class="form-check-label">{{ season }}</label>
+      </div>
+    </div>
+
+    <!-- Farmer Code Search -->
+    <div class="col-md-3">
+      <label class="form-label">Farmer Codes (comma separated)</label>
+      <input type="text" class="form-control" [(ngModel)]="farmerCodesStr" (ngModelChange)="onSearchChange($event)" (keyup.enter)="applyFilters()" placeholder="e.g. FMR001, FMR002">
+    </div>
+
+    <!-- Buttons -->
+    <div class="col-md-12 text-end mt-3">
+      <button class="btn btn-secondary me-2" (click)="resetFilters()">Reset</button>
+      <button class="btn btn-primary me-2" (click)="applyFilters()">Apply Filters</button>
+      <button class="btn btn-success" (click)="downloadKML()">Download KML</button>
+    </div>
+  </div>
+</div>
+
+<div id="map" style="height: 500px; width: 100%; border-radius: 8px;" class="shadow-sm"></div>
