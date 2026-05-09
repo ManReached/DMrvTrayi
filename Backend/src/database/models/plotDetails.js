@@ -153,6 +153,13 @@ const schema = new mongoose.Schema({
         type: Boolean,
         default : false
     },
+    passBookPhoto: {
+      originalName: { type: String, default: "" },
+      blobName: { type: String, default: "" },
+      url: { type: String, default: "" },
+      timeStamp: { type: String, default: "" },
+      coords: { type: Array, default: "" },
+    }
 }, {
     toJSON: {
         transform(doc, ret) {
