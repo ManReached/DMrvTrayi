@@ -1,20 +1,71 @@
-.main-content {
-    height: 100vh;
-    overflow: hidden;
+/* ============================================================
+   LAYOUT SHELL — Trayi Premium Dashboard
+   ============================================================ */
+
+.trayi-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-cream);
 }
 
-.page-content-block {
-    width: calc(100vw);
-    // width: calc(100vw - 265px);
-    // background-color: #11155f;
-    background-color: #E9E9E9;
-    height: 100vh;
-    overflow-y: scroll;
-    overflow-x: hidden;
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.trayi-sidebar {
+  width: 260px;
+  height: 100vh;
+  flex-shrink: 0;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 100;
+
+  &.collapsed {
+    width: 72px;
+  }
 }
 
-@media only screen and (min-width: 320px) and (max-width: 1024px) {
-    .page-content-block {
-        width: 100%;
+/* ============================================================
+   MAIN AREA
+   ============================================================ */
+.trayi-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   PAGE CONTENT AREA
+   ============================================================ */
+.trayi-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--color-cream);
+  height: 100vh; /* Content now takes full height since header is removed */
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .trayi-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 200;
+    box-shadow: var(--shadow-xl);
+
+    &.collapsed {
+      width: 0;
+      overflow: hidden;
     }
+  }
+
+  .trayi-main {
+    width: 100%;
+  }
 }

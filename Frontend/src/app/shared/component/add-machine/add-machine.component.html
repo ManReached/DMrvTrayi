@@ -1,45 +1,55 @@
 <!-- <div #content let-modal> -->
-<div class="modal-header border-0">
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Crop</h5>
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Crop</h5>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
-</div>
-<div class="modal-body">
+<div class="trayi-modal">
+  <div class="modal-header">
+    <div class="header-left">
+      <h2 class="modal-title" *ngIf="!data">Add Machine Type</h2>
+      <h2 class="modal-title" *ngIf="data">Edit Machine Type</h2>
+      <p class="modal-subtitle">Define the classification and operational status for this machine.</p>
+    </div>
+    <button type="button" class="btn-close-circle" aria-label="Close" (click)="modalclose()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
+  <div class="modal-body">
     <form [formGroup]="addMachineForm" (ngSubmit)="onSubmit(addMachineForm.value)">
-        <div class="row">
+      <div class="form-row">
+        <!-- Machine Type Name -->
+        <div class="form-group">
+          <label class="trayi-label">Machine Type Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <input trim class="trayi-input" #name formControlName="name" maxlength="30"
+                   placeholder="e.g. Tractor, Cultivator" />
+            <span class="char-counter">{{name.value.length}}/30</span>
+          </div>
+          <div class="error-msg" *ngIf="formData.name.touched && formData.name.errors">
+            <span *ngIf="formData.name.errors.required">Name is required</span>
+            <span *ngIf="formData.name.errors.pattern">Invalid name format</span>
+          </div>
+        </div>
+      </div>
 
-           
-            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
-                <div class="">
-                    <label>Machine Name <span class="text-danger">*</span></label>
-                    <input trim class="form-control" #name formControlName="name" maxlength="30"
-                        placeholder="Enter Machine Name" />
-                    <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                        {{name.value.length}}/30
-                    </small>
-                    <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
-                        <div class="alert alert-danger" *ngIf="formData.name.errors.required">
-                            Machine Name is required
-                        </div>
-                        <div class="alert alert-danger" *ngIf="formData.name.errors.pattern">
-                            Invalid Machine Name
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <!-- Account Status Card -->
+      <div class="settings-card">
+        <div class="settings-card__info">
+          <h4 class="settings-card__title">Operational Status</h4>
+          <p class="settings-card__description">Enable or disable this machine type globally across the system.</p>
         </div>
+        <label class="status-toggle">
+          <input type="checkbox" formControlName="status" class="status-toggle__input">
+          <span class="status-toggle__track">
+            <span class="status-toggle__thumb"></span>
+          </span>
+        </label>
+      </div>
 
-        <div class="col-lg-12">
-            <div class="form-group mt-2">
-                <label for="">Status</label>
-                <div>
-                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
-                </div>
-            </div>
-        </div>
-        <div class="modal-footer-1 mt-4">
-            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-            <button type="submit" class="border-0 btn-submit">SAVE</button>
-        </div>
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-trayi btn-trayi--ghost" (click)="modalclose()">CANCEL</button>
+        <button type="submit" class="btn-trayi btn-trayi--primary" [disabled]="addMachineForm.invalid">
+          {{ data ? 'UPDATE MACHINE TYPE' : 'SAVE MACHINE TYPE' }}
+        </button>
+      </div>
     </form>
+  </div>
 </div>

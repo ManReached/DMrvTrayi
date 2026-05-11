@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
@@ -6,40 +6,30 @@ import { Router } from '@angular/router';
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
 })
-
 export class SidebarComponent implements OnInit {
-  @ViewChild('scroller1') scroller: ElementRef;
-  openSidebar: boolean = true;
+  @Input() isCollapsed = true;
+  @Output() toggleEvent = new EventEmitter<boolean>();
+
   PerMi: any;
   activeSubMenuIndex: number | null = null;
 
-  constructor(private router: Router) {
+  constructor(private router: Router) {}
+
+  toggleSidebar(): void {
+    this.isCollapsed = !this.isCollapsed;
+    this.toggleEvent.emit(this.isCollapsed);
   }
 
-  
   toggleSubMenu(index: number): void {
-    if (this.activeSubMenuIndex === index) {
-      this.activeSubMenuIndex = null;
-    } else {
-      this.activeSubMenuIndex = index;
-    }
-  }
-  
-  toggleMain(index: number): void {
-    if (this.activeSubMenuIndex === index) {
-      this.activeSubMenuIndex = null;
-    } else {
-      this.activeSubMenuIndex = null;
-    }
+    this.activeSubMenuIndex = this.activeSubMenuIndex === index ? null : index;
   }
 
-  openside() {
-    this.openSidebar = false;
+  isActive(route: string): boolean {
+    return this.router.url.includes(route);
   }
 
   ngOnInit(): void {
-    this.PerMi = localStorage.getItem('userPermission');
-    console.log(this.PerMi);
+    this.PerMi = localStorage.getItem('userPermission') || '';
   }
 
   logout(): void {

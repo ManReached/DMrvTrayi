@@ -89,6 +89,29 @@ export class AddFarmerComponent implements OnInit {
   currentStep = 0;
   totalSteps = 16; // Define the total number of steps
 
+  getProgress() {
+    switch (this.currentStep) {
+      case 0: return this.progress || 0;
+      case 1: return this.progresstwo || 0;
+      case 2: return this.progressfour || 0;
+      case 3: return this.progressfive || 0;
+      case 4: return this.progr || 0;
+      case 5: return this.progressSix || 0;
+      case 6: return this.progressSevan || 0;
+      case 7: return this.progressEight || 0;
+      case 8: return this.progressNine || 0;
+      case 9: return this.progressTen || 0;
+      case 10: return this.progressElevan || 0;
+      case 11: return this.progressTwivel || 0;
+      case 12: return this.progressthirty || 0;
+      case 13: return this.progressForty || 0;
+      case 14: return this.progressFifty || 0;
+      case 15: return this.progressSixty || 0;
+      case 16: return this.progressSevanty || 0;
+      default: return 0;
+    }
+  }
+
   @ViewChild('myFileInput') myFileInput: any;
   addFormerForm: FormGroup;
   addKeeparoneForm: FormGroup;

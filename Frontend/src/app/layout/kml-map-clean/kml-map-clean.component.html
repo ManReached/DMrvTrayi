@@ -1,42 +1,255 @@
-<div class="filter-panel card p-3 mb-4 shadow-sm">
-  <div class="row g-3">
-    <!-- Created At -->
-    <div class="col-md-3">
-      <label class="form-label">Created At (>=)</label>
-      <input type="date" class="form-control" [(ngModel)]="filters.createdAt">
-    </div>
+<div class="compact-filter-container">
+  <div class="filter-card">
 
-    <!-- Cultivation Year -->
-    <div class="col-md-3">
-      <label class="form-label">Cultivation Year</label>
-      <select class="form-select" [(ngModel)]="filters.cultivationYear">
-        <option value="">All Years</option>
-        <option *ngFor="let year of yearsList" [value]="year">{{ year }}</option>
-      </select>
-    </div>
-
-    <!-- Season Name -->
-    <div class="col-md-3">
-      <label class="form-label d-block">Season Name</label>
-      <div class="form-check form-check-inline" *ngFor="let season of seasonsList">
-        <input class="form-check-input" type="checkbox" [value]="season" (change)="onSeasonChange($event)">
-        <label class="form-check-label">{{ season }}</label>
+    <!-- Top Toolbar -->
+    <div class="filter-toolbar">
+      <div class="toolbar-left">
+        <div class="filter-icon">
+          <i class="fa fa-sliders"></i>
+        </div>
+        <div class="toolbar-text">
+          <h3 class="toolbar-title">Advanced Plot Filters</h3>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn-toolbar btn-toolbar-danger" (click)="resetFilters()" [class.disabled]="!hasActiveFilters">
+          <i class="fa fa-times"></i> Clear All
+        </button>
+        <button class="btn-toggle" (click)="toggleCollapse()">
+          <i [class]="isCollapsed ? 'fa fa-chevron-down' : 'fa fa-chevron-up'"></i>
+        </button>
       </div>
     </div>
 
-    <!-- Farmer Code Search -->
-    <div class="col-md-3">
-      <label class="form-label">Farmer Codes (comma separated)</label>
-      <input type="text" class="form-control" [(ngModel)]="farmerCodesStr" (ngModelChange)="onSearchChange($event)" (keyup.enter)="applyFilters()" placeholder="e.g. FMR001, FMR002">
+    <!-- Quick Filter Chips - Show when collapsed OR expanded -->
+    <div class="quick-filters">
+      <span class="quick-chip" [class.active]="activeQuickFilter === 'active'" (click)="applyQuickFilter('active')">
+        <i class="fa fa-leaf"></i> Active Season
+      </span>
+      <span class="quick-chip" [class.active]="activeQuickFilter === 'recent'" (click)="applyQuickFilter('recent')">
+        <i class="fa fa-calendar"></i> Last 30 Days
+      </span>
+      <span class="quick-chip" [class.active]="activeQuickFilter === 'high'" (click)="applyQuickFilter('high')">
+        <i class="fa fa-trophy"></i> High Yield
+      </span>
+      <span class="quick-chip" [class.active]="activeQuickFilter === 'new'" (click)="applyQuickFilter('new')">
+        <i class="fa fa-history"></i> Recently Added
+      </span>
     </div>
 
-    <!-- Buttons -->
-    <div class="col-md-12 text-end mt-3">
-      <button class="btn btn-secondary me-2" (click)="resetFilters()">Reset</button>
-      <button class="btn btn-primary me-2" (click)="applyFilters()">Apply Filters</button>
-      <button class="btn btn-success" (click)="downloadKML()">Download KML</button>
+    <!-- Active Filter Chips -->
+    <div class="active-filters" *ngIf="activeFilters.length > 0 && !isCollapsed">
+      <span class="active-filter-chip" *ngFor="let filter of activeFilters">
+        {{ filter.label }}
+        <i class="fa fa-times" (click)="removeFilter(filter.key)"></i>
+      </span>
     </div>
+
+    <!-- Filter Content -->
+    <div class="filter-content" [class.collapsed]="isCollapsed">
+      
+      <div class="filter-groups-row">
+        
+        <!-- Group 1: LOCATION -->
+        <div class="filter-group-column">
+          <div class="group-label">LOCATION</div>
+          
+          <div class="group-fields">
+            <div class="field-row">
+              <div class="filter-field">
+                <label class="field-label">State</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-map-marker-alt field-icon"></i>
+                  <ng-select [items]="states"
+                             bindLabel="name"
+                             bindValue="id"
+                             [(ngModel)]="filters.stateId"
+                             (change)="onStateChange($event)"
+                             placeholder="All States"
+                             [loading]="loadingStates"
+                             [clearable]="false"
+                             [searchable]="true"
+                             class="compact-select">
+                  </ng-select>
+                </div>
+              </div>
+              <div class="filter-field">
+                <label class="field-label">District</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-file-alt field-icon"></i>
+                  <ng-select [items]="districts"
+                             bindLabel="name"
+                             bindValue="id"
+                             [(ngModel)]="filters.districtId"
+                             (change)="onDistrictChange($event)"
+                             placeholder="All Districts"
+                             [loading]="loadingDistricts"
+                             [clearable]="false"
+                             [searchable]="true"
+                             class="compact-select">
+                  </ng-select>
+                </div>
+              </div>
+              <div class="filter-field">
+                <label class="field-label">Block</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-home field-icon"></i>
+                  <ng-select [items]="blocks"
+                             bindLabel="name"
+                             bindValue="id"
+                             [(ngModel)]="filters.blockId"
+                             (change)="onBlockChange($event)"
+                             placeholder="All Blocks"
+                             [loading]="loadingBlocks"
+                             [clearable]="false"
+                             [searchable]="true"
+                             class="compact-select">
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="field-row">
+              <div class="filter-field">
+                <label class="field-label">Village</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-utensils field-icon"></i>
+                  <ng-select [items]="villages"
+                             bindLabel="name"
+                             bindValue="id"
+                             [(ngModel)]="filters.villageId"
+                             placeholder="All Villages"
+                             [loading]="loadingVillages"
+                             [clearable]="false"
+                             [searchable]="true"
+                             class="compact-select">
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 2: CULTIVATION -->
+        <div class="filter-group-column">
+          <div class="group-label">CULTIVATION</div>
+          
+          <div class="group-fields">
+            <div class="field-row">
+              <div class="filter-field">
+                <label class="field-label">Cultivation Year</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-calendar-alt field-icon"></i>
+                  <ng-select [items]="yearsList"
+                             [(ngModel)]="filters.cultivationYear"
+                             placeholder="Year"
+                             [clearable]="false"
+                             class="compact-select">
+                  </ng-select>
+                </div>
+              </div>
+              <div class="filter-field">
+                <label class="field-label">Season Name</label>
+                <div class="season-chips">
+                  <span class="season-chip" 
+                        [class.active]="selectedSeasons.includes('Rabi')"
+                        (click)="toggleSeason('Rabi')">
+                    Rabi
+                  </span>
+                  <span class="season-chip" 
+                        [class.active]="selectedSeasons.includes('Kharif')"
+                        (click)="toggleSeason('Kharif')">
+                    Kharif
+                  </span>
+                  <span class="season-chip" 
+                        [class.active]="selectedSeasons.includes('Zaid')"
+                        (click)="toggleSeason('Zaid')">
+                    Zaid
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="field-row">
+              <div class="filter-field">
+                <label class="field-label">Created At (&gt;=)</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-calendar field-icon"></i>
+                  <input type="date" class="compact-input" [(ngModel)]="filters.createdAt">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: DATA -->
+        <div class="filter-group-column">
+          <div class="group-label">DATA</div>
+          
+          <div class="group-fields">
+            <div class="field-row">
+              <div class="filter-field">
+                <label class="field-label">Data Collector</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-user-cog field-icon"></i>
+                  <ng-select [items]="dataCollectors"
+                             bindLabel="fullName"
+                             bindValue="id"
+                             [(ngModel)]="filters.dcId"
+                             placeholder="All Data Collectors"
+                             [loading]="loadingDataCollectors"
+                             [clearable]="false"
+                             [searchable]="true"
+                             class="compact-select">
+                  </ng-select>
+                </div>
+              </div>
+              <div class="filter-field">
+                <label class="field-label">Farmer Codes</label>
+                <div class="field-input-wrapper">
+                  <i class="fa fa-search field-icon"></i>
+                  <input type="text" class="compact-input" [(ngModel)]="farmerCodesStr" 
+                         (ngModelChange)="onSearchChange($event)" 
+                         (keyup.enter)="applyFilters()" 
+                         placeholder="Search farmer codes...">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="filter-actions" *ngIf="!isCollapsed">
+      <button class="btn-reset" (click)="resetFilters()">
+        <i class="fa fa-undo"></i> Reset
+      </button>
+      <div class="action-buttons-right">
+        <button class="btn-apply" (click)="applyFilters()">
+          <i class="fa fa-filter"></i> Apply Filters
+        </button>
+        <button class="btn-download" (click)="downloadKML()">
+          <i class="fa fa-download"></i> Download KML
+        </button>
+      </div>
+    </div>
+
   </div>
 </div>
 
-<div id="map" style="height: 500px; width: 100%; border-radius: 8px;" class="shadow-sm"></div>
+<div class="map-wrapper">
+  <div id="map" class="google-map"></div>
+  
+  <!-- Loading Overlay -->
+  <div class="map-loading-overlay" *ngIf="loadingMap">
+    <div class="spinner-container">
+      <div class="spinner-icon">
+        <i class="fa fa-spinner fa-spin"></i>
+      </div>
+      <span class="loading-text">Loading farmer plots...</span>
+    </div>
+  </div>
+</div>

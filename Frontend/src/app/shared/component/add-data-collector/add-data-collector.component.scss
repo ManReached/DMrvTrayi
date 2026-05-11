@@ -1,152 +1,86 @@
-::ng-deep .modal-content {
+/* ============================================================
+   ADD DATA COLLECTOR MODAL — Premium Style
+   ============================================================ */
+
+/* Reusing core modal styles from add-user for consistency */
+@import '../add-user/add-user.component.scss';
+
+.upload-preview-thumb {
+  width: 28px;
+  height: 28px;
   border-radius: 6px;
-  padding: 25px 20px;
-  margin: 0 auto;
-  .form-control,
-  .form-select {
-    margin-bottom: 10px;
-    border-radius: 6px;
-    font-size: 17px;
-    padding: 18px 16px;
-    border: 1px solid #68553B;
-  }
-  .form-group {
-    label {
-      color: #68553B;
-      margin-bottom: 10px;
-      font-size: 20px;
-      font-weight: 400;
+  object-fit: cover;
+  border: 1px solid var(--color-border-light);
+}
+
+.upload-filename {
+  font-size: 13px;
+  color: var(--color-gray-mid);
+}
+
+.text-forest {
+  color: var(--color-forest);
+}
+
+/* Specific ng-select overrides for modal */
+.trayi-ng-select-wrapper {
+  .trayi-ng-select {
+    ::ng-deep .ng-select-container {
+      background: var(--color-cream);
+      border: 1.5px solid var(--color-border-light);
+      border-radius: 12px;
+      min-height: 42px;
+      
+      &:hover {
+        border-color: var(--color-forest);
+      }
+    }
+
+    &.ng-select-opened ::ng-deep .ng-select-container {
+      border-color: var(--color-forest);
+      box-shadow: 0 0 0 4px rgba(78, 159, 109, 0.08);
     }
   }
-  .btn-close {
-    width: 0px;
-    height: 0px;
-    padding: 12px;
-    color: #000;
-    border: 2px solid #000;
-    border-radius: 50px;
-    font-size: 10px !important;
-    &:focus {
-      box-shadow: none;
-    }
-  }
 }
 
-::ng-deep .dropdown-btn {
-  border: none !important;
-  padding: 0 !important;
+.ng-select-header-actions {
+  padding: 8px 12px;
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-border-light);
 }
 
-::ng-deep .dropdown-multiselect__caret {
-  display: none !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle {
-  margin-left: 5px;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle-track {
-  width: calc(100% - var(--mdc-switch-handle-width, 25px)) !important;
-}
-
-::ng-deep .mdc-switch__handle::before,
-::ng-deep .mdc-switch__handle::after {
-  width: 75% !important;
-  height: 75% !important;
-  top: 2.5px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__icon,
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__icon {
-  display: none !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__handle::after,
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__handle::after {
-  background: white !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::after {
-  background: green !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__shadow {
-  box-shadow: none !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::before {
-  background: green !important;
-  opacity: .45 !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
-  border-radius: 50px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
-  height: 24px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch {
-  width: 45px !important;
-}
-
-
-.modal-title {
-  font-size: 24px;
+.btn-action-text {
+  background: none;
+  border: none;
+  color: var(--color-forest);
+  font-size: 12px;
   font-weight: 700;
-  color: #68553B;
-}
+  padding: 0;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 
-.modal-footer-1 {
-  .btn-cancel {
-    background-color: #dc3545;
-    padding: 20px 30px;
-    border-radius: 6px;
-    color: #fff;
-  }
-  .btn-submit {
-    background: #68553B;
-    padding: 20px 40px;
-    border-radius: 6px;
-    color: white;
-    &:disabled {
-      opacity: .75;
-    }
+  &:hover {
+    text-decoration: underline;
   }
 }
 
-.text-overflow-s {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
+.custom-checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
 
-.d-contents {
-  display: contents;
-}
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    accent-color: var(--color-forest);
+  }
 
-.position--set {
-  position: absolute;
-  padding: 18px;
-  font-size: 18px;
-}
-
-::ng-deep .multiselect-dropdown .dropdown-btn .selected-item-container .selected-item {
-  border: 1px solid #68553B !important;
-  background: #68553B !important;
-  border-radius: 6px !important;
-  max-width: 170px !important;
-  margin-bottom: 10px !important;
-}
-
-::ng-deep .ng-select .ng-select-container {
-  border-radius: 6px;
-  border: 1px solid #68553b;
-  min-height: 63px;
-  font-size: 17px;
-}
-
-::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
-  top: 20px;
+  span {
+    font-size: 14px;
+    color: var(--color-charcoal);
+  }
 }

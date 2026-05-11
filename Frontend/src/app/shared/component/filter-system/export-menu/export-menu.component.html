@@ -1,0 +1,24 @@
+<div ngbDropdown class="d-inline-block">
+  <button class="btn-export" id="exportDropdown" ngbDropdownToggle>
+    <i class="fa fa-download"></i>
+    <span>{{ label }}</span>
+  </button>
+  <div ngbDropdownMenu aria-labelledby="exportDropdown" class="export-dropdown-menu">
+    <button ngbDropdownItem (click)="onExport('xlsx')">
+      <i class="fa fa-file-excel-o text-success"></i>
+      <span>Export XLSX</span>
+    </button>
+    <button ngbDropdownItem (click)="onExport('csv')">
+      <i class="fa fa-file-text-o text-info"></i>
+      <span>Export CSV</span>
+    </button>
+    <button ngbDropdownItem (click)="onExport('pdf')">
+      <i class="fa fa-file-pdf-o text-danger"></i>
+      <span>Download PDF</span>
+    </button>
+    <button ngbDropdownItem (click)="onExport('kml')">
+      <i class="fa fa-map-o text-primary"></i>
+      <span>Download KML</span>
+    </button>
+  </div>
+</div>

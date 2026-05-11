@@ -1,266 +1,199 @@
-.form-group {
-  label {
-    color: #68553B;
-    margin-bottom: 10px;
-    font-size: 20px;
-    font-weight: 400;
-  }
+/* ============================================================
+   REPORTS — Component Styles
+   Inherits from global trayi-* classes in styles.scss
+   ============================================================ */
 
-  .form-control {
-    padding: 15px 10px;
-    border: none;
-    border-radius: 6px;
-    font-size: 18px;
-  }
-
-  .form-select {
-    padding: 15px 10px;
-    border-radius: 6px;
-    font-size: 18px;
-  }
-
-  .visibility-hidden {
-    visibility: hidden;
-  }
+.trayi-page {
+  padding: 24px;
+  background: var(--color-cream);
+  min-height: calc(100vh - 40px);
 }
 
-::ng-deep th.mat-header-cell,
-td.mat-cell,
-td.mat-footer-cell {
-  border-bottom-width: 0 !important;
-}
+// Metrics Grid Section
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
 
-::ng-deep .mdc-data-table__cell {
-  &:first-of-type {
-    border-top-left-radius: 6px;
-    border-bottom-left-radius: 6px;
-  }
+  .metric-card {
+    height: 72px;
+    background: white;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    cursor: pointer;
+    transition: all 0.2s ease;
 
-  &:last-of-type {
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-  }
-}
-
-.multi-template-rows-table {
-  background: transparent;
-  border-spacing: 0 0.7em !important;
-  border-collapse: separate !important;
-}
-
-.mat-mdc-table .mdc-data-table__row {
-  background-color: #fff;
-}
-
-.mdc-data-table__cell {
-  padding: 8px 15px;
-  font-family: 'Pangram-Medium';
-}
-
-
-::ng-deep .mat-mdc-paginator-page-size-label,
-::ng-deep .mat-mdc-paginator-range-label {
-  font-size: 17px;
-  font-family: 'Pangram-Medium';
-}
-
-::ng-deep .mat-mdc-tab .mdc-tab__text-label {
-  color: #000;
-}
-
-::ng-deep .mat-mdc-table .mat-mdc-header-cell {
-  font-size: 20px;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-}
-
-::ng-deep .mat-mdc-header-row {
-  font-family: "Pangram-Medium" !important;
-  background-color: #68553B !important;
-}
-
-.threeBtn {
-  border-radius: 6px;
-  padding: 18px 20px;
-  border: navajowhite;
-  color: white;
-  width: 100%;
-  font-size: 17px;
-
-  &--Apply {
-    background-color: green;
-
-    &:disabled {
-      opacity: .75;
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      border-color: rgba(46, 125, 50, 0.2);
     }
-  }
 
-  &--Cancel {
-    background-color: grey;
-  }
-
-  &--XLsx {
-    background-color: #fdc600;
-  }
-}
-
-.heading {
-  background: #7d6d56;
-  padding: 25px 15px;
-  border-radius: 6px;
-
-  h4 {
-    color: white;
-    margin-top: 10px;
-    margin-bottom: 0;
-    font-size: 25px;
-  }
-}
-
-.white--box {
-  background-color: white;
-  border-radius: 6px;
-  height: 100%;
-  cursor: pointer;
-  padding: 15px;
-
-  .round-shape {
-    background-color: #D9D9D9;
-    border-radius: 50%;
-    height: 100px;
-  }
-
-  h2 {
-    font-size: 23px;
-  }
-
-  .font-20 {
-    font-size: 20px;
-    color: grey;
-  }
-
-  .font-177 {
-    font-size: 17px;
-  }
-
-  &.active {
-    border: 3px solid #68553b !important;
-    box-shadow: 0 0 5px -1px rgba(0, 0, 0, 0.74);
-  }
-}
-
-.service-provide-box-design {
-  background-color: white;
-  border-radius: 6px;
-  cursor: pointer;
-  padding: 20px;
-
-  .download-i {
-    float: right;
-    margin-top: -20px;
-  }
-
-  &.active {
-    border: 3px solid #68553b !important;
-    box-shadow: 0 0 5px -1px rgba(0, 0, 0, 0.74);
-  }
-}
-
-@media(min-width: 768px) {
-  .col-1-5 {
-    width: 20%;
-    float: left;
-    position: relative;
-    min-height: 1px;
-    padding-right: 15px;
-    padding-left: 15px;
-  }
-}
-
-::ng-deep .ng-select .ng-select-container {
-  border-radius: 6px;
-  border: 1px solid #68553b;
-  min-height: 60px;
-  font-size: 17px;
-}
-
-::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
-  top: 20px;
-}
-
-::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
-  color: #333 !important;
-}
-
-::ng-deep .modal-body {
-  border-radius: 6px;
-  padding: 25px 20px;
-  margin: 0 auto;
-
-  .form-control-1,
-  .form-select {
-    margin-bottom: 10px;
-    border-radius: 6px;
-    font-size: 17px;
-    width: 100%;
-    padding: 18px 16px;
-    border: 1px solid #68553B;
-  }
-
-  .form-group {
-    &--New {
-      .label {
-        color: #68553B !important;
+    &.active {
+      border-color: #2e7d32;
+      background: rgba(46, 125, 50, 0.02);
+      
+      .metric-icon {
+        background: #2e7d32;
+        color: white;
       }
     }
+
+    .metric-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(46, 125, 50, 0.08);
+      color: #2e7d32;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .metric-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+
+      .metric-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748b;
+      }
+
+      .metric-count {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+    }
+
+    .metric-badge {
+      color: #cbd5e1;
+      font-size: 12px;
+    }
   }
 }
 
-.whole-data-button {
-  padding: 15px 20px;
-  font-size: 17px;
-  border-radius: 6px;
-  color: #68553B;
+// Table Container Consistency
+.trayi-table-container {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid #f1f5f9;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  margin-top: 24px;
 }
 
-#spinner {
-  -webkit-animation: frames 1s infinite linear;
-  animation: frames 1s infinite linear;
-  background: transparent;
-  border: 5px solid #FFF;
-  border-radius: 100%;
-  border-top-color: #68553B;
-  width: 50px;
-  height: 50px;
-  opacity: .6;
-  padding: 0;
-  position: absolute;
-  z-index: 999;
-  left: 42%;
-  right: 42%;
-}
+.trayi-modern-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
 
-@keyframes frames {
-  0% {
-    -webkit-transform: rotate(0deg);
-    transform: rotate(0deg);
+  th {
+    background: #68553B !important; 
+    color: white !important;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 16px 20px;
+    height: 52px;
+    border: none;
   }
 
-  100% {
-    -webkit-transform: rotate(359deg);
-    transform: rotate(359deg);
+  td {
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    vertical-align: middle;
+    color: #334155;
+    font-size: 13px;
+  }
+
+  tr:hover td {
+    background: rgba(46, 125, 50, 0.03);
   }
 }
 
-.pop-btn {
-  background-color: #68553B;
-  border: none;
-  border-radius: 6px;
-  padding: 15px;
-  color: white;
-  font-size: 17px;
+.trayi-tab-pill {
+  .pill-label {
+    font-size: var(--font-size-base);
+  }
 }
 
-::ng-deep .custom-modal-600 .modal-dialog {
-  max-width: 600px !important;
+// Reports Section Redesign Styles
+.filter-row-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.season-pills {
+  display: flex;
+  gap: 8px;
+  
+  .pill {
+    flex: 1;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #f8fafc;
+    }
+
+    &.active {
+      background: #2e7d32;
+      border-color: #2e7d32;
+      color: #ffffff;
+    }
+  }
+}
+
+::ng-deep .trayi-select-modern {
+  .ng-select-container {
+    height: var(--height-input) !important;
+    min-height: var(--height-input) !important;
+    border-radius: var(--radius-md) !important;
+    border: 1px solid var(--color-gray-light) !important;
+    font-size: var(--font-size-base) !important;
+    
+    .ng-value-container .ng-placeholder {
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      color: var(--color-gray-light) !important;
+    }
+  }
+}
+
+.settings-card {
+  background: var(--color-cream);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border: 1px solid var(--color-border-light);
+  
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  
+  &__description {
+    font-size: 13px;
+    color: var(--color-gray-mid);
+  }
 }

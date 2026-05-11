@@ -54,11 +54,12 @@ export class UserService {
   checkPermissions(obj: any, permissions: string[], route: any): boolean {
     for (const key in obj) {
       if (obj.hasOwnProperty(key)) {
-        if (
-          permissions.includes(key) &&
-          obj[key].find((c: any) => c == route)
-        ) {
-          return true;
+        if (permissions.includes(key)) {
+          const allowedRoutes = obj[key];
+          // Check if the current route matches exactly or is a sub-route of any allowed routes
+          if (allowedRoutes.some((c: string) => route === c || route.startsWith(c + '/'))) {
+            return true;
+          }
         }
       }
     }
@@ -83,32 +84,39 @@ export class UserService {
     if (baseroutes.includes(route)) {
       return true;
     }
-    let Obj: any = {
-      Dashboard: ['/Dashboard'],
-      Profile: ['/Role', '/User'],
-      Regions: ['/State', '/District', '/Block', '/Village'],
-      Practice: ['/Practice'],
-      Projects: ['/Projects'],
-      Farmers: ['/Farmers'],
-      Clients: ['/Clients'],
-      DataCollectors: ['/DataCollectors'],
-      Configurations: ['/CropType', '/Crop', '/Seeds', '/Intervention'],
-      MasterScreens: [
-        '/Machinetype',
-        '/Machinebrand',
-        '/Fertilizer',
-        '/SeedTreatment',
-        '/SeedTreatmentnames',
-        '/Chemicalname',
-      ],
-      Reports: ['/Reports'],
-      Notifications: ['/Notifications'],
-      DataCollectorTransfer: ['/dctransfer'],
-    };
+
     if (localStorage.getItem('userDetails')) {
       const details: any = localStorage.getItem('userDetails');
       let userInformation = JSON.parse(details);
-      console.log(userInformation, "===userInformation")
+      
+      // Allow everything for SuperAdmin
+      if (userInformation?.data?.role === 'SuperAdmin') {
+        return true;
+      }
+
+      let Obj: any = {
+        Dashboard: ['/Dashboard'],
+        Profile: ['/Role', '/User'],
+        Regions: ['/State', '/District', '/Block', '/Village'],
+        Practice: ['/Practice'],
+        Projects: ['/Projects'],
+        Farmers: ['/Farmers'],
+        Clients: ['/Clients'],
+        DataCollectors: ['/DataCollectors'],
+        Configurations: ['/CropType', '/Crop', '/Seeds', '/Intervention'],
+        MasterScreens: [
+          '/Machinetype',
+          '/Machinebrand',
+          '/Fertilizer',
+          '/SeedTreatment',
+          '/SeedTreatmentnames',
+          '/Chemicalname',
+        ],
+        Reports: ['/Reports'],
+        Notifications: ['/Notifications'],
+        DataCollectorTransfer: ['/dctransfer', '/dc-transfer'], // Added both variants just in case
+      };
+
       if (
         userInformation?.data?.userPermissions &&
         userInformation.data.userPermissions?.length
@@ -118,11 +126,7 @@ export class UserService {
           userInformation?.data?.userPermissions,
           route
         );
-        if (hasPermission) {
-          return true;
-        } else {
-          return false;
-        }
+        return hasPermission;
       }
       return false;
     }

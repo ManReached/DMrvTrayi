@@ -1,0 +1,32 @@
+<div class="filter-toolbar">
+  <div class="toolbar-left">
+    <h2 class="toolbar-title">{{ title }}</h2>
+  </div>
+
+  <div class="toolbar-right">
+    <div class="search-wrapper" *ngIf="showSearch">
+      <i class="fa fa-search search-icon"></i>
+      <input 
+        type="text" 
+        [placeholder]="searchPlaceholder" 
+        class="search-input" 
+        (input)="onSearch($event)"
+      >
+    </div>
+
+    <button 
+      class="btn-filter" 
+      [class.active]="filterActive"
+      (click)="toggleFilters.emit()"
+    >
+      <i class="fa fa-filter"></i>
+      <span>Filters</span>
+    </button>
+
+    <ng-content select="[export-trigger]"></ng-content>
+
+    <button class="btn-more" (click)="moreOptions.emit()">
+      <i class="fa fa-ellipsis-v"></i>
+    </button>
+  </div>
+</div>

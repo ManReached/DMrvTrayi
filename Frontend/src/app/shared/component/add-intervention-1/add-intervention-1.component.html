@@ -9,7 +9,7 @@
         <form [formGroup]="addInteventionForm">
             <div class="row">
 
-                <div class="col-lg-6">
+                <div class="">
                     <div class="form-group">
                         <label>Intervention Name <span class="text-danger">*</span></label>
                         <input class="form-control input-type border-12" formControlName="name" type="text"
@@ -25,7 +25,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-6">
+                <div class="">
                     <div class="form-group">
                         <label>Select Crop Type <span class="text-danger">*</span></label>
                         <option class="position--set" *ngIf="FirstSelect">Select Crop Type</option>
@@ -47,7 +47,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-6">
+                <div class="">
                     <div class="form-group">
                         <label>Select Crop Name <span class="text-danger">*</span></label>
                         <option class="position--set" *ngIf="SecondSelect">Select Crop Name</option>
@@ -73,7 +73,7 @@
             <div formArrayName='pop'>
                 <div class="bg-change row" *ngFor="let subgroup of addPoProws.controls; let idx = index;"
                     [formGroupName]="idx">
-                    <div class="col-lg-6">
+                    <div class="">
                         <div class="form-group">
                             <label>Choose Category <span class="text-danger">*</span></label>
                             <select class="form-select text-capitalize" formControlName="popId"
@@ -94,7 +94,7 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-6">
+                    <div class="">
                         <div class="form-group">
                             <label>Sr No <span class="text-danger">*</span></label>
                             <input class="form-control input-type border-12" minLength="1" maxLength="12"
@@ -113,7 +113,7 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-6">
+                    <div class="">
                         <div class="form-group">
                             <label>Enter Short Name <span class="text-danger">*</span></label>
                             <input class="form-control input-type border-12" formControlName="shortName" type="text"
@@ -131,7 +131,7 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-6">
+                    <div class="">
                         <div class="form-group">
                             <label>Select Activities</label>
                             <ng-multiselect-dropdown class="form-select mb-0" [placeholder]="'Select Activities'"
@@ -140,7 +140,7 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-6">
+                    <div class="">
                         <div class="form-group mt-2">
                             <label for="">Status</label>
                             <div>
@@ -149,7 +149,7 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-6">
+                    <div class="">
                         <div class="form-group mt-2 pull-right">
                             <button class="button adddeletebutton adddeletebutton--deletebtn"
                                 (click)="removeservice(idx)"> Delete <i class="fa fa-trash"></i></button>
@@ -164,7 +164,7 @@
 
             </div>
 
-            <div class="col-lg-6">
+            <div class="">
                 <div class="form-group mt-2">
                     <label for="">Status</label>
                     <div>
@@ -173,7 +173,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-6">
+            <div class="">
                 <div class="form-group mt-2">
                     <label for="">IsBaseline Default</label>
                     <div>

@@ -1,76 +1,30 @@
-.form-select {
-  padding: 18px 40px;
-  border: none;
-  border-radius: 6px;
-  font-size: 18px;
-  ::placeholder {
-    font-size: 18px;
+/* ============================================================
+   SEEDS COMPONENT — Premium UI Redesign
+   ============================================================ */
+
+/* Styles are inherited from Roles pattern */
+@import '../../role-m/role/role.component.scss';
+
+.filter-group {
+  .trayi-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 220px;
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--color-forest);
+      font-size: 14px;
+      z-index: 2;
+    }
   }
-}
-::ng-deep th.mat-header-cell,
-td.mat-cell,
-td.mat-footer-cell {
-  border-bottom-width: 0 !important;
-}
 
-::ng-deep .mdc-data-table__cell {
-  &:first-of-type {
-    border-top-left-radius: 6px;
-    border-bottom-left-radius: 6px;
+  .trayi-input--sm {
+    height: 42px;
+    padding-left: 42px;
+    background-color: white;
+    border-radius: 12px;
   }
-  &:last-of-type {
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-  }
-}
-
-.multi-template-rows-table {
-  background: transparent;
-  border-spacing: 0 0.7em !important;
-  border-collapse: separate !important;
-}
-
-.mat-mdc-table .mdc-data-table__row {
-  background-color: #fff;
-}
-
-.mdc-data-table__cell {
-  padding: 8px 15px;
-  font-family: "Pangram-Medium";
-}
-
-::ng-deep.mat-mdc-tab-group.mat-mdc-tab-group-stretch-tabs
-  > .mat-mdc-tab-header
-  .mat-mdc-tab {
-  flex-grow: initial !important;
-  font-weight: 500;
-  font-size: 19px;
-  margin-right: 15px;
-  border-radius: 50px;
-}
-
-::ng-deep .mat-mdc-paginator-page-size-label,
-::ng-deep .mat-mdc-paginator-range-label {
-  font-size: 17px;
-  font-family: "Pangram-Medium";
-}
-
-::ng-deep .mat-mdc-tab .mdc-tab__text-label {
-  color: #000;
-}
-
-::ng-deep .mat-mdc-table .mat-mdc-header-cell {
-  font-size: 20px;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-}
-
-::ng-deep .mat-mdc-header-row {
-  font-family: "Pangram-Medium" !important;
-  background-color: #68553b !important;
-}
-
-::ng-deep .modal-content {
-  border-radius: 32px;
-  padding: 25px 20px;
 }
