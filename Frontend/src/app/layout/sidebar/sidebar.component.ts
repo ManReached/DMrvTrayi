@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
@@ -7,9 +7,9 @@ import { Router } from '@angular/router';
   styleUrls: ['./sidebar.component.scss'],
 })
 export class SidebarComponent implements OnInit {
+  @Input() isCollapsed = true;
   @Output() toggleEvent = new EventEmitter<boolean>();
 
-  isCollapsed = false;
   PerMi: any;
   activeSubMenuIndex: number | null = null;
 

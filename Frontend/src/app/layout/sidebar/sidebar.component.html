@@ -1,15 +1,9 @@
 <nav class="trayi-sidebar-nav" [class.collapsed]="isCollapsed">
 
-  <!-- Logo Header -->
+  <!-- Hamburger Menu Header -->
   <div class="sidebar-header">
-    <div class="logo-container">
-      <div class="logo-icon">
-        <img src="../../../assets/images/trayi.png" alt="Trayi" class="logo-img" *ngIf="!isCollapsed">
-        <span class="logo-icon-small" *ngIf="isCollapsed">T</span>
-      </div>
-    </div>
-    <button class="collapse-btn" (click)="toggleSidebar()" id="sidebar-collapse-btn" aria-label="Collapse sidebar">
-      <i class="fa" [class.fa-chevron-left]="!isCollapsed" [class.fa-chevron-right]="isCollapsed"></i>
+    <button class="hamburger-menu" (click)="toggleSidebar()" id="sidebar-toggle-btn" aria-label="Toggle sidebar">
+      <i class="fa fa-bars"></i>
     </button>
   </div>
 

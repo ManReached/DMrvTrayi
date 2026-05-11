@@ -2941,11 +2941,11 @@ class Service {
     let farmerFilter = {};
 
     if (stateId) farmerFilter.stateId = stateId;
-    if(districtId && districtId.length > 0) params.districtId = { $in: districtId };
-      if(blockId && blockId.length > 0) params.blockId = { $in: blockId };
-      if(villageId && villageId.length > 0) params.villageId = { $in: villageId };
+    if (districtId && districtId.length > 0) farmerFilter.districtId = { $in: districtId };
+    if (blockId && blockId.length > 0) farmerFilter.blockId = { $in: blockId };
+    if (villageId && villageId.length > 0) farmerFilter.villageId = { $in: villageId };
     if (farmerId) farmerFilter.id = farmerId;
-    if(dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
+    if (dcId) farmerFilter.dcId = dcId;
     if (projectId) farmerFilter.projectId = projectId;
 
     // ✅ Normalize

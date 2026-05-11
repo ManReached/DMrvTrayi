@@ -1,7 +1,7 @@
 <div class="trayi-layout" [class.sidebar-collapsed]="sidebarCollapsed">
   <!-- Sidebar -->
   <aside class="trayi-sidebar" [class.collapsed]="sidebarCollapsed">
-    <app-sidebar (toggleEvent)="onSidebarToggle($event)"></app-sidebar>
+    <app-sidebar [isCollapsed]="sidebarCollapsed" (toggleEvent)="onSidebarToggle($event)"></app-sidebar>
   </aside>
 
   <!-- Main Content -->
