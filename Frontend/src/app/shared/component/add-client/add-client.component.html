@@ -1,170 +1,104 @@
-<!-- <div #content let-modal> -->
-<div class="modal-header border-0">
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Client</h5>
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Client</h5>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
-</div>
-<div class="modal-body">
+<div class="trayi-modal">
+  <div class="modal-header">
+    <div class="header-left">
+      <h2 class="modal-title" *ngIf="!this.data">Add New Client</h2>
+      <h2 class="modal-title" *ngIf="this.data">Edit Client</h2>
+      <p class="modal-subtitle">Define organizational identity and primary contact information for the client.</p>
+    </div>
+    <button type="button" class="btn-close-circle" aria-label="Close" (click)="modalclose()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
+  <div class="modal-body">
     <form [formGroup]="addClientForm">
-        <div class="row">
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.fullName.valid && formData.fullName.touched}">
-                <label>Client Name <span class="text-danger">*</span></label>
-                <input class="form-control" #fullName formControlName="fullName" trim maxlength="30"
-                    placeholder="Enter Client Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{fullName.value.length}}/30
-                </small>
-                <div *ngIf="formData.fullName.touched && formData.fullName.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.fullName.errors.required">
-                        Client Name is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.fullName.errors.pattern">
-                        Invalid Client Name
-                    </div>
-                </div>
-            </div>
+      <div class="form-section-header">
+        <i class="fa fa-building"></i>
+        <span>Organization Details</span>
+      </div>
 
-            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.email.valid && formData.email.touched}">
-                <label>E-mail <span class="text-danger">*</span></label>
-                <input trim type="email" oninput="this.value = this.value.toLowerCase()" class="form-control input-type border-12" name="email" placeholder="Enter Email"
-                    formControlName="email" />
-                <div *ngIf="formData.email.touched && formData.email.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.email.errors.required">
-                        Email is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.email.errors.pattern">
-                        Email is not valid
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.location.valid && formData.location.touched}">
-                <label>Address <span class="text-danger">*</span></label>
-                <input trim class="form-control input-type border-12" formControlName="location" type="text"
-                    placeholder="Enter Address" />
-                <div *ngIf="formData.location.touched && formData.location.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.location.errors.required">
-                        Address is required
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.phone.valid && formData.phone.touched}">
-                <label>Contact Number <span class="text-danger">*</span></label>
-                <input class="form-control input-type border-12" (keypress)="numberOnly($event)" minLength="1"
-                    maxLength="10" formControlName="phone" type="text" placeholder="Enter Contact Number" />
-                <div *ngIf="formData.phone.touched && formData.phone.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.phone.errors.required">
-                        Contact Number is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.phone.errors.pattern">
-                        Number is not valid
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6">
-                <label>Alternate Contact Number</label>
-                <input class="form-control input-type border-12" type="text" minLength="1" maxLength="10"
-                    (keypress)="numberOnly($event)" formControlName="alternatePhone"
-                    placeholder="Enter Alternate Contact Number" />
-                <!-- <div *ngIf="formData.alternatePhone.touched && formData.alternatePhone.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.alternatePhone.errors.required">
-                        Alternate Contact Number is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.alternatePhone.errors.pattern">
-                        Contact Number is not valid
-                    </div>
-                </div> -->
-            </div>
-
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <label>Upload Company Logo & Picture</label>
-                    <input type="file" class="d-none" accept="image/*" (change)="onSelectFile($event)" #myFileInput="">
-                    <div class="form-control input-type border-12 d-flex">
-
-                        <span class="text-overflow-s d-contents">
-                            <img class="me-3" [src]="url" *ngIf="url != null" style="height: 25px; width:30px">
-                            <span *ngIf="!data" class="ellipsis text-overflow-s line-clamp1 align-items-center d-flex">
-                                {{url != null ? Fname :
-                                &quot;Choose File.&quot;}}</span>
-                            <span class="text-overflow-s" *ngIf="data">
-                                {{Fname}}</span>
-                        </span>
-
-                        <span *ngIf="!url" class="text-overflow-s">
-                            {{editimageName}}</span>
-                        <button type="button" class="p-0 btn bg-transparent btn-sm d-block ms-auto"
-                            (click)="myFileInput.click()">
-                            <img width="20" src="../../../../assets/images/file.svg" />
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="col-lg-6" *ngIf="!data">
-                <div class="form-group">
-                    <label>Set Password</label>
-                    <input class="form-control input-type border-12" formControlName="password"
-                        placeholder="Enter Password" />
-
-                        <div *ngIf="formData.password.touched && formData.password.errors" class="w-100">
-                            <!-- <div class="text-danger" *ngIf="addClientForm.get('password')?.hasError('pattern')">Password must be between 1 and 8 characters long and contain at least one alphanumeric and one special character</div> -->
-                            <div class="text-danger" *ngIf="addClientForm.get('password')?.hasError('pattern')">Password must be between 1 and 15 characters long and contain at least one alphanumeric and one special character</div>
-
-                            <div class="text-danger"
-                            *ngIf="formData.password.errors?.['required'] || formData.password.errors?.['whitespace']">
-                            Please enter valid password
-                        </div>
-
-                        </div>
-
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.projects.valid && formData.projects.touched}">
-                <label>Projects <span class="text-danger">*</span></label>
-                <!-- <ng-select [items]="AllProjects" (change)="onItemSelect($event)" class="form-set" bindLabel="name"
-                    bindValue="id" [multiple]="true" placeholder="Select Projects" formControlName="projects"> -->
-
-                <ng-select [clearSearchOnAdd]="true" [closeOnSelect]="false" clearAllText="Clear" [items]="AllProjects"
-                    (change)="onItemSelect($event)" formControlName="projects" class="form-set" bindLabel="name"
-                    bindValue="id" [multiple]="true" placeholder="Select Projects">
-                    <ng-template ng-header-tmp>
-                        <button (click)="onSelectAll()" class="selectbtn">Select all</button>
-                        <button (click)="unselectAll()" class="selectbtn">Unselect all</button>
-                    </ng-template>
-                    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
-                        <input id="item-{{index}}" type="checkbox" [ngModelOptions]="{standalone: true}" [ngModel]="item$.selected"/> {{item['name']}}
-                    </ng-template>
-
-                </ng-select>
-
-                <div *ngIf="formData.projects.touched && formData.projects.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.projects.errors.required">
-                        Projects is required
-                    </div>
-                </div>
-            </div>
-
+      <div class="form-row">
+        <!-- Client Name -->
+        <div class="form-group ">
+          <label class="trayi-label">Client Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-user input-icon"></i>
+            <input class="trayi-input with-icon" formControlName="clientName" type="text"
+                   placeholder="e.g. AgriCorp International" />
+          </div>
+          <div class="error-msg" *ngIf="addClientForm.get('clientName')?.invalid && (addFormSubmitted || addClientForm.controls.clientName.touched)">
+            <small *ngIf="addClientForm.controls.clientName.errors?.required">Client name is required</small>
+          </div>
         </div>
 
-        <div class="col-lg-12">
-            <div class="form-group mt-2">
-                <label for="">Status</label>
-                <div>
-                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
-                </div>
-            </div>
+        <!-- Organization Name -->
+        <div class="form-group ">
+          <label class="trayi-label">Organization Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-university input-icon"></i>
+            <input class="trayi-input with-icon" formControlName="clientOrganization" type="text"
+                   placeholder="e.g. ACPL Group" />
+          </div>
+          <div class="error-msg" *ngIf="addClientForm.get('clientOrganization')?.invalid && (addFormSubmitted || addClientForm.controls.clientOrganization.touched)">
+            <small *ngIf="addClientForm.controls.clientOrganization.errors?.required">Organization is required</small>
+          </div>
         </div>
-        <div class="form-group modal-footer-1 mt-4">
-            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-            <button type="submit" (click)="onSubmit(addClientForm.value)" class="border-0 btn-submit">SAVE</button>
+      </div>
+
+      <div class="form-section-header mt-4">
+        <i class="fa fa-address-book"></i>
+        <span>Contact Information</span>
+      </div>
+
+      <div class="form-row">
+        <!-- Email Address -->
+        <div class="form-group ">
+          <label class="trayi-label">Email Address <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-envelope input-icon"></i>
+            <input class="trayi-input with-icon" formControlName="clientEmail" type="email"
+                   placeholder="e.g. contact@agricorp.com" />
+          </div>
+          <div class="error-msg" *ngIf="addClientForm.get('clientEmail')?.invalid && (addFormSubmitted || addClientForm.controls.clientEmail.touched)">
+            <small *ngIf="addClientForm.controls.clientEmail.errors?.required">Email is required</small>
+            <small *ngIf="addClientForm.controls.clientEmail.errors?.pattern">Please enter a valid email</small>
+          </div>
         </div>
+
+        <!-- Phone Number -->
+        <div class="form-group ">
+          <label class="trayi-label">Phone Number <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-phone input-icon"></i>
+            <input class="trayi-input with-icon" formControlName="clientPhone" type="text" maxlength="10"
+                   (keypress)="numberOnly($event)" placeholder="e.g. 9876543210" />
+          </div>
+          <div class="error-msg" *ngIf="addClientForm.get('clientPhone')?.invalid && (addFormSubmitted || addClientForm.controls.clientPhone.touched)">
+            <small *ngIf="addClientForm.controls.clientPhone.errors?.required">Phone is required</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Status Card -->
+      <div class="settings-card mt-4">
+        <div class="settings-card__info">
+          <h4 class="settings-card__title">Client Account Status</h4>
+          <p class="settings-card__description">Active clients can manage their projects and view analytical reports.</p>
+        </div>
+        <label class="status-toggle">
+          <input type="checkbox" formControlName="status" class="status-toggle__input">
+          <span class="status-toggle__track"><span class="status-toggle__thumb"></span></span>
+        </label>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-trayi btn-trayi--ghost" (click)="modalclose()">CANCEL</button>
+        <button type="submit" class="btn-trayi btn-trayi--primary" (click)="onSubmit(addClientForm.value)" 
+                [disabled]="addClientForm.invalid">
+          {{ data ? 'UPDATE CLIENT' : 'SAVE CLIENT' }}
+        </button>
+      </div>
     </form>
+  </div>
 </div>

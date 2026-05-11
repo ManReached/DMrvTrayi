@@ -960,46 +960,10 @@ class Service {
     }
 
     try {
-      const data = [];
-      const allResults = {};
-
-      // Batch fetch all resources for the provided seasonIds
-      for (const key of Object.keys(POP_RESOURCES_DATA)) {
-        try {
-          const Database = require(`../database/models/${key}`);
-
-          // Fetch all resources for the given seasonIds
-          const resources = await Database.find({
-            seasonId: { $in: seasonIds },
-          });
-
-          // Group results by seasonId
-          resources.forEach((res) => {
-            const seasonId = res.seasonId;
-            if (!allResults[seasonId]) {
-              allResults[seasonId] = {};
-            }
-            allResults[seasonId][key] = manditaryData
-              ? {
-                  ...manditaryData,
-                  ...removeFieldsFromObject(res._doc, [
-                    "id",
-                    "seasonId",
-                    "plotId",
-                    "farmerId",
-                  ]),
-                }
-              : removeFieldsFromObject(res._doc, [], false);
-          });
-        } catch (error) {
-          return { status: false, msg: `Error loading ${key} resource`, error };
-        }
-      }
-
-      // Format the final response for each seasonId
-      seasonIds.forEach((seasonId) => {
-        data.push(allResults[seasonId] || {});
-      });
+      const { data } = await this._getPOPResourcesBySeasonIds(
+        seasonIds,
+        manditaryData,
+      );
 
       // Return success or failure response based on whether data array has elements
       return data.length > 0
@@ -1012,6 +976,171 @@ class Service {
         error,
       };
     }
+  }
+
+  async _getPOPResourcesBySeasonIds(seasonIds, manditaryData = false) {
+    const allResults = {};
+    const rawResults = {};
+
+    await Promise.all(
+      Object.keys(POP_RESOURCES_DATA).map(async (key) => {
+        const Database = require(`../database/models/${key}`);
+        const resources = await Database.find({
+          seasonId: { $in: seasonIds },
+        }).lean();
+
+        resources.forEach((res) => {
+          const seasonId = res.seasonId;
+
+          if (!allResults[seasonId]) {
+            allResults[seasonId] = {};
+          }
+
+          if (!rawResults[seasonId]) {
+            rawResults[seasonId] = {};
+          }
+
+          rawResults[seasonId][key] = res;
+          allResults[seasonId][key] = manditaryData
+            ? {
+                ...manditaryData,
+                ...removeFieldsFromObject(res, [
+                  "id",
+                  "seasonId",
+                  "plotId",
+                  "farmerId",
+                ]),
+              }
+            : removeFieldsFromObject(res, [], false);
+        });
+      }),
+    );
+
+    return {
+      data: seasonIds.map((seasonId) => allResults[seasonId] || {}),
+      allResults,
+      rawResults,
+    };
+  }
+
+  _calculateCultivationCostFromResource(resource) {
+    let total = 0;
+
+    if (!resource) {
+      return total;
+    }
+
+    if (resource.operations) {
+      for (let operation of resource.operations) {
+        let op = operation.operationItems;
+
+        total += op?.chemicals?.length
+          ? op.chemicals.reduce((av, cv) => av + Number(cv.costOfChemical), 0)
+          : 0;
+        total += op?.fertilizer?.length
+          ? op.fertilizer.reduce(
+              (av, cv) => av + Number(cv.costOfTheFertilizer),
+              0,
+            )
+          : 0;
+        total += op.unitCostPerAcre ? Number(op.unitCostPerAcre) : 0;
+        total += op.fuelCostPerAcre ? Number(op.fuelCostPerAcre) : 0;
+        total += op.contractual ? Number(op.costPerAcre) : 0;
+        total += op.isMachineHired ? Number(op.machineRentPerAcre) : 0;
+
+        if (op.isLabour) {
+          let hiredMaleLaboursFee = 0;
+          let hiredFemaleLaboursFee = 0;
+          let domesticMaleLaboursFee = 0;
+          let domesticFemaleLaboursFee = 0;
+
+          if (op.hiredMaleLabours)
+            hiredMaleLaboursFee =
+              Number(op.hiredMaleLabours) * Number(op.wagesPerDayPerMale);
+          if (op.hiredFemaleLabours)
+            hiredFemaleLaboursFee =
+              Number(op.hiredFemaleLabours) * Number(op.wagesPerDayPerFemale);
+          if (op.domesticMaleLabours)
+            domesticMaleLaboursFee =
+              Number(op.domesticMaleLabours) * Number(op.wagesPerDayPerMale);
+          if (op.domesticFemaleLabours)
+            domesticFemaleLaboursFee =
+              Number(op.domesticFemaleLabours) *
+              Number(op.wagesPerDayPerFemale);
+
+          total +=
+            hiredMaleLaboursFee +
+            hiredFemaleLaboursFee +
+            domesticFemaleLaboursFee +
+            domesticMaleLaboursFee;
+        }
+      }
+
+      return total;
+    }
+
+    total += resource.contractual ? Number(resource.costPerAcre) : 0;
+    total += resource.isMachineHired ? Number(resource.machineRentPerAcre) : 0;
+    total += resource.seedQuantityPerAcre
+      ? Number(resource.amountAcurredForSeedInKG) *
+        Number(resource.seedQuantityPerAcre)
+      : 0;
+    total += resource?.chemicalBioAgentCostPerAcre
+      ? Number(resource.chemicalBioAgentCostPerAcre)
+      : 0;
+    total += resource.transportationCostForUsingVehicle
+      ? Number(resource.transportationCostForUsingVehicle)
+      : 0;
+    total += resource.totalAmountForPurchasingTheMaterialPerAcre
+      ? Number(resource.totalAmountForPurchasingTheMaterialPerAcre)
+      : 0;
+    total += resource.transportationCostFromHarvestToStorage
+      ? Number(resource.transportationCostFromHarvestToStorage)
+      : 0;
+    total += resource.packingCostPerAcre
+      ? Number(resource.packingCostPerAcre)
+      : 0;
+
+    if (resource.isLabour) {
+      let hiredMaleLaboursFee = 0;
+      let hiredFemaleLaboursFee = 0;
+      let domesticMaleLaboursFee = 0;
+      let domesticFemaleLaboursFee = 0;
+
+      if (resource.hiredMaleLabours)
+        hiredMaleLaboursFee =
+          Number(resource.hiredMaleLabours) *
+          Number(resource.wagesPerDayPerMale);
+      if (resource.hiredFemaleLabours)
+        hiredFemaleLaboursFee =
+          Number(resource.hiredFemaleLabours) *
+          Number(resource.wagesPerDayPerFemale);
+      if (resource.domesticMaleLabours)
+        domesticMaleLaboursFee =
+          Number(resource.domesticMaleLabours) *
+          Number(resource.wagesPerDayPerMale);
+      if (resource.domesticFemaleLabours)
+        domesticFemaleLaboursFee =
+          Number(resource.domesticFemaleLabours) *
+          Number(resource.wagesPerDayPerFemale);
+
+      total +=
+        hiredMaleLaboursFee +
+        hiredFemaleLaboursFee +
+        domesticFemaleLaboursFee +
+        domesticMaleLaboursFee;
+    }
+
+    return total;
+  }
+
+  _buildCultivationCostResponse(resourcesByKey = {}) {
+    const data = Object.keys(POP_RESOURCES_DATA).map((key) => ({
+      popName: key,
+      cost: this._calculateCultivationCostFromResource(resourcesByKey[key]),
+    }));
+
+    return { status: true, msg: "Fetched successfully", data };
   }
   //filter based on the state id district id block id village id
   async DCDataUpdateFilter(req) {
@@ -1494,8 +1623,13 @@ class Service {
     try {
       const {
         start,
+        villageId,
+        blockId,
+        districtId,
+        stateId,
         end,
         projectIds,
+        dcId,
         // cropId,
         // cropTypeId,
         cultivationYear,
@@ -1515,7 +1649,11 @@ class Service {
       if (projectIds && projectIds.length > 0) {
         params.projectId = { $in: projectIds };
       }
-
+      if(stateId) params.stateId = stateId;
+      if(districtId && districtId.length > 0) params.districtId = { $in: districtId };
+      if(blockId && blockId.length > 0) params.blockId = { $in: blockId };
+      if(villageId && villageId.length > 0) params.villageId = { $in: villageId };
+      if(dcId && dcId.length > 0) params.dcId = { $in: dcId };
       // Initialize arrays to store fetched data
       const dataCollections = {
         registration: [],
@@ -1559,71 +1697,13 @@ class Service {
       let projectNames = [];
       let projectsData = await ProjectRepository.find({
         id: { $in: projectIds },
-      });
+      }).lean();
       for (const project of projectsData) {
         projectNames.push(project.name);
       }
       // Function to process and push data to respective collections
       const pushData = (collection, data) => {
         dataCollections[collection].push(data);
-      };
-
-      // Helper function to fetch and format data for a farmer
-      const fetchFarmerData = async (farmer, commonFields) => {
-        let cultivationData;
-        const plotDetails = await PlotRepository.find({ farmerId: farmer.id });
-        for (const plot of plotDetails) {
-          const soilInformationData = await SoilInformationRepository.find({
-            plotId: plot.id,
-          });
-          for (const soilInfo of soilInformationData) {
-            const seasonsData = await SeasonRepository.find({
-              plotId: plot.id,
-              // cropTypeId: cropTypeId,
-              // cropId: cropId,
-              seasonName: seasonName,
-              cultivationYear: cultivationYear,
-            });
-            for (const season of seasonsData) {
-              cultivationData = await this.CultivationReportCost(season.id);
-              const last3YearsFields = {};
-
-              season?.last_3yrs_history?.forEach((item) => {
-                last3YearsFields[`Year ${item.year} Yield/Acre (Quintals)`] =
-                  item.yield_per_acre_quintals ?? "";
-              });
-              commonFields = {
-                ...commonFields,
-                "Plot code": plot.plotCode,
-                "Data type (Baseline/Dynamic)":
-                  season?.seasonType == 0 ? "Baseline" : "Dynamic",
-                "Area Under Project": parseFloat(
-                  plot.totalAreaUnderProjectInAcres,
-                ),
-                "Cultivation Year": season?.cultivationYear,
-                "Crop season": season?.seasonName,
-                "crop type": season.cropTypeName,
-                "Crop name": season.cropName,
-                Intervention: season.interventionName,
-                ...last3YearsFields,
-              };
-              const popsData = await this.POPData([season.id], commonFields);
-              processPopData(popsData, commonFields);
-            }
-            pushData(
-              "soliInformations",
-              formatSoilInformation(soilInfo, commonFields),
-            );
-
-            pushData(
-              "finalSubmission",
-              formatFinalSubmission(cultivationData, commonFields),
-            );
-          }
-          pushData("plotDetails", formatPlotDetails(plot, commonFields));
-        }
-        pushData("farmers", formatFarmer(farmer, commonFields));
-        pushData("registration", formatRegistration(farmer, commonFields));
       };
 
       // Function to process and format POP data
@@ -2676,14 +2756,127 @@ class Service {
         };
       };
 
+      delete params.clientId;
+
+      const farmersData = await FarmerRepository.find(params).lean();
+      const farmerIds = farmersData.map((farmer) => farmer.id);
+      const allPlots = await PlotRepository.find({
+        farmerId: { $in: farmerIds },
+      }).lean();
+      const plotIds = allPlots.map((plot) => plot.id);
+
+      const [allSoilInformation, allSeasons] = await Promise.all([
+        SoilInformationRepository.find({
+          plotId: { $in: plotIds },
+        }).lean(),
+        SeasonRepository.find({
+          plotId: { $in: plotIds },
+          seasonName: seasonName,
+          cultivationYear: cultivationYear,
+        }).lean(),
+      ]);
+
+      const plotsByFarmerId = allPlots.reduce((acc, plot) => {
+        if (!acc[plot.farmerId]) {
+          acc[plot.farmerId] = [];
+        }
+        acc[plot.farmerId].push(plot);
+        return acc;
+      }, {});
+
+      const soilInformationByPlotId = allSoilInformation.reduce((acc, soil) => {
+        if (!acc[soil.plotId]) {
+          acc[soil.plotId] = [];
+        }
+        acc[soil.plotId].push(soil);
+        return acc;
+      }, {});
+
+      const seasonsByPlotId = allSeasons.reduce((acc, season) => {
+        if (!acc[season.plotId]) {
+          acc[season.plotId] = [];
+        }
+        acc[season.plotId].push(season);
+        return acc;
+      }, {});
+
+      const seasonIds = allSeasons.map((season) => season.id);
+      const { allResults: popDataBySeasonId, rawResults: rawPopDataBySeasonId } =
+        seasonIds.length
+          ? await this._getPOPResourcesBySeasonIds(seasonIds)
+          : { allResults: {}, rawResults: {} };
+
+      const fetchFarmerData = (farmer, baseCommonFields) => {
+        const farmerPlots = plotsByFarmerId[farmer.id] || [];
+
+        for (const plot of farmerPlots) {
+          const soilInformationData = soilInformationByPlotId[plot.id] || [];
+
+          for (const soilInfo of soilInformationData) {
+            let cultivationData;
+            let seasonCommonFields = baseCommonFields;
+            const seasonsData = seasonsByPlotId[plot.id] || [];
+
+            for (const season of seasonsData) {
+              cultivationData = this._buildCultivationCostResponse(
+                rawPopDataBySeasonId[season.id],
+              );
+
+              const last3YearsFields = {};
+
+              season?.last_3yrs_history?.forEach((item) => {
+                last3YearsFields[`Year ${item.year} Yield/Acre (Quintals)`] =
+                  item.yield_per_acre_quintals ?? "";
+              });
+
+              seasonCommonFields = {
+                ...baseCommonFields,
+                "Plot code": plot.plotCode,
+                "Data type (Baseline/Dynamic)":
+                  season?.seasonType == 0 ? "Baseline" : "Dynamic",
+                "Area Under Project": parseFloat(
+                  plot.totalAreaUnderProjectInAcres,
+                ),
+                "Cultivation Year": season?.cultivationYear,
+                "Crop season": season?.seasonName,
+                "crop type": season.cropTypeName,
+                "Crop name": season.cropName,
+                Intervention: season.interventionName,
+                ...last3YearsFields,
+              };
+
+              processPopData(
+                { data: [popDataBySeasonId[season.id] || {}] },
+                seasonCommonFields,
+              );
+            }
+
+            pushData(
+              "soliInformations",
+              formatSoilInformation(soilInfo, seasonCommonFields),
+            );
+
+            pushData(
+              "finalSubmission",
+              formatFinalSubmission(cultivationData, seasonCommonFields),
+            );
+          }
+
+          pushData("plotDetails", formatPlotDetails(plot, baseCommonFields));
+        }
+
+        pushData("farmers", formatFarmer(farmer, baseCommonFields));
+        pushData("registration", formatRegistration(farmer, baseCommonFields));
+      };
+
       // Fetching data if clientId is provided
       if (clientId) {
-        const clientDetails = await ClientRepository.findOne({ id: clientId });
+        const clientDetails = await ClientRepository.findOne({
+          id: clientId,
+        }).lean();
+
         for (const project of clientDetails.projects) {
           // params.projectId = project.projectId;
-          delete params.clientId;
-
-          const farmersData = await FarmerRepository.find(params);
           for (const farmer of farmersData) {
             const commonFields = {
               Project: farmer.projectName,
@@ -2695,11 +2888,11 @@ class Service {
               Block: farmer.blockName,
               Village: farmer.villageName,
             };
-            await fetchFarmerData(farmer, commonFields);
+
+            fetchFarmerData(farmer, commonFields);
           }
         }
       } else {
-        const farmersData = await FarmerRepository.find(params);
         for (const farmer of farmersData) {
           const commonFields = {
             Project: farmer.projectName,
@@ -2711,7 +2904,8 @@ class Service {
             Block: farmer.blockName,
             Village: farmer.villageName,
           };
-          await fetchFarmerData(farmer, commonFields);
+
+          fetchFarmerData(farmer, commonFields);
         }
       }
 
@@ -2728,134 +2922,165 @@ class Service {
   }
   //new one
   async KMLReport(req) {
-    try {
-      const {
-        stateId,
-        districtId,
-        blockId,
-        villageId,
-        dcId,
-        farmerId,
-        projectId,
-      } = req.query;
+  try {
+    const {
+      stateId,
+      districtId,
+      blockId,
+      villageId,
+      dcId,
+      farmerId,
+      projectId,
+      cultivationYear,
+      seasonName,
+      createdAt,  
+    } = req.query;
 
-      let farmerFilter = {};
+    const farmerCodes = req.body.farmerCodes || [];
 
-      if (stateId) farmerFilter.stateId = stateId;
-      if (districtId) farmerFilter.districtId = districtId;
-      if (blockId) farmerFilter.blockId = blockId;
-      if (villageId) farmerFilter.villageId = villageId;
-      if (farmerId) farmerFilter.id = farmerId;
-      if (dcId) farmerFilter.dcId = dcId;
-      if (projectId) farmerFilter.projectId = projectId;
+    let farmerFilter = {};
 
-      const farmers = await FarmerRepository.find(farmerFilter);
+    if (stateId) farmerFilter.stateId = stateId;
+    if (districtId && districtId.length > 0) farmerFilter.districtId = { $in: districtId };
+    if (blockId && blockId.length > 0) farmerFilter.blockId = { $in: blockId };
+    if (villageId && villageId.length > 0) farmerFilter.villageId = { $in: villageId };
+    if (farmerId) farmerFilter.id = farmerId;
+    if (dcId) farmerFilter.dcId = dcId;
+    if (projectId) farmerFilter.projectId = projectId;
 
-      if (!farmers.length) {
-        return {
-          status: false,
-          msg: "No farmers found for given filters",
-          data: [],
-        };
-      }
+    // ✅ Normalize
+    const normalizedCodes = [...new Set(
+      farmerCodes.map(c => c.trim().toUpperCase())
+    )];
 
-      const farmerIds = farmers.map((f) => f.id);
+    if (normalizedCodes.length) {
+      farmerFilter.farmerCode = { $in: normalizedCodes };
+    }
 
-      const farmerMap = {};
-      farmers.forEach((f) => (farmerMap[f.id] = f));
+    // 🟢 Fetch farmers
+    const farmers = await FarmerRepository.find(farmerFilter);
 
-      const plots = await PlotRepository.find({
-        farmerId: { $in: farmerIds },
-      });
+    const farmerMap = {};
+    farmers.forEach(f => (farmerMap[f.id] = f));
 
-      const dcIds = [...new Set(farmers.map((f) => f.dcId))];
-      const dcs = await DCRepository.find({ id: { $in: dcIds } });
+    const farmerIds = farmers.map(f => f.id);
 
-      const dcMap = {};
-      dcs.forEach((dc) => (dcMap[dc.id] = dc));
+    
+    // 🟢 Seasons
+    let seasonFilter = {
+      farmerId: { $in: farmerIds },
+    };
 
-      let kml = `<?xml version="1.0" encoding="UTF-8"?>
+    if (cultivationYear) seasonFilter.cultivationYear = cultivationYear;
+    if (seasonName) seasonFilter.seasonName = seasonName;
+
+    if (createdAt && !isNaN(new Date(createdAt))) {
+      seasonFilter.createdAt = {
+        $gte: new Date(createdAt),
+      };
+    }
+
+    const seasons = await SeasonRepository.find(seasonFilter);
+
+    const validPlotIds = [...new Set(seasons.map(s => s.plotId))];
+    const seasonMap = {};
+    seasons.forEach((s) => {
+      seasonMap[s.plotId] = s; 
+     });
+
+    const plots = await PlotRepository.find({
+      farmerId: { $in: farmerIds },
+      id: { $in: validPlotIds },
+    });
+
+    const dcIds = [...new Set(farmers.map((f) => f.dcId))];
+    const dcs = await DCRepository.find({ id: { $in: dcIds } });
+
+    const dcMap = {};
+    dcs.forEach((dc) => (dcMap[dc.id] = dc));
+
+    let kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
 <Document>
   <name>Filtered Farm Plots</name>`;
 
-      for (const plot of plots) {
-        const farmer = farmerMap[plot.farmerId];
-        const dc = dcMap[farmer?.dcId];
+    for (const plot of plots) {
+      const farmer = farmerMap[plot.farmerId];
+      const dc = dcMap[farmer?.dcId];
+      const season = seasonMap[plot.id];
+      if (!plot.plotBoundries?.length) {
+        continue;
+      }
+      const description = `
+      <![CDATA[
+      <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
+      <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
+      <b>DC:</b> ${dc?.fullName || "-"}<br/>
+      <b>Project:</b> ${farmer?.projectName || "-"}<br/>
+      <b>State:</b> ${plot.stateName || "-"}<br/>
+      <b>District:</b> ${plot.districtName || "-"}<br/>
+      <b>Block:</b> ${plot.blockName || "-"}<br/>
+      <b>Village:</b> ${plot.villageName || "-"}<br/>
+      <b>Area:</b> ${plot.totalAreaUnderProjectInAcres || 0} acres<br/>
+      <b>Season:</b> ${season?.seasonName || "-"}<br/>
+      <b>Year:</b> ${season?.cultivationYear || "-"}<br/>
+      <b>Crop:</b> ${season?.cropName || "-"}<br/>
+      ]]>`;
 
-        const description = `
-        <![CDATA[
-        <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
-        <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
-        <b>DC:</b> ${dc?.fullName || "-"}<br/>
-        <b>Project:</b> ${farmer?.projectName || "-"}<br/>
-        <b>State:</b> ${plot.stateName || "-"}<br/>
-        <b>District:</b> ${plot.districtName || "-"}<br/>
-        <b>Block:</b> ${plot.blockName || "-"}<br/>
-        <b>Village:</b> ${plot.villageName || "-"}<br/>
-        <b>Area:</b> ${plot.totalAreaUnderProjectInAcres || 0} acres
-        ]]>`;
+      let coords = plot.plotBoundries
+        .map(b => `${b.longitude},${b.latitude},0`)
+        .join(" ");
 
-        // 🟩 POLYGON
-        if (plot.plotBoundries?.length) {
-          let coords = plot.plotBoundries
-            .map((b) => `${b.longitude},${b.latitude},0`)
-            .join(" ");
-
-          // close polygon
-          const first = plot.plotBoundries[0];
-          coords += ` ${first.longitude},${first.latitude},0`;
-
-          // 🔥 Polygon with description
-          kml += `
+      const first = plot.plotBoundries[0];
+      coords += ` ${first.longitude},${first.latitude},0`;
+      let farmerName = farmer?.farmerCode 
+      if(farmer?.fieldLevelFarmerId){
+         farmerName = farmer.fieldLevelFarmerId
+      }
+      kml += `
   <Placemark>
-    <name>${farmer?.farmerName || "Plot"}</name>
+    <name>${farmerName}</name>
     <Polygon>
       <outerBoundaryIs>
         <LinearRing>
-          <coordinates>
-            ${coords}
-          </coordinates>
+          <coordinates>${coords}</coordinates>
         </LinearRing>
       </outerBoundaryIs>
     </Polygon>
   </Placemark>`;
 
-          // 📍 POINT at FIRST coordinate
-          const firstLat = parseFloat(first.latitude);
-          const firstLng = parseFloat(first.longitude);
-
-          if (!isNaN(firstLat) && !isNaN(firstLng)) {
-            kml += `
+      kml += `
   <Placemark>
     <name>${farmer?.farmerName || "Point"}</name>
     <description>${description}</description>
     <Point>
-      <coordinates>${firstLng},${firstLat},0</coordinates>
+      <coordinates>${first.longitude},${first.latitude},0</coordinates>
     </Point>
   </Placemark>`;
-          }
-        }
-      }
+    }
 
-      kml += `
+    kml += `
 </Document>
 </kml>`;
 
-      return {
-        status: true,
-        msg: "KML generated successfully",
-        kml,
-      };
-    } catch (error) {
-      console.error(error);
-      return {
-        status: false,
-        msg: "Error generating KML",
-        error: error.message,
-      };
-    }
+    
+
+    return {
+      status: true,
+      msg: "KML generated successfully",
+      kml,
+    };
+
+  } catch (error) {
+    console.error("KML ERROR:", error);
+    return {
+      status: false,
+      msg: "Error generating KML",
+      error: error.message,
+    };
   }
+}
+
   async UpdateAllForSingleDatabase() {
     // Update all documents in the Repository collection
     const updateResult = await Repository.updateMany(
@@ -2882,151 +3107,112 @@ class Service {
     }
   }
 
-  async CultivationReportCost(seasonId) {
-    let data = [];
-
-    // Check if seasonId is provided
+  async CultivationReportCost(seasonId, prefetchedResources = null) {
     if (!seasonId) {
       return { status: false, msg: "SeasonId Missed!" };
     }
 
-    // Iterate through keys of POP_RESOURCES_DATA
-    for (const key of Object.keys(POP_RESOURCES_DATA)) {
-      let Database;
-
-      try {
-        // Dynamically require the database model based on key
-        Database = require(`../database/models/${key}`);
-      } catch (error) {
-        // If there's an error loading the resource, return error message
-        return { status: false, msg: `Error loading ${key} resource`, error };
+    try {
+      if (prefetchedResources) {
+        return this._buildCultivationCostResponse(prefetchedResources);
       }
 
-      // Find document in Database model where seasonId matches
-      const res = await Database.findOne({ seasonId });
-      let total = 0;
-
-      if (res) {
-        // Calculate total cost based on operations data or specific fields in the document
-        if (res.operations) {
-          for (let operation of res.operations) {
-            let op = operation.operationItems;
-            // Sum up costs for chemicals, fertilizer, unit cost, fuel cost, contractual costs, and hired machine costs
-            total += op?.chemicals?.length
-              ? op.chemicals.reduce(
-                  (av, cv) => av + Number(cv.costOfChemical),
-                  0,
-                )
-              : 0;
-            total += op?.fertilizer?.length
-              ? op.fertilizer.reduce(
-                  (av, cv) => av + Number(cv.costOfTheFertilizer),
-                  0,
-                )
-              : 0;
-            total += op.unitCostPerAcre ? Number(op.unitCostPerAcre) : 0;
-            total += op.fuelCostPerAcre ? Number(op.fuelCostPerAcre) : 0;
-            total += op.contractual ? Number(op.costPerAcre) : 0;
-            total += op.isMachineHired ? Number(op.machineRentPerAcre) : 0;
-
-            // Calculate labor costs if labor is involved
-            if (op.isLabour) {
-              let hiredMaleLaboursFee = 0;
-              let hiredFemaleLaboursFee = 0;
-              let domesticMaleLaboursFee = 0;
-              let domesticFemaleLaboursFee = 0;
-
-              if (op.hiredMaleLabours)
-                hiredMaleLaboursFee =
-                  Number(op.hiredMaleLabours) * Number(op.wagesPerDayPerMale);
-              if (op.hiredFemaleLabours)
-                hiredFemaleLaboursFee =
-                  Number(op.hiredFemaleLabours) *
-                  Number(op.wagesPerDayPerFemale);
-              if (op.domesticMaleLabours)
-                domesticMaleLaboursFee =
-                  Number(op.domesticMaleLabours) *
-                  Number(op.wagesPerDayPerMale);
-              if (op.domesticFemaleLabours)
-                domesticFemaleLaboursFee =
-                  Number(op.domesticFemaleLabours) *
-                  Number(op.wagesPerDayPerFemale);
-
-              total +=
-                hiredMaleLaboursFee +
-                hiredFemaleLaboursFee +
-                domesticFemaleLaboursFee +
-                domesticMaleLaboursFee;
-            }
-          }
-        } else {
-          // Calculate total cost based on specific fields in the document
-          total += res.contractual ? Number(res.costPerAcre) : 0;
-          total += res.isMachineHired ? Number(res.machineRentPerAcre) : 0;
-          total += res.seedQuantityPerAcre
-            ? Number(res.amountAcurredForSeedInKG) *
-              Number(res.seedQuantityPerAcre)
-            : 0;
-          // total += res.seedBioChemicalQuantity
-          //   ? Number(res.seedBioChemicalQuantityamountUsedForInKG) *
-          //     Number(res.seedBioChemicalQuantity)
-          //   : 0;
-          total += res?.chemicalBioAgentCostPerAcre
-            ? Number(res.chemicalBioAgentCostPerAcre)
-            : 0;
-          total += res.transportationCostForUsingVehicle
-            ? Number(res.transportationCostForUsingVehicle)
-            : 0;
-          total += res.totalAmountForPurchasingTheMaterialPerAcre
-            ? Number(res.totalAmountForPurchasingTheMaterialPerAcre)
-            : 0;
-          total += res.transportationCostFromHarvestToStorage
-            ? Number(res.transportationCostFromHarvestToStorage)
-            : 0;
-          total += res.packingCostPerAcre ? Number(res.packingCostPerAcre) : 0;
-
-          // Calculate labor costs if labor is involved
-          if (res.isLabour) {
-            let hiredMaleLaboursFee = 0;
-            let hiredFemaleLaboursFee = 0;
-            let domesticMaleLaboursFee = 0;
-            let domesticFemaleLaboursFee = 0;
-
-            if (res.hiredMaleLabours)
-              hiredMaleLaboursFee =
-                Number(res.hiredMaleLabours) * Number(res.wagesPerDayPerMale);
-            if (res.hiredFemaleLabours)
-              hiredFemaleLaboursFee =
-                Number(res.hiredFemaleLabours) *
-                Number(res.wagesPerDayPerFemale);
-            if (res.domesticMaleLabours)
-              domesticMaleLaboursFee =
-                Number(res.domesticMaleLabours) *
-                Number(res.wagesPerDayPerMale);
-            if (res.domesticFemaleLabours)
-              domesticFemaleLaboursFee =
-                Number(res.domesticFemaleLabours) *
-                Number(res.wagesPerDayPerFemale);
-
-            total +=
-              hiredMaleLaboursFee +
-              hiredFemaleLaboursFee +
-              domesticFemaleLaboursFee +
-              domesticMaleLaboursFee;
-          }
-        }
-
-        // Push data object with POP name and total cost to data array
-        data.push({ popName: key, cost: total });
-      } else {
-        // If no document found, push default data object with cost 0 to data array
-        data.push({ popName: key, cost: 0 });
-      }
+      const { rawResults } = await this._getPOPResourcesBySeasonIds([seasonId]);
+      return this._buildCultivationCostResponse(rawResults[seasonId]);
+    } catch (error) {
+      return {
+        status: false,
+        msg: "An error occurred while fetching data",
+        error,
+      };
     }
-
-    // Return success message and data array
-    return { status: true, msg: "Fetched successfully", data };
   }
+  async MapData(req) {
+    try {
+      const {
+        stateId,
+        districtId,
+        blockId,
+        villageId,
+        dcId,
+        projectId,
+        cultivationYear,
+        seasonName,
+        farmerCodes,
+      } = req.query;
+
+      let farmerFilter = {};
+      if (stateId) farmerFilter.stateId = stateId;
+      if (districtId) farmerFilter.districtId = districtId;
+      if (blockId) farmerFilter.blockId = blockId;
+      if (villageId) farmerFilter.villageId = villageId;
+      if (dcId) farmerFilter.dcId = dcId;
+      if (projectId) farmerFilter.projectId = projectId;
+
+      if (farmerCodes) {
+        const codes = farmerCodes
+          .split(",")
+          .map((c) => c.trim().toUpperCase())
+          .filter((c) => c);
+        if (codes.length > 0) {
+          farmerFilter.farmerCode = { $in: codes };
+        }
+      }
+
+      const farmers = await FarmerRepository.find(farmerFilter).lean();
+      const farmerIds = farmers.map((f) => f.id);
+      const farmerMap = {};
+      farmers.forEach((f) => (farmerMap[f.id] = f));
+
+      let seasonFilter = { farmerId: { $in: farmerIds } };
+      if (cultivationYear && cultivationYear !== "All Years")
+        seasonFilter.cultivationYear = cultivationYear;
+      if (seasonName) seasonFilter.seasonName = seasonName;
+
+      const seasons = await SeasonRepository.find(seasonFilter).lean();
+      const validPlotIds = [...new Set(seasons.map((s) => s.plotId))];
+      const seasonMap = {};
+      seasons.forEach((s) => {
+        seasonMap[s.plotId] = s;
+      });
+
+      const plots = await PlotRepository.find({
+        id: { $in: validPlotIds },
+      }).lean();
+
+      const result = plots.map((plot) => {
+        const farmer = farmerMap[plot.farmerId];
+        const season = seasonMap[plot.id];
+        return {
+          farmerName: farmer?.farmerName || "-",
+          farmerCode: farmer?.farmerCode || "-",
+          farmerMobile: farmer?.farmerMobile || "-",
+          projectName: farmer?.projectName || "-",
+          villageName: plot.villageName || farmer?.villageName || "-",
+          districtName: plot.districtName || farmer?.districtName || "-",
+          blockName: plot.blockName || farmer?.blockName || "-",
+          stateName: plot.stateName || farmer?.stateName || "-",
+          cropName: season?.cropName || "-",
+          seasonName: season?.seasonName || "-",
+          cultivationYear: season?.cultivationYear || "-",
+          area: plot.totalAreaUnderProjectInAcres || 0,
+          latitude: plot.latitude,
+          longitude: plot.longitude,
+          plotBoundaries: plot.plotBoundries || [],
+        };
+      });
+
+      return { status: true, data: result };
+    } catch (error) {
+      console.error("MapData Error:", error);
+      return {
+        status: false,
+        msg: "Error fetching map data",
+        error: error.message,
+      };
+    }
+  }
+
   //version check Api
   async versionCheck() {
     let versionchcek = await Version.findOne();

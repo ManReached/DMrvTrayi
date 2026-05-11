@@ -1,8 +1,14 @@
-<div class="main-content d-flex">
-    <div class="d-inline-block">
-        <app-sidebar></app-sidebar>
+<div class="trayi-layout" [class.sidebar-collapsed]="sidebarCollapsed">
+  <!-- Sidebar -->
+  <aside class="trayi-sidebar" [class.collapsed]="sidebarCollapsed">
+    <app-sidebar [isCollapsed]="sidebarCollapsed" (toggleEvent)="onSidebarToggle($event)"></app-sidebar>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="trayi-main">
+    <!-- Page Content -->
+    <div class="trayi-content">
+      <router-outlet></router-outlet>
     </div>
-    <div class="d-inline-block page-content-block">
-        <router-outlet></router-outlet>
-    </div>
+  </main>
 </div>

@@ -1,182 +1,180 @@
-<!-- <div #content let-modal> -->
-<div class="modal-header border-0">
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add Data Collector</h5>
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Data Collector</h5>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
-</div>
-<div class="modal-body">
-    <form [formGroup]="addDataForm">
-        <div class="row">
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.fullName.valid && formData.fullName.touched}">
-                <label>Data Collector Name <span class="text-danger">*</span></label>
-                <input trim class="form-control" #fullName formControlName="fullName" maxlength="30"
-                    placeholder="Enter Data Collector Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{fullName.value.length}}/30
-                </small>
-                <div *ngIf="formData.fullName.touched && formData.fullName.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.fullName.errors.required">
-                        Data Collector Name is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.fullName.errors.pattern">
-                        Invalid Data Collector Name
-                    </div>
-                </div>
-            </div>
+<div class="trayi-modal">
+  <div class="modal-header">
+    <div class="header-left">
+      <h2 class="modal-title" *ngIf="!data">Add New Data Collector</h2>
+      <h2 class="modal-title" *ngIf="data">Edit Data Collector</h2>
+      <p class="modal-subtitle">Register a new data collector and assign them to specific regions and projects.</p>
+    </div>
+    <button type="button" class="btn-close-circle" aria-label="Close" (click)="modalclose()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
 
-            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.email.valid && formData.email.touched}">
-                <div class="">
-                    <label>Email <span class="text-danger">*</span></label>
-                    <input oninput="this.value = this.value.toLowerCase()" trim class="form-control input-type border-12" formControlName="email"
-                        placeholder="Enter Email" />
-                    <div *ngIf="formData.email.touched && formData.email.errors" style="margin-top:10px">
-                        <div class="alert alert-danger" *ngIf="formData.email.errors.required">
-                            Email is required
-                        </div>
-                        <div class="alert alert-danger" *ngIf="formData.email.errors.pattern">
-                            Email is not valid
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.stateId.valid && formData.stateId.touched}">
-                <label>State <span class="text-danger">*</span></label>
-                <select class="form-select text-capitalize" formControlName="stateId" (change)="changevent($event)">
-                    <option value="" hidden>Select State</option>
-                    <option class="text-capitalize" *ngFor="let data of StateData" value="{{data.id+','+data.name}}">
-                        {{data.name}}</option>
-                </select>
-                <div *ngIf="formData.stateId.touched && formData.stateId.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.stateId.errors.required">
-                        State Name is required
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.districtId.valid && formData.districtId.touched}">
-                <label>District <span class="text-danger">*</span></label>
-                <select class="form-select text-capitalize" formControlName="districtId"
-                    (change)="changDistrictevent($event)">
-                    <option hidden value="" selected>Select District</option>
-                    <option class="text-capitalize" *ngFor="let data of DistrictData" value="{{data.id+','+data.name}}">
-                        {{data.name}}</option>
-                </select>
-                <div *ngIf="formData.districtId.touched && formData.districtId.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.districtId.errors.required">
-                        District Name is required
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.blockId.valid && formData.blockId.touched}">
-                <label>Block <span class="text-danger">*</span></label>
-                <ng-select [items]="BlockData" class="form-set" bindLabel="name" bindValue="id" [multiple]="true"
-                    [clearSearchOnAdd]="true" [closeOnSelect]="false" placeholder="Select Blocks"
-                    formControlName="blockId" (change)="changBlockevent($event)">
-
-                    <ng-template ng-header-tmp>
-                        <button (click)="onSelectAllBlocks()" class="selectbtn">Select all</button>
-                        <button (click)="unselectAllBlocks()" class="selectbtn">Unselect all</button>
-                    </ng-template>
-
-                    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
-                        <div class="">
-                            <input id="block-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                                [ngModelOptions]="{standalone: true}" />
-                            {{item['name']}}
-                        </div>
-                    </ng-template>
-                </ng-select>
-                <div *ngIf="formData.blockId.touched && formData.blockId.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.blockId.errors.required">
-                        Block Name is required
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.phone.valid && formData.phone.touched}">
-                <label>Contact Number <span class="text-danger">*</span></label>
-                <input class="form-control input-type border-12" type="text" minLength="1" maxLength="10"
-                    (keypress)="numberOnly($event)" formControlName="phone" placeholder="Enter Contact Number" />
-                <div *ngIf="formData.phone.touched && formData.phone.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.phone.errors.required">
-                        Phone is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.phone.errors.pattern">
-                        Phone is not valid
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="form-group">
-                    <label>Upload Data Collector Picture</label>
-                    <input type="file" class="d-none" accept="image/*" (change)="onSelectFile($event)" #myFileInput="">
-                    <div class="form-control input-type border-12 d-flex">
-
-                        <span class="text-overflow-s d-contents">
-                            <img class="me-3" [src]="url" *ngIf="url != null" style="height: 25px; width:30px">
-                            <span *ngIf="!data" class="ellipsis text-overflow-s line-clamp1 align-items-center d-flex">
-                                {{url != null ? Fname :
-                                &quot;Choose File.&quot;}}</span>
-                            <span class="text-overflow-s" *ngIf="data">
-                                {{Fname}}</span>
-                        </span>
-
-                        <span *ngIf="!url" class="text-overflow-s">
-                            {{editimageName}}</span>
-                        <button type="button" class="p-0 btn bg-transparent btn-sm d-block ms-auto"
-                            (click)="myFileInput.click()">
-                            <img width="20" src="../../../../assets/images/file.svg" />
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.projects.valid && formData.projects.touched}">
-                <label>Projects <span class="text-danger">*</span></label>
-                <ng-select [items]="AllProjects" (change)="onItemSelect($event)" class="form-set" bindLabel="name"
-                    bindValue="id" [multiple]="true" placeholder="Select Projects" formControlName="projects">
-
-                    <ng-template ng-header-tmp>
-                        <button (click)="onSelectAll()" class="selectbtn">Select all</button>
-                        <button (click)="unselectAll()" class="selectbtn">Unselect all</button>
-                    </ng-template>
-
-                    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
-                        <div class="">
-                            <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                                [ngModelOptions]="{standalone: true}" />
-                            {{item['name']}}
-                        </div>
-                    </ng-template>
-                </ng-select>
-                <div *ngIf="formData.projects.touched && formData.projects.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.projects.errors.required">
-                        Project is required
-                    </div>
-                </div>
-            </div>
+  <div class="modal-body">
+    <form [formGroup]="addDataForm" (ngSubmit)="onSubmit(addDataForm.value)">
+      <div class="form-row">
+        <!-- Collector Name -->
+        <div class="form-group ">
+          <label class="trayi-label">Full Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-user input-icon"></i>
+            <input type="text" placeholder="e.g. Rahul Kumar" class="trayi-input with-icon" trim 
+                   formControlName="fullName" maxlength="30" />
+          </div>
+          <div class="error-msg" *ngIf="formData.fullName.touched && formData.fullName.errors">
+            {{ formData.fullName.errors.required ? 'Name is required' : 'Invalid name format' }}
+          </div>
         </div>
 
-        <div class="col-lg-12">
-            <div class="form-group mt-2">
-                <label for="">Status</label>
-                <div>
-                    <mat-slide-toggle formControlName="status"></mat-slide-toggle>
+        <!-- Email -->
+        <div class="form-group ">
+          <label class="trayi-label">Email Address <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-envelope input-icon"></i>
+            <input trim type="text" oninput="this.value = this.value.toLowerCase()" 
+                   placeholder="rahul@example.com" class="trayi-input with-icon" 
+                   formControlName="email" />
+          </div>
+          <div class="error-msg" *ngIf="formData.email.touched && formData.email.errors">
+            {{ formData.email.errors.required ? 'Email is required' : 'Invalid email format' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- State -->
+        <div class="form-group ">
+          <label class="trayi-label">State <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-map-marker input-icon"></i>
+            <select class="trayi-input with-icon text-capitalize" formControlName="stateId" (change)="changevent($event)">
+              <option value="" hidden>Select State</option>
+              <option class="text-capitalize" *ngFor="let data of StateData" value="{{data.id+','+data.name}}">
+                {{data.name}}
+              </option>
+            </select>
+          </div>
+          <div class="error-msg" *ngIf="formData.stateId.touched && formData.stateId.errors?.required">State is required</div>
+        </div>
+
+        <!-- District -->
+        <div class="form-group ">
+          <label class="trayi-label">District <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-map input-icon"></i>
+            <select class="trayi-input with-icon text-capitalize" formControlName="districtId" (change)="changDistrictevent($event)">
+              <option value="" hidden>Select District</option>
+              <option class="text-capitalize" *ngFor="let data of DistrictData" value="{{data.id+','+data.name}}">
+                {{data.name}}
+              </option>
+            </select>
+          </div>
+          <div class="error-msg" *ngIf="formData.districtId.touched && formData.districtId.errors?.required">District is required</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- Block (Multi-select) -->
+        <div class="form-group ">
+          <label class="trayi-label">Blocks <span class="text-danger">*</span></label>
+          <div class="input-wrapper trayi-ng-select-wrapper">
+            <ng-select [items]="BlockData" class="trayi-ng-select" bindLabel="name" bindValue="id" [multiple]="true"
+                       [clearSearchOnAdd]="true" [closeOnSelect]="false" placeholder="Select Blocks"
+                       formControlName="blockId" (change)="changBlockevent($event)">
+              <ng-template ng-header-tmp>
+                <div class="ng-select-header-actions">
+                  <button type="button" (click)="onSelectAllBlocks()" class="btn-action-text">Select all</button>
+                  <button type="button" (click)="unselectAllBlocks()" class="btn-action-text">Unselect all</button>
                 </div>
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                <div class="custom-checkbox-option">
+                  <input id="block-{{index}}" type="checkbox" [ngModel]="item$.selected" [ngModelOptions]="{standalone: true}" />
+                  <span>{{item['name']}}</span>
+                </div>
+              </ng-template>
+            </ng-select>
+          </div>
+          <div class="error-msg" *ngIf="formData.blockId.touched && formData.blockId.errors?.required">At least one block must be selected</div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group ">
+          <label class="trayi-label">Contact Number <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-phone input-icon"></i>
+            <input class="trayi-input with-icon" type="text" minLength="10" maxLength="10"
+                   (keypress)="numberOnly($event)" formControlName="phone" placeholder="10-digit number" />
+          </div>
+          <div class="error-msg" *ngIf="formData.phone.touched && formData.phone.errors">
+            {{ formData.phone.errors.required ? 'Phone is required' : 'Invalid phone number' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- Projects (Multi-select) -->
+        <div class="form-group ">
+          <label class="trayi-label">Assigned Projects <span class="text-danger">*</span></label>
+          <div class="input-wrapper trayi-ng-select-wrapper">
+            <ng-select [items]="AllProjects" (change)="onItemSelect($event)" class="trayi-ng-select" bindLabel="name"
+                       bindValue="id" [multiple]="true" placeholder="Select Projects" formControlName="projects">
+              <ng-template ng-header-tmp>
+                <div class="ng-select-header-actions">
+                  <button type="button" (click)="onSelectAll()" class="btn-action-text">Select all</button>
+                  <button type="button" (click)="unselectAll()" class="btn-action-text">Unselect all</button>
+                </div>
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                <div class="custom-checkbox-option">
+                  <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected" [ngModelOptions]="{standalone: true}" />
+                  <span>{{item['name']}}</span>
+                </div>
+              </ng-template>
+            </ng-select>
+          </div>
+          <div class="error-msg" *ngIf="formData.projects.touched && formData.projects.errors?.required">Project assignment is required</div>
+        </div>
+
+        <!-- Profile Picture Upload -->
+        <div class="form-group ">
+          <label class="trayi-label">Collector Picture</label>
+          <div class="file-upload-wrapper">
+            <input type="file" class="d-none" accept="image/*" (change)="onSelectFile($event)" #myFileInput>
+            <div class="trayi-input d-flex align-items-center justify-content-between" (click)="myFileInput.click()">
+              <div class="d-flex align-items-center overflow-hidden">
+                <img [src]="url" *ngIf="url" class="upload-preview-thumb me-2">
+                <span class="upload-filename text-truncate">
+                  {{ url ? Fname : (data ? editimageName : 'Choose profile picture...') }}
+                </span>
+              </div>
+              <i class="fa fa-cloud-upload text-forest"></i>
             </div>
+          </div>
         </div>
-        <div class="modal-footer-1 mt-4">
-            <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-            <button type="submit" class="border-0 btn-submit" (click)="onSubmit(addDataForm.value)">SAVE</button>
+      </div>
+
+      <!-- Account Status Card -->
+      <div class="settings-card">
+        <div class="settings-card__info">
+          <h4 class="settings-card__title">Collector Status</h4>
+          <p class="settings-card__description">Active collectors can log into the mobile app and collect field data.</p>
         </div>
+        <label class="status-toggle">
+          <input type="checkbox" formControlName="status" class="status-toggle__input">
+          <span class="status-toggle__track">
+            <span class="status-toggle__thumb"></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-trayi btn-trayi--ghost" (click)="modalclose()">CANCEL</button>
+        <button type="submit" class="btn-trayi btn-trayi--primary" [disabled]="addDataForm.invalid">
+          {{ data ? 'UPDATE COLLECTOR' : 'CREATE COLLECTOR' }}
+        </button>
+      </div>
     </form>
+  </div>
 </div>

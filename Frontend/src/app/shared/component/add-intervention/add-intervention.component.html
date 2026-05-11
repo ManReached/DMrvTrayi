@@ -1,178 +1,189 @@
-<!-- <div #content let-modal> -->
-<div class="modal-header border-0">
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Intervention</h5>
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Intervention</h5>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
-</div>
-<div class="modal-body">
-    <div class="border-round-set">
-        <form [formGroup]="addInteventionForm">
-            <div class="row">
-
-                <div class="form-group col-lg-6">
-                    <label>Intervention Name <span class="text-danger">*</span></label>
-                    <input trim class="form-control input-type border-12" formControlName="name" type="text"
-                        placeholder="Enter Intervention Name" />
-                    <span class="text-left text-danger"
-                        *ngIf="addInteventionForm.get('name')?.invalid && (addFormSubmitted || addInteventionForm.controls.name.touched)">
-                        <small *ngIf="addInteventionForm.controls.name.errors?.required">Intervention Name is
-                            required</small>
-                    </span>
-                </div>
-
-                <div class="form-group col-lg-6">
-                    <div class="">
-                        <label>Select Crop Type <span class="text-danger">*</span></label>
-                        <select class="form-select text-capitalize" formControlName="cropTypeId"
-                            (change)="changCropTypevent($event)">
-                            <option hidden value="" selected>Select Crop Type</option>
-                            <option class="text-capitalize" *ngFor="let data of dataCroptype"
-                                value="{{data.id+','+data.name}}">{{data.name}}</option>
-                        </select>
-                        <span class="text-left text-danger"
-                            *ngIf="addInteventionForm.get('cropTypeId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropTypeId.touched)">
-                            <small *ngIf="addInteventionForm.controls.cropTypeId.errors?.required">Crop Type is
-                                required</small>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="form-group col-lg-6">
-                    <label>Select Crop Name <span class="text-danger">*</span></label>
-                    <select class="form-select text-capitalize" formControlName="cropId"
-                        (change)="changCropevent($event)">
-                        <option hidden value="" selected>Select Crop Name</option>
-                        <option class="text-capitalize" *ngFor="let data of dataCrop" value="{{data.id+','+data.name}}">
-                            {{data.name}}</option>
-                    </select>
-                    <span class="text-left text-danger"
-                        *ngIf="addInteventionForm.get('cropId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropId.touched)">
-                        <small *ngIf="addInteventionForm.controls.cropId.errors?.required">Crop Name is required</small>
-                    </span>
-                </div>
-            </div>
-
-            <div formArrayName='pop'>
-                <div class="bg-change row" *ngFor="let subgroup of addPoProws.controls; let idx = index;"
-                    [formGroupName]="idx">
-                    <div class="form-group col-lg-6">
-                        <label>Choose Category <span class="text-danger">*</span></label>
-                        <select class="form-select text-capitalize" formControlName="popId"
-                            (change)="changCategoryevent($event,subgroup)">
-                            <option hidden value="" selected>Select Category Name</option>
-                            <option class="text-capitalize" *ngFor="let data of dataCategory" value="{{data.id}}">
-                                {{data.modelName}}</option>
-                        </select>
-                        <span class="text-left text-danger"
-                            *ngIf="addInteventionForm.get('popId')?.invalid && (addFormSubmitted || addInteventionForm.controls.popId.touched)">
-                            <small *ngIf="addInteventionForm.controls.popId.errors?.required">Category Name is
-                                required</small>
-                        </span>
-                    </div>
-
-                    <div class="form-group col-lg-6">
-                        <label>Sr No <span class="text-danger">*</span></label>
-                        <input class="form-control input-type border-12" minLength="1" maxLength="12"
-                            (keypress)="numberOnly($event)" formControlName="sno" type="text"
-                            placeholder="Enter Sr Number" />
-
-                        <span class="text-left text-danger"
-                            *ngIf="addInteventionForm.get('sno')?.invalid && (addFormSubmitted || addInteventionForm.controls.sno.touched)">
-                            <small *ngIf="addInteventionForm.controls.sno.errors?.required">Sr No is
-                                required</small>
-                        </span>
-                    </div>
-
-                    <div class="form-group col-lg-6">
-                        <label>Enter Short Name <span class="text-danger">*</span></label>
-                        <input trim class="form-control input-type border-12" formControlName="shortName" type="text"
-                            placeholder="Enter Short Name" />
-
-                        <span class="text-left text-danger"
-                            *ngIf="addInteventionForm.get('shortName')?.invalid && (addFormSubmitted || addInteventionForm.controls.shortName.touched)">
-                            <small *ngIf="addInteventionForm.controls.shortName.errors?.required">Short Name is
-                                required</small>
-                        </span>
-                    </div>
-
-                    <div class="col-lg-6">
-                        <div class="form-group">
-                            <label>Select Activities</label>
-                            <ng-select [clearSearchOnAdd]="true" [closeOnSelect]="false" clearAllText="Clear"
-                                [items]="subgroup.get('activityList')?.value"
-                                (change)="onItemActivityselect($event,subgroup)" formControlName="activities"
-                                class="form-set" bindLabel="fieldName" bindValue="fieldName" [multiple]="true"
-                                placeholder="Select Activity">
-
-                                <ng-template ng-header-tmp>
-                                    <button (click)="onItemActivityselect(subgroup.get('activityList')?.value,subgroup)"
-                                        class="selectbtn">Select all</button>
-                                    <button (click)="unselectAll(subgroup)" class="selectbtn">Unselect all</button>
-                                </ng-template>
-                                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
-                                    <div class="">
-                                        <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                                            [ngModelOptions]="{standalone: true}" />
-                                        {{item['fieldName']}}
-                                    </div>
-                                </ng-template>
-
-                            </ng-select>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6">
-                        <div class="form-group mt-2">
-                            <label for="">Status <span class="text-danger">*</span></label>
-                            <div>
-                                <mat-slide-toggle formControlName="status"></mat-slide-toggle>
-                            </div>
-                            <span class="text-left text-danger"
-                                *ngIf="addInteventionForm.get('status')?.invalid && (addFormSubmitted || addInteventionForm.controls.status.touched)">
-                                <small *ngIf="addInteventionForm.controls.status.errors?.required">Status is
-                                    required</small>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6">
-                        <div class="form-group mt-2 pull-right">
-                            <button class="button adddeletebutton adddeletebutton--deletebtn"
-                                (click)="removeservice(idx)"> Delete <i class="fa fa-trash"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <button class="adddeletebutton adddeletebutton--addFieldButton"
-                    (click)="addPoPButton(addPoProws.controls.length)"> Add New POP <i class="fa fa-plus"></i></button>
-
-            </div>
-
-            <div class="col-lg-6">
-                <div class="form-group mt-2">
-                    <label for="">Status</label>
-                    <div>
-                        <mat-slide-toggle formControlName="status"></mat-slide-toggle>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="form-group mt-2">
-                    <label for="">IsBaseline Default</label>
-                    <div>
-                        <mat-slide-toggle formControlName="isBaselineDefault"></mat-slide-toggle>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer-1 mt-4">
-                <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-                <button type="submit" [disabled]="addInteventionForm.invalid"
-                    (click)="onSubmit(addInteventionForm.value)" class="border-0 btn-submit">SAVE</button>
-            </div>
-        </form>
+<div class="trayi-modal trayi-modal--wide">
+  <div class="modal-header">
+    <div class="header-left">
+      <h2 class="modal-title" *ngIf="!data">Add Intervention</h2>
+      <h2 class="modal-title" *ngIf="data">Edit Intervention</h2>
+      <p class="modal-subtitle">Configure agricultural interventions with specific Package of Practices (POP).</p>
     </div>
+    <button type="button" class="btn-close-circle" aria-label="Close" (click)="modalclose()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <form [formGroup]="addInteventionForm" (ngSubmit)="onSubmit(addInteventionForm.value)">
+      <!-- Primary Configuration -->
+      <div class="form-section-header">
+        <span>Primary Configuration</span>
+      </div>
+      
+      <div class="form-row">
+        <!-- Intervention Name -->
+        <div class="form-group 4">
+          <label class="trayi-label">Intervention Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <input trim class="trayi-input" formControlName="name" type="text"
+                   placeholder="e.g. Pre-Harvest Treatment" />
+          </div>
+          <div class="error-msg" *ngIf="addInteventionForm.get('name')?.invalid && (addFormSubmitted || addInteventionForm.controls.name.touched)">
+            Intervention name is required
+          </div>
+        </div>
+
+        <!-- Crop Type Select -->
+        <div class="form-group 4">
+          <label class="trayi-label">Select Crop Type <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <select class="trayi-input trayi-select text-capitalize" formControlName="cropTypeId" (change)="changCropTypevent($event)">
+              <option hidden value="" selected>Select Crop Type</option>
+              <option class="text-capitalize" *ngFor="let data of dataCroptype" value="{{data.id+','+data.name}}">
+                {{data.name}}
+              </option>
+            </select>
+          </div>
+          <div class="error-msg" *ngIf="addInteventionForm.get('cropTypeId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropTypeId.touched)">
+            Crop type is required
+          </div>
+        </div>
+
+        <!-- Crop Name Select -->
+        <div class="form-group 4">
+          <label class="trayi-label">Select Crop Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <select class="trayi-input trayi-select text-capitalize" formControlName="cropId" (change)="changCropevent($event)">
+              <option hidden value="" selected>Select Crop Name</option>
+              <option class="text-capitalize" *ngFor="let data of dataCrop" value="{{data.id+','+data.name}}">
+                {{data.name}}
+              </option>
+            </select>
+          </div>
+          <div class="error-msg" *ngIf="addInteventionForm.get('cropId')?.invalid && (addFormSubmitted || addInteventionForm.controls.cropId.touched)">
+            Crop name is required
+          </div>
+        </div>
+      </div>
+
+      <!-- Package of Practices (POP) Section -->
+      <div class="form-section-header mt-4">
+        <span>Package of Practices (POP)</span>
+        <button type="button" class="btn-trayi btn-trayi--ghost btn-trayi--sm ml-auto" (click)="addPoPButton(addPoProws.controls.length)">
+          <i class="fa fa-plus"></i> Add New POP
+        </button>
+      </div>
+
+      <div formArrayName="pop" class="pop-container">
+        <div class="pop-card" *ngFor="let subgroup of addPoProws.controls; let idx = index;" [formGroupName]="idx">
+          <div class="pop-card__header">
+            <span class="pop-index">POP #{{ idx + 1 }}</span>
+            <button type="button" class="btn-delete-icon" (click)="removeservice(idx)" title="Remove POP">
+              <i class="fa fa-trash"></i>
+            </button>
+          </div>
+          
+          <div class="form-row">
+            <!-- Choose Category -->
+            <div class="form-group ">
+              <label class="trayi-label">Choose Category <span class="text-danger">*</span></label>
+              <div class="input-wrapper">
+                <select class="trayi-input trayi-select text-capitalize" formControlName="popId" (change)="changCategoryevent($event, subgroup)">
+                  <option hidden value="" selected>Select Category Name</option>
+                  <option class="text-capitalize" *ngFor="let data of dataCategory" value="{{data.id}}">
+                    {{data.modelName}}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Sr No -->
+            <div class="form-group ">
+              <label class="trayi-label">Sr No <span class="text-danger">*</span></label>
+              <div class="input-wrapper">
+                <input class="trayi-input" minLength="1" maxLength="12" (keypress)="numberOnly($event)" 
+                       formControlName="sno" type="text" placeholder="Enter Sr Number" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Short Name -->
+            <div class="form-group ">
+              <label class="trayi-label">Short Name <span class="text-danger">*</span></label>
+              <div class="input-wrapper">
+                <input trim class="trayi-input" formControlName="shortName" type="text" placeholder="Enter Short Name" />
+              </div>
+            </div>
+
+            <!-- Select Activities -->
+            <div class="form-group ">
+              <label class="trayi-label">Select Activities</label>
+              <ng-select [clearSearchOnAdd]="true" [closeOnSelect]="false" clearAllText="Clear"
+                         [items]="subgroup.get('activityList')?.value"
+                         (change)="onItemActivityselect($event, subgroup)" formControlName="activities"
+                         class="trayi-select-modern" bindLabel="fieldName" bindValue="fieldName" [multiple]="true"
+                         placeholder="Select Activity">
+                <ng-template ng-header-tmp>
+                  <div class="select-actions">
+                    <button type="button" (click)="onItemActivityselect(subgroup.get('activityList')?.value, subgroup)" class="btn-text">Select all</button>
+                    <button type="button" (click)="unselectAll(subgroup)" class="btn-text">Unselect all</button>
+                  </div>
+                </ng-template>
+              </ng-select>
+            </div>
+          </div>
+
+          <!-- Status Toggle for POP Card -->
+          <div class="settings-card settings-card--mini mt-2">
+            <div class="settings-card__info">
+              <h4 class="settings-card__title">POP Status</h4>
+            </div>
+            <label class="status-toggle">
+              <input type="checkbox" formControlName="status" class="status-toggle__input">
+              <span class="status-toggle__track"><span class="status-toggle__thumb"></span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Settings -->
+      <div class="form-section-header mt-4">
+        <span>Global Settings</span>
+      </div>
+
+      <div class="form-row">
+        <div class="">
+          <div class="settings-card">
+            <div class="settings-card__info">
+              <h4 class="settings-card__title">Intervention Status</h4>
+              <p class="settings-card__description">Active interventions are visible in plot configurations.</p>
+            </div>
+            <label class="status-toggle">
+              <input type="checkbox" formControlName="status" class="status-toggle__input">
+              <span class="status-toggle__track"><span class="status-toggle__thumb"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="">
+          <div class="settings-card">
+            <div class="settings-card__info">
+              <h4 class="settings-card__title">Baseline Default</h4>
+              <p class="settings-card__description">Set as default for new baseline surveys.</p>
+            </div>
+            <label class="status-toggle">
+              <input type="checkbox" formControlName="isBaselineDefault" class="status-toggle__input">
+              <span class="status-toggle__track"><span class="status-toggle__thumb"></span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-trayi btn-trayi--ghost" (click)="modalclose()">CANCEL</button>
+        <button type="submit" class="btn-trayi btn-trayi--primary" [disabled]="addInteventionForm.invalid">
+          {{ data ? 'UPDATE INTERVENTION' : 'SAVE INTERVENTION' }}
+        </button>
+      </div>
+    </form>
+  </div>
 </div>

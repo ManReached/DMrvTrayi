@@ -1,18 +1,18 @@
 <div class="margin-5">
     <div class="row">
-        <div class="col-lg-3">
+        <div class="3">
             <h1 class="text-dark"> POP List </h1>
         </div>
 
-        <div class="col-lg-9">
+        <div class="9">
             <div class="white-box-farmer-data">
                 <div class="row">
-                    <div class="col-lg-4">
+                    <div class="4">
                         <div class="row" *ngIf="this.separateData">
-                            <div class="col-lg-3">
+                            <div class="3">
                                 <img class="border-radius-14" src="../../../../assets/images/Crop Attributes.png" />
                             </div>
-                            <div class="col-lg-9">
+                            <div class="9">
                                 <h1> {{this.separateData?.farmerName}} </h1>
                                 <h5> {{this.separateData?.farmerCode}} </h5>
                             </div>
@@ -20,13 +20,13 @@
                     </div>
                     <div class="col-lg-8 border-left-custom">
                         <div class="row">
-                            <div class="col-lg-4 border-right-custom">
+                            <div class="4 border-right-custom">
                                 <h3 class="text-center"> {{this.separateData?.cropTypeName}} </h3>
                             </div>
-                            <div class="col-lg-4 border-right-custom">
+                            <div class="4 border-right-custom">
                                 <h3 class="text-center"> {{this.separateData?.cropName}} </h3>
                             </div>
-                            <div class="col-lg-4">
+                            <div class="4">
                                 <h3 class="text-center"> {{this.separateData?.interventionName}} </h3>
                             </div>
                         </div>
@@ -37,7 +37,7 @@
 
         <form [formGroup]="addSoilForm">
             <div class="row">
-                <div class="col-lg-3">
+                <div class="3">
                     <div class="white-bg">
                         <div class="row">
                             <div class="col-lg-12">
@@ -46,14 +46,14 @@
                                     [ngClass]="{'active': tab === i}"
                                     [ngStyle]="{'background-image': 'url(' + (data.img)  + ')'}">
                                     <div class="row">
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <img width="65" class="pull-left border-radius-14" height="65"
                                                 src="{{data.smallimg}}" />
                                         </div>
-                                        <div class="col-lg-6">
+                                        <div class="">
                                             <h3 class="mb-0 text-capitalize"> {{data.popName}} </h3>
                                         </div>
-                                        <div class="col-lg-2">
+                                        <div class="2">
                                             <i *ngIf="data.status == true" class="text-green fa fa-check-circle"></i>
                                             <i *ngIf="data.status == false" class="fa fa-check-circle"></i>
                                         </div>
@@ -64,7 +64,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-9" *ngIf="FirstDivshow">
+                <div class="9" *ngIf="FirstDivshow">
                     <div class="white-bg">
                         <div class="row">
                             <div class="col-lg-12">
@@ -79,7 +79,7 @@
                                     <!-- <div *ngFor="let item of newFormArray; let i=index" -->
                                     <div *ngFor="let item of PoPActivityData; let i=index"
                                         (click)="activeDataChange(item,i)" [ngClass]="{'active': tabs === i}"
-                                        class="active-button col-lg-3">
+                                        class="active-button 3">
                                         <button class="text-left p-3 w-100"> {{item}}
                                             <i class="pull-right fa fa-check-circle fa-1x"></i>
                                         </button>
@@ -87,7 +87,7 @@
                                     <!-- 
                                     <ng-container *ngFor="let item of newFormArray">
                                         <div *ngFor="let data of item; let i=index" (click)="activeDataChange(item,i)" [ngClass]="{'active': tabs === i}"
-                                        class="active-button col-lg-3">
+                                        class="active-button 3">
                                         <button class="text-left p-3 w-100"> {{data}}
                                             <i class="pull-right fa fa-check-circle fa-1x"></i>
                                         </button>
@@ -95,7 +95,7 @@
                                     </ng-container> -->
                                 </div>
                             </div>
-                            <div class="col-lg-4 mt-4">
+                            <div class="4 mt-4">
                                 <div class="form-group">
                                     <label>Date of Operation <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control" formControlName="soilTexture" />
@@ -113,7 +113,7 @@
                         </div>
 
                         <div class="row mt-4">
-                            <div class="col-lg-4">
+                            <div class="4">
                                 <div class="form-group">
                                     <label class="mb-3 label-set"> Contractual </label>
                                     <div class="radiobuttons d-flex">
@@ -138,7 +138,7 @@
                         </div>
 
                         <div class="row mt-3">
-                            <div class="col-lg-4" *ngIf="LastEvent == true">
+                            <div class="4" *ngIf="LastEvent == true">
                                 <div class="form-group">
                                     <label>Cost/Acre <span class="text-danger">*</span></label>
                                     <input type="text" placeholder="Enter Cost Acre" class="form-control"
@@ -155,7 +155,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4" *ngIf="LastEvent == false">
+                            <div class="4" *ngIf="LastEvent == false">
                                 <div class="form-group">
                                     <label>Brand of the Machine</label>
                                     <select type="text" class="form-select text-capitalize border-12 mb-2"
@@ -181,7 +181,7 @@
                         </div>
 
                         <div class="row mt-2">
-                            <div class="col-lg-4" *ngIf="LastEvent == true">
+                            <div class="4" *ngIf="LastEvent == true">
                                 <div class="form-group">
                                     <label>Upload reference Picture <span class="text-danger">*</span></label>
                                     <input type="file" placeholder="" class="form-control" formControlName="phLevel" />
@@ -197,7 +197,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4" *ngIf="LastEvent == false">
+                            <div class="4" *ngIf="LastEvent == false">
                                 <div class="form-group">
                                     <label>Machine Type</label>
                                     <select type="text" class="form-select text-capitalize border-12 mb-2"
@@ -225,7 +225,7 @@
                         </div>
 
                         <div class="row mt-2">
-                            <div class="col-lg-4" *ngIf="LastEvent == false">
+                            <div class="4" *ngIf="LastEvent == false">
                                 <div class="form-group">
                                     <label>Machine Status</label>
                                     <select type="text" class="form-select text-capitalize border-12 mb-2"
@@ -249,10 +249,10 @@
                         </div>
 
                         <div class="row mt-2" *ngIf="LastEvent == false">
-                            <div class="col-lg-12">
+                            <div class="12">
                                 <h2 class="fw-bold"> Labour Employed </h2>
                             </div>
-                            <div class="col-lg-4">
+                            <div class="4">
                                 <div class="form-group">
                                     <label>Wages/Day(Male)</label>
                                     <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -269,7 +269,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4">
+                            <div class="4">
                                 <div class="form-group">
                                     <label>Wages/Day(Female)</label>
                                     <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -286,9 +286,9 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4"></div>
+                            <div class="4"></div>
 
-                            <div class="col-lg-4 mt-2">
+                            <div class="4 mt-2">
                                 <div class="form-group">
                                     <label>Domestic Labour (Male)</label>
                                     <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -305,7 +305,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4 mt-2">
+                            <div class="4 mt-2">
                                 <div class="form-group">
                                     <label>Domestic Labour (Female)</label>
                                     <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -322,9 +322,9 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4"></div>
+                            <div class="4"></div>
 
-                            <div class="col-lg-4 mt-2">
+                            <div class="4 mt-2">
                                 <div class="form-group">
                                     <label>Hired Labour (Male)</label>
                                     <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -341,7 +341,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4 mt-2">
+                            <div class="4 mt-2">
                                 <div class="form-group">
                                     <label>Hired Labour (Female)</label>
                                     <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -358,7 +358,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4">
+                            <div class="4">
                                 <div class="form-group">
                                     <label>Upload reference Picture <span class="text-danger">*</span></label>
                                     <input type="file" placeholder="" class="form-control" formControlName="phLevel" />
@@ -385,14 +385,14 @@
                     </div>
                 </div>
 
-                <div class="col-lg-9" *ngIf="SecondDivshow">
+                <div class="9" *ngIf="SecondDivshow">
                     <form [formGroup]="addSeedForm">
                         <div class="white-bg">
                             <div class="row">
                                 <div class="col-lg-12">
                                     <h2 class="h2 mb-5"> Seed Details </h2>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Seed Variety <span class="text-danger">*</span></label>
                                         <select class="form-select text-capitalize border-12 mb-2"
@@ -415,7 +415,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Seed Quantity (Kg/Acre)<span class="text-danger">*</span></label>
                                         <input placeholder="Enter Quantity"
@@ -435,7 +435,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-6 mt-4">
+                                <div class=" mt-4">
                                     <div class="form-group">
                                         <label>Amount Incurred For Seed (Rs/Kg)<span
                                                 class="text-danger">*</span></label>
@@ -459,7 +459,7 @@
                             </div>
 
                             <div class="row mt-4">
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Seed Treatment </label>
                                         <div class="radiobuttons d-flex">
@@ -488,7 +488,7 @@
                             </div>
 
                             <div class="row mt-3" *ngIf="LastEvent == true">
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Type of Seed Treatment <span class="text-danger">*</span></label>
                                         <select type="text" class="form-select" formControlName="typeOfSeedTreatment"
@@ -513,7 +513,7 @@
 
                                 <div></div>
 
-                                <div class="col-lg-4 mt-3">
+                                <div class="4 mt-3">
 
                                     <div class="form-group" *ngIf="eventFirst == 'Chemical'">
                                         <label>Name of the Chemical used for seed treatment<span
@@ -573,7 +573,7 @@
 
                                 <div></div>
 
-                                <div class="col-lg-4 mt-3">
+                                <div class="4 mt-3">
                                     <div class="form-group">
                                         <label>Upload reference Picture <span class="text-danger">*</span></label>
                                         <input type="file" placeholder="" class="form-control" />
@@ -592,7 +592,7 @@
                             </div>
 
                             <div class="row mt-2" *ngIf="LastEvent == false">
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Upload reference Picture <span class="text-danger">*</span></label>
                                         <input type="file" placeholder="" class="form-control" />
@@ -619,14 +619,14 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="ThirdDivshow">
+                <div class="9" *ngIf="ThirdDivshow">
                     <form [formGroup]="SowingForm">
                         <div class="white-bg">
                             <div class="row">
                                 <div class="col-lg-12">
                                     <h2 class="h2 mb-5"> Sowing </h2>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Date of operation <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control border-12 mb-2"
@@ -646,7 +646,7 @@
                             </div>
 
                             <div class="row mt-4">
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Contractual </label>
                                         <div class="radiobuttons d-flex">
@@ -666,7 +666,7 @@
                             </div>
 
                             <div class="row mt-3" *ngIf="LastEvent == true">
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Cost / Acre <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control" placeholder="value"
@@ -685,7 +685,7 @@
 
                                 <div></div>
 
-                                <div class="col-lg-4 mt-3">
+                                <div class="4 mt-3">
                                     <div class="form-group">
                                         <label>Upload reference Picture <span class="text-danger">*</span></label>
                                         <input type="file" placeholder="" class="form-control"
@@ -708,7 +708,7 @@
 
                             <div class="row mt-2" *ngIf="LastEvent == false">
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Machine Sowing </label>
                                         <div class="radiobuttons d-flex">
@@ -729,7 +729,7 @@
                                 </div>
 
                                 <div class="row mt-4" *ngIf="LastSecondEvent == true">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Brand of the Machine <span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="brandOfMachine">
@@ -755,7 +755,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Type<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="machineType">
@@ -779,7 +779,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Status<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="isMachineHired">
@@ -806,7 +806,7 @@
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -824,7 +824,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -844,7 +844,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -863,7 +863,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -884,7 +884,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -903,7 +903,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -921,7 +921,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -944,7 +944,7 @@
                                 <div class="row mt-4" *ngIf="LastSecondEvent == false">
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -963,7 +963,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -983,7 +983,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1001,7 +1001,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1021,7 +1021,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1039,7 +1039,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1057,7 +1057,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -1088,14 +1088,14 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="TransplanDivshow">
+                <div class="9" *ngIf="TransplanDivshow">
                     <form [formGroup]="TransplanForm" (ngSubmit)="submitTransData(TransplanForm.value)">
                         <div class="white-bg">
                             <div class="row">
                                 <div class="col-lg-12">
                                     <h2 class="h2 mb-5"> Transplanting </h2>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group"
                                         [ngClass]="{'has-error': !formDataTrans.dateOfOperation.valid && formDataTrans.dateOfOperation.touched}">
                                         <label>Date of operation <span class="text-danger">*</span></label>
@@ -1114,7 +1114,7 @@
                             </div>
 
                             <div class="row mt-4">
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group"
                                         [ngClass]="{'has-error': !formDataTrans.contractual.valid && formDataTrans.contractual.touched}">
                                         <label class="mb-3 label-set"> Contractual </label>
@@ -1144,7 +1144,7 @@
                             </div>
 
                             <div class="row mt-3" *ngIf="TransEvent">
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Cost / Acre <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control" placeholder="value"
@@ -1163,7 +1163,7 @@
 
                                 <div></div>
 
-                                <div class="col-lg-4 mt-3">
+                                <div class="4 mt-3">
                                     <div class="form-group">
                                         <label>Upload reference Picture <span class="text-danger">*</span></label>
                                         <input type="file" placeholder="" class="form-control"
@@ -1186,7 +1186,7 @@
 
                             <div class="row mt-2" *ngIf="TransMachineEvent">
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Machine Sowing </label>
                                         <div class="radiobuttons d-flex">
@@ -1207,7 +1207,7 @@
                                 </div>
 
                                 <div class="row mt-4" *ngIf="LastTransPlantingEvent">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Brand of the Machine <span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="brandOfMachine">
@@ -1234,7 +1234,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Type<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="machineType">
@@ -1259,7 +1259,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Status<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="isMachineHired">
@@ -1286,7 +1286,7 @@
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1304,7 +1304,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1324,7 +1324,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1343,7 +1343,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1364,7 +1364,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1383,7 +1383,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1401,7 +1401,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -1424,7 +1424,7 @@
                                 <div class="row mt-4" *ngIf="LastTransPlantingLabourEvent">
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1443,7 +1443,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1463,7 +1463,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1481,7 +1481,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1501,7 +1501,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1519,7 +1519,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1537,7 +1537,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -1568,14 +1568,14 @@
                 </div>
 
 
-                <div class="col-lg-9" *ngIf="IrriDivshow">
+                <div class="9" *ngIf="IrriDivshow">
                     <form [formGroup]="IrrigationForm">
                         <div class="white-bg">
                             <div class="row">
                                 <div class="col-lg-12">
                                     <h2 class="h2 mb-5"> Irrigation </h2>
                                 </div>
-                                <!-- <div class="col-lg-4">
+                                <!-- <div class="4">
                                     <div class="form-group">
                                         <label>In transplanting how many days you will keep land under submerged conditions <span class="text-danger">*</span></label>
                                         <input type="text" placeholder="value" class="form-control border-12 mb-2"
@@ -1591,7 +1591,7 @@
                             </div>
 
                             <!-- <div class="row mt-4">
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Contractual </label>
                                         <div class="radiobuttons d-flex">
@@ -1611,7 +1611,7 @@
                             </div>
 
                             <div class="row mt-3" *ngIf="LastEvent == true">
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Cost / Acre <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control" placeholder="value"
@@ -1630,7 +1630,7 @@
 
                                 <div></div>
 
-                                <div class="col-lg-4 mt-3">
+                                <div class="4 mt-3">
                                     <div class="form-group">
                                         <label>Upload reference Picture <span class="text-danger">*</span></label>
                                         <input type="file" placeholder="" class="form-control"
@@ -1653,7 +1653,7 @@
 
                             <div class="row mt-2" *ngIf="LastEvent == false">
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Machine Sowing </label>
                                         <div class="radiobuttons d-flex">
@@ -1674,7 +1674,7 @@
                                 </div>
 
                                 <div class="row mt-4" *ngIf="LastSecondEvent == true">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Brand of the Machine <span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="brandOfMachine">
@@ -1700,7 +1700,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Type<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="machineType">
@@ -1724,7 +1724,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Status<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="isMachineHired">
@@ -1751,7 +1751,7 @@
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1769,7 +1769,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1789,7 +1789,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1808,7 +1808,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1829,7 +1829,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1848,7 +1848,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1866,7 +1866,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -1889,7 +1889,7 @@
                                 <div class="row mt-4" *ngIf="LastSecondEvent == false">
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1908,7 +1908,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1928,7 +1928,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1946,7 +1946,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1966,7 +1966,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -1984,7 +1984,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2002,7 +2002,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -2033,7 +2033,7 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="FifthDivshow">
+                <div class="9" *ngIf="FifthDivshow">
                     <div class="white-bg">
                         <div>
                             <button class="add-btn"><i class="me-2 fa fa-plus"></i>Add Fertilizer Application</button>
@@ -2042,7 +2042,7 @@
                         <div class="row">
                             <form>
                                 <div class="row mt-3">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Place of application <span class="text-danger">*</span></label>
                                             <select class="form-select">
@@ -2060,7 +2060,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Type of fertilizer <span class="text-danger">*</span></label>
                                             <select class="form-select">
@@ -2080,7 +2080,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Date of operation <span class="text-danger">*</span></label>
                                             <input formControlName="phLevel" class="form-control" placeholder="date"
@@ -2098,7 +2098,7 @@
                                     </div>
 
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Name of the Fertilizer <span class="text-danger">*</span></label>
                                             <select class="form-select" type="text">
@@ -2121,7 +2121,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Quantity (kg or L/Acre)<span class="text-danger">*</span></label>
                                             <input class="form-control" type="text" placeholder="value"
@@ -2139,7 +2139,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Unit <span class="text-danger">*</span></label>
                                             <select class="form-select" type="text">
@@ -2161,7 +2161,7 @@
                                     </div>
 
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label class="mb-3 text-dark mt-3 fw-bold"> Contractual </label>
                                             <div class="radiobuttons d-flex">
@@ -2182,7 +2182,7 @@
                                     <div></div>
 
                                     <div class="row mt-3" *ngIf="LastFertiEvent == true">
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Cost / Acre <span class="text-danger">*</span></label>
                                                 <input type="text" class="form-control" placeholder="value"
@@ -2203,7 +2203,7 @@
 
                                         <div></div>
 
-                                        <div class="col-lg-4 mt-3">
+                                        <div class="4 mt-3">
                                             <div class="form-group">
                                                 <label>Upload reference Picture <span
                                                         class="text-danger">*</span></label>
@@ -2230,7 +2230,7 @@
                                         <h2 class="fw-bold"> Labour Employed </h2>
 
 
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                                 <input class="form-control" placeholder="value"
@@ -2248,7 +2248,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                                 <input class="form-control" placeholder="value"
@@ -2268,7 +2268,7 @@
 
                                         <div></div>
 
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                                 <input class="form-control" placeholder="value"
@@ -2286,7 +2286,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Domestic Labour (Female)<span
                                                         class="text-danger">*</span></label>
@@ -2307,7 +2307,7 @@
 
                                         <div></div>
 
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                                 <input class="form-control" placeholder="value"
@@ -2325,7 +2325,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                                 <input class="form-control" placeholder="value"
@@ -2343,7 +2343,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Upload reference Picture <span
                                                         class="text-danger">*</span></label>
@@ -2377,14 +2377,14 @@
                     </div>
                 </div>
 
-                <div class="col-lg-9" *ngIf="WeddingDivshow">
+                <div class="9" *ngIf="WeddingDivshow">
                     <form [formGroup]="WeddingForm">
                         <div class="white-bg">
                             <div class="row">
                                 <div class="col-lg-12">
                                     <h2 class="h2 mb-5"> Wedding </h2>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Date of operation <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control border-12 mb-2"
@@ -2404,7 +2404,7 @@
                             </div>
 
                             <div class="row mt-4">
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Contractual </label>
                                         <div class="radiobuttons d-flex">
@@ -2426,7 +2426,7 @@
                             </div>
 
                             <div class="row mt-3" *ngIf="LastWeddingEvent == true">
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Cost / Acre <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control" placeholder="value"
@@ -2445,7 +2445,7 @@
 
                                 <div></div>
 
-                                <div class="col-lg-4 mt-3">
+                                <div class="4 mt-3">
                                     <div class="form-group">
                                         <label>Upload reference Picture <span class="text-danger">*</span></label>
                                         <input type="file" placeholder="" class="form-control"
@@ -2468,7 +2468,7 @@
 
                             <div class="row mt-3" *ngIf="LastWeddingEvent == false">
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Type of Wedding </label>
                                         <div class="radiobuttons d-flex">
@@ -2489,7 +2489,7 @@
                                 </div>
 
                                 <div class="row mt-4" *ngIf="LastWeddingSecondEvent == true">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Brand of the Machine <span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="brandOfMachine">
@@ -2516,7 +2516,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Type<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="machineType">
@@ -2539,7 +2539,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Status<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="isMachineHired">
@@ -2566,7 +2566,7 @@
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2584,7 +2584,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2604,7 +2604,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2623,7 +2623,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2644,7 +2644,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2663,7 +2663,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2681,7 +2681,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -2704,7 +2704,7 @@
                                 <div class="row mt-4" *ngIf="LastWeddingSecondEvent == false">
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2723,7 +2723,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2743,7 +2743,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2761,7 +2761,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2781,7 +2781,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2799,7 +2799,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -2817,7 +2817,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -2848,14 +2848,14 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="CropProDivshow">
+                <div class="9" *ngIf="CropProDivshow">
                     <form [formGroup]="CropProtectionForm">
                         <div class="white-bg">
                             <div class="row">
-                                <div class="col-lg-6">
+                                <div class="">
                                     <h2 class="h2 mb-5"> Crop Protection </h2>
                                 </div>
-                                <div class="col-lg-6">
+                                <div class="">
                                     <button class="add-btn-plus"> <i class="fa fa-plus"></i> Add </button>
                                 </div>
                             </div>
@@ -2863,14 +2863,14 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="CropAttriDivshow">
+                <div class="9" *ngIf="CropAttriDivshow">
                     <form [formGroup]="CropAttForm">
                         <div class="white-bg">
                             <div class="row">
                                 <div class="col-lg-12">
                                     <h2 class="h2 mb-5"> Crop Attributes </h2>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Date of operation <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control border-12 mb-2"
@@ -2888,7 +2888,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Sowing Depth(cm) <span class="text-danger">*</span></label>
                                         <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -2906,7 +2906,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Crop Density (Row-Row)(cm)<span class="text-danger">*</span></label>
                                         <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -2924,7 +2924,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Crop Density (Plant-Plant)(cm)<span class="text-danger">*</span></label>
                                         <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -2942,7 +2942,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Plant Height after 30 days(cm)<span class="text-danger">*</span></label>
                                         <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -2960,7 +2960,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Plant Height after 60 days(cm)<span class="text-danger">*</span></label>
                                         <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -2978,7 +2978,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Plant Height after 90 days(cm)<span class="text-danger">*</span></label>
                                         <input type="text" placeholder="Enter Value" class="form-control border-12 mb-2"
@@ -2996,7 +2996,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Flowering/ Anthesis date (>50% field)<span class="text-danger">*</span></label>
                                         <input type="file" class="form-control border-12 mb-2"
@@ -3014,7 +3014,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Tillers/Leaves number at 60days<span class="text-danger">*</span></label>
                                         <input type="text" class="form-control border-12 mb-2"
@@ -3032,7 +3032,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Above ground Biomass (3 sq.m.area)<span class="text-danger">*</span></label>
                                         <input type="text" class="form-control border-12 mb-2"
@@ -3050,7 +3050,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Grain yield (3 sq.m.area)<span class="text-danger">*</span></label>
                                         <input type="text" class="form-control border-12 mb-2"
@@ -3068,7 +3068,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Grain yield (3 sq.m.area)<span class="text-danger">*</span></label>
                                         <input type="text" class="form-control border-12 mb-2"
@@ -3098,14 +3098,14 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="HarvestDivshow">
+                <div class="9" *ngIf="HarvestDivshow">
                     <form [formGroup]="HarvestingForm">
                         <div class="white-bg">
                             <div class="row">
                                 <div class="col-lg-12">
                                     <h2 class="h2 mb-5"> Harvesting </h2>
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Date of operation <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control border-12 mb-2"
@@ -3126,7 +3126,7 @@
                             </div>
 
                             <div class="row mt-4">
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Contractual </label>
                                         <div class="radiobuttons d-flex">
@@ -3148,7 +3148,7 @@
                             </div>
 
                             <div class="row mt-3" *ngIf="LastWeddingEvent == true">
-                                <div class="col-lg-4">
+                                <div class="4">
                                     <div class="form-group">
                                         <label>Cost / Acre <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control" placeholder="value"
@@ -3167,7 +3167,7 @@
 
                                 <div></div>
 
-                                <div class="col-lg-4 mt-3">
+                                <div class="4 mt-3">
                                     <div class="form-group">
                                         <label>Upload reference Picture <span class="text-danger">*</span></label>
                                         <input type="file" placeholder="" class="form-control"
@@ -3190,7 +3190,7 @@
 
                             <div class="row mt-3" *ngIf="LastWeddingEvent == false">
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group">
                                         <label class="mb-3 label-set"> Type of Wedding </label>
                                         <div class="radiobuttons d-flex">
@@ -3211,7 +3211,7 @@
                                 </div>
 
                                 <div class="row mt-4" *ngIf="LastWeddingSecondEvent == true">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Brand of the Machine <span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="brandOfMachine">
@@ -3236,7 +3236,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Type<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="machineType">
@@ -3260,7 +3260,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Machine Status<span class="text-danger">*</span></label>
                                             <select class="form-select" formControlName="isMachineHired">
@@ -3287,7 +3287,7 @@
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3305,7 +3305,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3325,7 +3325,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3344,7 +3344,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3365,7 +3365,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3384,7 +3384,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3402,7 +3402,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -3425,7 +3425,7 @@
                                 <div class="row mt-4" *ngIf="LastWeddingSecondEvent == false">
                                     <h2 class="fw-bold"> Labour Employed </h2>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3444,7 +3444,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Wages / Day (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3464,7 +3464,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3482,7 +3482,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Domestic Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3502,7 +3502,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3520,7 +3520,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Hired Labour (Female)<span class="text-danger">*</span></label>
                                             <input class="form-control" placeholder="value"
@@ -3538,7 +3538,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference Picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="" class="form-control"
@@ -3569,7 +3569,7 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="ThresDivshow">
+                <div class="9" *ngIf="ThresDivshow">
                     <form [formGroup]="ThresForm" (ngSubmit)="onThreshSubmit(ThresForm.value)">
                         <div class="white-bg">
                             <div class="row">
@@ -3577,7 +3577,7 @@
                                     <h2 class="h2 mb-4"> Threshing </h2>
                                 </div>
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group"
                                         [ngClass]="{'has-error': !formData.isThreshing.valid && formData.isThreshing.touched}">
                                         <label class="mb-3 label-set"> Is Machine Done </label>
@@ -3606,7 +3606,7 @@
                                 </div>
 
                                 <div class="mt-3" *ngIf="ThresFirstShow == true">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group"
                                             [ngClass]="{'has-error': !formData.dateOfOperation.valid && formData.dateOfOperation.touched}">
                                             <label>Date of operation <span class="text-danger">*</span></label>
@@ -3624,7 +3624,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-6 mt-3">
+                                    <div class=" mt-3">
                                         <!-- <div class="form-group" [ngClass]="{'has-error': !formData.contractual.valid && formData.contractual.touched}"> -->
                                         <div class="form-group">
                                             <label class="mb-3 label-set"> Contractual </label>
@@ -3658,7 +3658,7 @@
                                     </div>
 
                                     <div class="row mt-3" *ngIf="ConYesEvent == true">
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Cost / Acre <span class="text-danger">*</span></label>
                                                 <input type="text" class="form-control" placeholder="value"
@@ -3674,7 +3674,7 @@
 
                                         <div></div>
 
-                                        <div class="col-lg-4 mt-3">
+                                        <div class="4 mt-3">
                                             <div class="form-group">
                                                 <label>Upload reference Picture <span
                                                         class="text-danger">*</span></label>
@@ -3699,7 +3699,7 @@
 
                                     <div class="row mt-3" *ngIf="ConNoEvent == true">
 
-                                        <div class="col-lg-6 mt-3">
+                                        <div class=" mt-3">
                                             <div class="form-group">
                                                 <label class="mb-3 label-set"> Machine Threshing </label>
                                                 <div class="radiobuttons d-flex">
@@ -3722,7 +3722,7 @@
                                         </div>
 
                                         <div class="mt-3" *ngIf="InnerAppDiv == true">
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Machine Type<span class="text-danger">*</span></label>
                                                     <input class="form-control" placeholder="value"
@@ -3743,7 +3743,7 @@
 
                                             <div></div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Brand of the Machine<span
                                                             class="text-danger">*</span></label>
@@ -3765,7 +3765,7 @@
 
                                             <div></div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Machine Status<span class="text-danger">*</span></label>
                                                     <select class="form-select" formControlName="isMachineHired">
@@ -3790,7 +3790,7 @@
                                             <h2 class="fw-bold"> Labour Employed </h2>
 
                                             <div class="row">
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -3809,7 +3809,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -3830,7 +3830,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -3850,7 +3850,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -3872,7 +3872,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -3892,7 +3892,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -3913,7 +3913,7 @@
 
                                             </div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Upload reference Picture <span
                                                             class="text-danger">*</span></label>
@@ -3939,7 +3939,7 @@
                                             <h2 class="fw-bold"> Labour Employed </h2>
 
                                             <div class="row">
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -3958,7 +3958,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -3979,7 +3979,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -3999,7 +3999,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4021,7 +4021,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -4041,7 +4041,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4062,7 +4062,7 @@
 
                                             </div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Upload reference Picture <span
                                                             class="text-danger">*</span></label>
@@ -4101,7 +4101,7 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="DryDivshow">
+                <div class="9" *ngIf="DryDivshow">
                     <form [formGroup]="DryingForm" (ngSubmit)="onDrySubmit(DryingForm.value)">
                         <div class="white-bg">
                             <div class="row">
@@ -4109,7 +4109,7 @@
                                     <h2 class="h2 mb-4"> Drying </h2>
                                 </div>
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group"
                                         [ngClass]="{'has-error': !formData.isThreshing.valid && formData.isThreshing.touched}">
                                         <label class="mb-3 label-set"> Is Machine Done </label>
@@ -4137,7 +4137,7 @@
                                 </div>
 
                                 <div class="mt-3" *ngIf="DryFirstShow == true">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group"
                                             [ngClass]="{'has-error': !formData.dateOfOperation.valid && formData.dateOfOperation.touched}">
                                             <label>Date of operation <span class="text-danger">*</span></label>
@@ -4155,7 +4155,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-6 mt-3">
+                                    <div class=" mt-3">
                                         <div class="form-group">
                                             <label class="mb-3 label-set"> Contractual </label>
                                             <div class="radiobuttons d-flex">
@@ -4176,7 +4176,7 @@
                                     </div>
 
                                     <div class="row mt-3" *ngIf="ConYesEvent == true">
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Cost / Acre <span class="text-danger">*</span></label>
                                                 <input type="text" class="form-control" placeholder="value"
@@ -4196,7 +4196,7 @@
 
                                         <div></div>
 
-                                        <div class="col-lg-4 mt-3">
+                                        <div class="4 mt-3">
                                             <div class="form-group">
                                                 <label>Upload reference Picture <span
                                                         class="text-danger">*</span></label>
@@ -4221,7 +4221,7 @@
 
                                     <div class="row mt-3" *ngIf="ConNoEvent == true">
 
-                                        <div class="col-lg-6 mt-3">
+                                        <div class=" mt-3">
                                             <div class="form-group">
                                                 <label class="mb-3 label-set"> Machine Threshing </label>
                                                 <div class="radiobuttons d-flex">
@@ -4244,7 +4244,7 @@
                                         </div>
 
                                         <div class="mt-3" *ngIf="InnerAppDiv == true">
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Machine Type<span class="text-danger">*</span></label>
                                                     <input class="form-control" placeholder="value"
@@ -4265,7 +4265,7 @@
 
                                             <div></div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Brand of the Machine<span
                                                             class="text-danger">*</span></label>
@@ -4287,7 +4287,7 @@
 
                                             <div></div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Machine Status<span class="text-danger">*</span></label>
                                                     <select class="form-select" formControlName="isMachineHired">
@@ -4312,7 +4312,7 @@
                                             <h2 class="fw-bold"> Labour Employed </h2>
 
                                             <div class="row">
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -4331,7 +4331,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4352,7 +4352,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -4372,7 +4372,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4394,7 +4394,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -4414,7 +4414,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4435,7 +4435,7 @@
 
                                             </div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Upload reference Picture <span
                                                             class="text-danger">*</span></label>
@@ -4461,7 +4461,7 @@
                                             <h2 class="fw-bold"> Labour Employed </h2>
 
                                             <div class="row">
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -4480,7 +4480,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Wages / Day (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4501,7 +4501,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -4521,7 +4521,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Domestic Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4543,7 +4543,7 @@
 
                                                 <div></div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Male)<span
                                                                 class="text-danger">*</span></label>
@@ -4563,7 +4563,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-4">
+                                                <div class="4">
                                                     <div class="form-group">
                                                         <label>Hired Labour (Female)<span
                                                                 class="text-danger">*</span></label>
@@ -4584,7 +4584,7 @@
 
                                             </div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Upload reference Picture <span
                                                             class="text-danger">*</span></label>
@@ -4623,7 +4623,7 @@
                     </form>
                 </div>
 
-                <div class="col-lg-9" *ngIf="StoreDivshow">
+                <div class="9" *ngIf="StoreDivshow">
                     <form [formGroup]="StoreForm" (ngSubmit)="onStoreSubmit(StoreForm.value)">
                         <div class="white-bg">
                             <div class="row">
@@ -4631,7 +4631,7 @@
                                     <h2 class="h2 mb-4"> Storage </h2>
                                 </div>
 
-                                <div class="col-lg-6">
+                                <div class="">
                                     <div class="form-group"
                                         [ngClass]="{'has-error': !formData.isThreshing.valid && formData.isThreshing.touched}">
                                         <label class="mb-3 label-set"> Is Crop Stored ? </label>
@@ -4661,7 +4661,7 @@
 
 
                                 <div class="mt-3" *ngIf="StoreFirstShow == true">
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group"
                                             [ngClass]="{'has-error': !formData.dateOfOperation.valid && formData.dateOfOperation.touched}">
                                             <label>Date of operation <span class="text-danger">*</span></label>
@@ -4679,7 +4679,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Material Used <span class="text-danger">*</span></label>
                                             <select type="text" class="form-select" formControlName="materialUsed">
@@ -4697,7 +4697,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Total amount for purchasing the material (Rs/acre) <span
                                                     class="text-danger">*</span></label>
@@ -4716,7 +4716,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Transportation cost for used vehicle <span
                                                     class="text-danger">*</span></label>
@@ -4733,7 +4733,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-lg-6 mt-3">
+                                    <div class=" mt-3">
                                         <div class="form-group">
                                             <label class="mb-3 label-set"> Contractual </label>
                                             <div class="radiobuttons d-flex">
@@ -4760,7 +4760,7 @@
                                     </div>
 
                                     <div class="row mt-3" *ngIf="ContractYesEvent == true">
-                                        <div class="col-lg-4">
+                                        <div class="4">
                                             <div class="form-group">
                                                 <label>Cost / Acre <span class="text-danger">*</span></label>
                                                 <input type="text" class="form-control" placeholder="value"
@@ -4782,7 +4782,7 @@
                                         <h2 class="fw-bold"> Labour Employed </h2>
 
                                         <div class="row">
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Wages / Day (Male)<span class="text-danger">*</span></label>
                                                     <input class="form-control" placeholder="value"
@@ -4796,7 +4796,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Wages / Day (Female)<span
                                                             class="text-danger">*</span></label>
@@ -4813,7 +4813,7 @@
 
                                             <div></div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Domestic Labour (Male)<span
                                                             class="text-danger">*</span></label>
@@ -4829,7 +4829,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Domestic Labour (Female)<span
                                                             class="text-danger">*</span></label>
@@ -4847,7 +4847,7 @@
 
                                             <div></div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Hired Labour (Male)<span class="text-danger">*</span></label>
                                                     <input class="form-control" placeholder="value"
@@ -4862,7 +4862,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-lg-4">
+                                            <div class="4">
                                                 <div class="form-group">
                                                     <label>Hired Labour (Female)<span
                                                             class="text-danger">*</span></label>
@@ -4882,7 +4882,7 @@
                                     </div>
 
 
-                                    <div class="col-lg-6 mt-3">
+                                    <div class=" mt-3">
                                         <div class="form-group">
                                             <label class="mb-3 label-set"> Do you use any chemical treatment for storage
                                                 purpose? </label>
@@ -4912,7 +4912,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4 mt-3">
+                                    <div class="4 mt-3">
                                         <div class="form-group">
                                             <label>Transportation cost from harvest to storage <span
                                                     class="text-danger">*</span></label>
@@ -4931,7 +4931,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Net Economic yield after drying <span
                                                     class="text-danger">*</span></label>
@@ -4950,7 +4950,7 @@
 
                                     <div></div>
 
-                                    <div class="col-lg-4">
+                                    <div class="4">
                                         <div class="form-group">
                                             <label>Upload reference picture <span class="text-danger">*</span></label>
                                             <input type="file" placeholder="value" class="form-control border-12 mb-2"

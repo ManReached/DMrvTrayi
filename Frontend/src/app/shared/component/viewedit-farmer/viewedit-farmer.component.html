@@ -1,191 +1,140 @@
-<div class="container background-set">
-    <div>
-        <h1 class="text-dark mb-0 font-600">  Farmer Profile / 4335165 </h1>
+<div class="trayi-page">
+  <div class="trayi-toolbar">
+    <div class="toolbar-left">
+      <h2 class="section-title">Farmer Profile / 4335165</h2>
     </div>
-    <div class="row mt-5">
-        <form [formGroup]="addKeeparForm">
-            <div class="tab-slider--container">
-                <div id="tab1" class="tab-slider--body">
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <div class="row">
-                                <div class="col-lg-3">
-                                    <label class="d-flex label-set align-items-center"> Farmer Name </label>
-                                </div>
-                                <div class="col-lg-7">
-                                    <div class="form-group">
-                                        <input formControlName="FirstName" type="text" class="tab-input w-100"
-                                            placeholder="Enter Farmer Name" />
-                                        <span class="text-danger"
-                                            *ngIf="addKeeparForm.get('FirstName')?.invalid && (addFormSubmitted || addKeeparForm.controls.FirstName.touched)">
-                                            <small *ngIf="addKeeparForm.controls.FirstName.errors?.required">First Name is
-                                                required</small>
-                                            <span
-                                                *ngIf="addKeeparForm.controls.FirstName.errors?.pattern && !addKeeparForm.controls.FirstName.errors?.required">Please
-                                                enter
-                                                valid name</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+    <div class="toolbar-right">
+      <button (click)="backPage()" class="btn-trayi btn-trayi--ghost btn-trayi--sm">BACK TO LIST</button>
+    </div>
+  </div>
 
-                        <div class="col-lg-6">
-                            <div class="row">
-                                <div class="col-lg-3">
-                                    <label class="d-flex label-set align-items-center"> Farmer ID Number </label>
-                                </div>
-                                <div class="col-lg-7">
-                                    <div class="form-group">
-                                        <input formControlName="LastName" type="text" class="tab-input w-100"
-                                            placeholder="Enter Id Number" />
-                                        <span class="text-danger"
-                                            *ngIf="addKeeparForm.get('LastName')?.invalid && (addFormSubmitted || addKeeparForm.controls.LastName.touched)">
-                                            <small *ngIf="addKeeparForm.controls.LastName.errors?.required">Last Name is
-                                                required</small>
-                                            <span
-                                                *ngIf="addKeeparForm.controls.LastName.errors?.pattern && !addKeeparForm.controls.LastName.errors?.required">Please
-                                                enter
-                                                valid name</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+  <div class="trayi-table-container p-4">
+    <form [formGroup]="addKeeparForm">
+      <div class="row">
+        <!-- Farmer Information Card -->
+        <div class="col-lg-12 mb-4">
+          <div class="settings-card shadow-none border-0 p-0 mb-4">
+            <div class="settings-card__info">
+              <h4 class="settings-card__title">Personal Information</h4>
+              <p class="settings-card__description">Primary details of the farmer registered in the system.</p>
+            </div>
+          </div>
 
-                        <div class="col-lg-6">
-                            <div class="row">
-                                <div class="col-lg-3">
-                                    <label class="d-flex label-set align-items-center"> Contact Number </label>
-                                </div>
-                                <div class="col-lg-7">
-                                    <div class="form-group">
-                                        <input formControlName="LastName" type="text" class="tab-input w-100"
-                                            placeholder="Enter Contact Number" />
-                                        <span class="text-danger"
-                                            *ngIf="addKeeparForm.get('LastName')?.invalid && (addFormSubmitted || addKeeparForm.controls.LastName.touched)">
-                                            <small *ngIf="addKeeparForm.controls.LastName.errors?.required">Last Name is
-                                                required</small>
-                                            <span
-                                                *ngIf="addKeeparForm.controls.LastName.errors?.pattern && !addKeeparForm.controls.LastName.errors?.required">Please
-                                                enter
-                                                valid name</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <div class="row">
-                                <div class="col-lg-3">
-                                    <label class="d-flex label-set align-items-center"> Email ID </label>
-                                </div>
-                                <div class="col-lg-7">
-                                    <div class="form-group">
-                                        <input formControlName="LastName" type="text" class="tab-input w-100"
-                                            placeholder="Enter Email Id" />
-                                        <span class="text-danger"
-                                            *ngIf="addKeeparForm.get('LastName')?.invalid && (addFormSubmitted || addKeeparForm.controls.LastName.touched)">
-                                            <small *ngIf="addKeeparForm.controls.LastName.errors?.required">Last Name is
-                                                required</small>
-                                            <span
-                                                *ngIf="addKeeparForm.controls.LastName.errors?.pattern && !addKeeparForm.controls.LastName.errors?.required">Please
-                                                enter
-                                                valid name</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <div class="row">
-                                <div class="col-lg-3">
-                                    <label class="d-flex label-set align-items-center"> Location </label>
-                                </div>
-                                <div class="col-lg-7">
-                                    <div class="form-group">
-                                        <input formControlName="LastName" type="text" class="tab-input w-100"
-                                            placeholder="Enter Location" />
-                                        <span class="text-danger"
-                                            *ngIf="addKeeparForm.get('LastName')?.invalid && (addFormSubmitted || addKeeparForm.controls.LastName.touched)">
-                                            <small *ngIf="addKeeparForm.controls.LastName.errors?.required">Last Name is
-                                                required</small>
-                                            <span
-                                                *ngIf="addKeeparForm.controls.LastName.errors?.pattern && !addKeeparForm.controls.LastName.errors?.required">Please
-                                                enter
-                                                valid name</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <div class="row">
-                                <div class="col-lg-3">
-                                    <label class="d-flex label-set align-items-center"> Field Collector </label>
-                                </div>
-                                <div class="col-lg-7">
-                                    <div class="form-group">
-                                        <input formControlName="LastName" type="text" class="tab-input w-100"
-                                            placeholder="Enter Field Collector Name" />
-                                        <span class="text-danger"
-                                            *ngIf="addKeeparForm.get('LastName')?.invalid && (addFormSubmitted || addKeeparForm.controls.LastName.touched)">
-                                            <small *ngIf="addKeeparForm.controls.LastName.errors?.required">Last Name is
-                                                required</small>
-                                            <span
-                                                *ngIf="addKeeparForm.controls.LastName.errors?.pattern && !addKeeparForm.controls.LastName.errors?.required">Please
-                                                enter
-                                                valid name</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-12 col-xs-12 col-sm-12">
-                            <owl-carousel-o [options]="customOptions">
-                                <ng-template carouselSlide>
-                                  <div class="slide">
-                                    <img src="https://picsum.photos/id/905/400/300.jpg">
-                                  </div>
-                              
-                                </ng-template>
-                                <ng-template carouselSlide>
-                                  <div class="slide">
-                                    <img src="https://picsum.photos/id/507/400/300.jpg">
-                                  </div>
-                                </ng-template>
-                                <ng-template carouselSlide>
-                                  <div class="slide">
-                                    <img src="https://picsum.photos/id/609/400/300.jpg">
-                                  </div>
-                                </ng-template>
-                                <ng-template carouselSlide>
-                                  <div class="slide">
-                                    <img src="https://picsum.photos/id/995/400/300.jpg">
-                                  </div>
-                                </ng-template>
-                                <ng-template carouselSlide>
-                                  <div class="slide">
-                                    <img src="https://picsum.photos/id/1054/400/300.jpg">
-                                  </div>
-                                </ng-template>
-                              </owl-carousel-o>
-                        </div>
-                    </div>
-                </div>
+          <div class="form-row">
+            <!-- Farmer Name -->
+            <div class="form-group ">
+              <label class="trayi-label">Farmer Name <span class="text-danger">*</span></label>
+              <div class="input-wrapper">
+                <i class="fa fa-user input-icon"></i>
+                <input formControlName="FirstName" type="text" class="trayi-input with-icon"
+                       placeholder="Enter Farmer Name" />
+              </div>
+              <div class="error-msg" *ngIf="addKeeparForm.get('FirstName')?.invalid && (addFormSubmitted || addKeeparForm.controls.FirstName.touched)">
+                <small *ngIf="addKeeparForm.controls.FirstName.errors?.required">First Name is required</small>
+              </div>
             </div>
 
-            <button (click)="backPage()" class="button-cancel"> Cancel </button>
-            <button (click)="createData()" class="text-white submit-button button-color">
-                Submit
-            </button>
-        </form>
-    </div>
+            <!-- Farmer ID -->
+            <div class="form-group ">
+              <label class="trayi-label">Farmer ID Number <span class="text-danger">*</span></label>
+              <div class="input-wrapper">
+                <i class="fa fa-id-card input-icon"></i>
+                <input formControlName="LastName" type="text" class="trayi-input with-icon"
+                       placeholder="Enter Id Number" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Contact Number -->
+            <div class="form-group ">
+              <label class="trayi-label">Contact Number <span class="text-danger">*</span></label>
+              <div class="input-wrapper">
+                <i class="fa fa-phone input-icon"></i>
+                <input formControlName="LastName" type="text" class="trayi-input with-icon"
+                       placeholder="Enter Contact Number" />
+              </div>
+            </div>
+
+            <!-- Email ID -->
+            <div class="form-group ">
+              <label class="trayi-label">Email ID</label>
+              <div class="input-wrapper">
+                <i class="fa fa-envelope input-icon"></i>
+                <input formControlName="LastName" type="text" class="trayi-input with-icon"
+                       placeholder="Enter Email Id" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Location -->
+            <div class="form-group ">
+              <label class="trayi-label">Location</label>
+              <div class="input-wrapper">
+                <i class="fa fa-map-marker input-icon"></i>
+                <input formControlName="LastName" type="text" class="trayi-input with-icon"
+                       placeholder="Enter Location" />
+              </div>
+            </div>
+
+            <!-- Field Collector -->
+            <div class="form-group ">
+              <label class="trayi-label">Field Collector</label>
+              <div class="input-wrapper">
+                <i class="fa fa-user-shield input-icon"></i>
+                <input formControlName="LastName" type="text" class="trayi-input with-icon"
+                       placeholder="Enter Field Collector Name" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Documents/Photos Card -->
+        <div class="col-lg-12 mt-4">
+          <div class="settings-card shadow-none border-0 p-0 mb-4">
+            <div class="settings-card__info">
+              <h4 class="settings-card__title">Farmer Documents & Photos</h4>
+              <p class="settings-card__description">Aadhaar, land documents, and profile pictures uploaded during registration.</p>
+            </div>
+          </div>
+
+          <div class="trayi-carousel-container">
+            <owl-carousel-o [options]="customOptions">
+              <ng-template carouselSlide>
+                <div class="trayi-slide">
+                  <img src="https://picsum.photos/id/905/400/300.jpg">
+                </div>
+              </ng-template>
+              <ng-template carouselSlide>
+                <div class="trayi-slide">
+                  <img src="https://picsum.photos/id/507/400/300.jpg">
+                </div>
+              </ng-template>
+              <ng-template carouselSlide>
+                <div class="trayi-slide">
+                  <img src="https://picsum.photos/id/609/400/300.jpg">
+                </div>
+              </ng-template>
+              <ng-template carouselSlide>
+                <div class="trayi-slide">
+                  <img src="https://picsum.photos/id/995/400/300.jpg">
+                </div>
+              </ng-template>
+              <ng-template carouselSlide>
+                <div class="trayi-slide">
+                  <img src="https://picsum.photos/id/1054/400/300.jpg">
+                </div>
+              </ng-template>
+            </owl-carousel-o>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-start mt-5 p-0 border-0">
+        <button type="button" (click)="backPage()" class="btn-trayi btn-trayi--ghost me-3">CANCEL</button>
+        <button type="button" (click)="createData()" class="btn-trayi btn-trayi--primary">SAVE CHANGES</button>
+      </div>
+    </form>
+  </div>
 </div>

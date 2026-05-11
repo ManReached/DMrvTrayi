@@ -1,56 +1,63 @@
-<!-- <div #content let-modal> -->
-<div class="modal-header border-0">
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="!data">Add New Practice</h5>
-    <h5 class="modal-title" id="modal-basic-title" *ngIf="data">Edit Practice</h5>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
-</div>
-<div class="modal-body">
-    <form [formGroup]="addPracticeForm" (ngSubmit)="onSubmit(addPracticeForm.value)">
-        <div class="row">
-            <div class="form-group col-lg-6" [ngClass]="{'has-error': !formData.name.valid && formData.name.touched}">
-                <label>Practice Name <span class="text-danger">*</span></label>
-                <input class="form-control input-type border-12" #name formControlName="name" trim maxlength="30"
-                    placeholder="Enter Practice Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{name.value.length}}/30
-                </small>
-                <div *ngIf="formData.name.touched && formData.name.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.name.errors.required">
-                        Practice Name is required
-                    </div>
-                </div>
-            </div>
+<div class="trayi-modal">
+  <div class="modal-header">
+    <div class="header-left">
+      <h2 class="modal-title" *ngIf="!data">Add New Practice</h2>
+      <h2 class="modal-title" *ngIf="data">Edit Practice</h2>
+      <p class="modal-subtitle">Define a core agricultural practice and its identification codes.</p>
+    </div>
+    <button type="button" class="btn-close-circle" aria-label="Close" (click)="modalclose()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
 
-            <div class="form-group col-lg-6"
-                [ngClass]="{'has-error': !formData.shortName.valid && formData.shortName.touched}">
-                <label>Practice Short Name <span class="text-danger">*</span></label>
-                <input class="form-control input-type border-12" #shortName maxlength="2" trim formControlName="shortName"
-                    placeholder="Enter Practice Short Name" />
-                <small class="dis-inline lineH-1 float-right input-hint mb-0">
-                    {{shortName.value.length}}/2
-                </small>
-                <div *ngIf="formData.shortName.touched && formData.shortName.errors" style="margin-top:10px">
-                    <div class="alert alert-danger" *ngIf="formData.shortName.errors.required">
-                        Short Name is required
-                    </div>
-                    <div class="alert alert-danger" *ngIf="formData.shortName.errors.pattern">
-                        Invalid Short Name
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-12">
-                <div class="form-group mt-2">
-                    <label for="">Status</label>
-                    <div>
-                        <mat-slide-toggle formControlName="status"></mat-slide-toggle>
-                    </div>
-                </div>
-            </div>
-            <div class="form-group modal-footer-1 mt-4">
-                <button type="button" class="border-0 btn-cancel me-4" (click)="modalclose()">CANCEL</button>
-                <button type="submit" class="border-0 btn-submit">SAVE</button>
-            </div>
+  <div class="modal-body">
+    <form [formGroup]="addPracticeForm">
+      <div class="form-row">
+        <!-- Practice Name -->
+        <div class="form-group ">
+          <label class="trayi-label">Practice Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-leaf input-icon"></i>
+            <input class="trayi-input with-icon" formControlName="name" type="text"
+                   #name placeholder="e.g. Organic Fertilization" />
+          </div>
+          <div class="error-msg" *ngIf="formData.name.touched && formData.name.errors?.required">Practice name is required</div>
         </div>
+
+        <!-- Short Name -->
+        <div class="form-group ">
+          <label class="trayi-label">Short Name <span class="text-danger">*</span></label>
+          <div class="input-wrapper">
+            <i class="fa fa-tag input-icon"></i>
+            <input class="trayi-input with-icon" formControlName="shortName" type="text"
+                   placeholder="e.g. ORG-FERT" />
+          </div>
+          <div class="error-msg" *ngIf="formData.shortName.touched && formData.shortName.errors?.required">Short name is required</div>
+        </div>
+      </div>
+
+      <!-- Account Status Card -->
+      <div class="settings-card">
+        <div class="settings-card__info">
+          <h4 class="settings-card__title">Practice Availability</h4>
+          <p class="settings-card__description">Active practices will be available for intervention assignment and data collection.</p>
+        </div>
+        <label class="status-toggle">
+          <input type="checkbox" formControlName="status" class="status-toggle__input">
+          <span class="status-toggle__track">
+            <span class="status-toggle__thumb"></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-trayi btn-trayi--ghost" (click)="modalclose()">CANCEL</button>
+        <button type="submit" class="btn-trayi btn-trayi--primary" (click)="onSubmit(addPracticeForm.value)" 
+                [disabled]="addPracticeForm.invalid">
+          {{ data ? 'UPDATE PRACTICE' : 'SAVE PRACTICE' }}
+        </button>
+      </div>
     </form>
+  </div>
 </div>

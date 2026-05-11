@@ -1101,6 +1101,20 @@ export class ApiService {
     );
   }
 
+  fetchKMLBlob(body: any = {}, params: any = {}) {
+    return this.http.post(`${apiUrl}/kmlreport`, body, {
+      params,
+      responseType: 'blob'
+    });
+  }
+
+  getMapData(params: any = {}) {
+    return this.http.get(`${apiUrl}/map-data`, {
+      params,
+      headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') },
+    });
+  }
+
   // handle errors
   private handleCatchError<T>(err: HttpErrorResponse) {
     if (!environment.production) {

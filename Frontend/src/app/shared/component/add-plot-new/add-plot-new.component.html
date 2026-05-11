@@ -1,251 +1,215 @@
-<div class="">
-    <div>
-        <h3 class="text-dark plot-text"> Plot Detail </h3>
+<div class="trayi-page">
+  <div class="trayi-toolbar mb-4">
+    <div class="toolbar-left">
+      <h3 class="section-title">Plot Details Registration</h3>
     </div>
-    <form [formGroup]="PlotDetailForm" (ngSubmit)="onSubmitData(PlotDetailForm.value)">
-        <div class="background-white-with">
-            <div class="row">
-                <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.landmarkOrAddress.valid && formData.landmarkOrAddress.touched}">
-                        <label for="landmark">Landmark / Address <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control input-type border-12" formControlName="landmarkOrAddress"
-                            placeholder="Enter Landmark / Address" />
-                        <div *ngIf="formData.landmarkOrAddress.touched && formData.landmarkOrAddress.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.landmarkOrAddress.errors.required">
-                                Landmark / Address is required
-                            </div>
-                            <div class="alert alert-danger" *ngIf="formData.landmarkOrAddress.errors.pattern">
-                                Invalid landmark
-                            </div>
-                        </div>
-                    </div>
-                </div>
+  </div>
 
-                <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.stateId.valid && formData.stateId.touched}">
-                        <label class="mb-3 label-set"> State <span class="text-danger">*</span></label>
-                        <select type="text" class="form-select" formControlName="stateId" (change)="statevent($event)">
-                            <option value="" hidden selected>Select State</option>
-                            <option class="text-capitalize" *ngFor="let data of dataState"
-                                value="{{data.id+','+data.name}}">{{data.name}}</option>
-                        </select>
-                        <div *ngIf="formData.stateId.touched && formData.stateId.errors" style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.stateId.errors.required">
-                                State Name is required
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.districtId.valid && formData.districtId.touched}">
-                        <label class="mb-3 label-set"> District <span class="text-danger">*</span></label>
-                        <select formControlName="districtId" type="text" class="form-select"
-                            (change)="districtevent($event)">
-                            <option value="" hidden selected>Select District</option>
-                            <option class="text-capitalize" *ngFor="let data of dataDistrict"
-                                value="{{data.id+','+data.name}}">{{data.name}}</option>
-                        </select>
-                        <div *ngIf="formData.districtId.touched && formData.districtId.errors" style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.districtId.errors.required">
-                                District Name is required
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.blockId.valid && formData.blockId.touched}">
-                        <label class="mb-3 label-set"> Block <span class="text-danger">*</span></label>
-                        <select formControlName="blockId" type="text" class="form-select" (change)="blockevent($event)">
-                            <option value="" hidden selected>Select Block</option>
-                            <option class="text-capitalize" *ngFor="let data of dataBlock"
-                                value="{{data.id+','+data.name}}">{{data.name}}</option>
-                        </select>
-                        <div *ngIf="formData.blockId.touched && formData.blockId.errors" style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.blockId.errors.required">
-                                Block Name is required
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.villageName.valid && formData.villageName.touched}">
-                        <label for="village">Village Name <span class="text-danger">*</span></label>
-                        <select formControlName="villageName" type="text" class="form-select"
-                            (change)="villagevent($event)">
-                            <option value="" hidden selected>Select Village</option>
-                            <option class="text-capitalize" *ngFor="let data of dataVillage" value="{{data.name}}">
-                                {{data.name}}</option>
-                        </select>
-                        <div *ngIf="formData.villageName.touched && formData.villageName.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.villageName.errors.required">
-                                Village Name is required
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="form-group">
-                        <label for="latlong">Latitude & Longitude <span class="text-danger">*</span></label>
-                        <div>
-                            <input type="text" class="form-control input-type border-12"
-                                *ngIf="mylatlng.lat && mylatlng.lng" value="{{mylatlng.lat}}, {{mylatlng.lng}}" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.totalLandOwnerInAcres.valid && formData.totalLandOwnerInAcres.touched}">
-                        <label for="landowned">Total Land Owned (in Acres) <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control input-type border-12"
-                            formControlName="totalLandOwnerInAcres" placeholder="Enter Total Land Owned" />
-                        <div *ngIf="formData.totalLandOwnerInAcres.touched && formData.totalLandOwnerInAcres.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger" *ngIf="formData.totalLandOwnerInAcres.errors.required">
-                                Total LandOwner Acres is required
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="form-group"
-                        [ngClass]="{'has-error': !formData.totalAreaUnderProjectInAcres.valid && formData.totalAreaUnderProjectInAcres.touched}">
-                        <label for="landowned">Total Area under Project (in Acres) <span
-                                class="text-danger">*</span></label>
-                        <input type="text" class="form-control input-type border-12"
-                            formControlName="totalAreaUnderProjectInAcres" placeholder="Enter Total Land Owned" />
-                        <div *ngIf="formData.totalAreaUnderProjectInAcres.touched && formData.totalAreaUnderProjectInAcres.errors"
-                            style="margin-top:10px">
-                            <div class="alert alert-danger"
-                                *ngIf="formData.totalAreaUnderProjectInAcres.errors.required">
-                                Total Area Under Project Acres is required
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="form-group" [ngClass]="{'has-error': !formData.leasedLand.valid && formData.leasedLand.touched}">
-                        <label class="mb-3 label-set"> Leased Land <span class="text-danger">*</span></label>
-                        <div class="radiobuttons d-flex">
-                            <div class="rdio rdio-primary radio-inline">
-                                <input name="leasedLand" (change)="checkStatus(true)" id="radioLandY" [value]="true"
-                                    type="radio" formControlName="leasedLand" checked>
-                                <label for="radioLandY">Yes</label>
-                            </div>
-                            <div class="rdio rdio-primary radio-inline">
-                                <input name="leasedLand" (change)="checkStatus(false)" id="radioLandN" [value]="false"
-                                    type="radio" formControlName="leasedLand">
-                                <label for="radioLandN">No</label>
-                            </div>
-                        </div>
-                        <div *ngIf="formData.leasedLand.touched && formData.leasedLand.errors"
-                        style="margin-top:10px">
-                        <div class="alert alert-danger" *ngIf="formData.leasedLand.errors.required">
-                            Leased Land is required
-                        </div>
-                    </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-6" *ngIf="LastEvent == true">
-                    <div class="form-group">
-                        <label class="mb-3 label-set"> Total Leased Land (in Acres) </label>
-                        <input type="text" class="form-control input-type border-12"
-                            formControlName="totalLeasedLandInAcres" placeholder="Enter Total Leased Land" />
-                        <span class="text-danger"
-                            *ngIf="PlotDetailForm.get('totalLeasedLandInAcres')?.invalid && (addFormSubmitted || PlotDetailForm.controls.totalLeasedLandInAcres.touched)">
-                            <small *ngIf="PlotDetailForm.controls.totalLeasedLandInAcres.errors?.required">Total Leased
-                                Land is
-                                required</small>
-                            <span
-                                *ngIf="PlotDetailForm.controls.totalLeasedLandInAcres.errors?.pattern && !PlotDetailForm.controls.totalLeasedLandInAcres.errors?.required">Please
-                                enter
-                                valid land</span>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="col-lg-6" *ngIf="LastEvent == true">
-                    <div class="form-group">
-                        <label class="mb-3 label-set"> Leased Land Cost/ Plot/ Year (Rs.) </label>
-                        <input type="text" class="form-control input-type border-12"
-                            formControlName="leasedLandCostPerAcreForYear" placeholder="Enter Total Leased Land" />
-                        <span class="text-danger"
-                            *ngIf="PlotDetailForm.get('leasedLandCostPerAcreForYear')?.invalid && (addFormSubmitted || PlotDetailForm.controls.leasedLandCostPerAcreForYear.touched)">
-                            <small *ngIf="PlotDetailForm.controls.leasedLandCostPerAcreForYear.errors?.required">Leased
-                                Land Cost is required</small>
-                            <span
-                                *ngIf="PlotDetailForm.controls.leasedLandCostPerAcreForYear.errors?.pattern && !PlotDetailForm.controls.leasedLandCostPerAcreForYear.errors?.required">Please
-                                enter
-                                valid land</span>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="col-lg-6" *ngIf="LastEvent == true">
-                    <div class="form-group">
-                        <label class="mb-3 label-set"> Leased Land Period ( Months ) </label>
-                        <input type="text" class="form-control input-type border-12" formControlName="leasedLandPeriod"
-                            placeholder="Enter Total Leased Land" />
-                        <span class="text-danger"
-                            *ngIf="PlotDetailForm.get('leasedLandPeriod')?.invalid && (addFormSubmitted || PlotDetailForm.controls.leasedLandPeriod.touched)">
-                            <small *ngIf="PlotDetailForm.controls.leasedLandPeriod.errors?.required">Leased Land Period
-                                is required</small>
-                            <span
-                                *ngIf="PlotDetailForm.controls.leasedLandPeriod.errors?.pattern && !PlotDetailForm.controls.leasedLandPeriod.errors?.required">Please
-                                enter
-                                valid land</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- <div class="col-lg-6" *ngIf="LastEvent == true">
-                    <div class="form-group">
-                        <label class="mb-3 label-set"> Method of Cultivation </label>
-                        <select type="text" class="form-select text-capitalize" formControlName="methodOfCultivation">
-                            <option value="" selected>Select Cultivation</option>
-                            <option value="Transplanting">Transplanting</option>
-                            <option value="Dry DSR">Dry DSR</option>
-                            <option value="Wet DSR">Wet DSR</option>
-                            <option value="AWD">AWD</option>
-                        </select>
-                        <span class="text-danger"
-                            *ngIf="PlotDetailForm.get('methodOfCultivation')?.invalid && (addFormSubmitted || PlotDetailForm.controls.methodOfCultivation.touched)">
-                            <small *ngIf="PlotDetailForm.controls.methodOfCultivation.errors?.required">Method of
-                                Cultivation is required</small>
-                            <span
-                                *ngIf="PlotDetailForm.controls.methodOfCultivation.errors?.pattern && !PlotDetailForm.controls.methodOfCultivation.errors?.required">Please
-                                enter
-                                valid cultivation</span>
-                        </span>
-                    </div>
-                </div> -->
-
-                <div class="col-lg-6">
-                    <div class="form-group mt-2">
-                        <label for="">Is SoliTest Completed</label>
-                        <div>
-                            <mat-slide-toggle value="false" formControlName="isSoliTestCompleted"></mat-slide-toggle>
-                        </div>
-                    </div>
-                </div>
-
+  <form [formGroup]="PlotDetailForm" (ngSubmit)="onSubmitData(PlotDetailForm.value)">
+    <div class="trayi-form-container">
+      
+      <!-- Section: Location Information -->
+      <div class="form-section-card">
+        <div class="row">
+          <div class="4">
+            <div class="section-info">
+              <h4 class="section-info__title">Location Information</h4>
+              <p class="section-info__description">Primary geographic details where the plot is situated. Accurate location helps in better field monitoring.</p>
             </div>
-            <button type="submit" (click)="cancelData()" class="btn-cancel border-0 me-4">Cancel</button>
-            <button type="submit" class="submitBtn">Submit</button>
+          </div>
+          <div class="8">
+            <div class="form-row">
+              <div class="form-group col-12">
+                <label class="trayi-label">Landmark / Address <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-map-marker input-icon"></i>
+                  <input type="text" class="trayi-input with-icon" formControlName="landmarkOrAddress"
+                         placeholder="Enter specific landmark or full address" />
+                </div>
+                <div class="error-msg" *ngIf="formData.landmarkOrAddress.touched && formData.landmarkOrAddress.errors?.required">Landmark is required</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label class="trayi-label">State <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-globe input-icon"></i>
+                  <select class="trayi-input with-icon" formControlName="stateId" (change)="statevent($event)">
+                    <option value="" hidden selected>Select State</option>
+                    <option class="text-capitalize" *ngFor="let data of dataState" value="{{data.id+','+data.name}}">{{data.name}}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group col-md-6">
+                <label class="trayi-label">District <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-map input-icon"></i>
+                  <select formControlName="districtId" class="trayi-input with-icon" (change)="districtevent($event)">
+                    <option value="" hidden selected>Select District</option>
+                    <option class="text-capitalize" *ngFor="let data of dataDistrict" value="{{data.id+','+data.name}}">{{data.name}}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label class="trayi-label">Block <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-th-large input-icon"></i>
+                  <select formControlName="blockId" class="trayi-input with-icon" (change)="blockevent($event)">
+                    <option value="" hidden selected>Select Block</option>
+                    <option class="text-capitalize" *ngFor="let data of dataBlock" value="{{data.id+','+data.name}}">{{data.name}}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group col-md-6">
+                <label class="trayi-label">Village <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-home input-icon"></i>
+                  <select formControlName="villageName" class="trayi-input with-icon" (change)="villagevent($event)">
+                    <option value="" hidden selected>Select Village</option>
+                    <option class="text-capitalize" *ngFor="let data of dataVillage" value="{{data.name}}">{{data.name}}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-    </form>
+      </div>
+
+      <!-- Section: Land & Survey Information -->
+      <div class="form-section-card mt-4">
+        <div class="row">
+          <div class="4">
+            <div class="section-info">
+              <h4 class="section-info__title">Land & Survey Information</h4>
+              <p class="section-info__description">Plot size details and geographic coordinates. Soil test data is crucial for yield optimization.</p>
+            </div>
+          </div>
+          <div class="8">
+            <div class="form-row">
+              <div class="form-group col-md-7">
+                <label class="trayi-label">Latitude & Longitude <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-location-arrow input-icon"></i>
+                  <input type="text" class="trayi-input with-icon bg-light-cream" readonly
+                         *ngIf="mylatlng.lat && mylatlng.lng" value="{{mylatlng.lat}}, {{mylatlng.lng}}" />
+                </div>
+              </div>
+
+              <div class="form-group col-md-5">
+                <label class="trayi-label">Soil Test Completed?</label>
+                <div class="toggle-control-wrapper">
+                  <label class="status-toggle">
+                    <input type="checkbox" formControlName="isSoliTestCompleted" class="status-toggle__input">
+                    <span class="status-toggle__track"><span class="status-toggle__thumb"></span></span>
+                  </label>
+                  <span class="toggle-status-text">{{ PlotDetailForm.get('isSoliTestCompleted')?.value ? 'Yes, Completed' : 'No, Pending' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label class="trayi-label">Total Land Owned (Acres) <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-expand input-icon"></i>
+                  <input type="text" class="trayi-input with-icon" formControlName="totalLandOwnerInAcres" placeholder="e.g. 5.5" />
+                </div>
+              </div>
+
+              <div class="form-group col-md-6">
+                <label class="trayi-label">Area under Project (Acres) <span class="text-danger">*</span></label>
+                <div class="input-wrapper">
+                  <i class="fa fa-project-diagram input-icon"></i>
+                  <input type="text" class="trayi-input with-icon" formControlName="totalAreaUnderProjectInAcres" placeholder="e.g. 2.0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Lease Details -->
+      <div class="form-section-card mt-4">
+        <div class="row">
+          <div class="4">
+            <div class="section-info">
+              <h4 class="section-info__title">Lease Information</h4>
+              <p class="section-info__description">Specify if the plot is owned by the farmer or leased from another owner.</p>
+            </div>
+          </div>
+          <div class="8">
+            <div class="form-row">
+              <div class="form-group col-12">
+                <label class="trayi-label">Is this a Leased Land? <span class="text-danger">*</span></label>
+                <div class="selection-cards-group">
+                  <div class="selection-card" [class.selected]="PlotDetailForm.get('leasedLand')?.value === true" (click)="checkStatus(true)">
+                    <input name="leasedLand" id="radioLandY" [value]="true" type="radio" formControlName="leasedLand" class="d-none">
+                    <div class="selection-card__icon"><i class="fa fa-handshake-o"></i></div>
+                    <div class="selection-card__content">
+                      <span class="selection-card__title">YES, IT'S LEASED</span>
+                      <span class="selection-card__desc">Farmer is leasing this plot</span>
+                    </div>
+                    <div class="selection-card__check"><i class="fa fa-check-circle"></i></div>
+                  </div>
+
+                  <div class="selection-card" [class.selected]="PlotDetailForm.get('leasedLand')?.value === false" (click)="checkStatus(false)">
+                    <input name="leasedLand" id="radioLandN" [value]="false" type="radio" formControlName="leasedLand" class="d-none">
+                    <div class="selection-card__icon"><i class="fa fa-id-badge"></i></div>
+                    <div class="selection-card__content">
+                      <span class="selection-card__title">NO, IT'S OWNED</span>
+                      <span class="selection-card__desc">Farmer owns this plot</span>
+                    </div>
+                    <div class="selection-card__check"><i class="fa fa-check-circle"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row mt-4 animate-fade-in" *ngIf="LastEvent == true">
+              <div class="form-group col-md-4">
+                <label class="trayi-label">Leased Area (Acres)</label>
+                <div class="input-wrapper">
+                  <i class="fa fa-expand-arrows-alt input-icon"></i>
+                  <input type="text" class="trayi-input with-icon with-dropdown-icon" formControlName="totalLeasedLandInAcres" placeholder="Acres" />
+                  <i class="fa fa-chevron-down dropdown-arrow"></i>
+                </div>
+              </div>
+
+              <div class="form-group col-md-4">
+                <label class="trayi-label">Lease Cost/Year (₹)</label>
+                <div class="input-wrapper">
+                  <i class="fa fa-rupee input-icon"></i>
+                  <input type="text" class="trayi-input with-icon with-dropdown-icon" formControlName="leasedLandCostPerAcreForYear" placeholder="Cost" />
+                  <i class="fa fa-chevron-down dropdown-arrow"></i>
+                </div>
+              </div>
+
+              <div class="form-group col-md-4">
+                <label class="trayi-label">Lease Period (Months)</label>
+                <div class="input-wrapper">
+                  <i class="fa fa-calendar input-icon"></i>
+                  <input type="text" class="trayi-input with-icon with-dropdown-icon" formControlName="leasedLandPeriodInMonths" placeholder="Months" />
+                  <i class="fa fa-chevron-down dropdown-arrow"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions-bar mt-5">
+        <button type="button" class="btn-trayi btn-trayi--ghost btn-trayi--lg" (click)="cancelData()">CANCEL</button>
+        <button type="submit" class="btn-trayi btn-trayi--primary btn-trayi--lg px-5" [disabled]="PlotDetailForm.invalid">
+          SUBMIT PLOT DETAILS
+        </button>
+      </div>
+    </div>
+  </form>
 </div>
