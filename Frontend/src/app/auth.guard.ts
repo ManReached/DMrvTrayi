@@ -26,21 +26,16 @@ export class AuthGuard implements CanActivate, CanActivateChild {
   ) {}
 
   canActivate(
-    route: any,
+    route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
-  ): boolean | Observable<boolean> | Promise<boolean> {
-    this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((event: any) => {
-        if (this.userService.checkParmission(event.urlAfterRedirects)) {
-          return true;
-        } else {
-          localStorage.clear();
-          this.router.navigateByUrl('/login');
-          return false;
-        }
-      });
-       return true;
+  ): boolean {
+    if (this.userService.checkParmission(state.url)) {
+      return true;
+    } else {
+      localStorage.clear();
+      this.router.navigate(['/login']);
+      return false;
+    }
   }
 
   canActivateChild(

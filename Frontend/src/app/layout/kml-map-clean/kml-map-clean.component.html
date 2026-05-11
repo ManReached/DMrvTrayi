@@ -1,42 +1,123 @@
-<div class="filter-panel card p-3 mb-4 shadow-sm">
+<div class="filter-panel card p-4 mb-4 shadow-sm border-0 glass-morphism">
   <div class="row g-3">
+    <!-- Row 1 -->
     <!-- Created At -->
     <div class="col-md-3">
-      <label class="form-label">Created At (>=)</label>
-      <input type="date" class="form-control" [(ngModel)]="filters.createdAt">
+      <label class="form-label fw-bold text-muted small">Created At (>=)</label>
+      <input type="date" class="form-control custom-input" [(ngModel)]="filters.createdAt">
     </div>
 
     <!-- Cultivation Year -->
     <div class="col-md-3">
-      <label class="form-label">Cultivation Year</label>
-      <select class="form-select" [(ngModel)]="filters.cultivationYear">
-        <option value="">All Years</option>
-        <option *ngFor="let year of yearsList" [value]="year">{{ year }}</option>
-      </select>
+      <label class="form-label fw-bold text-muted small">Cultivation Year</label>
+      <ng-select [items]="yearsList"
+                 [(ngModel)]="filters.cultivationYear"
+                 placeholder="All Years"
+                 [clearable]="false"
+                 class="custom-select">
+      </ng-select>
     </div>
 
     <!-- Season Name -->
     <div class="col-md-3">
-      <label class="form-label d-block">Season Name</label>
-      <div class="form-check form-check-inline" *ngFor="let season of seasonsList">
-        <input class="form-check-input" type="checkbox" [value]="season" (change)="onSeasonChange($event)">
-        <label class="form-check-label">{{ season }}</label>
+      <label class="form-label d-block fw-bold text-muted small">Season Name</label>
+      <div class="d-flex gap-3 pt-2">
+        <div class="form-check" *ngFor="let season of seasonsList">
+          <input class="form-check-input" type="checkbox" [id]="'season-' + season" [value]="season" (change)="onSeasonChange($event)">
+          <label class="form-check-label small" [for]="'season-' + season">{{ season }}</label>
+        </div>
       </div>
+    </div>
+
+    <!-- State -->
+    <div class="col-md-3">
+      <label class="form-label fw-bold text-muted small">State</label>
+      <ng-select [items]="states"
+                 bindLabel="name"
+                 bindValue="id"
+                 [(ngModel)]="filters.stateId"
+                 (change)="onStateChange($event)"
+                 placeholder="All States"
+                 [loading]="loadingStates"
+                 [clearable]="false"
+                 class="custom-select">
+      </ng-select>
+    </div>
+
+    <!-- Row 2 -->
+    <!-- District -->
+    <div class="col-md-3">
+      <label class="form-label fw-bold text-muted small">District</label>
+      <ng-select [items]="districts"
+                 bindLabel="name"
+                 bindValue="id"
+                 [(ngModel)]="filters.districtId"
+                 (change)="onDistrictChange($event)"
+                 placeholder="All Districts"
+                 [loading]="loadingDistricts"
+                 [clearable]="false"
+                 class="custom-select">
+      </ng-select>
+    </div>
+
+    <!-- Block -->
+    <div class="col-md-3">
+      <label class="form-label fw-bold text-muted small">Block</label>
+      <ng-select [items]="blocks"
+                 bindLabel="name"
+                 bindValue="id"
+                 [(ngModel)]="filters.blockId"
+                 (change)="onBlockChange($event)"
+                 placeholder="All Blocks"
+                 [loading]="loadingBlocks"
+                 [clearable]="false"
+                 class="custom-select">
+      </ng-select>
+    </div>
+
+    <!-- Village -->
+    <div class="col-md-3">
+      <label class="form-label fw-bold text-muted small">Village</label>
+      <ng-select [items]="villages"
+                 bindLabel="name"
+                 bindValue="id"
+                 [(ngModel)]="filters.villageId"
+                 placeholder="All Villages"
+                 [loading]="loadingVillages"
+                 [clearable]="false"
+                 class="custom-select">
+      </ng-select>
     </div>
 
     <!-- Farmer Code Search -->
     <div class="col-md-3">
-      <label class="form-label">Farmer Codes (comma separated)</label>
-      <input type="text" class="form-control" [(ngModel)]="farmerCodesStr" (ngModelChange)="onSearchChange($event)" (keyup.enter)="applyFilters()" placeholder="e.g. FMR001, FMR002">
+      <label class="form-label fw-bold text-muted small">Farmer Codes (comma separated)</label>
+      <input type="text" class="form-control custom-input" [(ngModel)]="farmerCodesStr" (ngModelChange)="onSearchChange($event)" (keyup.enter)="applyFilters()" placeholder="e.g. FMR001, FMR002">
     </div>
 
     <!-- Buttons -->
-    <div class="col-md-12 text-end mt-3">
-      <button class="btn btn-secondary me-2" (click)="resetFilters()">Reset</button>
-      <button class="btn btn-primary me-2" (click)="applyFilters()">Apply Filters</button>
-      <button class="btn btn-success" (click)="downloadKML()">Download KML</button>
+    <div class="col-md-12 d-flex justify-content-end gap-2 mt-4">
+      <button class="btn btn-outline-secondary px-4 rounded-pill transition-all" (click)="resetFilters()">
+        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+      </button>
+      <button class="btn btn-primary px-4 rounded-pill shadow-sm transition-all" (click)="applyFilters()">
+        <i class="bi bi-funnel me-1"></i> Apply Filters
+      </button>
+      <button class="btn btn-success px-4 rounded-pill shadow-sm transition-all" (click)="downloadKML()">
+        <i class="bi bi-download me-1"></i> Download KML
+      </button>
     </div>
   </div>
 </div>
 
-<div id="map" style="height: 500px; width: 100%; border-radius: 8px;" class="shadow-sm"></div>
+<div class="map-wrapper shadow-sm mt-4">
+  <div id="map" class="google-map"></div>
+  
+  <!-- Loading Overlay -->
+  <div class="map-loading-overlay" *ngIf="loadingMap">
+    <div class="spinner-container">
+      <div class="spinner-border text-primary" role="status"></div>
+      <span class="ms-2 fw-bold text-primary">Loading farmer plots...</span>
+    </div>
+  </div>
+</div>

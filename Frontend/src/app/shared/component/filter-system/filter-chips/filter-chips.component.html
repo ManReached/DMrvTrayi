@@ -1,0 +1,15 @@
+<div class="filter-chips-container" *ngIf="chips.length > 0">
+  <div class="chips-list">
+    <div class="chip" *ngFor="let chip of chips">
+      <span class="chip-label">{{ chip.label }}:</span>
+      <span class="chip-value">{{ chip.value }}</span>
+      <button class="btn-remove" (click)="remove.emit(chip.id)">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+  </div>
+  
+  <button class="btn-clear-all" (click)="clearAll.emit()">
+    Clear All
+  </button>
+</div>

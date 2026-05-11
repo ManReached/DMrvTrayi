@@ -1,7 +1,7 @@
 <!-- <form [formGroup]="nestedForm" (ngSubmit)="onSubmit()">
     <div class="background-white-with-radius">
         <div class="row">
-            <div class="col-lg-6">
+            <div class="">
                 <div class="form-group">
                     <label for="categoryname">Category Name</label>
                     <input type="text" class="form-control input-type border-12" formControlName="modelName"
@@ -14,13 +14,13 @@
                 class="first-level-group">
                 <div [formGroupName]="firstLevelIndex">
                     <div class="row bg-red">
-                        <div class="col-lg-6">
+                        <div class="">
                             <label for="fieldName">Name Of The Field</label>
                             <input class="form-control input-type border-12" type="text" placeholder="Enter Field Name"
                                 formControlName="fieldName" />
                         </div>
 
-                        <div class="col-lg-6">
+                        <div class="">
                             <label for="required">It Is A Mandatory Field?</label>
                             <select class="form-select text-capitalize" type="text" formControlName="required">
                                 <option value="" selected hidden>Select Field</option>
@@ -29,7 +29,7 @@
                             </select>
                         </div>
 
-                        <div class="col-lg-6">
+                        <div class="">
                             <label for="type">Type Of Input Field</label>
                             <select (change)="typeEvent($event,firstLevelIndex)" class="form-select text-capitalize" type="text" formControlName="type">
                                 <option value="" selected hidden>Select Type</option>
@@ -40,7 +40,7 @@
                             </select>
                         </div>
 
-                        <div class="col-lg-6">
+                        <div class="">
                             <label for="status">Status</label>
                             <div>
                                 <mat-slide-toggle formControlName="status"></mat-slide-toggle>
@@ -55,10 +55,10 @@
                             class="second-level-group">
                             <div [formGroupName]="secondLevelIndex">
                                 <div class="row bg-yellow">
-                                    <div class="col-lg-12">
+                                    <div class="12">
                                         <h2> Array Item Section </h2>
                                     </div>
-                                    <div class="col-lg-6">
+                                    <div class="">
                                         <label for="type">Type</label>
                                         <select class="form-select text-capitalize" type="text"
                                             formControlName="type">
@@ -74,16 +74,16 @@
                                         class="third-level-group">
                                         <div [formGroupName]="thirdLevelIndex">
                                             <div class="row bg-green">
-                                                <div class="col-lg-12">
+                                                <div class="12">
                                                     <h2> Object Item Section </h2>
                                                 </div>
-                                                <div class="col-lg-6">
+                                                <div class="">
                                                     <label for="fieldName">Name Of The Field</label>
                                                     <input class="form-control input-type border-12" type="text"
                                                         placeholder="Enter Field Name" formControlName="fieldName" />
                                                 </div>
 
-                                                <div class="col-lg-6">
+                                                <div class="">
                                                     <label for="required">It Is A Mandatory Field?</label>
                                                     <select class="form-select text-capitalize" type="text"
                                                         formControlName="required">
@@ -93,7 +93,7 @@
                                                     </select>
                                                 </div>
 
-                                                <div class="col-lg-6">
+                                                <div class="">
                                                     <label for="type">Type Of Input Field</label>
                                                     <select class="form-select text-capitalize" type="text"
                                                         formControlName="type">
@@ -105,7 +105,7 @@
                                                     </select>
                                                 </div>
 
-                                                <div class="col-lg-3">
+                                                <div class="3">
                                                     <div class="mt-3">
                                                         <label for="status">Status</label>
                                                         <div>
@@ -115,7 +115,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-lg-3">
+                                                <div class="3">
                                                     <button class="removeBtn border-0" type="button"
                                                         (click)="removeThirdLevelItem(firstLevelIndex, secondLevelIndex, thirdLevelIndex)">Remove
                                                         Object Item
@@ -155,7 +155,7 @@
 <form [formGroup]="nestedForm">
     <div class="background-white-with-radius">
       <div class="row">
-        <div class="col-lg-6">
+        <div class="">
           <div class="form-group">
             <label for="categoryname">Category Name</label>
             <input
@@ -177,7 +177,7 @@
         >
           <div [formGroupName]="firstLevelIndex">
             <div class="row bg-red">
-              <div class="col-lg-6">
+              <div class="">
                 <label for="fieldName">Name of the field</label>
                 <input
                   class="form-control input-type border-12"
@@ -187,7 +187,7 @@
                 />
               </div>
   
-              <div class="col-lg-6">
+              <div class="">
                 <label for="required">It is a mandatory field?</label>
                 <select
                   class="form-select text-capitalize"
@@ -200,7 +200,7 @@
                 </select>
               </div>
   
-              <div class="col-lg-6">
+              <div class="">
                 <label for="type">Type of input field</label>
                 <select
                   (change)="typeEvent($event, firstLevelIndex, fields)"
@@ -216,7 +216,7 @@
                 </select>
               </div>
   
-              <div class="col-lg-6">
+              <div class="">
                 <label for="status">Status</label>
                 <div>
                   <mat-slide-toggle formControlName="status"></mat-slide-toggle>
@@ -241,7 +241,7 @@
                     <div class="col-lg-12">
                       <h2>Array Item Section</h2>
                     </div>
-                    <div class="col-lg-6">
+                    <div class="">
                       <label for="type">Type</label>
                       <select
                         class="form-select text-capitalize"
@@ -270,7 +270,7 @@
                           <div class="col-lg-12">
                             <h2>Object Item Section</h2>
                           </div>
-                          <div class="col-lg-6">
+                          <div class="">
                             <label for="fieldName">Name of the field</label>
                             <input
                               class="form-control input-type border-12"
@@ -280,7 +280,7 @@
                             />
                           </div>
   
-                          <div class="col-lg-6">
+                          <div class="">
                             <label for="required">It is a mandatory field?</label>
                             <select
                               class="form-select text-capitalize"
@@ -295,7 +295,7 @@
                             </select>
                           </div>
   
-                          <div class="col-lg-6">
+                          <div class="">
                             <label for="type">Type of input field</label>
                             <select
                               class="form-select text-capitalize"
@@ -312,7 +312,7 @@
                             </select>
                           </div>
   
-                          <div class="col-lg-3">
+                          <div class="3">
                             <div class="mt-3">
                               <label for="status">Status</label>
                               <div>
@@ -321,7 +321,7 @@
                             </div>
                           </div>
   
-                          <div class="col-lg-3">
+                          <div class="3">
                             <button
                               class="removeBtn border-0"
                               type="button"

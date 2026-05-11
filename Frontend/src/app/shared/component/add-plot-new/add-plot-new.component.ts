@@ -210,7 +210,7 @@ export class AddPlotNewComponent implements OnInit {
 
   cancelData() {
     this.PlotDetailForm.reset();
-    this.router.navigate(['data-collection']);
+    this.router.navigate(['/Farmers']);
   }
 
   // FromControl Function

@@ -1,265 +1,242 @@
-::ng-deep .modal-content {
-  border-radius: 6px;
-  padding: 25px 20px;
-  margin: 0 auto;
-  .form-control,
-  .form-select {
-    margin-bottom: 10px;
-    border-radius: 6px;
-    font-size: 17px;
-    padding: 18px 16px;
-    border: 1px solid #68553b;
-  }
-  .form-group {
-    label {
-      color: #68553b;
-      margin-bottom: 10px;
-      font-size: 20px;
-      font-weight: 400;
+/* ============================================================
+   ADD PROJECT MODAL — Premium Style
+   ============================================================ */
+
+@import '../add-state/add-state.component.scss';
+
+.trayi-modal--wide {
+  max-width: 1000px;
+}
+
+/* Stepper Styling */
+.trayi-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 40px 40px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--color-sand-light);
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
+
+    .step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--color-white);
+      border: 2px solid var(--color-sand-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-gray-mid);
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-gray-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    &.active {
+      .step-icon {
+        border-color: var(--color-forest);
+        color: var(--color-forest);
+        box-shadow: 0 0 0 6px rgba(0, 66, 37, 0.05);
+      }
+      .step-label {
+        color: var(--color-forest-dark);
+      }
+    }
+
+    &.completed {
+      .step-icon {
+        background: var(--color-forest);
+        border-color: var(--color-forest);
+        color: var(--color-white);
+      }
+      .step-label {
+        color: var(--color-forest);
+      }
     }
   }
-  .btn-close {
-    width: 0px;
-    height: 0px;
-    padding: 12px;
-    color: #000;
-    border: 2px solid #000;
-    border-radius: 50px;
-    font-size: 10px !important;
-    &:focus {
-      box-shadow: none;
-    }
+
+  .step-divider {
+    flex: 1;
+    height: 2px;
+    background: var(--color-sand-light);
+    margin: 0 15px;
+    margin-bottom: 24px;
+    position: relative;
+    top: -12px;
   }
 }
 
-::ng-deep .dropdown-btn {
-  border: none !important;
-  padding: 0 !important;
+.step-content {
+  animation: fadeIn 0.4s ease-out;
 }
 
-::ng-deep .dropdown-multiselect__caret {
-  display: none !important;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle {
-  margin-left: 5px;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle-track {
-  width: calc(100% - var(--mdc-switch-handle-width, 25px)) !important;
-}
-
-::ng-deep .mdc-switch__handle::before,
-::ng-deep .mdc-switch__handle::after {
-  width: 75% !important;
-  height: 75% !important;
-  top: 2.5px !important;
-}
-
-::ng-deep
-  .mat-mdc-slide-toggle
-  .mdc-switch.mdc-switch--unselected:enabled
-  .mdc-switch__icon,
-::ng-deep
-  .mat-mdc-slide-toggle
-  .mdc-switch.mdc-switch--selected:enabled
-  .mdc-switch__icon {
-  display: none !important;
-}
-
-::ng-deep
-  .mat-mdc-slide-toggle
-  .mdc-switch.mdc-switch--unselected:enabled
-  .mdc-switch__handle::after,
-::ng-deep
-  .mat-mdc-slide-toggle
-  .mdc-switch.mdc-switch--selected:enabled
-  .mdc-switch__handle::after {
-  background: white !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::after {
-  background: green !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__shadow {
-  box-shadow: none !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::before {
-  background: green !important;
-  opacity: 0.45 !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
-  border-radius: 50px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
-  height: 24px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch {
-  width: 45px !important;
-}
-
-.modal-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #68553b;
-}
-
-.position--set {
-  position: absolute;
-  padding: 18px;
-  font-size: 18px;
-}
-
-#msform fieldset {
-  position: relative;
-}
-
-.bg-grey {
-  background: #f6f6f6;
-  padding: 15px;
-  border-radius: 6px;
-  margin: 0;
-  margin-bottom: 20px;
-}
-
-#msform fieldset:not(:first-of-type) {
-  display: none;
-}
-
-#progressbar {
-  margin-bottom: 30px;
-  overflow: hidden;
-  padding: 0;
-  counter-reset: step;
-}
-
-#progressbar li {
-  list-style-type: none;
-  width: 33.33%;
-  float: left;
-  position: relative;
-  letter-spacing: 1px;
-  display: -webkit-box;
-  font-size: 17px;
-}
-
-.z-index-1060 {
-  z-index: 1060;
-}
-
-#progressbar li:before {
-  content: counter(step);
-  text-align: center;
-  counter-increment: step;
-  width: 35px;
-  height: 35px;
-  line-height: 2.25;
-  display: block;
-  font-size: 15px;
-  color: #333;
-  background: white;
-  border-radius: 25px;
-  z-index: 1060;
-}
-
-#progressbar li:after {
-  content: "";
-  width: 100%;
-  height: 2px;
-  background: #333;
-  position: absolute;
-  left: -50%;
-  top: 17px;
-  z-index: 1;
-}
-
-#progressbar li:first-child:after {
-  content: none;
-}
-
-#progressbar li.active:before,
-#progressbar li.active:after {
-  background: #68553B;
-  color: white;
-}
-#progressbar li.inactive:before {
-  background: #C6C6C6;
-  color: #fff;
-}
-
-.commonButton {
-  border: none;
-  color: white;
-  background: #68553B;
-  padding: 15px;
-  font-size: 15px;
-  border-radius: 6px;
-  margin-bottom: 20px;
+.form-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 16px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--color-sand-light);
+  color: var(--color-forest-dark);
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
   letter-spacing: 0.5px;
-}
 
-.TwoButton {
-  color: white;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  padding: 15px;
-  margin: 10px 5px;
-  font-size: 17px;
-  width: 110px;
-  &--nextButton {
-    background: #68553B;
+  i {
+    font-size: 18px;
+    color: var(--color-forest);
   }
-  &--prevButton {
-    background-color: #dc3545;
+
+  .ml-auto { margin-left: auto; }
+}
+
+/* Tiered Card Layout */
+.pop-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.pop-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  border-radius: 20px;
+  padding: 24px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+
+  &:hover {
+    border-color: var(--color-forest-light);
+    box-shadow: 0 12px 30px rgba(0, 66, 37, 0.06);
   }
-  &:disabled {
-    opacity: .75;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed var(--color-border-light);
+
+    .pop-index {
+      font-weight: 800;
+      color: var(--color-forest);
+      font-size: 13px;
+      background: var(--color-sand-light);
+      padding: 6px 16px;
+      border-radius: 30px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
   }
-  &--deletebtn {
-    background-color: red;
+}
+
+.input-counter {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-gray-mid);
+  background: var(--color-sand-light);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* NG-Select Premium Overrides */
+.trayi-ng-select {
+  ::ng-deep {
+    .ng-select-container {
+      border: 2px solid var(--color-sand-light) !important;
+      border-radius: 12px !important;
+      min-height: 48px !important;
+      padding: 0 12px !important;
+      transition: all 0.2s ease !important;
+      box-shadow: none !important;
+
+      &:hover { border-color: var(--color-forest-light) !important; }
+    }
+
+    .ng-dropdown-panel {
+      border-radius: 16px !important;
+      border: none !important;
+      box-shadow: 0 15px 50px rgba(0, 66, 37, 0.2) !important;
+      margin-top: 10px !important;
+      overflow: hidden !important;
+    }
+
+    .select-actions-group {
+      display: flex;
+      gap: 12px;
+      padding: 10px;
+      background: var(--color-sand-light);
+      border-bottom: 1px solid var(--color-border-light);
+
+      button {
+        flex: 1;
+        border: none;
+        background: white;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--color-forest);
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:hover {
+          background: var(--color-forest);
+          color: white;
+        }
+      }
+    }
   }
 }
 
-::ng-deep .ng-select .ng-select-container {
-  border-radius: 6px;
-  border: 1px solid #68553b;
-  min-height: 63px;
-  font-size: 17px;
-}
-
-::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
-  top: 20px;
-}
-
-::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
-  color: #333 !important;
-}
-
-.custom-model {
+/* Inline Overlay */
+.trayi-modal-overlay {
   position: fixed;
+  top: 0;
   left: 0;
-  right: 0;
-  top: 20%;
-  background: #fff;
-  margin: 0 auto;
-  z-index: 1060;
-  padding: 25px;
-  border-radius: 6px;
-  width: 30%;
-  .btn-cancel {
-    background: #b9e4c9;
-    padding: 13px 25px;
-    border-radius: 6px;
-  }
-  .btn-submit {
-    background: #68553B;
-    padding: 13px 25px;
-    border-radius: 6px;
-  }
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 40, 20, 0.4);
+  backdrop-filter: blur(8px);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trayi-modal--sm {
+  max-width: 400px;
+  width: 90%;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
 }

@@ -10,7 +10,7 @@
                 <div class="modal-body mt-4">
                     <form [formGroup]="addfaqForm" (ngSubmit)="onSubmit(this.addfaqForm.value)">
                         <div class="row">
-                            <div class="form-group col-lg-6"
+                            <div class="form-group "
                                 [ngClass]="{'has-error': !formData.question.valid && formData.question.touched}">
                                 <label>Question Name <span class="text-danger">*</span></label>
                                 <input class="form-control input-type border-12" formControlName="question"
@@ -23,7 +23,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group col-lg-6"
+                            <div class="form-group "
                                 [ngClass]="{'has-error': !formData.answer.valid && formData.answer.touched}">
                                 <label>Answer <span class="text-danger">*</span></label>
                                 <input class="form-control input-type border-12" formControlName="answer"
@@ -35,13 +35,13 @@
                                 </div>
                             </div>
 
-                            <!-- <div class="col-lg-12 mb-4">
+                            <!-- <div class="12 mb-4">
                                 <div class="form-group">
                                     <label>Options <span class="text-danger">*</span></label>
                                 </div>
                             </div> -->
 
-                            <div class="form-group col-lg-6"
+                            <div class="form-group "
                                 [ngClass]="{'has-error': !formData.optionA.valid && formData.optionA.touched}">
                                 <label>Option A <span class="text-danger">*</span></label>
                                 <input class="form-control input-type border-12" formControlName="optionA"
@@ -54,7 +54,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group col-lg-6"
+                            <div class="form-group "
                                 [ngClass]="{'has-error': !formData.optionB.valid && formData.optionB.touched}">
                                 <label>Option B <span class="text-danger">*</span></label>
                                 <input class="form-control input-type border-12" formControlName="optionB"
@@ -67,7 +67,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group col-lg-6"
+                            <div class="form-group "
                                 [ngClass]="{'has-error': !formData.optionC.valid && formData.optionC.touched}">
                                 <label>Option C <span class="text-danger">*</span></label>
                                 <input class="form-control input-type border-12" formControlName="optionC"
@@ -80,7 +80,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group col-lg-6"
+                            <div class="form-group "
                                 [ngClass]="{'has-error': !formData.optionD.valid && formData.optionD.touched}">
                                 <label>Option D <span class="text-danger">*</span></label>
                                 <input class="form-control input-type border-12" formControlName="optionD"
@@ -95,7 +95,7 @@
 
                         </div>
 
-                        <div class="col-lg-12">
+                        <div class="12">
                             <div class="form-group mt-2">
                                 <label for="">Status</label>
                                 <div>

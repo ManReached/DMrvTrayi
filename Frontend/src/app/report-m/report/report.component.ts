@@ -91,6 +91,26 @@ export class ReportComponent implements AfterViewInit {
   cultivationYear: any;
   seasonName: any;
 
+  // New Filter State
+  isFilterExpanded = false;
+  isAdvancedExpanded = false;
+  searchQuery = '';
+  activeChips: any[] = [];
+  
+  states: any[] = [];
+  districts: any[] = [];
+  blocks: any[] = [];
+  villages: any[] = [];
+  collectors: any[] = [];
+  
+  selectedState: any = '';
+  selectedDistrict: any = '';
+  selectedBlock: any = '';
+  selectedVillage: any = '';
+  selectedCollector: any = '';
+  selectedStatus: any = '';
+  farmerCodes: string = '';
+
   constructor(
     private toastrService: ToastrService,
     private _apiservice: ApiService,
@@ -109,6 +129,7 @@ export class ReportComponent implements AfterViewInit {
     this.getData();
     this.loadAllClient();
     this.loadAllCropTypes();
+    this.loadFilterData();
 
     if (this.loginType === 'client') {
       this.IdSelect = this.clientId;
@@ -339,9 +360,7 @@ export class ReportComponent implements AfterViewInit {
   }
 
   onItemProjectselect(event: any) {
-    // console.log(event,"==event");
-    this.selectproId = event.map((item: any) => item.projectId);
-    // this.selectproId = event[0]?.projectId;
+    this.selectproId = event;
   }
 
   loadProjectData() {
@@ -451,5 +470,126 @@ export class ReportComponent implements AfterViewInit {
 
   openModal(template: TemplateRef<any>) {
     const modalRef = this.ngbModal.open(template, { windowClass: 'custom-modal-600' });
+  }
+
+  // --- New Filter Logic ---
+  loadFilterData() {
+    this._apiservice.getAllActiveStates(true).subscribe((res: any) => this.states = res.data);
+    this._apiservice.getActiveDataCollector(true).subscribe((res: any) => this.collectors = res.data);
+  }
+
+  onStateChange(event: any) {
+    this.selectedState = event.target.value;
+    this.selectedDistrict = '';
+    this.selectedBlock = '';
+    this.selectedVillage = '';
+    if (this.selectedState) {
+      this._apiservice.getParticularActiveDistrict(this.selectedState, true).subscribe((res: any) => this.districts = res.data);
+    } else {
+      this.districts = [];
+    }
+  }
+
+  onDistrictChange(event: any) {
+    this.selectedDistrict = event.target.value;
+    this.selectedBlock = '';
+    this.selectedVillage = '';
+    if (this.selectedDistrict) {
+      this._apiservice.getParticularActiveBlock(this.selectedDistrict, true).subscribe((res: any) => this.blocks = res.data);
+    } else {
+      this.blocks = [];
+    }
+  }
+
+  onBlockChange(event: any) {
+    this.selectedBlock = event.target.value;
+    this.selectedVillage = '';
+    if (this.selectedBlock) {
+      this._apiservice.getAllVillagebyid(this.selectedBlock, true).subscribe((res: any) => this.villages = res.data);
+    } else {
+      this.villages = [];
+    }
+  }
+
+  toggleFilters() {
+    this.isFilterExpanded = !this.isFilterExpanded;
+  }
+
+  toggleAdvanced() {
+    this.isAdvancedExpanded = !this.isAdvancedExpanded;
+    if (this.isAdvancedExpanded && !this.isFilterExpanded) {
+      this.isFilterExpanded = true;
+    }
+  }
+
+  applyFilters() {
+    this.updateActiveChips();
+    this.filter(); // Call existing filter logic
+    if (this.IdSelect && this.cultivationYear && this.seasonName && this.selectproId) {
+      this.loadDataPoP();
+    }
+  }
+
+  resetFilters() {
+    this.IdSelect = this.loginType === 'client' ? this.clientId : '';
+    this.cultivationYear = '';
+    this.seasonName = '';
+    this.ProValue = [];
+    this.selectproId = [];
+    this.firstdata = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
+    this.enddata = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
+    this.selectedState = '';
+    this.selectedDistrict = '';
+    this.selectedBlock = '';
+    this.selectedVillage = '';
+    this.selectedCollector = '';
+    this.selectedStatus = '';
+    this.farmerCodes = '';
+    this.cropTypeId = '';
+    this.activeChips = [];
+    this.applyFilters();
+  }
+
+  updateActiveChips() {
+    const chips = [];
+    if (this.IdSelect && this.loginType !== 'client') {
+      const client = this.clientData.find((c: any) => c.id === this.IdSelect);
+      if (client) chips.push({ id: 'client', label: 'Client', value: client.fullName });
+    }
+    if (this.cultivationYear) chips.push({ id: 'year', label: 'Year', value: this.cultivationYear });
+    if (this.seasonName) chips.push({ id: 'season', label: 'Season', value: this.seasonName });
+    if (this.selectedState) {
+      const state = this.states.find((s: any) => s.id === this.selectedState);
+      if (state) chips.push({ id: 'state', label: 'State', value: state.stateName });
+    }
+    // Add more chips as needed...
+    this.activeChips = chips;
+  }
+
+  removeChip(id: string) {
+    if (id === 'client') this.IdSelect = '';
+    if (id === 'year') this.cultivationYear = '';
+    if (id === 'season') this.seasonName = '';
+    if (id === 'state') this.selectedState = '';
+    this.applyFilters();
+  }
+
+  onExport(type: string) {
+    if (type === 'xlsx') {
+      this.downloadAsPDF();
+    } else if (type === 'kml') {
+      // Implement KML download if available
+      this.toastrService.info('KML Export coming soon');
+    } else {
+      this.toastrService.info(`${type.toUpperCase()} Export coming soon`);
+    }
+  }
+
+  onSearch(query: string) {
+    this.searchQuery = query;
+    // Implement search logic if needed, or use MatTable filtering
+    if (this.secondDataPresent) this.dataSourceDataCollectDC.filter = query.trim().toLowerCase();
+    if (this.thirdDataPresent) this.dataSourceDataCollectFarmer.filter = query.trim().toLowerCase();
+    if (this.fourthDataPresent) this.dataSourceDataCollectPro.filter = query.trim().toLowerCase();
   }
 }
