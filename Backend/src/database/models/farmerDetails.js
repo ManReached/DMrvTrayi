@@ -42,6 +42,10 @@ const schema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    fieldLevelFarmerId:{
+      type:String,
+      required:true,
+    },
     gender: {
       type: String,
       default: "",
@@ -64,7 +68,6 @@ const schema = new mongoose.Schema(
     },
     aadhaarNumber: {
       type: String,
-      default : "",
       length: 12,
     },
     aadhaarPhoto: {
