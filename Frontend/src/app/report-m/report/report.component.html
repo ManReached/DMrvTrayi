@@ -167,6 +167,20 @@
         </div>
       </div>
       <div class="filter-field">
+        <label class="filter-label">Data Collector</label>
+        <div class="filter-input-wrapper">
+          <ng-select [items]="collectors"
+                     bindLabel="fullName"
+                     bindValue="id"
+                     [(ngModel)]="selectedCollector"
+                     placeholder="Search Data Collector"
+                     [clearable]="false"
+                     [searchable]="true"
+                     class="trayi-select-modern">
+          </ng-select>
+        </div>
+      </div>
+      <div class="filter-field">
         <label class="filter-label">Farmer Codes</label>
         <div class="filter-input-wrapper">
           <input type="text" class="trayi-input" [(ngModel)]="farmerCodes" placeholder="e.g. FMR001, FMR002">

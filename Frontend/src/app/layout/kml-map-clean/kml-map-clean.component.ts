@@ -22,7 +22,8 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
     stateId: '',
     districtId: '',
     blockId: '',
-    villageId: ''
+    villageId: '',
+    dcId: ''
   };
 
   states: any[] = [];
@@ -32,19 +33,40 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
   blocks: any[] = [];
   allVillages: any[] = [];
   villages: any[] = [];
+  allDataCollectors: any[] = [];
+  dataCollectors: any[] = [];
 
   loadingStates: boolean = false;
   loadingDistricts: boolean = false;
   loadingBlocks: boolean = false;
   loadingVillages: boolean = false;
+  loadingDataCollectors: boolean = false;
 
   farmerCodesStr: string = '';
   farmerCodes: string[] = [];
   searchSubject: Subject<string> = new Subject<string>();
 
+  selectedSeasons: string[] = [];
   seasonsList = ['Rabi', 'Kharif', 'Zaid'];
   yearsList: string[] = [];
   projectId: string = '';
+
+  isCollapsed: boolean = false;
+  activeQuickFilter: string = '';
+  activeFilters: any[] = [];
+
+  get hasActiveFilters(): boolean {
+    return this.filters.stateId || 
+           this.filters.districtId || 
+           this.filters.blockId || 
+           this.filters.villageId || 
+           this.filters.cultivationYear || 
+           this.filters.seasonName || 
+           this.filters.createdAt || 
+           this.filters.dcId || 
+           this.farmerCodesStr ||
+           this.activeQuickFilter;
+  }
 
   markers: any[] = [];
   polygons: any[] = [];
@@ -96,6 +118,7 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
     this.fetchDistricts();
     this.fetchBlocks();
     this.fetchVillages();
+    this.fetchDataCollectors();
   }
 
   fetchStates() {
@@ -157,6 +180,22 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
       error: (err) => {
         console.error("❌ Error fetching villages", err);
         this.loadingVillages = false;
+      }
+    });
+  }
+
+  fetchDataCollectors() {
+    this.loadingDataCollectors = true;
+    this.api.getDataCollectorwithpage(1, 1000).subscribe({
+      next: (res: any) => {
+        console.log("👤 Data Collectors Loaded:", res.data);
+        this.allDataCollectors = res.data || [];
+        this.dataCollectors = [{ id: '', fullName: 'All Data Collectors' }, ...this.allDataCollectors];
+        this.loadingDataCollectors = false;
+      },
+      error: (err) => {
+        console.error("❌ Error fetching data collectors", err);
+        this.loadingDataCollectors = false;
       }
     });
   }
@@ -259,19 +298,153 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
     this.searchSubject.next(this.farmerCodesStr);
   }
 
-  onSeasonChange(event: any) {
-    const value = event.target.value;
-    if (event.target.checked) {
-      const seasons = this.filters.seasonName ? this.filters.seasonName.split(',') : [];
-      seasons.push(value);
-      this.filters.seasonName = seasons.join(',');
+  toggleSeason(season: string) {
+    const index = this.selectedSeasons.indexOf(season);
+    if (index === -1) {
+      this.selectedSeasons.push(season);
     } else {
-      const seasons = this.filters.seasonName ? this.filters.seasonName.split(',') : [];
-      this.filters.seasonName = seasons.filter((s: string) => s !== value).join(',');
+      this.selectedSeasons.splice(index, 1);
+    }
+    this.filters.seasonName = this.selectedSeasons.join(',');
+  }
+
+  toggleCollapse() {
+    this.isCollapsed = !this.isCollapsed;
+  }
+
+  applyQuickFilter(filterType: string) {
+    if (this.activeQuickFilter === filterType) {
+      this.activeQuickFilter = '';
+      this.resetFilters();
+      return;
+    }
+    this.activeQuickFilter = filterType;
+    
+    const today = new Date();
+    switch(filterType) {
+      case 'recent':
+        const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+        this.filters.createdAt = thirtyDaysAgo.toISOString().split('T')[0];
+        break;
+      case 'active':
+        const currentMonth = today.getMonth();
+        if (currentMonth >= 0 && currentMonth <= 2) {
+          this.selectedSeasons = ['Rabi'];
+        } else if (currentMonth >= 5 && currentMonth <= 8) {
+          this.selectedSeasons = ['Kharif'];
+        } else {
+          this.selectedSeasons = ['Zaid'];
+        }
+        this.filters.seasonName = this.selectedSeasons.join(',');
+        break;
     }
   }
 
+  updateActiveFilters() {
+    this.activeFilters = [];
+    
+    if (this.filters.stateId) {
+      const state = this.states.find(s => s.id === this.filters.stateId);
+      if (state && state.name !== 'All States') {
+        this.activeFilters.push({ key: 'stateId', label: `State: ${state.name}` });
+      }
+    }
+    
+    if (this.filters.districtId) {
+      const district = this.districts.find(d => d.id === this.filters.districtId);
+      if (district && district.name !== 'All Districts') {
+        this.activeFilters.push({ key: 'districtId', label: `District: ${district.name}` });
+      }
+    }
+    
+    if (this.filters.blockId) {
+      const block = this.blocks.find(b => b.id === this.filters.blockId);
+      if (block && block.name !== 'All Blocks') {
+        this.activeFilters.push({ key: 'blockId', label: `Block: ${block.name}` });
+      }
+    }
+    
+    if (this.filters.villageId) {
+      const village = this.villages.find(v => v.id === this.filters.villageId);
+      if (village && village.name !== 'All Villages') {
+        this.activeFilters.push({ key: 'villageId', label: `Village: ${village.name}` });
+      }
+    }
+    
+    if (this.filters.cultivationYear && this.filters.cultivationYear !== 'All Years') {
+      this.activeFilters.push({ key: 'cultivationYear', label: `Year: ${this.filters.cultivationYear}` });
+    }
+    
+    if (this.selectedSeasons.length > 0) {
+      this.activeFilters.push({ key: 'seasonName', label: `Season: ${this.selectedSeasons.join(', ')}` });
+    }
+    
+    if (this.filters.createdAt) {
+      this.activeFilters.push({ key: 'createdAt', label: `Created: ${this.filters.createdAt}` });
+    }
+    
+    if (this.filters.dcId) {
+      const dc = this.dataCollectors.find(d => d.id === this.filters.dcId);
+      if (dc && dc.fullName !== 'All Data Collectors') {
+        this.activeFilters.push({ key: 'dcId', label: `DC: ${dc.fullName}` });
+      }
+    }
+    
+    if (this.farmerCodesStr) {
+      this.activeFilters.push({ key: 'farmerCodes', label: `Farmers: ${this.farmerCodesStr}` });
+    }
+  }
+
+  removeFilter(key: string) {
+    switch(key) {
+      case 'stateId':
+        this.filters.stateId = '';
+        this.filters.districtId = '';
+        this.filters.blockId = '';
+        this.filters.villageId = '';
+        this.filterDistricts();
+        this.filterBlocks();
+        this.filterVillages();
+        break;
+      case 'districtId':
+        this.filters.districtId = '';
+        this.filters.blockId = '';
+        this.filters.villageId = '';
+        this.filterBlocks();
+        this.filterVillages();
+        break;
+      case 'blockId':
+        this.filters.blockId = '';
+        this.filters.villageId = '';
+        this.filterVillages();
+        break;
+      case 'villageId':
+        this.filters.villageId = '';
+        break;
+      case 'cultivationYear':
+        this.filters.cultivationYear = '';
+        break;
+      case 'seasonName':
+        this.selectedSeasons = [];
+        this.filters.seasonName = '';
+        break;
+      case 'createdAt':
+        this.filters.createdAt = '';
+        break;
+      case 'dcId':
+        this.filters.dcId = '';
+        break;
+      case 'farmerCodes':
+        this.farmerCodesStr = '';
+        this.farmerCodes = [];
+        break;
+    }
+    this.updateActiveFilters();
+    this.loadAllPlotsAndKml();
+  }
+
   applyFilters() {
+    this.updateActiveFilters();
     this.loadAllPlotsAndKml();
   }
 
@@ -283,17 +456,18 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
       stateId: '',
       districtId: '',
       blockId: '',
-      villageId: ''
+      villageId: '',
+      dcId: ''
     };
     this.districts = [{ id: '', name: 'All Districts' }, ...this.allDistricts];
     this.blocks = [{ id: '', name: 'All Blocks' }, ...this.allBlocks];
     this.villages = [{ id: '', name: 'All Villages' }, ...this.allVillages];
+    this.dataCollectors = [{ id: '', name: 'All Data Collectors' }, ...this.allDataCollectors];
     this.farmerCodesStr = '';
     this.farmerCodes = [];
-
-    // Uncheck checkboxes
-    const checkboxes = document.querySelectorAll('.form-check-input');
-    checkboxes.forEach((cb: any) => cb.checked = false);
+    this.selectedSeasons = [];
+    this.activeQuickFilter = '';
+    this.activeFilters = [];
 
     this.loadAllPlotsAndKml();
   }

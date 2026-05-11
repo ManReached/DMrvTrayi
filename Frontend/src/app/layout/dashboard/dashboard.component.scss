@@ -67,10 +67,27 @@
   position: relative;
   overflow: hidden;
   transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
 
   &:hover {
     box-shadow: var(--shadow-xl);
     transform: translateY(-4px);
+  }
+
+  .card-bg-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .stat-icon-bg,
+  .stat-label,
+  .stat-value,
+  .stat-footer {
+    position: relative;
+    z-index: 1;
   }
 
   .stat-label {
@@ -137,7 +154,11 @@
   &--sage   { background: linear-gradient(135deg, var(--color-sage) 0%, #7faa7f 100%); }
 }
 
-/* Card accent decoration */
+/* Card accent decoration with background images */
+.stat-forest {
+  background-image: url('/assets/images/TotalFarmer.png') ;
+}
+
 .stat-forest::after {
   content: '';
   position: absolute;
@@ -149,6 +170,10 @@
   background: radial-gradient(circle, rgba(78,159,109,0.12) 0%, transparent 70%);
 }
 
+.stat-sand {
+  background-image: url('/assets/images/TotalProjects.png');
+}
+
 .stat-sand::after {
   content: '';
   position: absolute;
@@ -158,6 +183,10 @@
   height: 100px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(214,179,106,0.15) 0%, transparent 70%);
+}
+
+.stat-coral {
+  background-image: url('/assets/images/DataCollector.png');
 }
 
 .stat-coral::after {
@@ -176,6 +205,10 @@
    ============================================================ */
 .quote-card {
   background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 60%, #081c15 100%);
+  background-image: url('/assets/images/Bg_Dahboard.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-radius: var(--radius-xl);
   padding: 24px;
   position: relative;
@@ -195,7 +228,7 @@
   .quote-bg-overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 80% 0%, rgba(168,207,168,0.15) 0%, transparent 60%);
+    background: linear-gradient(315deg, rgba(0, 0, 0, 0.04) 18%, rgba(27, 67, 50, 0.85) 60%, rgba(8, 28, 21, 0.95) 100%);
     pointer-events: none;
   }
 
