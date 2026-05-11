@@ -8,6 +8,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
 import { GoogleMapsModule } from "@angular/google-maps";
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 
 import { KmlMapCleanComponent } from './kml-map-clean/kml-map-clean.component';
@@ -26,7 +27,8 @@ import { KmlMapCleanComponent } from './kml-map-clean/kml-map-clean.component';
     NgbModule,
     ReactiveFormsModule,
     MatTabsModule,
-    GoogleMapsModule
+    GoogleMapsModule,
+    NgSelectModule
   ],
   providers: [],
 })

@@ -1,57 +1,23 @@
-::ng-deep th.mat-header-cell,
-td.mat-cell,
-td.mat-footer-cell {
-  border-bottom-width: 0 !important;
+/* ============================================================
+   DATA COLLECTOR TRANSFER — Premium UI
+   ============================================================ */
+
+@import '../../user-m/user/user.component.scss';
+
+.user-phone-text {
+  font-size: 11px;
+  color: var(--color-gray-mid);
+  margin-top: -2px;
 }
 
-::ng-deep .mdc-data-table__cell {
-  &:first-of-type {
-    border-top-left-radius: 6px;
-    border-bottom-left-radius: 6px;
-  }
-  &:last-of-type {
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-  }
+.bg-sage-light {
+  background: var(--color-sage-light) !important;
 }
 
-.multi-template-rows-table {
-  background: transparent;
-  border-spacing: 0 0.7em !important;
-  border-collapse: separate !important;
+.text-forest {
+  color: var(--color-forest) !important;
 }
 
-.mat-mdc-table .mdc-data-table__row {
-  background-color: #fff;
-}
-
-.mdc-data-table__cell {
-  padding: 8px 15px;
-  font-family: "Pangram-Medium";
-}
-
-::ng-deep .mat-mdc-paginator-page-size-label,
-::ng-deep .mat-mdc-paginator-range-label {
-  font-size: 17px;
-  font-family: "Pangram-Medium";
-}
-
-::ng-deep .mat-mdc-tab .mdc-tab__text-label {
-  color: #000;
-}
-
-::ng-deep .mat-mdc-table .mat-mdc-header-cell {
-  font-size: 20px;
-  letter-spacing: 0.5px;
-  font-weight: 600;
-}
-
-::ng-deep .mat-mdc-header-row {
-  font-family: "Pangram-Medium" !important;
-  background-color: #68553b !important;
-}
-
-::ng-deep .modal-content {
-  border-radius: 6px;
-  padding: 25px 20px;
+.opacity-50 {
+  opacity: 0.5;
 }

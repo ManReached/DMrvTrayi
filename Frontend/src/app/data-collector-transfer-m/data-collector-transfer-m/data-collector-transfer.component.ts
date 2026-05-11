@@ -19,7 +19,7 @@ import { AddDataCollectorTransferComponent } from 'src/app/shared/component/add-
   styleUrls: ['./data-collector-transfer.component.scss'],
 })
 export class DataCollectorTransferComponent implements AfterViewInit {
- displayableDataColumns = ['Source DC Name', 'Target DC Name', 'Source DC Phone', 'Target DC Phone', 'status'];
+ displayableDataColumns = ['Source DC Name', 'arrow', 'Target DC Name', 'status'];
 
   dataSourceDataCollect: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;

@@ -1,45 +1,288 @@
-.white-border {
-  border: 2px solid white;
-  border-radius: 6px;
-  padding: 0px;
-  .service-provide-box-design {
-    background-color: white;
-    border-radius: 6px;
-    padding: 20px;
-    .download-i {
-      float: right;
-      margin-top: -20px;
+/* ============================================================
+   DASHBOARD — Trayi Premium Operations Center
+   ============================================================ */
+
+/* ============================================================
+   WELCOME BANNER
+   ============================================================ */
+.dashboard-welcome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .welcome-text { flex: 1; }
+
+  .welcome-title {
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 800;
+    color: var(--color-charcoal);
+    margin: 0 0 4px;
+    line-height: 1.2;
+  }
+
+  .welcome-subtitle {
+    font-size: var(--font-size-base);
+    color: var(--color-gray-mid);
+    margin: 0;
+  }
+
+  .welcome-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+}
+
+/* ============================================================
+   STATS GRID
+   ============================================================ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.2fr;
+  gap: 20px;
+  margin-bottom: 32px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
+.trayi-stat-card {
+  background: var(--surface-primary);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border-light);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-4px);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-gray-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-size: clamp(32px, 4vw, 46px);
+    font-weight: 800;
+    color: var(--color-charcoal);
+    line-height: 1;
+    margin-bottom: 14px;
+    font-family: var(--font-primary) !important;
+  }
+
+  .stat-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+
+    &.positive { background: #e8f7ee; color: var(--color-forest); }
+    &.negative { background: #fef2f1; color: var(--color-coral); }
+
+    i { font-size: 9px; }
+  }
+
+  .stat-period {
+    font-size: 11px;
+    color: var(--color-gray-light);
+    font-weight: 500;
+  }
+}
+
+/* Stat Icon Bubble */
+.stat-icon-bg {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 16px;
+  color: white;
+
+  &--forest { background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-dark) 100%); }
+  &--sand   { background: linear-gradient(135deg, var(--color-sand) 0%, #c9a05a 100%); }
+  &--coral  { background: linear-gradient(135deg, var(--color-coral) 0%, #cc5d52 100%); }
+  &--sage   { background: linear-gradient(135deg, var(--color-sage) 0%, #7faa7f 100%); }
+}
+
+/* Card accent decoration */
+.stat-forest::after {
+  content: '';
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(78,159,109,0.12) 0%, transparent 70%);
+}
+
+.stat-sand::after {
+  content: '';
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(214,179,106,0.15) 0%, transparent 70%);
+}
+
+.stat-coral::after {
+  content: '';
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(225,122,110,0.12) 0%, transparent 70%);
+}
+
+/* ============================================================
+   QUOTE CARD
+   ============================================================ */
+.quote-card {
+  background: linear-gradient(135deg, #2d6a4f 0%, #1b4332 60%, #081c15 100%);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 180px;
+  box-shadow: 0 8px 32px rgba(27,67,50,0.30);
+  transition: all 0.35s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(27,67,50,0.35);
+  }
+
+  .quote-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 80% 0%, rgba(168,207,168,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .quote-icon {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 28px;
+    color: rgba(168,207,168,0.4);
+  }
+
+  .quote-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.95);
+    line-height: 1.55;
+    margin: 0 0 10px;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-author {
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(168,207,168,0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-style: normal;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* ============================================================
+   DASHBOARD SECTION
+   ============================================================ */
+.dashboard-section {
+  margin-bottom: 32px;
+}
+
+/* ============================================================
+   SECTION HEADER (override global for dashboard)
+   ============================================================ */
+.trayi-section-header {
+  margin-bottom: 16px;
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-charcoal);
+    margin: 0;
+    display: flex;
+    align-items: center;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--color-forest), var(--color-sage));
+      margin-right: 10px;
     }
   }
 }
 
-.first-1 {
-  background-size: 100%;
-  background-repeat: no-repeat;
-  height: 275px;
-  padding: 35px;
-  &--FirstImage {
-    background-image: url("../../../assets/images/dash-1.png");
+/* ============================================================
+   MAP CARD
+   ============================================================ */
+.map-card {
+  background: var(--surface-primary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border-light);
+  overflow: hidden;
+  min-height: 480px;
+  transition: box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: var(--shadow-lg);
   }
-  &--SecondImage {
-    background-image: url("../../../assets/images/dash-2.webp");
-  }
-  &--ThirdImage {
-    background-image: url("../../../assets/images/dash-3.webp");
-  }
-  &--FourthImage {
-    background-image: url("../../../assets/images/dash-4.webp");
-  }
-  h3 {
-    font-weight: 500;
-    font-size: 23px;
-    color: #fff;
-  }
-  h1 {
-    font-size: 50px;
-    font-weight: 700;
-    color: #000;
-    margin-top: 25px;
-    margin-bottom: 10px;
+
+  app-kml-map-clean {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
   }
 }

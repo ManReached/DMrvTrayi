@@ -167,28 +167,36 @@ module.exports = (app) => {
     }
   });
   app.post("/kmlreport", UserAuth, async (req, res, next) => {
-  try {
-    const result = await service.KMLReport(req);
+    try {
+      const result = await service.KMLReport(req);
 
-    if (!result.status) {
-      return res.status(404).json(result);
+      if (!result.status) {
+        return res.status(404).json(result);
+      }
+      const today = new Date().toISOString().split("T")[0];
+
+      const fileName = `filtered_plots_${today}.kml`;
+      // 🔥 Force download
+      res.writeHead(200, {
+        "Content-Type": "application/vnd.google-earth.kml+xml",
+        "Content-Disposition": `attachment; filename=${fileName}`,
+        "Content-Length": Buffer.byteLength(result.kml, "utf8"),
+      });
+
+      return res.end(result.kml);
+    } catch (err) {
+      next(err);
     }
-     const today = new Date().toISOString().split("T")[0];
+  });
 
-    const fileName = `filtered_plots_${today}.kml`;
-    // 🔥 Force download
-    res.writeHead(200, {
-      "Content-Type": "application/vnd.google-earth.kml+xml",
-      "Content-Disposition": `attachment; filename=${fileName}`,
-      "Content-Length": Buffer.byteLength(result.kml, "utf8"),
-    });
-
-    return res.end(result.kml);
-
-  } catch (err) {
-    next(err);
-  }
-});
+  app.get("/map-data", UserAuth, async (req, res, next) => {
+    try {
+      const data = await service.MapData(req);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
 
   app.post("/syncofflineData", UserAuth, async (req, res, next) => {
     try {

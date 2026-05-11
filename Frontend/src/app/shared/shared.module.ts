@@ -52,6 +52,10 @@ import { AddSeedTreatmentComponent } from './component/add-seedtreatment/add-see
 import { AddSeedTreatmentNameComponent } from './component/add-seedname/add-seedname.component';
 import { AddChemicalNameComponent } from './component/add-chemicalname/add-chemicalname.component';
 import { AddDataCollectorTransferComponent } from './component/add-data-collector-transfer/add-data-collector-transfer.component';
+import { FilterToolbarComponent } from './component/filter-system/filter-toolbar/filter-toolbar.component';
+import { AdvancedFilterPanelComponent } from './component/filter-system/advanced-filter-panel/advanced-filter-panel.component';
+import { FilterChipsComponent } from './component/filter-system/filter-chips/filter-chips.component';
+import { ExportMenuComponent } from './component/filter-system/export-menu/export-menu.component';
 
 @NgModule({
   declarations: [
@@ -94,7 +98,11 @@ import { AddDataCollectorTransferComponent } from './component/add-data-collecto
     AddFaqComponent,
     PoPListComponent,
     AddChemicalNameComponent,
-    AddSeedTreatmentNameComponent
+    AddSeedTreatmentNameComponent,
+    FilterToolbarComponent,
+    AdvancedFilterPanelComponent,
+    FilterChipsComponent,
+    ExportMenuComponent
   ],
   imports: [
     CommonModule,
@@ -116,7 +124,11 @@ import { AddDataCollectorTransferComponent } from './component/add-data-collecto
     FormsModule,
     NgbModule,
     NgbAccordionModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    FilterToolbarComponent,
+    AdvancedFilterPanelComponent,
+    FilterChipsComponent,
+    ExportMenuComponent
   ],
   providers: [DatePipe,CsvService]
 })

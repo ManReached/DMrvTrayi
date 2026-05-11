@@ -22,7 +22,6 @@ export class BlockComponent implements AfterViewInit {
   displayableBlockColumns = [
     'name',
     'districtName',
-    'stateName',
     'status',
     'actions',
   ];

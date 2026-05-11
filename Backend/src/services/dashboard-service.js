@@ -3127,6 +3127,92 @@ class Service {
       };
     }
   }
+  async MapData(req) {
+    try {
+      const {
+        stateId,
+        districtId,
+        blockId,
+        villageId,
+        dcId,
+        projectId,
+        cultivationYear,
+        seasonName,
+        farmerCodes,
+      } = req.query;
+
+      let farmerFilter = {};
+      if (stateId) farmerFilter.stateId = stateId;
+      if (districtId) farmerFilter.districtId = districtId;
+      if (blockId) farmerFilter.blockId = blockId;
+      if (villageId) farmerFilter.villageId = villageId;
+      if (dcId) farmerFilter.dcId = dcId;
+      if (projectId) farmerFilter.projectId = projectId;
+
+      if (farmerCodes) {
+        const codes = farmerCodes
+          .split(",")
+          .map((c) => c.trim().toUpperCase())
+          .filter((c) => c);
+        if (codes.length > 0) {
+          farmerFilter.farmerCode = { $in: codes };
+        }
+      }
+
+      const farmers = await FarmerRepository.find(farmerFilter).lean();
+      const farmerIds = farmers.map((f) => f.id);
+      const farmerMap = {};
+      farmers.forEach((f) => (farmerMap[f.id] = f));
+
+      let seasonFilter = { farmerId: { $in: farmerIds } };
+      if (cultivationYear && cultivationYear !== "All Years")
+        seasonFilter.cultivationYear = cultivationYear;
+      if (seasonName) seasonFilter.seasonName = seasonName;
+
+      const seasons = await SeasonRepository.find(seasonFilter).lean();
+      const validPlotIds = [...new Set(seasons.map((s) => s.plotId))];
+      const seasonMap = {};
+      seasons.forEach((s) => {
+        seasonMap[s.plotId] = s;
+      });
+
+      const plots = await PlotRepository.find({
+        id: { $in: validPlotIds },
+      }).lean();
+
+      const result = plots.map((plot) => {
+        const farmer = farmerMap[plot.farmerId];
+        const season = seasonMap[plot.id];
+        return {
+          farmerName: farmer?.farmerName || "-",
+          farmerCode: farmer?.farmerCode || "-",
+          farmerMobile: farmer?.farmerMobile || "-",
+          projectName: farmer?.projectName || "-",
+          villageName: plot.villageName || farmer?.villageName || "-",
+          districtName: plot.districtName || farmer?.districtName || "-",
+          blockName: plot.blockName || farmer?.blockName || "-",
+          stateName: plot.stateName || farmer?.stateName || "-",
+          cropName: season?.cropName || "-",
+          seasonName: season?.seasonName || "-",
+          cultivationYear: season?.cultivationYear || "-",
+          area: plot.totalAreaUnderProjectInAcres || 0,
+          latitude: plot.latitude,
+          longitude: plot.longitude,
+          plotBoundaries: plot.plotBoundries || [],
+        };
+      });
+
+      return { status: true, data: result };
+    } catch (error) {
+      console.error("MapData Error:", error);
+      return {
+        status: false,
+        msg: "Error fetching map data",
+        error: error.message,
+      };
+    }
+  }
+
   //version check Api
   async versionCheck() {
     let versionchcek = await Version.findOne();

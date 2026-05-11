@@ -1108,6 +1108,13 @@ export class ApiService {
     });
   }
 
+  getMapData(params: any = {}) {
+    return this.http.get(`${apiUrl}/map-data`, {
+      params,
+      headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') },
+    });
+  }
+
   // handle errors
   private handleCatchError<T>(err: HttpErrorResponse) {
     if (!environment.production) {

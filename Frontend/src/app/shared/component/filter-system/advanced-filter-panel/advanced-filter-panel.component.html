@@ -1,0 +1,31 @@
+<div class="filter-panel-card" [@expandCollapse]="isExpanded ? 'expanded' : 'collapsed'">
+  <div class="filter-grid-container">
+    <!-- Primary Filters Grid -->
+    <div class="filter-grid">
+      <ng-content select="[primary-filters]"></ng-content>
+    </div>
+
+    <!-- Advanced Filters Section -->
+    <div class="advanced-section" *ngIf="hasAdvancedFilters">
+      <button class="btn-toggle-advanced" (click)="toggleAdvanced.emit()">
+        <span>{{ isAdvancedExpanded ? 'Hide' : 'Show' }} Advanced Filters</span>
+        <i class="fa" [class.fa-chevron-up]="isAdvancedExpanded" [class.fa-chevron-down]="!isAdvancedExpanded"></i>
+      </button>
+
+      <div class="advanced-grid" *ngIf="isAdvancedExpanded">
+        <ng-content select="[advanced-filters]"></ng-content>
+      </div>
+    </div>
+
+    <!-- Actions Row -->
+    <div class="filter-actions">
+      <div class="left-actions">
+        <ng-content select="[left-actions]"></ng-content>
+      </div>
+      <div class="right-actions">
+        <button class="btn-reset" (click)="reset.emit()">Reset</button>
+        <button class="btn-apply " (click)="apply.emit()">Apply Filters</button>
+      </div>
+    </div>
+  </div>
+</div>
