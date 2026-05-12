@@ -151,10 +151,12 @@ class Service {
 
   async Report(query, body) {
     // Destructuring query and body parameters
-    const { resource = "dataCollector", clientId } = query;
+    const { resource = "dataCollector", clientId,page = 1,
+    size = 10} = query;
     const { start, end, filters } = body;
     let params;
-
+    const limit = parseInt(size);
+    const skip = (page - 1) * limit;
     // Setting up params based on start and end dates if provided
     if (start && end) {
       params = {
@@ -170,7 +172,7 @@ class Service {
     let data = [];
     let headers = [];
     let Database;
-
+    let totalCount = 0;
     try {
       // Attempting to load the appropriate Database model based on resource
       Database = require(`../database/models/${resource}`);
@@ -193,7 +195,8 @@ class Service {
               },
             };
             // Fetching data based on params
-            const find = await Database.find(params);
+            const find = await Database.find(params).skip(skip).limit(limit);
+            totalCount = await Database.countDocuments(params);
             if (find && find.length) {
               find.forEach((i, n) => {
                 let res = i._doc;
@@ -246,7 +249,8 @@ class Service {
             const farmerDetails = await FarmerRepository.find({
               ...params,
               projectId: project.projectId,
-            });
+            }).skip(skip).limit(limit);
+            totalCount = await Database.countDocuments(params);
             if (resource === "projects") {
               params.id = project.projectId;
               find = await Database.find(params);
@@ -313,7 +317,8 @@ class Service {
       }
     } else {
       // Fetching data if clientId is not provided
-      const find = await Database.find(params);
+      const find = await Database.find(params).skip(skip).limit(limit);
+      totalCount = await Database.countDocuments(params);
       if (find && find.length) {
         find.forEach((i, n) => {
           let res = i._doc;
@@ -370,7 +375,7 @@ class Service {
 
     // Returning response based on data availability
     if (data) {
-      return { status: true, msg: "Fetched successfully", headers, data };
+      return { status: true, msg: "Fetched successfully", headers, data,totalCount };
     } else {
       return { status: false, msg: "Failed" };
     }
@@ -2880,8 +2885,7 @@ class Service {
           for (const farmer of farmersData) {
             const commonFields = {
               Project: farmer.projectName,
-              State: farmer.stateName,
-              "Field Officer": farmer.dcName,
+kmm              "Field Officer": farmer.dcName,
               "Farmer Code": farmer.farmerCode,
               "Name of the farmer": farmer.farmerName,
               District: farmer.districtName,
