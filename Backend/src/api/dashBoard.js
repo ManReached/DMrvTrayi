@@ -175,7 +175,10 @@ module.exports = (app) => {
       }
       const today = new Date().toISOString().split("T")[0];
 
-      const fileName = `filtered_plots_${today}.kml`;
+      let fileName = `filtered_plots_${today}.kml`;
+      if(result.fileName){
+        fileName = result.fileName;
+      }
       // 🔥 Force download
       res.writeHead(200, {
         "Content-Type": "application/vnd.google-earth.kml+xml",
