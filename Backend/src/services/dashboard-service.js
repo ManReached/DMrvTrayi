@@ -3142,6 +3142,7 @@ class Service {
         projectId,
         cultivationYear,
         seasonName,
+        createdAt,
         farmerCodes,
       } = req.query;
 
@@ -3170,6 +3171,11 @@ class Service {
       farmers.forEach((f) => (farmerMap[f.id] = f));
 
       let seasonFilter = { farmerId: { $in: farmerIds } };
+      if (createdAt && !isNaN(new Date(createdAt))) {
+      seasonFilter.createdAt = {
+        $gte: new Date(createdAt),
+      };
+    }
       if (cultivationYear && cultivationYear !== "All Years")
         seasonFilter.cultivationYear = cultivationYear;
       if (seasonName) seasonFilter.seasonName = seasonName;
