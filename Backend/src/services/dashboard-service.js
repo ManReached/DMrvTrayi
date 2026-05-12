@@ -2885,7 +2885,7 @@ class Service {
           for (const farmer of farmersData) {
             const commonFields = {
               Project: farmer.projectName,
-kmm              "Field Officer": farmer.dcName,
+              "Field Officer": farmer.dcName,
               "Farmer Code": farmer.farmerCode,
               "Name of the farmer": farmer.farmerName,
               District: farmer.districtName,
@@ -2949,7 +2949,7 @@ kmm              "Field Officer": farmer.dcName,
     if (blockId && blockId.length > 0) farmerFilter.blockId = { $in: blockId };
     if (villageId && villageId.length > 0) farmerFilter.villageId = { $in: villageId };
     if (farmerId) farmerFilter.id = farmerId;
-    if (dcId) farmerFilter.dcId = dcId;
+    if (dcId && dcId.length > 0) farmerFilter.dcId ={$in: dcId} ;
     if (projectId) farmerFilter.projectId = projectId;
 
     // ✅ Normalize
@@ -3146,12 +3146,13 @@ kmm              "Field Officer": farmer.dcName,
       } = req.query;
 
       let farmerFilter = {};
-      if (stateId) farmerFilter.stateId = stateId;
-      if (districtId) farmerFilter.districtId = districtId;
-      if (blockId) farmerFilter.blockId = blockId;
-      if (villageId) farmerFilter.villageId = villageId;
-      if (dcId) farmerFilter.dcId = dcId;
-      if (projectId) farmerFilter.projectId = projectId;
+
+    if (stateId) farmerFilter.stateId = stateId;
+    if (districtId && districtId.length > 0) farmerFilter.districtId = { $in: districtId };
+    if (blockId && blockId.length > 0) farmerFilter.blockId = { $in: blockId };
+    if (villageId && villageId.length > 0) farmerFilter.villageId = { $in: villageId };
+    if (dcId && dcId.length > 0) farmerFilter.dcId ={$in: dcId} ;
+    if (projectId) farmerFilter.projectId = projectId;
 
       if (farmerCodes) {
         const codes = farmerCodes
