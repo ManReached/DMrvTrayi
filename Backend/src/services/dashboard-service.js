@@ -151,8 +151,7 @@ class Service {
 
   async Report(query, body) {
     // Destructuring query and body parameters
-    const { resource = "dataCollector", clientId,page = 1,
-    size = 10} = query;
+    const { resource = "dataCollector", clientId, page = 1, size = 10 } = query;
     const { start, end, filters } = body;
     let params;
     const limit = parseInt(size);
@@ -249,7 +248,9 @@ class Service {
             const farmerDetails = await FarmerRepository.find({
               ...params,
               projectId: project.projectId,
-            }).skip(skip).limit(limit);
+            })
+              .skip(skip)
+              .limit(limit);
             totalCount = await Database.countDocuments(params);
             if (resource === "projects") {
               params.id = project.projectId;
@@ -375,7 +376,13 @@ class Service {
 
     // Returning response based on data availability
     if (data) {
-      return { status: true, msg: "Fetched successfully", headers, data,totalCount };
+      return {
+        status: true,
+        msg: "Fetched successfully",
+        headers,
+        data,
+        totalCount,
+      };
     } else {
       return { status: false, msg: "Failed" };
     }
@@ -1654,11 +1661,13 @@ class Service {
       if (projectIds && projectIds.length > 0) {
         params.projectId = { $in: projectIds };
       }
-      if(stateId) params.stateId = stateId;
-      if(districtId && districtId.length > 0) params.districtId = { $in: districtId };
-      if(blockId && blockId.length > 0) params.blockId = { $in: blockId };
-      if(villageId && villageId.length > 0) params.villageId = { $in: villageId };
-      if(dcId && dcId.length > 0) params.dcId = { $in: dcId };
+      if (stateId) params.stateId = stateId;
+      if (districtId && districtId.length > 0)
+        params.districtId = { $in: districtId };
+      if (blockId && blockId.length > 0) params.blockId = { $in: blockId };
+      if (villageId && villageId.length > 0)
+        params.villageId = { $in: villageId };
+      if (dcId && dcId.length > 0) params.dcId = { $in: dcId };
       // Initialize arrays to store fetched data
       const dataCollections = {
         registration: [],
@@ -2806,10 +2815,12 @@ class Service {
       }, {});
 
       const seasonIds = allSeasons.map((season) => season.id);
-      const { allResults: popDataBySeasonId, rawResults: rawPopDataBySeasonId } =
-        seasonIds.length
-          ? await this._getPOPResourcesBySeasonIds(seasonIds)
-          : { allResults: {}, rawResults: {} };
+      const {
+        allResults: popDataBySeasonId,
+        rawResults: rawPopDataBySeasonId,
+      } = seasonIds.length
+        ? await this._getPOPResourcesBySeasonIds(seasonIds)
+        : { allResults: {}, rawResults: {} };
 
       const fetchFarmerData = (farmer, baseCommonFields) => {
         const farmerPlots = plotsByFarmerId[farmer.id] || [];
@@ -2926,96 +2937,98 @@ class Service {
   }
   //new one
   async KMLReport(req) {
-  try {
-    const {
-      stateId,
-      districtId,
-      blockId,
-      villageId,
-      dcId,
-      farmerId,
-      projectId,
-      cultivationYear,
-      seasonName,
-      createdAt,  
-    } = req.query;
+    try {
+      const {
+        stateId,
+        districtId,
+        blockId,
+        villageId,
+        dcId,
+        farmerId,
+        projectId,
+        cultivationYear,
+        seasonName,
+        createdAt,
+      } = req.query;
 
-    const farmerCodes = req.body.farmerCodes || [];
+      const farmerCodes = req.body.farmerCodes || [];
 
-    let farmerFilter = {};
+      let farmerFilter = {};
 
-    if (stateId) farmerFilter.stateId = stateId;
-    if (districtId && districtId.length > 0) farmerFilter.districtId = { $in: districtId };
-    if (blockId && blockId.length > 0) farmerFilter.blockId = { $in: blockId };
-    if (villageId && villageId.length > 0) farmerFilter.villageId = { $in: villageId };
-    if (farmerId) farmerFilter.id = farmerId;
-    if (dcId && dcId.length > 0) farmerFilter.dcId ={$in: dcId} ;
-    if (projectId) farmerFilter.projectId = projectId;
+      if (stateId) farmerFilter.stateId = stateId;
+      if (districtId && districtId.length > 0)
+        farmerFilter.districtId = { $in: districtId };
+      if (blockId && blockId.length > 0)
+        farmerFilter.blockId = { $in: blockId };
+      if (villageId && villageId.length > 0)
+        farmerFilter.villageId = { $in: villageId };
+      if (farmerId) farmerFilter.id = farmerId;
+      if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
+      if (projectId) farmerFilter.projectId = projectId;
 
-    // ✅ Normalize
-    const normalizedCodes = [...new Set(
-      farmerCodes.map(c => c.trim().toUpperCase())
-    )];
+      // ✅ Normalize
+      const normalizedCodes = [
+        ...new Set(farmerCodes.map((c) => c.trim().toUpperCase())),
+      ];
 
-    if (normalizedCodes.length) {
-      farmerFilter.farmerCode = { $in: normalizedCodes };
-    }
+      if (normalizedCodes.length) {
+        farmerFilter.farmerCode = { $in: normalizedCodes };
+      }
 
-    // 🟢 Fetch farmers
-    const farmers = await FarmerRepository.find(farmerFilter);
+      // 🟢 Fetch farmers
+      const farmers = await FarmerRepository.find(farmerFilter);
 
-    const farmerMap = {};
-    farmers.forEach(f => (farmerMap[f.id] = f));
+      const farmerMap = {};
+      farmers.forEach((f) => (farmerMap[f.id] = f));
 
-    const farmerIds = farmers.map(f => f.id);
+      const farmerIds = farmers.map((f) => f.id);
 
-    
-    // 🟢 Seasons
-    let seasonFilter = {
-      farmerId: { $in: farmerIds },
-    };
-
-    if (cultivationYear) seasonFilter.cultivationYear = cultivationYear;
-    if (seasonName) seasonFilter.seasonName = seasonName;
-
-    if (createdAt && !isNaN(new Date(createdAt))) {
-      seasonFilter.createdAt = {
-        $gte: new Date(createdAt),
+      // 🟢 Seasons
+      let seasonFilter = {
+        farmerId: { $in: farmerIds },
       };
-    }
 
-    const seasons = await SeasonRepository.find(seasonFilter);
+      if (cultivationYear) seasonFilter.cultivationYear = cultivationYear;
+      if (seasonName) seasonFilter.seasonName = seasonName;
 
-    const validPlotIds = [...new Set(seasons.map(s => s.plotId))];
-    const seasonMap = {};
-    seasons.forEach((s) => {
-      seasonMap[s.plotId] = s; 
-     });
+      if (createdAt && !isNaN(new Date(createdAt))) {
+        seasonFilter.createdAt = {
+          $gte: new Date(createdAt),
+        };
+      }
 
-    const plots = await PlotRepository.find({
-      farmerId: { $in: farmerIds },
-      id: { $in: validPlotIds },
-    });
+      const seasons = await SeasonRepository.find(seasonFilter);
 
-    const dcIds = [...new Set(farmers.map((f) => f.dcId))];
-    const dcs = await DCRepository.find({ id: { $in: dcIds } });
+      const validPlotIds = [...new Set(seasons.map((s) => s.plotId))];
+      const seasonMap = {};
+      seasons.forEach((s) => {
+        seasonMap[s.plotId] = s;
+      });
 
-    const dcMap = {};
-    dcs.forEach((dc) => (dcMap[dc.id] = dc));
+      const plots = await PlotRepository.find({
+        farmerId: { $in: farmerIds },
+        id: { $in: validPlotIds },
+      });
 
-    let kml = `<?xml version="1.0" encoding="UTF-8"?>
+      const dcIds = [...new Set(farmers.map((f) => f.dcId))];
+      const dcs = await DCRepository.find({ id: { $in: dcIds } });
+
+      const dcMap = {};
+      dcs.forEach((dc) => (dcMap[dc.id] = dc));
+
+      let kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
 <Document>
   <name>Filtered Farm Plots</name>`;
 
-    for (const plot of plots) {
-      const farmer = farmerMap[plot.farmerId];
-      const dc = dcMap[farmer?.dcId];
-      const season = seasonMap[plot.id];
-      if (!plot.plotBoundries?.length) {
-        continue;
-      }
-      const description = `
+      for (const plot of plots) {
+        const farmer = farmerMap[plot.farmerId];
+        const dc = dcMap[farmer?.dcId];
+        const season = seasonMap[plot.id];
+        if (!plot.plotBoundries?.length) {
+          continue;
+        }
+        const description = `
       <![CDATA[
       <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
       <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
@@ -3031,17 +3044,17 @@ class Service {
       <b>Crop:</b> ${season?.cropName || "-"}<br/>
       ]]>`;
 
-      let coords = plot.plotBoundries
-        .map(b => `${b.longitude},${b.latitude},0`)
-        .join(" ");
+        let coords = plot.plotBoundries
+          .map((b) => `${b.longitude},${b.latitude},0`)
+          .join(" ");
 
-      const first = plot.plotBoundries[0];
-      coords += ` ${first.longitude},${first.latitude},0`;
-      let farmerName = farmer?.farmerCode 
-      if(farmer?.fieldLevelFarmerId){
-         farmerName = farmer.fieldLevelFarmerId
-      }
-      kml += `
+        const first = plot.plotBoundries[0];
+        coords += ` ${first.longitude},${first.latitude},0`;
+        let farmerName = farmer?.farmerCode;
+        if (farmer?.fieldLevelFarmerId) {
+          farmerName = farmer.fieldLevelFarmerId;
+        }
+        kml += `
   <Placemark>
     <name>${farmerName}</name>
     <Polygon>
@@ -3053,7 +3066,7 @@ class Service {
     </Polygon>
   </Placemark>`;
 
-      kml += `
+        kml += `
   <Placemark>
     <name>${farmer?.farmerName || "Point"}</name>
     <description>${description}</description>
@@ -3061,29 +3074,88 @@ class Service {
       <coordinates>${first.longitude},${first.latitude},0</coordinates>
     </Point>
   </Placemark>`;
-    }
+      }
 
-    kml += `
+      kml += `
 </Document>
 </kml>`;
 
-    
+      const fileParts = [];
 
-    return {
-      status: true,
-      msg: "KML generated successfully",
-      kml,
-    };
+      // District
+      if (districtId) {
+        const districtIds = Array.isArray(districtId)
+          ? districtId
+          : [districtId];
 
-  } catch (error) {
-    console.error("KML ERROR:", error);
-    return {
-      status: false,
-      msg: "Error generating KML",
-      error: error.message,
-    };
+        if (districtIds.length === 1) {
+          fileParts.push(plots[0]?.districtName || "District");
+        } else {
+          fileParts.push(`${districtIds.length}Districts`);
+        }
+      }
+
+      // Block
+      if (blockId) {
+        const blockIds = Array.isArray(blockId) ? blockId : [blockId];
+
+        if (blockIds.length === 1) {
+          fileParts.push(plots[0]?.blockName || "Block");
+        } else {
+          fileParts.push(`${blockIds.length}Blocks`);
+        }
+      }
+
+      // Village
+      if (villageId) {
+        const villageIds = Array.isArray(villageId) ? villageId : [villageId];
+
+        if (villageIds.length === 1) {
+          fileParts.push(plots[0]?.villageName || "Village");
+        } else {
+          fileParts.push(`${villageIds.length}Villages`);
+        }
+      }
+
+      // DC
+      if (dcId) {
+        const dcIds = Array.isArray(dcId) ? dcId : [dcId];
+
+        if (dcIds.length === 1) {
+          fileParts.push(dcs[0]?.fullName || "DC");
+        } else {
+          fileParts.push(`${dcIds.length}DCs`);
+        }
+      }
+
+      // Farmer
+      if (farmerCodes?.length || farmerId) {
+        if ((farmerCodes?.length || 0) <= 1 && !Array.isArray(farmerId)) {
+          fileParts.push(farmers[0]?.farmerName || "Farmer");
+        } else {
+          fileParts.push(`${farmers.length}Farmers`);
+        }
+      }
+      const today = new Date().toISOString().split("T")[0];
+      fileParts.push(today);
+
+      const fileName = fileParts.join("_").replace(/\s+/g, "_") + ".kml";
+
+      return {
+        status: true,
+        msg: "KML generated successfully",
+        kml,
+        fileName,
+      };
+    } catch (error) {
+      console.error("KML ERROR:", error);
+      return {
+        status: false,
+        msg: "Error generating KML",
+        error: error.message,
+      };
+    }
   }
-}
 
   async UpdateAllForSingleDatabase() {
     // Update all documents in the Repository collection
@@ -3148,12 +3220,15 @@ class Service {
 
       let farmerFilter = {};
 
-    if (stateId) farmerFilter.stateId = stateId;
-    if (districtId && districtId.length > 0) farmerFilter.districtId = { $in: districtId };
-    if (blockId && blockId.length > 0) farmerFilter.blockId = { $in: blockId };
-    if (villageId && villageId.length > 0) farmerFilter.villageId = { $in: villageId };
-    if (dcId && dcId.length > 0) farmerFilter.dcId ={$in: dcId} ;
-    if (projectId) farmerFilter.projectId = projectId;
+      if (stateId) farmerFilter.stateId = stateId;
+      if (districtId && districtId.length > 0)
+        farmerFilter.districtId = { $in: districtId };
+      if (blockId && blockId.length > 0)
+        farmerFilter.blockId = { $in: blockId };
+      if (villageId && villageId.length > 0)
+        farmerFilter.villageId = { $in: villageId };
+      if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
+      if (projectId) farmerFilter.projectId = projectId;
 
       if (farmerCodes) {
         const codes = farmerCodes
@@ -3172,10 +3247,10 @@ class Service {
 
       let seasonFilter = { farmerId: { $in: farmerIds } };
       if (createdAt && !isNaN(new Date(createdAt))) {
-      seasonFilter.createdAt = {
-        $gte: new Date(createdAt),
-      };
-    }
+        seasonFilter.createdAt = {
+          $gte: new Date(createdAt),
+        };
+      }
       if (cultivationYear && cultivationYear !== "All Years")
         seasonFilter.cultivationYear = cultivationYear;
       if (seasonName) seasonFilter.seasonName = seasonName;
