@@ -57,7 +57,6 @@ export class DataCollectorComponent implements AfterViewInit {
 
   // ngAfterViewInit Function
   ngAfterViewInit() {
-    this.dataSourceDataCollect.paginator = this.paginatorSectionRole;
   }
 
   // Model Open While Delete DC Function

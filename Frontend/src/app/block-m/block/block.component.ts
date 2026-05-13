@@ -61,7 +61,6 @@ export class BlockComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dataSourceBlock.paginator = this.paginatorSectionRole;
   }
 
   // Load All Block APIs Function

@@ -7,7 +7,12 @@
     (toggleFilters)="toggleFilters()"
     (moreOptions)="toggleAdvanced()">
     
-    <app-export-menu export-trigger (export)="onExport($event)"></app-export-menu>
+    <button class="btn-filter" pre-filter-trigger (click)="openReportWithPOPModal()">
+      <i class="fa fa-file-excel-o"></i>
+      <span>Report With POP</span>
+    </button>
+    
+    <app-export-menu export-trigger [disabled]="isExporting" (export)="onExport($event)"></app-export-menu>
   </app-filter-toolbar>
 
   <!-- Filter Chips -->
@@ -131,7 +136,7 @@
         <div class="filter-input-wrapper">
           <select class="trayi-input" [(ngModel)]="selectedState" (change)="onStateChange($event)">
             <option value="">All States</option>
-            <option *ngFor="let s of states" [value]="s.id">{{s.stateName}}</option>
+            <option *ngFor="let s of states" [value]="s.id">{{s.name}}</option>
           </select>
         </div>
       </div>
@@ -140,7 +145,7 @@
         <div class="filter-input-wrapper">
           <select class="trayi-input" [(ngModel)]="selectedDistrict" (change)="onDistrictChange($event)">
             <option value="">All Districts</option>
-            <option *ngFor="let d of districts" [value]="d.id">{{d.districtName}}</option>
+            <option *ngFor="let d of districts" [value]="d.id">{{d.name}}</option>
           </select>
         </div>
       </div>
@@ -153,7 +158,7 @@
         <div class="filter-input-wrapper">
           <select class="trayi-input" [(ngModel)]="selectedBlock" (change)="onBlockChange($event)">
             <option value="">All Blocks</option>
-            <option *ngFor="let b of blocks" [value]="b.id">{{b.blockName}}</option>
+            <option *ngFor="let b of blocks" [value]="b.id">{{b.name}}</option>
           </select>
         </div>
       </div>
@@ -162,7 +167,7 @@
         <div class="filter-input-wrapper">
           <select class="trayi-input" [(ngModel)]="selectedVillage">
             <option value="">All Villages</option>
-            <option *ngFor="let v of villages" [value]="v.id">{{v.villageName}}</option>
+            <option *ngFor="let v of villages" [value]="v.id">{{v.name}}</option>
           </select>
         </div>
       </div>
@@ -243,7 +248,7 @@
         <tr mat-header-row *matHeaderRowDef="displayableDataColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: dataSourceDataCollectDC.data.length > 0 && dataSourceDataCollectDC.filteredData.length > 0 ? displayableDataColumns : ['empty-row'];"></tr>
       </table>
-      <mat-paginator #paginatorSectionRoleDc class="trayi-modern-paginator" [pageSize]="10" showFirstLastButtons hidePageSize="true" [length]="count"
+      <mat-paginator #paginatorSectionRoleDc class="trayi-modern-paginator" [pageSize]="10" showFirstLastButtons hidePageSize="true" [length]="pagination.dataCollector.count" (page)="onPageChange($event, 'dataCollector')"
                      [hidden]="!(dataSourceDataCollectDC.data && dataSourceDataCollectDC.data.length)"></mat-paginator>
     </div>
 
@@ -299,7 +304,7 @@
         <tr mat-header-row *matHeaderRowDef="displayableFarmerColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: dataSourceDataCollectFarmer.data.length > 0 && dataSourceDataCollectFarmer.filteredData.length > 0 ? displayableFarmerColumns : ['empty-row'];"></tr>
       </table>
-      <mat-paginator #paginatorSectionRoleFarmer class="trayi-modern-paginator" [pageSize]="pageSize" showFirstLastButtons hidePageSize="true" [length]="count"
+      <mat-paginator #paginatorSectionRoleFarmer class="trayi-modern-paginator" [pageSize]="pageSize" showFirstLastButtons hidePageSize="true" [length]="pagination.farmerDetails.count" (page)="onPageChange($event, 'farmerDetails')"
                      [hidden]="!(dataSourceDataCollectFarmer.data && dataSourceDataCollectFarmer.data.length)"></mat-paginator>
     </div>
 
@@ -357,8 +362,145 @@
         <tr mat-header-row *matHeaderRowDef="displayableProjectColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: dataSourceDataCollectPro.data.length > 0 && dataSourceDataCollectPro.filteredData.length > 0 ? displayableProjectColumns : ['empty-row-pro'];"></tr>
       </table>
-      <mat-paginator #paginatorSectionRolePro class="trayi-modern-paginator" [pageSize]="pageSize" showFirstLastButtons hidePageSize="true" [length]="count"
+      <mat-paginator #paginatorSectionRolePro class="trayi-modern-paginator" [pageSize]="pageSize" showFirstLastButtons hidePageSize="true" [length]="pagination.projects.count" (page)="onPageChange($event, 'projects')"
                      [hidden]="!(dataSourceDataCollectPro.data && dataSourceDataCollectPro.data.length)"></mat-paginator>
     </div>
   </div>
+
+  <!-- Report With POP Modal -->
+  <ng-template #reportWithPOPModal let-modal>
+    <div class="trayi-modal-header">
+      <h4 class="trayi-modal-title">Report With POP</h4>
+      <button type="button" class="trayi-modal-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+    <div class="trayi-modal-body">
+      <div class="filter-row-grid">
+        <div class="filter-field">
+          <label class="filter-label">Client</label>
+          <div class="filter-input-wrapper">
+            <select class="trayi-input" [(ngModel)]="popForm.IdSelect" (change)="popClientSelect($event)">
+              <option value="">All Clients</option>
+              <option *ngFor="let data of clientData" [value]="data.id">{{data.fullName}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label">Cultivation Year</label>
+          <div class="filter-input-wrapper">
+            <select class="trayi-input" [(ngModel)]="popForm.cultivationYear">
+              <option value="">Select Year</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label">Season</label>
+          <div class="season-pills">
+            <div class="pill" [class.active]="popForm.seasonName === 'Rabi'" (click)="popForm.seasonName = 'Rabi'">Rabi</div>
+            <div class="pill" [class.active]="popForm.seasonName === 'Kharif'" (click)="popForm.seasonName = 'Kharif'">Kharif</div>
+            <div class="pill" [class.active]="popForm.seasonName === 'Zaid'" (click)="popForm.seasonName = 'Zaid'">Zaid</div>
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="filter-label">Project</label>
+          <div class="filter-input-wrapper">
+            <ng-select [items]="popForm.ProjectData" bindLabel="name" bindValue="id" [multiple]="true"
+                       class="trayi-select-modern" placeholder="Select Project"
+                       [(ngModel)]="popForm.ProValue" (change)="popProjectSelect($event)"
+                       appendTo="body">
+            </ng-select>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row-grid mt-3">
+        <div class="filter-field">
+          <label class="filter-label">Start Date</label>
+          <div class="filter-input-wrapper">
+            <input type="date" [(ngModel)]="popForm.startDate" class="trayi-input" />
+          </div>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">End Date</label>
+          <div class="filter-input-wrapper">
+            <input type="date" [(ngModel)]="popForm.endDate" class="trayi-input" />
+          </div>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">State</label>
+          <div class="filter-input-wrapper">
+            <select class="trayi-input" [(ngModel)]="popForm.selectedState" (change)="popStateChange($event)">
+              <option value="">All States</option>
+              <option *ngFor="let s of popForm.states" [value]="s.id">{{s.name}}</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">District</label>
+          <div class="filter-input-wrapper">
+            <select class="trayi-input" [(ngModel)]="popForm.selectedDistrict" (change)="popDistrictChange($event)">
+              <option value="">All Districts</option>
+              <option *ngFor="let d of popForm.districts" [value]="d.id">{{d.name}}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row-grid mt-3">
+        <div class="filter-field">
+          <label class="filter-label">Block</label>
+          <div class="filter-input-wrapper">
+            <select class="trayi-input" [(ngModel)]="popForm.selectedBlock" (change)="popBlockChange($event)">
+              <option value="">All Blocks</option>
+              <option *ngFor="let b of popForm.blocks" [value]="b.id">{{b.name}}</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">Village</label>
+          <div class="filter-input-wrapper">
+            <select class="trayi-input" [(ngModel)]="popForm.selectedVillage">
+              <option value="">All Villages</option>
+              <option *ngFor="let v of popForm.villages" [value]="v.id">{{v.name}}</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-field">
+          <label class="filter-label">Data Collector</label>
+          <div class="filter-input-wrapper">
+            <ng-select [items]="popForm.collectors"
+                       bindLabel="fullName"
+                       bindValue="id"
+                       [(ngModel)]="popForm.selectedCollector"
+                       placeholder="Search Data Collector"
+                       [clearable]="false"
+                       [searchable]="true"
+                       class="trayi-select-modern"
+                       appendTo="body">
+            </ng-select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="trayi-modal-footer">
+      <div class="trayi-modal-footer-left">
+        <button type="button" class="trayi-btn-secondary" (click)="modal.dismiss('Cancel click')">Cancel</button>
+        <button type="button" class="trayi-btn-secondary" (click)="resetPOPForm()">Reset</button>
+      </div>
+      <div class="trayi-modal-footer-right">
+        <button type="button" class="trayi-btn-primary" (click)="exportPOPReport('xlsx')" [disabled]="isPOPExporting">
+          <span *ngIf="!isPOPExporting"><i class="fa fa-file-excel-o"></i> Download XLSX</span>
+          <span *ngIf="isPOPExporting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </ng-template>
 </div>
