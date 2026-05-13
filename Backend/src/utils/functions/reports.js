@@ -1,36 +1,57 @@
 const ExcelJS = require('exceljs');
-const fs = require('fs');
 
-async function exportToExcel(data, resource = 'Mrv_Report') {
+async function exportToExcelBuffer(data, resource = 'Mrv_Report') {
   try {
-    // Create a new workbook
     const workbook = new ExcelJS.Workbook();
 
     for (const sheetName of Object.keys(data)) {
       const sheetData = data[sheetName];
 
-      // Add a worksheet for the current sheet
-      const worksheet = workbook.addWorksheet(sheetName);
+      if (sheetData && sheetData.length > 0) {
+        const worksheet = workbook.addWorksheet(sheetName);
+        const headers = new Set();
+        sheetData.forEach(row => {
+          if (row) Object.keys(row).forEach(key => headers.add(key));
+        });
+        const headersArray = Array.from(headers);
 
-      // Add headers to the worksheet
-      if (sheetData.length > 0) {
-        const headers = Object.keys(sheetData[0]);
-        worksheet.addRow(headers);
+        // Add headers
+        worksheet.addRow(headersArray);
 
-        // Add data rows to the worksheet
+        // Add data
         sheetData.forEach((row) => {
-          const values = headers.map((header) => row[header]);
+          const values = headersArray.map((header) => {
+            return row && row[header] !== null && row[header] !== undefined && row[header] !== "" ? row[header] : null;
+          });
           worksheet.addRow(values);
         });
+
+        // Style header
+        if (worksheet.getRow(1)) {
+          worksheet.getRow(1).font = { bold: true };
+          worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFFF00' }
+          };
+        }
       }
     }
 
-    // Save the workbook to a file
-    await workbook.xlsx.writeFile(`${resource}.xlsx`);
-    console.log('Excel file created successfully');
+    // If no sheets have data, add a sheet with message
+    if (workbook.worksheets.length === 0) {
+      const worksheet = workbook.addWorksheet('Report');
+      worksheet.addRow(['Message', 'No data available to export']);
+    }
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    return buffer;
   } catch (error) {
     console.error('Error:', error.message);
+    throw error;
   }
 }
 
-module.exports = exportToExcel;
+module.exports = {
+  exportToExcelBuffer
+};

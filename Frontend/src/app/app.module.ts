@@ -19,6 +19,7 @@ import { BackButtonDisableModule } from 'angular-disable-browser-back-button';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { MatTabsModule } from '@angular/material/tabs';
+import { SharedModule } from './shared/shared.module';
 
 
 @NgModule({
@@ -49,7 +50,8 @@ import { MatTabsModule } from '@angular/material/tabs';
     HttpClientModule,
     BackButtonDisableModule.forRoot({
       preserveScroll: true
-    })
+    }),
+    SharedModule
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },

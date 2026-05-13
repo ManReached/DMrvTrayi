@@ -12,7 +12,7 @@ const operationDate = require("../utils/functions/updateOperationDates");
 const Repository = require("../database/models/harvesting");
 const { uploadFile } = require("../utils/functions/blobStorage");
 const { removeFieldsFromObject, convertToCamelCase } = require("../utils");
-const exportToExcel = require("../utils/functions/reports");
+const { exportToExcelBuffer } = require("../utils/functions/reports");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
@@ -2924,11 +2924,13 @@ class Service {
         }
       }
 
+      const excelBuffer = await exportToExcelBuffer(dataCollections, 'POP_Report');
       return {
         status: true,
         msg: "Fetched successfully",
         data: dataCollections,
         projectNames: projectNames,
+        excelBuffer: excelBuffer,
       };
     } catch (error) {
       console.log(error, "==errortext");
