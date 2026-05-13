@@ -1642,6 +1642,8 @@ class Service {
         end,
         projectIds,
         dcId,
+        farmerNames,
+        farmerMobiles,
         // cropId,
         // cropTypeId,
         cultivationYear,
@@ -1707,6 +1709,8 @@ class Service {
         seasons: [],
         transplanting: [],
         finalSubmission: [],
+        unMatchedFarmersNames:[],
+        unMatchedFarmersMobile:[]
       };
       let projectNames = [];
       let projectsData = await ProjectRepository.find({
@@ -2770,9 +2774,103 @@ class Service {
         };
       };
 
-      delete params.clientId;
+      const parseList = (value) => {
+        if (!value) return [];
+        const values = Array.isArray(value) ? value : [value];
+        return values
+          .flatMap((item) =>
+            typeof item === "string" ? item.split(",") : [item],
+          )
+          .map((item) => (typeof item === "string" ? item.trim() : item))
+          .filter((item) => item);
+      };
 
-      const farmersData = await FarmerRepository.find(params).lean();
+      const escapeRegex = (value) =>
+        typeof value === "string"
+          ? value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          : value;
+
+      const farmerQuery = { ...params };
+      const farmerNameValues = parseList(farmerNames);
+      const farmerMobileValues = parseList(farmerMobiles);
+      const regexClauses = [];
+
+      if (farmerNameValues.length) {
+        regexClauses.push(
+          ...farmerNameValues.map((name) => ({
+            farmerName: { $regex: escapeRegex(name), $options: "i" },
+          })),
+        );
+      }
+      if (farmerMobileValues.length) {
+        regexClauses.push(
+          ...farmerMobileValues.map((mobile) => ({
+            farmerMobile: { $regex: escapeRegex(mobile), $options: "i" },
+          })),
+        );
+      }
+
+      if (regexClauses.length) {
+        farmerQuery.$or = [...(farmerQuery.$or || []), ...regexClauses];
+        delete farmerQuery.farmerName;
+        delete farmerQuery.farmerMobile;
+      }
+
+      delete farmerQuery.clientId;
+
+      const farmersData = await FarmerRepository.find(farmerQuery).lean();
+      
+      // Track unmatched farmer names and mobiles
+      if (farmerNameValues.length > 0 || farmerMobileValues.length > 0) {
+        // Pre-compile regex patterns once
+        const namePatterns = farmerNameValues.map((name) => ({
+          value: name,
+          regex: new RegExp(escapeRegex(name), "i"),
+        }));
+        const mobilePatterns = farmerMobileValues.map((mobile) => ({
+          value: mobile,
+          regex: new RegExp(escapeRegex(mobile), "i"),
+        }));
+
+        const matchedNames = new Set();
+        const matchedMobiles = new Set();
+
+        // Single pass through farmers
+        for (const farmer of farmersData) {
+          // Check names
+          for (const pattern of namePatterns) {
+            if (!matchedNames.has(pattern.value) && pattern.regex.test(farmer.farmerName)) {
+              matchedNames.add(pattern.value);
+            }
+          }
+
+          // Check mobiles
+          for (const pattern of mobilePatterns) {
+            if (!matchedMobiles.has(pattern.value) && pattern.regex.test(farmer.farmerMobile)) {
+              matchedMobiles.add(pattern.value);
+            }
+          }
+
+          // Early exit if all matches found
+          if (matchedNames.size === farmerNameValues.length && matchedMobiles.size === farmerMobileValues.length) {
+            break;
+          }
+        }
+
+        // Find unmatched names and mobiles
+        const unMatchedNames = farmerNameValues.filter(
+          (name) => !matchedNames.has(name),
+        );
+        const unMatchedMobiles = farmerMobileValues.filter(
+          (mobile) => !matchedMobiles.has(mobile),
+        );
+
+        // Store unmatched farmers
+      
+        dataCollections["unMatchedFarmersNames"] = unMatchedNames
+        dataCollections["unMatchedFarmersMobile"] = unMatchedMobiles
+      }
+
       const farmerIds = farmersData.map((farmer) => farmer.id);
       const allPlots = await PlotRepository.find({
         farmerId: { $in: farmerIds },
