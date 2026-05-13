@@ -56,7 +56,6 @@ export class StateComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dataSourceState.paginator = this.paginatorSectionRole;
   }
 
   // Open Delete Model Function

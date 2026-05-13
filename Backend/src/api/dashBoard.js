@@ -3,6 +3,7 @@ const UserAuth = require("./middlewares/auth");
 const multer = require("multer");
 const importFromExcel = require("../utils/functions/importFromExcelTest");
 const { v4: uuidv4 } = require("uuid");
+const moment = require("moment");
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
@@ -160,8 +161,17 @@ module.exports = (app) => {
 
   app.post("/farmersreportswithpops", UserAuth, async (req, res, next) => {
     try {
-      const data = await service.FarmersReportWithPOPs(req.query, req.body);
-      return res.json(data);
+      const result = await service.FarmersReportWithPOPs(req.query, req.body);
+      if (!result.status) {
+        return res.status(500).json(result);
+      }
+
+      const fileName = `POP_Report_${moment().format('YYYY-MM-DD_HH-mm-ss')}.xlsx`;
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+      return res.send(Buffer.from(result.excelBuffer));
     } catch (err) {
       next(err);
     }

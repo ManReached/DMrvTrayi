@@ -99,7 +99,6 @@ export class VillageComponent implements AfterViewInit {
 
   // ngAfterViewInit Function
   ngAfterViewInit() {
-    this.dataSourceVillage.paginator = this.paginatorSectionRole;
   }
 
   // Load All Village APIs Function

@@ -7,10 +7,13 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class ExportMenuComponent {
   @Input() label: string = 'Export';
+  @Input() disabled: boolean = false;
   
   @Output() export = new EventEmitter<string>();
 
   onExport(type: string) {
-    this.export.emit(type);
+    if (!this.disabled) {
+      this.export.emit(type);
+    }
   }
 }

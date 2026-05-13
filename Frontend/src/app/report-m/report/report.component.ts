@@ -12,6 +12,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { CsvService } from 'src/app/services/helper/CsvService';
+import { ExportService, ExportJob } from 'src/app/services/export.service';
+import { HttpEventType, HttpEvent } from '@angular/common/http';
 
 @Component({
   selector: 'app-report',
@@ -20,6 +22,8 @@ import { CsvService } from 'src/app/services/helper/CsvService';
 })
 export class ReportComponent implements AfterViewInit {
   public isLoading = false;
+  public isExporting = false;
+  public isPOPExporting = false;
   public buttonDisable = true;
   public buttonFirstDisable = true;
   tab: any = 0;
@@ -72,6 +76,7 @@ export class ReportComponent implements AfterViewInit {
   @ViewChild('paginatorSectionRoleFarmer')
   paginatorSectionRoleFarmer: MatPaginator;
   @ViewChild('paginatorSectionRolePro') paginatorSectionRolePro: MatPaginator;
+  @ViewChild('reportWithPOPModal') reportWithPOPModal: TemplateRef<any>;
   idToBeDeleted: any;
   dataresource: any;
   sendLabel: any;
@@ -81,7 +86,17 @@ export class ReportComponent implements AfterViewInit {
   thirdDataPresent = false;
   fourthDataPresent = false;
   pageSize = 10;
-  count = 0;
+  
+  pagination = {
+    clients: { pageIndex: 1, pageSize: 10, count: 0 },
+    dataCollector: { pageIndex: 1, pageSize: 10, count: 0 },
+    farmerDetails: { pageIndex: 1, pageSize: 10, count: 0 },
+    projects: { pageIndex: 1, pageSize: 10, count: 0 },
+    states: { pageIndex: 1, pageSize: 10, count: 0 },
+    districts: { pageIndex: 1, pageSize: 10, count: 0 },
+    blocks: { pageIndex: 1, pageSize: 10, count: 0 },
+    villages: { pageIndex: 1, pageSize: 10, count: 0 }
+  };
   clientData: any;
   cropTypesData: any;
   cropData: any;
@@ -111,11 +126,34 @@ export class ReportComponent implements AfterViewInit {
   selectedStatus: any = '';
   farmerCodes: string = '';
 
+  // Report With POP Form
+  popForm: any = {
+    IdSelect: '',
+    ProjectData: [],
+    ProValue: [],
+    selectproId: [],
+    cultivationYear: '',
+    seasonName: '',
+    startDate: formatDate(new Date(), 'yyyy-MM-dd', 'en-US'),
+    endDate: formatDate(new Date(), 'yyyy-MM-dd', 'en-US'),
+    states: [],
+    districts: [],
+    blocks: [],
+    villages: [],
+    collectors: [],
+    selectedState: '',
+    selectedDistrict: '',
+    selectedBlock: '',
+    selectedVillage: '',
+    selectedCollector: ''
+  };
+
   constructor(
     private toastrService: ToastrService,
     private _apiservice: ApiService,
     private csv: CsvService,
-    private ngbModal: NgbModal
+    private ngbModal: NgbModal,
+    private exportService: ExportService
   ) { }
 
   loginType: any;
@@ -138,11 +176,6 @@ export class ReportComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dataSourceDataCollect.paginator = this.paginatorSectionRole;
-    this.dataSourceDataCollectDC.paginator = this.paginatorSectionRoleDc;
-    this.dataSourceDataCollectFarmer.paginator =
-      this.paginatorSectionRoleFarmer;
-    this.dataSourceDataCollectPro.paginator = this.paginatorSectionRolePro;
   }
 
   firstDa: any;
@@ -194,29 +227,32 @@ export class ReportComponent implements AfterViewInit {
   loadDataCollector(roles: any) {
     console.log(roles);
     this.firstDa = roles;
+    const currentPagination = this.pagination[roles as keyof typeof this.pagination];
     let obj = {
       start: '2023-12-01',
       end: this.enddata,
     };
-    this._apiservice.postReport(obj, roles).subscribe((res: any) => {
+    this._apiservice.postReport(obj, roles, currentPagination.pageIndex, currentPagination.pageSize).subscribe((res: any) => {
+      console.log('API RESPONSE:', res);
+      console.log('res.data.length:', res.data?.length);
+      console.log('res.totalCount:', res.totalCount);
       if (this.firstDa == 'clients') {
         this.dataSourceDataCollect.data = res.data;
         console.log(this.dataSourceDataCollect.data);
-        this.count = res.data?.length;
-        this.dataSourceDataCollect.paginator = this.paginatorSectionRole;
+        this.pagination.clients.count = res.totalCount || 0;
+        console.log('pagination.clients.count:', this.pagination.clients.count);
       } else if (this.firstDa == 'dataCollector') {
-        this.dataSourceDataCollectDC.paginator = this.paginatorSectionRoleDc;
         this.dataSourceDataCollectDC.data = res.data;
-        this.count = res.data?.length;
+        this.pagination.dataCollector.count = res.totalCount || 0;
+        console.log('pagination.dataCollector.count:', this.pagination.dataCollector.count);
       } else if (this.firstDa == 'farmerDetails') {
-        this.dataSourceDataCollectFarmer.paginator =
-          this.paginatorSectionRoleFarmer;
         this.dataSourceDataCollectFarmer.data = res.data;
-        this.count = res.data?.length;
+        this.pagination.farmerDetails.count = res.totalCount || 0;
+        console.log('pagination.farmerDetails.count:', this.pagination.farmerDetails.count);
       } else if (this.firstDa == 'projects') {
-        this.dataSourceDataCollectPro.paginator = this.paginatorSectionRolePro;
         this.dataSourceDataCollectPro.data = res.data;
-        this.count = res.data?.length;
+        this.pagination.projects.count = res.totalCount || 0;
+        console.log('pagination.projects.count:', this.pagination.projects.count);
       } else {
         return;
       }
@@ -224,8 +260,12 @@ export class ReportComponent implements AfterViewInit {
   }
 
   loadDataPoP() {
+    const projectIds = this.selectproId?.map(
+      (project: any) => project.projectId || project.id || project
+    ) || [];
+    
     let obj = {
-      projectIds: this.selectproId,
+      projectIds: projectIds,
       start: this.startdatewithpop,
       end: this.enddatewithpop,
       // cropTypeId: this.cropTypeId,
@@ -252,23 +292,36 @@ export class ReportComponent implements AfterViewInit {
       this.firstDa = this.sendLabel;
       console.log(this.firstDa);
     }
+    const currentPagination = this.pagination[this.firstDa as keyof typeof this.pagination];
+    currentPagination.pageIndex = 1;
     let obj = {
       start: this.firstdata,
       end: this.enddata,
     };
-    this._apiservice.postReport(obj, this.firstDa).subscribe((res: any) => {
+    this._apiservice.postReport(obj, this.firstDa, currentPagination.pageIndex, currentPagination.pageSize).subscribe((res: any) => {
       if (this.firstDa == 'clients') {
         this.buttonFirstDisable = false;
         this.dataSourceDataCollect.data = res.data;
+        this.pagination.clients.count = res.totalCount || 0;
       } else if (this.firstDa == 'dataCollector') {
         this.buttonFirstDisable = false;
         this.dataSourceDataCollectDC.data = res.data;
+        this.pagination.dataCollector.count = res.totalCount || 0;
       } else if (this.firstDa == 'farmerDetails') {
         this.dataSourceDataCollectFarmer.data = res.data;
+        this.pagination.farmerDetails.count = res.totalCount || 0;
       } else if (this.firstDa == 'projects') {
         this.dataSourceDataCollectPro.data = res.data;
+        this.pagination.projects.count = res.totalCount || 0;
       }
     });
+  }
+
+  onPageChange(event: any, resource: string) {
+    const currentPagination = this.pagination[resource as keyof typeof this.pagination];
+    currentPagination.pageIndex = event.pageIndex + 1;
+    currentPagination.pageSize = event.pageSize;
+    this.loadDataCollector(resource);
   }
 
   hideFirst = false;
@@ -377,15 +430,15 @@ export class ReportComponent implements AfterViewInit {
     this.sendLabel = label;
     if (i == 0) {
       this.tab = 0;
+      this.pagination.clients.pageIndex = 1;
       this.loadDataCollector('clients');
-      this.dataSourceDataCollect.paginator = this.paginatorSectionRole;
       this.firstDataPresent = true;
       this.secondDataPresent = false;
       this.thirdDataPresent = false;
       this.fourthDataPresent = false;
     } else if (i == 1) {
       this.tab = i;
-      this.dataSourceDataCollectDC.paginator = this.paginatorSectionRoleDc;
+      this.pagination.dataCollector.pageIndex = 1;
       this.loadDataCollector(this.sendLabel);
       this.firstDataPresent = false;
       this.secondDataPresent = true;
@@ -393,8 +446,7 @@ export class ReportComponent implements AfterViewInit {
       this.fourthDataPresent = false;
     } else if (i == 2) {
       this.tab = i;
-      this.dataSourceDataCollectFarmer.paginator =
-        this.paginatorSectionRoleFarmer;
+      this.pagination.farmerDetails.pageIndex = 1;
       this.loadDataCollector(this.sendLabel);
       this.firstDataPresent = false;
       this.secondDataPresent = false;
@@ -402,7 +454,7 @@ export class ReportComponent implements AfterViewInit {
       this.fourthDataPresent = false;
     } else if (i == 3) {
       this.tab = i;
-      this.dataSourceDataCollectPro.paginator = this.paginatorSectionRolePro;
+      this.pagination.projects.pageIndex = 1;
       this.loadDataCollector(this.sendLabel);
       this.firstDataPresent = false;
       this.secondDataPresent = false;
@@ -418,26 +470,25 @@ export class ReportComponent implements AfterViewInit {
     this.dataSourceDataCollectPro = new MatTableDataSource<any>();
   }
 
-  // Download PDF Function
+  // Download PDF/XLSX Function
   public downloadAsPDF() {
-    if (this.firstDa == 'clients') {
-      this.csv.handleExportXLSX(this.firstDa, this.dataSourceDataCollect.data);
-    } else if (this.firstDa == 'dataCollector') {
-      this.csv.handleExportXLSX(
-        this.firstDa,
-        this.dataSourceDataCollectDC.data
-      );
-    } else if (this.firstDa == 'farmerDetails') {
-      this.csv.handleExportXLSX(
-        this.firstDa,
-        this.dataSourceDataCollectFarmer.data
-      );
-    } else if (this.firstDa == 'projects') {
-      this.csv.handleExportXLSX(
-        this.firstDa,
-        this.dataSourceDataCollectPro.data
-      );
-    }
+    if (!this.firstDa) return;
+    this.isExporting = true;
+    const currentPagination = this.pagination[this.firstDa as keyof typeof this.pagination];
+    const totalSize = currentPagination.count || 1000;
+    let obj = {
+      start: '2023-12-01',
+      end: this.enddata,
+    };
+    this._apiservice.postReport(obj, this.firstDa, 1, totalSize).subscribe((res: any) => {
+      this.csv.handleExportXLSX(this.firstDa, res.data);
+      this.isExporting = false;
+      this.toastrService.success('Export successful!');
+    }, (error) => {
+      console.error('Export failed:', error);
+      this.isExporting = false;
+      this.toastrService.error('Export failed. Please try again.');
+    });
   }
 
   async downloadAsPDFss() {
@@ -474,8 +525,18 @@ export class ReportComponent implements AfterViewInit {
 
   // --- New Filter Logic ---
   loadFilterData() {
-    this._apiservice.getAllActiveStates(true).subscribe((res: any) => this.states = res.data);
-    this._apiservice.getActiveDataCollector(true).subscribe((res: any) => this.collectors = res.data);
+    console.log('=== loadFilterData ===');
+    this._apiservice.getAllActiveStates(true).subscribe((res: any) => {
+      console.log('States API response:', res);
+      console.log('States data:', res.data);
+      this.states = res.data;
+      console.log('this.states after assignment:', this.states);
+    });
+    this._apiservice.getActiveDataCollector(true).subscribe((res: any) => {
+      console.log('Data Collectors API response:', res);
+      this.collectors = res.data;
+      console.log('this.collectors after assignment:', this.collectors);
+    });
   }
 
   onStateChange(event: any) {
@@ -575,14 +636,64 @@ export class ReportComponent implements AfterViewInit {
   }
 
   onExport(type: string) {
+    if (this.isExporting) return;
     if (type === 'xlsx') {
       this.downloadAsPDF();
-    } else if (type === 'kml') {
-      // Implement KML download if available
-      this.toastrService.info('KML Export coming soon');
-    } else {
-      this.toastrService.info(`${type.toUpperCase()} Export coming soon`);
+    } else if (type === 'csv') {
+      this.downloadAsCSV();
+    } else if (type === 'pdf') {
+      this.downloadAsPDFReport();
     }
+  }
+
+  public downloadAsCSV() {
+    if (!this.firstDa) return;
+    this.isExporting = true;
+    const currentPagination = this.pagination[this.firstDa as keyof typeof this.pagination];
+    const totalSize = currentPagination.count || 1000;
+    let obj = {
+      start: '2023-12-01',
+      end: this.enddata,
+    };
+    this._apiservice.postReport(obj, this.firstDa, 1, totalSize).subscribe((res: any) => {
+      this.csv.downloadCsvFunction(this.firstDa, res.data);
+      this.isExporting = false;
+      this.toastrService.success('Export successful!');
+    }, (error) => {
+      console.error('Export failed:', error);
+      this.isExporting = false;
+      this.toastrService.error('Export failed. Please try again.');
+    });
+  }
+
+  public downloadAsPDFReport() {
+    if (!this.firstDa) return;
+    this.isExporting = true;
+    const currentPagination = this.pagination[this.firstDa as keyof typeof this.pagination];
+    const totalSize = currentPagination.count || 1000;
+    let obj = {
+      start: '2023-12-01',
+      end: this.enddata,
+    };
+    let columns: string[] = [];
+    if (this.firstDa == 'clients') {
+      columns = this.displayableRoleColumns;
+    } else if (this.firstDa == 'dataCollector') {
+      columns = this.displayableDataColumns;
+    } else if (this.firstDa == 'farmerDetails') {
+      columns = this.displayableFarmerColumns;
+    } else if (this.firstDa == 'projects') {
+      columns = this.displayableProjectColumns;
+    }
+    this._apiservice.postReport(obj, this.firstDa, 1, totalSize).subscribe((res: any) => {
+      this.csv.handleExportPDF(this.firstDa, res.data, columns);
+      this.isExporting = false;
+      this.toastrService.success('Export successful!');
+    }, (error) => {
+      console.error('Export failed:', error);
+      this.isExporting = false;
+      this.toastrService.error('Export failed. Please try again.');
+    });
   }
 
   onSearch(query: string) {
@@ -591,5 +702,250 @@ export class ReportComponent implements AfterViewInit {
     if (this.secondDataPresent) this.dataSourceDataCollectDC.filter = query.trim().toLowerCase();
     if (this.thirdDataPresent) this.dataSourceDataCollectFarmer.filter = query.trim().toLowerCase();
     if (this.fourthDataPresent) this.dataSourceDataCollectPro.filter = query.trim().toLowerCase();
+  }
+
+  openReportWithPOPModal() {
+    this.initPOPForm();
+    this.ngbModal.open(this.reportWithPOPModal, { 
+      windowClass: 'custom-modal-xl', 
+      scrollable: false,
+      backdrop: 'static',
+      keyboard: false
+    });
+  }
+
+  initPOPForm() {
+    console.log('=== initPOPForm ===');
+    this.popForm = {
+      IdSelect: this.loginType === 'client' ? this.clientId : '',
+      ProjectData: [],
+      ProValue: [],
+      selectproId: [],
+      cultivationYear: '',
+      seasonName: '',
+      startDate: formatDate(new Date(), 'yyyy-MM-dd', 'en-US'),
+      endDate: formatDate(new Date(), 'yyyy-MM-dd', 'en-US'),
+      states: [...this.states],
+      districts: [],
+      blocks: [],
+      villages: [],
+      collectors: [...this.collectors],
+      selectedState: '',
+      selectedDistrict: '',
+      selectedBlock: '',
+      selectedVillage: '',
+      selectedCollector: ''
+    };
+    console.log('popForm initialized:', this.popForm);
+    console.log('popForm.states:', this.popForm.states);
+    console.log('popForm.collectors:', this.popForm.collectors);
+    if (this.loginType === 'client') {
+      this.loadPOPProjectData();
+    }
+  }
+
+  resetPOPForm() {
+    this.initPOPForm();
+  }
+
+  popClientSelect(event: any) {
+    console.log('=== popClientSelect ===', event.target.value);
+    this.popForm.IdSelect = event.target.value;
+    this.popForm.ProValue = [];
+    this.popForm.selectproId = [];
+    this.loadPOPProjectData();
+  }
+
+  loadPOPProjectData() {
+    console.log('=== loadPOPProjectData ===');
+    if (!this.popForm.IdSelect) return;
+    this._apiservice
+      .getClientsbyId(this.popForm.IdSelect, 1, 10)
+      .subscribe((res: any) => {
+        console.log('Projects API response:', res);
+        this.popForm.ProjectData = res.data[0].projects;
+        console.log('popForm.ProjectData after assignment:', this.popForm.ProjectData);
+      });
+  }
+
+  popProjectSelect(event: any) {
+    console.log('=== popProjectSelect ===', event);
+    this.popForm.selectproId = event;
+  }
+
+  popStateChange(event: any) {
+    console.log('=== popStateChange ===', event.target.value);
+    this.popForm.selectedState = event.target.value;
+    this.popForm.selectedDistrict = '';
+    this.popForm.selectedBlock = '';
+    this.popForm.selectedVillage = '';
+    if (this.popForm.selectedState) {
+      console.log('Fetching districts for state:', this.popForm.selectedState);
+      this._apiservice.getParticularActiveDistrict(this.popForm.selectedState, true).subscribe((res: any) => {
+        console.log('Districts API response:', res);
+        this.popForm.districts = res.data;
+        console.log('popForm.districts after assignment:', this.popForm.districts);
+      });
+    } else {
+      this.popForm.districts = [];
+    }
+  }
+
+  popDistrictChange(event: any) {
+    console.log('=== popDistrictChange ===', event.target.value);
+    this.popForm.selectedDistrict = event.target.value;
+    this.popForm.selectedBlock = '';
+    this.popForm.selectedVillage = '';
+    if (this.popForm.selectedDistrict) {
+      console.log('Fetching blocks for district:', this.popForm.selectedDistrict);
+      this._apiservice.getParticularActiveBlock(this.popForm.selectedDistrict, true).subscribe((res: any) => {
+        console.log('Blocks API response:', res);
+        this.popForm.blocks = res.data;
+        console.log('popForm.blocks after assignment:', this.popForm.blocks);
+      });
+    } else {
+      this.popForm.blocks = [];
+    }
+  }
+
+  popBlockChange(event: any) {
+    console.log('=== popBlockChange ===', event.target.value);
+    this.popForm.selectedBlock = event.target.value;
+    this.popForm.selectedVillage = '';
+    if (this.popForm.selectedBlock) {
+      console.log('Fetching villages for block:', this.popForm.selectedBlock);
+      this._apiservice.getAllVillagebyid(this.popForm.selectedBlock, true).subscribe((res: any) => {
+        console.log('Villages API response:', res);
+        this.popForm.villages = res.data;
+        console.log('popForm.villages after assignment:', this.popForm.villages);
+      });
+    } else {
+      this.popForm.villages = [];
+    }
+  }
+
+  exportPOPReport(type: string) {
+    const projectIds = this.popForm.selectproId?.map(
+      (project: any) => project.projectId || project.id || project
+    ) || [];
+    
+    const requestBody = {
+      projectIds: projectIds,
+      cultivationYear: this.popForm.cultivationYear,
+      seasonName: this.popForm.seasonName,
+      farmerNames: [],
+      farmerMobiles: [],
+      stateIds: this.popForm.selectedState ? [this.popForm.selectedState] : [],
+      districtIds: this.popForm.selectedDistrict ? [this.popForm.selectedDistrict] : [],
+      blockIds: this.popForm.selectedBlock ? [this.popForm.selectedBlock] : [],
+      villageIds: this.popForm.selectedVillage ? [this.popForm.selectedVillage] : [],
+      dataCollectorIds: this.popForm.selectedCollector ? [this.popForm.selectedCollector] : [],
+      startDate: this.popForm.startDate,
+      endDate: this.popForm.endDate
+    };
+
+    const clientId = this.popForm.IdSelect || this.clientId;
+
+    this.ngbModal.dismissAll();
+
+    const job = this.exportService.addJob({
+      name: 'POP Report Export',
+      status: 'preparing',
+      message: 'Generating XLSX export...'
+    });
+
+    const abortController = new AbortController();
+
+    this._apiservice.postFarmersReportsWithPOPs(requestBody, clientId, { signal: abortController.signal }).subscribe({
+      next: (event: HttpEvent<Blob>) => {
+        switch (event.type) {
+          case HttpEventType.Sent:
+            this.exportService.updateJob(job.id, {
+              status: 'exporting',
+              message: 'Downloading XLSX...'
+            });
+            break;
+
+          case HttpEventType.DownloadProgress:
+            const elapsedSeconds = (Date.now() - (job.startTime || Date.now())) / 1000;
+            const downloadedBytes = event.loaded;
+            const totalBytes = event.total || 0;
+            
+            let progress = 0;
+            let estimatedTime = 'Estimating...';
+            let downloadSpeed = 0;
+
+            if (totalBytes > 0) {
+              progress = Math.round((downloadedBytes / totalBytes) * 100);
+              downloadSpeed = downloadedBytes / elapsedSeconds;
+              const remainingBytes = totalBytes - downloadedBytes;
+              const remainingSeconds = remainingBytes / downloadSpeed;
+              
+              if (remainingSeconds < 60) {
+                estimatedTime = `About ${Math.ceil(remainingSeconds)}s remaining`;
+              } else {
+                const minutes = Math.ceil(remainingSeconds / 60);
+                estimatedTime = `About ${minutes} minute${minutes > 1 ? 's' : ''} remaining`;
+              }
+            } else {
+              progress = Math.min(95, Math.round(elapsedSeconds * 5));
+              estimatedTime = 'Processing...';
+            }
+
+            this.exportService.updateJob(job.id, {
+              progress,
+              downloadedBytes,
+              totalBytes,
+              downloadSpeed,
+              elapsedTime: elapsedSeconds,
+              estimatedTime
+            });
+            break;
+
+          case HttpEventType.Response:
+            this.handlePOPExportResponse(event.body as Blob, type);
+            this.exportService.updateJob(job.id, {
+              status: 'success',
+              message: 'XLSX downloaded successfully',
+              progress: 100
+            });
+            break;
+        }
+      },
+      error: (error) => {
+        if (error.name === 'AbortError') {
+          this.exportService.updateJob(job.id, {
+            status: 'cancelled',
+            message: 'Export cancelled'
+          });
+        } else {
+          console.error('POP Report export failed:', error);
+          this.exportService.updateJob(job.id, {
+            status: 'failed',
+            message: 'Something went wrong.'
+          });
+        }
+      }
+    });
+  }
+
+  handlePOPExportResponse(response: Blob, type: string) {
+    let fileName = `POP_Report_${formatDate(new Date(), 'yyyy-MM-dd_HH-mm-ss', 'en-US')}`;
+    let extension = '';
+    let mimeType = '';
+
+    if (type === 'xlsx') {
+      extension = 'xlsx';
+      mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    }
+
+    const url = window.URL.createObjectURL(new Blob([response], { type: mimeType }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${fileName}.${extension}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   }
 }
