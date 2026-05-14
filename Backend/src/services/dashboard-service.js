@@ -3413,6 +3413,304 @@ class Service {
       return { status: false, msg: "Version Number Not Matched" };
     }
   }
+
+  async EnrichExcelWithFarmerCodes(excelBuffer, columnMapping) {
+    try {
+      const startTime = Date.now();
+
+      const ExcelJS = require("exceljs");
+      const workbook = new ExcelJS.Workbook();
+      
+      const loadStart = Date.now();
+      await workbook.xlsx.load(excelBuffer);
+      const worksheet = workbook.worksheets[0];
+
+      if (!worksheet) {
+        throw new Error("No worksheet found in Excel file");
+      }
+
+      // Extract column headers
+      const headerRow = worksheet.getRow(1);
+      const headers = [];
+      headerRow.eachCell((cell, colNumber) => {
+        headers.push({ colNumber, value: cell.value });
+      });
+
+      // Validate that provided columns exist in Excel
+      const farmerNameExcelCol = columnMapping.farmerNameColumn;
+      const farmerMobileExcelCol = columnMapping.farmerMobileColumn;
+      const databaseNameField = columnMapping.databaseNameField || "farmerName";
+      const databaseMobileField = columnMapping.databaseMobileField || "farmerMobile";
+
+      const nameColNum = headers.findIndex((h) => h.value === farmerNameExcelCol);
+      const mobileColNum = headers.findIndex(
+        (h) => h.value === farmerMobileExcelCol
+      );
+
+      if (nameColNum === -1 && mobileColNum === -1) {
+        throw new Error(
+          "Neither farmer name nor mobile column found in Excel"
+        );
+      }
+
+      // Add farmerCode column header
+      const farmerCodeColNum = headers.length + 1;
+      worksheet.getRow(1).getCell(farmerCodeColNum).value = "farmerCode";
+
+      // Utility function to escape regex
+      const escapeRegex = (value) =>
+        typeof value === "string"
+          ? value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          : value;
+
+      // Utility function to add country code prefix to mobile
+      const addMobilePrefix = (mobile) => {
+        if (!mobile) return mobile;
+        const mobileStr = String(mobile).trim();
+        if (!mobileStr.startsWith("91")) {
+          return "91" + mobileStr;
+        }
+        return mobileStr;
+      };
+
+      // Cache for farmers to reduce database queries
+      const farmerCache = {};
+      const unMatchedRows = [];
+      let cacheHits = 0;
+      let cacheMisses = 0;
+      let processedRows = 0;
+
+
+      // Process each row (skip header row)
+      const processStart = Date.now();
+      for (let rowNum = 2; rowNum <= worksheet.rowCount; rowNum++) {
+        const row = worksheet.getRow(rowNum);
+        const farmerName = nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
+        let farmerMobile = mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
+        
+        // Add "91" prefix to mobile number
+        farmerMobile = addMobilePrefix(farmerMobile);
+
+        let matchedFarmer = null;
+
+        // Try to find farmer by name first (if available)
+        if (farmerName) {
+          const cacheKey = `name_${farmerName}`;
+          if (cacheKey in farmerCache) {
+            matchedFarmer = farmerCache[cacheKey];
+            cacheHits++;
+          } else {
+            const queryStart = Date.now();
+            const regex = new RegExp(escapeRegex(String(farmerName)), "i");
+            const farmers = await FarmerRepository.findOne({
+              [databaseNameField]: { $regex: regex },
+            }).lean();
+            const queryTime = Date.now() - queryStart;
+
+            matchedFarmer = farmers || null;
+            farmerCache[cacheKey] = matchedFarmer;
+            cacheMisses++;
+          }
+        }
+
+        // Try to find farmer by mobile if name didn't match
+        if (!matchedFarmer && farmerMobile) {
+          const cacheKey = `mobile_${farmerMobile}`;
+          if (cacheKey in farmerCache) {
+            matchedFarmer = farmerCache[cacheKey];
+            cacheHits++;
+          } else {
+            const queryStart = Date.now();
+            const regex = new RegExp(escapeRegex(String(farmerMobile)), "i");
+            const farmers = await FarmerRepository.findOne({
+              [databaseMobileField]: { $regex: regex },
+            }).lean();
+            const queryTime = Date.now() - queryStart;
+
+            matchedFarmer = farmers || null;
+            farmerCache[cacheKey] = matchedFarmer;
+            cacheMisses++;
+          }
+        }
+
+        // Add farmerCode or unmatched marker
+        if (matchedFarmer && matchedFarmer.farmerCode) {
+          row.getCell(farmerCodeColNum).value = matchedFarmer.farmerCode;
+        } else {
+          row.getCell(farmerCodeColNum).value = "NOT MATCHED";
+          unMatchedRows.push({
+            rowNumber: rowNum,
+            farmerName: farmerName || "N/A",
+            farmerMobile: farmerMobile || "N/A",
+          });
+        }
+
+        processedRows++;
+      }
+
+      const processDuration = Date.now() - processStart;
+
+      // Add unmatched summary sheet if there are unmatched rows
+      if (unMatchedRows.length > 0) {
+        
+        const summaryWorksheet = workbook.addWorksheet("Unmatched Farmers");
+        summaryWorksheet.columns = [
+          { header: "Row Number", key: "rowNumber", width: 12 },
+          { header: "Farmer Name", key: "farmerName", width: 30 },
+          { header: "Farmer Mobile", key: "farmerMobile", width: 15 },
+        ];
+
+        unMatchedRows.forEach((row) => {
+          summaryWorksheet.addRow(row);
+        });
+      }
+
+      // Sanitize all cell strings before writing Excel
+      const sanitizeString = (value) =>
+        typeof value === "string"
+          ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+          : value;
+      const sanitizeCellValue = (value) => {
+        if (typeof value === "string") {
+          return sanitizeString(value);
+        }
+        if (Array.isArray(value)) {
+          return value.map((item) => (typeof item === "string" ? sanitizeString(item) : item));
+        }
+        if (value && typeof value === "object") {
+          if (value.richText) {
+            return {
+              ...value,
+              richText: value.richText.map((part) => ({
+                ...part,
+                text: typeof part.text === "string" ? sanitizeString(part.text) : part.text,
+              })),
+            };
+          }
+          if (typeof value.text === "string") {
+            return { ...value, text: sanitizeString(value.text) };
+          }
+        }
+        return value;
+      };
+      workbook.eachSheet((sheet) => {
+        sheet.eachRow((row) => {
+          row.eachCell((cell) => {
+            cell.value = sanitizeCellValue(cell.value);
+          });
+        });
+      });
+
+      // Generate Excel buffer
+      const bufferStart = Date.now();
+      const enrichedBuffer = await workbook.xlsx.writeBuffer();
+      const bufferDuration = Date.now() - bufferStart;
+
+      const totalDuration = Date.now() - startTime;
+      return enrichedBuffer;
+    } catch (error) {
+      console.error("[ENRICH_EXCEL] ❌ Error enriching Excel:", error);
+      throw error;
+    }
+  }
+
+  async ParseExcelFarmerCodesAsJson(excelBuffer, columnMapping) {
+    try {
+      const ExcelJS = require("exceljs");
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(excelBuffer);
+      const worksheet = workbook.worksheets[0];
+
+      if (!worksheet) {
+        throw new Error("No worksheet found in Excel file");
+      }
+
+      const headerRow = worksheet.getRow(1);
+      const headers = [];
+      headerRow.eachCell((cell, colNumber) => {
+        headers.push({ colNumber, value: cell.value });
+      });
+
+      const farmerNameExcelCol = columnMapping.farmerNameColumn;
+      const farmerMobileExcelCol = columnMapping.farmerMobileColumn;
+      const databaseNameField = columnMapping.databaseNameField || "farmerName";
+      const databaseMobileField = columnMapping.databaseMobileField || "farmerMobile";
+
+      const nameColNum = headers.findIndex((h) => h.value === farmerNameExcelCol);
+      const mobileColNum = headers.findIndex((h) => h.value === farmerMobileExcelCol);
+
+      if (nameColNum === -1 && mobileColNum === -1) {
+        throw new Error("Neither farmer name nor mobile column found in Excel");
+      }
+
+      const escapeRegex = (value) =>
+        typeof value === "string"
+          ? value.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")
+          : value;
+
+      const addMobilePrefix = (mobile) => {
+        if (!mobile) return mobile;
+        const mobileStr = String(mobile).trim();
+        return mobileStr.startsWith("91") ? mobileStr : `91${mobileStr}`;
+      };
+
+      const farmerCache = {};
+      const rows = [];
+
+      for (let rowNum = 2; rowNum <= worksheet.rowCount; rowNum++) {
+        const row = worksheet.getRow(rowNum);
+        const excelFarmerName =
+          nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
+        let excelFarmerMobile =
+          mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
+        excelFarmerMobile = addMobilePrefix(excelFarmerMobile);
+
+        let matchedFarmer = null;
+        if (excelFarmerName) {
+          const cacheKey = `name_${excelFarmerName}`;
+          if (cacheKey in farmerCache) {
+            matchedFarmer = farmerCache[cacheKey];
+          } else {
+            const regex = new RegExp(escapeRegex(String(excelFarmerName)), "i");
+            matchedFarmer =
+              (await FarmerRepository.findOne({
+                [databaseNameField]: { $regex: regex },
+              }).lean()) || null;
+            farmerCache[cacheKey] = matchedFarmer;
+          }
+        }
+
+        if (!matchedFarmer && excelFarmerMobile) {
+          const cacheKey = `mobile_${excelFarmerMobile}`;
+          if (cacheKey in farmerCache) {
+            matchedFarmer = farmerCache[cacheKey];
+          } else {
+            const regex = new RegExp(escapeRegex(String(excelFarmerMobile)), "i");
+            matchedFarmer =
+              (await FarmerRepository.findOne({
+                [databaseMobileField]: { $regex: regex },
+              }).lean()) || null;
+            farmerCache[cacheKey] = matchedFarmer;
+          }
+        }
+
+        rows.push({
+          rowNumber: rowNum,
+          excelFarmerName: excelFarmerName || null,
+          excelFarmerMobile: excelFarmerMobile || null,
+          dbFarmerName: matchedFarmer?.farmerName || null,
+          dbFarmerMobile: matchedFarmer?.farmerMobile || null,
+          farmerCode: matchedFarmer?.farmerCode || null,
+          status: matchedFarmer ? "MATCHED" : "NOT MATCHED",
+        });
+      }
+
+      return rows;
+    } catch (error) {
+      console.error("[ENRICH_EXCEL_JSON] ❌ Error parsing Excel to JSON:", error);
+      throw error;
+    }
+  }
 }
 
 module.exports = Service;

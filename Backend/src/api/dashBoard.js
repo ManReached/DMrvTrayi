@@ -230,6 +230,80 @@ module.exports = (app) => {
       }
     }
   });
+   // API to enrich Excel with farmer codes
+  app.post(
+    "/respectiveFarmerCodes",
+    UserAuth,
+    upload.single("excel"),
+    async (req, res, next) => {
+      try {
 
+        if (!req.file) {
+          return res.status(400).json({ status: false, msg: "No file uploaded" });
+        }
+
+        const { columnMapping, responseType } = req.body;
+        if (!columnMapping) {
+          return res.status(400).json({
+            status: false,
+            msg: "Column mapping configuration is required",
+          });
+        }
+
+
+        let parsedMapping = columnMapping;
+        if (typeof columnMapping === "string") {
+          console.log("[API] 📝 Parsing columnMapping from string...");
+          parsedMapping = JSON.parse(columnMapping);
+        }
+
+        const returnJson = String(responseType || req.query.responseType || "json").toLowerCase() === "json";
+
+        
+        const startTime = Date.now();
+
+        if (returnJson) {
+          const result = await service.ParseExcelFarmerCodesAsJson(
+            req.file.buffer,
+            parsedMapping
+          );
+          const duration = Date.now() - startTime;
+          return res.json({ status: true, msg: "Fetched successfully", data: result });
+        }
+
+        const enrichedBuffer = await service.EnrichExcelWithFarmerCodes(
+          req.file.buffer,
+          parsedMapping
+        );
+        const duration = Date.now() - startTime;
+
+        const today = new Date().toISOString().split("T")[0];
+        const fileName = `enriched_farmers_${today}.xlsx`;
+        res.writeHead(200, {
+          "Content-Type":
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Content-Disposition": `attachment; filename=${fileName}`,
+          "Content-Length": enrichedBuffer.length,
+        });
+
+        res.end(enrichedBuffer, (err) => {
+          if (err) {
+            console.error("[API] ❌ Error sending file:", err);
+          } else {
+          }
+        });
+      } catch (err) {
+        console.error("[API] ❌ Exception in /respectiveFarmerCodes:", err);
+        if (!res.headersSent) {
+          return res.status(500).json({
+            status: false,
+            msg: "Error processing Excel file",
+            error: err.message,
+          });
+        } else {
+        }
+      }
+    }
+  );
 
 };
