@@ -250,16 +250,14 @@ module.exports = (app) => {
           });
         }
 
-
         let parsedMapping = columnMapping;
         if (typeof columnMapping === "string") {
           console.log("[API] 📝 Parsing columnMapping from string...");
           parsedMapping = JSON.parse(columnMapping);
         }
 
-        const returnJson = String(responseType || req.query.responseType || "json").toLowerCase() === "json";
+        const returnJson = String(responseType || req.query.responseType || "").toLowerCase() === "json";
 
-        
         const startTime = Date.now();
 
         if (returnJson) {
@@ -271,27 +269,16 @@ module.exports = (app) => {
           return res.json({ status: true, msg: "Fetched successfully", data: result });
         }
 
-        const enrichedBuffer = await service.EnrichExcelWithFarmerCodes(
+        const enrichedBuffer = await service.GenerateFarmerCodesExcelBuffer(
           req.file.buffer,
           parsedMapping
         );
         const duration = Date.now() - startTime;
 
-        const today = new Date().toISOString().split("T")[0];
-        const fileName = `enriched_farmers_${today}.xlsx`;
-        res.writeHead(200, {
-          "Content-Type":
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "Content-Disposition": `attachment; filename=${fileName}`,
-          "Content-Length": enrichedBuffer.length,
-        });
-
-        res.end(enrichedBuffer, (err) => {
-          if (err) {
-            console.error("[API] ❌ Error sending file:", err);
-          } else {
-          }
-        });
+        const fileName = `Matched_Farmers_${moment().format('YYYY-MM-DD_HH-mm-ss')}.xlsx`;
+        res.status(200);
+        res.attachment(fileName);
+        return res.send(enrichedBuffer);
       } catch (err) {
         console.error("[API] ❌ Exception in /respectiveFarmerCodes:", err);
         if (!res.headersSent) {
@@ -305,5 +292,6 @@ module.exports = (app) => {
       }
     }
   );
+
 
 };
