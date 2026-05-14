@@ -15,6 +15,8 @@ jobs:
   build-and-deploy:
     name: Build and Deploy Frontend PROD
     runs-on: ubuntu-latest
+    environment: production
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -26,24 +28,25 @@ jobs:
           cache: 'npm'
           cache-dependency-path: Frontend/package-lock.json
 
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
       - name: Install Dependencies
         working-directory: Frontend
-        run: |
-          echo "📦 Installing Frontend dependencies..."
-          npm ci
+        run: npm ci
 
-      - name: Build Project
+      - name: Build Frontend
+        working-directory: Frontend
+        run: npm run build:prod
+
+      - name: Deploy to Firebase PROD
         working-directory: Frontend
         run: |
-          echo "🏗️ Building Frontend for Production..."
-          npm run build:prod
+          firebase deploy \
+          --only hosting \
+          --project mrvtrayi \
+          --token "${{ secrets.FIREBASE_TOKEN }}"
 
-      - name: Deploy to Firebase
-        working-directory: Frontend
+      - name: Deployment Success
         run: |
-          echo "🚀 Deploying to Firebase Project: mrvtrayi"
-          npx firebase-tools deploy --project "mrvtrayi" --token "${{ secrets.FIREBASE_TOKEN }}"
-
-      - name: Log Deployment Success
-        run: |
-          echo "✅ Frontend successfully deployed to main branch (PROD URL: https://mrvtrayi.org/)!"
+          echo "Frontend PROD deployment completed successfully."
