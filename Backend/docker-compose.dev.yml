@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  api:
+    container_name: mrvtrayi-dev-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      # Expose only to localhost for security as requested
+      - "127.0.0.1:4012:4012"
+    environment:
+      - NODE_ENV=development
+      - PORT=4012
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - dev-network
+
+networks:
+  dev-network:
+    driver: bridge
