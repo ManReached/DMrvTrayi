@@ -206,11 +206,24 @@ export class ClientComponent implements AfterViewInit {
   }
 
   loadDataPoP() {
-    let obj = {
+    const requestBody = {
+      projectIds: [],
+      cultivationYear: "",
+      seasonName: "",
+      farmerNames: [],
+      farmerMobiles: [],
+      stateId: [],
+      districtId: [],
+      blockId: [],
+      villageId: [],
+      dcId: [],
       start: this.startdatewithpop,
-      end: this.enddatewithpop,
+      end: this.enddatewithpop
     };
-    this._apiservice.postPartidata(obj,this.ClientReportId).subscribe((res: any) => {
+
+    console.log('=== Client POP Data Preview Payload ===', requestBody);
+
+    this._apiservice.postPartidata(requestBody, this.ClientReportId).subscribe((res: any) => {
       this.dataSourcePoP = res;
       this.isLoading = false;
       this.buttonDisable = false;
