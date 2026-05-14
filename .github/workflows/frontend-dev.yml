@@ -1,0 +1,49 @@
+name: Deploy Frontend to DEV
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'Frontend/**'
+
+concurrency:
+  group: frontend-dev
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy Frontend DEV
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: Frontend
+        run: |
+          echo "📦 Installing Frontend dependencies..."
+          npm ci
+
+      - name: Build Project
+        working-directory: Frontend
+        run: |
+          echo "🏗️ Building Frontend for Development..."
+          npm run build:dev
+
+      - name: Deploy to Firebase
+        working-directory: Frontend
+        run: |
+          echo "🚀 Deploying to Firebase Project: mrvtrayi-dev"
+          npx firebase-tools deploy --project "mrvtrayi-dev" --token "${{ secrets.FIREBASE_TOKEN }}"
+
+      - name: Log Deployment Success
+        run: |
+          echo "✅ Frontend successfully deployed to dev branch (DEV URL: https://mrvtrayi-dev.web.app/)!"

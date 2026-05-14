@@ -914,7 +914,7 @@ export class ApiService {
   }
 
   postPartidata(info: any, clientId: any) {
-    let url = `${apiUrl}/farmersreportswithpops/?clientId=${clientId}`;
+    let url = `${apiUrl}/farmersreportswithpops?clientId=${clientId}`;
     return this.http.post(url, info);
   }
 
