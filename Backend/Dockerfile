@@ -5,7 +5,7 @@ WORKDIR /app
 
 # Copy package.json and package-lock.json
 COPY package*.json ./
-
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 # Install dependencies
 RUN npm install --production
 
