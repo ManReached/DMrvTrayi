@@ -3614,7 +3614,10 @@ class Service {
     }
   }
 
- async ParseExcelFarmerCodesAsJson(excelBuffer, columnMapping) {
+async ParseExcelFarmerCodesAsJson(
+  excelBuffer,
+  columnMapping
+) {
   try {
 
     const ExcelJS = require("exceljs");
@@ -3632,17 +3635,18 @@ class Service {
       );
     }
 
-    // Headers
 
     const headerRow = worksheet.getRow(1);
 
     const headers = [];
 
     headerRow.eachCell((cell, colNumber) => {
+
       headers.push({
         colNumber,
-        value: cell.value,
+        value: String(cell.value).trim(),
       });
+
     });
 
     const farmerNameExcelCol =
@@ -3741,9 +3745,7 @@ class Service {
 
       let similarityScore = 0;
 
-      // STEP 1:
-      // Find all farmers
-      // with same mobile number
+
 
       let mobileMatchedFarmers = [];
 
@@ -3773,9 +3775,6 @@ class Service {
         }
       }
 
-      // STEP 2:
-      // Compare similarity
-      // among mobile matched farmers
 
       if (
         mobileMatchedFarmers.length &&
@@ -3801,26 +3800,19 @@ class Service {
             dbFarmerNames
           );
 
+
         similarityScore =
           similarityResult.bestMatch
             .rating;
 
-        // threshold
 
-        if (
-          similarityScore >= 0.6
-        ) {
 
-          matchedFarmer =
-            mobileMatchedFarmers[
-              similarityResult
-                .bestMatchIndex
-            ];
-        }
+        matchedFarmer =
+          mobileMatchedFarmers[
+            similarityResult
+              .bestMatchIndex
+          ];
       }
-
-      // STEP 3:
-      // Fallback exact name match
 
       if (
         !matchedFarmer &&
@@ -3828,7 +3820,9 @@ class Service {
       ) {
 
         const cacheKey =
-          `name_${excelFarmerName}`;
+          `name_${normalize(
+            excelFarmerName
+          )}`;
 
         if (cacheKey in farmerCache) {
 
@@ -3859,7 +3853,6 @@ class Service {
         }
       }
 
-      // Final JSON
 
       rows.push({
 
@@ -3889,7 +3882,7 @@ class Service {
           ),
 
         status:
-          matchedFarmer
+          similarityScore >= 0.7
             ? "MATCHED"
             : "NOT MATCHED",
       });

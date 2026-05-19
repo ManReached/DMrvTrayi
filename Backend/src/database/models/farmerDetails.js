@@ -44,7 +44,7 @@ const schema = new mongoose.Schema(
     },
     fieldLevelFarmerId:{
       type:String,
-      required:true,
+      default :""
     },
     gender: {
       type: String,
