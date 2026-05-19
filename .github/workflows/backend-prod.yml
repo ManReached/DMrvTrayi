@@ -1,0 +1,34 @@
+name: Deploy Backend to PROD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Backend/**'
+
+concurrency:
+  group: backend-prod
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to PROD Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USERNAME }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          port: ${{ secrets.PROD_PORT }}
+          script: |
+            cd /opt/mrvtrayi/prod/DMrvTrayi
+            git fetch --all
+            git checkout main
+            git reset --hard origin/main
+            git pull origin main
+            cd Backend
+            docker compose -f docker-compose.prod.yml down
+            docker compose -f docker-compose.prod.yml up --build -d
+            docker image prune -f

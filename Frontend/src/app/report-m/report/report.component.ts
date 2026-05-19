@@ -86,7 +86,7 @@ export class ReportComponent implements AfterViewInit {
   thirdDataPresent = false;
   fourthDataPresent = false;
   pageSize = 10;
-  
+
   pagination = {
     clients: { pageIndex: 1, pageSize: 10, count: 0 },
     dataCollector: { pageIndex: 1, pageSize: 10, count: 0 },
@@ -111,13 +111,13 @@ export class ReportComponent implements AfterViewInit {
   isAdvancedExpanded = false;
   searchQuery = '';
   activeChips: any[] = [];
-  
+
   states: any[] = [];
   districts: any[] = [];
   blocks: any[] = [];
   villages: any[] = [];
   collectors: any[] = [];
-  
+
   selectedState: any = '';
   selectedDistrict: any = '';
   selectedBlock: any = '';
@@ -229,8 +229,15 @@ export class ReportComponent implements AfterViewInit {
     this.firstDa = roles;
     const currentPagination = this.pagination[roles as keyof typeof this.pagination];
     let obj = {
-      start: '2023-12-01',
+      // start: this.firstdata,
+      start: "",
       end: this.enddata,
+      stateId: this.selectedState ? [this.selectedState] : [],
+      districtId: this.selectedDistrict ? [this.selectedDistrict] : [],
+      blockId: this.selectedBlock ? [this.selectedBlock] : [],
+      villageId: this.selectedVillage ? [this.selectedVillage] : [],
+      dcId: this.selectedCollector ? [this.selectedCollector] : [],
+      projectIds: this.selectproId?.map((p: any) => p.projectId || p.id || p) || []
     };
     this._apiservice.postReport(obj, roles, currentPagination.pageIndex, currentPagination.pageSize).subscribe((res: any) => {
       console.log('API RESPONSE:', res);
@@ -263,17 +270,25 @@ export class ReportComponent implements AfterViewInit {
     const projectIds = this.selectproId?.map(
       (project: any) => project.projectId || project.id || project
     ) || [];
-    
-    let obj = {
+
+    const requestBody = {
       projectIds: projectIds,
-      start: this.startdatewithpop,
-      end: this.enddatewithpop,
-      // cropTypeId: this.cropTypeId,
-      // cropId: this.cropId,
-      cultivationYear: this.cultivationYear,
-      seasonName: this.seasonName,
+      cultivationYear: String(this.cultivationYear || ""),
+      seasonName: String(this.seasonName || ""),
+      farmerNames: [],
+      farmerMobiles: [],
+      stateId: this.selectedState ? [this.selectedState] : [],
+      districtId: this.selectedDistrict ? [this.selectedDistrict] : [],
+      blockId: this.selectedBlock ? [this.selectedBlock] : [],
+      villageId: this.selectedVillage ? [this.selectedVillage] : [],
+      dcId: this.selectedCollector ? [this.selectedCollector] : [],
+      start: this.firstdata || formatDate(new Date(), 'yyyy-MM-dd', 'en-US'),
+      end: this.enddata || formatDate(new Date(), 'yyyy-MM-dd', 'en-US')
     };
-    this._apiservice.postdata(obj).subscribe((res: any) => {
+
+    console.log('=== POP Data Preview Payload ===', requestBody);
+
+    this._apiservice.postdata(requestBody).subscribe((res: any) => {
       this.dataSourcePoP = res;
       this.isLoading = false;
       this.buttonDisable = false;
@@ -297,6 +312,12 @@ export class ReportComponent implements AfterViewInit {
     let obj = {
       start: this.firstdata,
       end: this.enddata,
+      stateId: this.selectedState ? [this.selectedState] : [],
+      districtId: this.selectedDistrict ? [this.selectedDistrict] : [],
+      blockId: this.selectedBlock ? [this.selectedBlock] : [],
+      villageId: this.selectedVillage ? [this.selectedVillage] : [],
+      dcId: this.selectedCollector ? [this.selectedCollector] : [],
+      projectIds: this.selectproId?.map((p: any) => p.projectId || p.id || p) || []
     };
     this._apiservice.postReport(obj, this.firstDa, currentPagination.pageIndex, currentPagination.pageSize).subscribe((res: any) => {
       if (this.firstDa == 'clients') {
@@ -706,8 +727,8 @@ export class ReportComponent implements AfterViewInit {
 
   openReportWithPOPModal() {
     this.initPOPForm();
-    this.ngbModal.open(this.reportWithPOPModal, { 
-      windowClass: 'custom-modal-xl', 
+    this.ngbModal.open(this.reportWithPOPModal, {
+      windowClass: 'custom-modal-xl',
       scrollable: false,
       backdrop: 'static',
       keyboard: false
@@ -828,21 +849,23 @@ export class ReportComponent implements AfterViewInit {
     const projectIds = this.popForm.selectproId?.map(
       (project: any) => project.projectId || project.id || project
     ) || [];
-    
+
     const requestBody = {
       projectIds: projectIds,
-      cultivationYear: this.popForm.cultivationYear,
-      seasonName: this.popForm.seasonName,
+      cultivationYear: String(this.popForm.cultivationYear || ""),
+      seasonName: String(this.popForm.seasonName || ""),
       farmerNames: [],
       farmerMobiles: [],
-      stateIds: this.popForm.selectedState ? [this.popForm.selectedState] : [],
-      districtIds: this.popForm.selectedDistrict ? [this.popForm.selectedDistrict] : [],
-      blockIds: this.popForm.selectedBlock ? [this.popForm.selectedBlock] : [],
-      villageIds: this.popForm.selectedVillage ? [this.popForm.selectedVillage] : [],
-      dataCollectorIds: this.popForm.selectedCollector ? [this.popForm.selectedCollector] : [],
-      startDate: this.popForm.startDate,
-      endDate: this.popForm.endDate
+      stateId: this.popForm.selectedState ? [this.popForm.selectedState] : [],
+      districtId: this.popForm.selectedDistrict ? [this.popForm.selectedDistrict] : [],
+      blockId: this.popForm.selectedBlock ? [this.popForm.selectedBlock] : [],
+      villageId: this.popForm.selectedVillage ? [this.popForm.selectedVillage] : [],
+      dcId: this.popForm.selectedCollector ? [this.popForm.selectedCollector] : [],
+      start: this.popForm.startDate,
+      end: this.popForm.endDate
     };
+
+    console.log('=== Final POP Export Payload ===', requestBody);
 
     const clientId = this.popForm.IdSelect || this.clientId;
 
@@ -870,7 +893,7 @@ export class ReportComponent implements AfterViewInit {
             const elapsedSeconds = (Date.now() - (job.startTime || Date.now())) / 1000;
             const downloadedBytes = event.loaded;
             const totalBytes = event.total || 0;
-            
+
             let progress = 0;
             let estimatedTime = 'Estimating...';
             let downloadSpeed = 0;
@@ -880,7 +903,7 @@ export class ReportComponent implements AfterViewInit {
               downloadSpeed = downloadedBytes / elapsedSeconds;
               const remainingBytes = totalBytes - downloadedBytes;
               const remainingSeconds = remainingBytes / downloadSpeed;
-              
+
               if (remainingSeconds < 60) {
                 estimatedTime = `About ${Math.ceil(remainingSeconds)}s remaining`;
               } else {
