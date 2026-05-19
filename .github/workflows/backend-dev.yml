@@ -1,0 +1,34 @@
+name: Deploy Backend to DEV
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'Backend/**'
+
+concurrency:
+  group: backend-dev
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to DEV Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEV_HOST }}
+          username: ${{ secrets.DEV_USERNAME }}
+          key: ${{ secrets.DEV_SSH_KEY }}
+          port: ${{ secrets.DEV_PORT }}
+          script: |
+            cd /opt/mrvtrayi/dev/DMrvTrayi
+            git fetch --all
+            git checkout dev
+            git reset --hard origin/dev
+            git pull origin dev
+            cd Backend
+            docker compose -f docker-compose.dev.yml down
+            docker compose -f docker-compose.dev.yml up --build -d
+            docker image prune -f

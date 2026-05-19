@@ -1,0 +1,31 @@
+version: '3.8'
+name: mrvtrayi-prod
+
+services:
+  api:
+    image: mrvtrayi-prod-api
+
+    container_name: mrvtrayi-prod-api
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    ports:
+      - "127.0.0.1:4011:4011"
+
+    environment:
+      - NODE_ENV=production
+      - PORT=4011
+
+    env_file:
+      - .env
+
+    restart: unless-stopped
+
+    networks:
+      - prod-network
+
+networks:
+  prod-network:
+    driver: bridge

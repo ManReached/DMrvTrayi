@@ -3,6 +3,7 @@ const UserAuth = require("./middlewares/auth");
 const multer = require("multer");
 const importFromExcel = require("../utils/functions/importFromExcelTest");
 const { v4: uuidv4 } = require("uuid");
+const moment = require("moment");
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
@@ -160,8 +161,17 @@ module.exports = (app) => {
 
   app.post("/farmersreportswithpops", UserAuth, async (req, res, next) => {
     try {
-      const data = await service.FarmersReportWithPOPs(req.query, req.body);
-      return res.json(data);
+      const result = await service.FarmersReportWithPOPs(req.query, req.body);
+      if (!result.status) {
+        return res.status(500).json(result);
+      }
+
+      const fileName = `POP_Report_${moment().format('YYYY-MM-DD_HH-mm-ss')}.xlsx`;
+
+      res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+      return res.send(Buffer.from(result.excelBuffer));
     } catch (err) {
       next(err);
     }
@@ -175,7 +185,10 @@ module.exports = (app) => {
       }
       const today = new Date().toISOString().split("T")[0];
 
-      const fileName = `filtered_plots_${today}.kml`;
+      let fileName = `filtered_plots_${today}.kml`;
+      if(result.fileName){
+        fileName = result.fileName;
+      }
       // 🔥 Force download
       res.writeHead(200, {
         "Content-Type": "application/vnd.google-earth.kml+xml",
@@ -217,6 +230,68 @@ module.exports = (app) => {
       }
     }
   });
+   // API to enrich Excel with farmer codes
+  app.post(
+    "/respectiveFarmerCodes",
+    UserAuth,
+    upload.single("excel"),
+    async (req, res, next) => {
+      try {
+
+        if (!req.file) {
+          return res.status(400).json({ status: false, msg: "No file uploaded" });
+        }
+
+        const { columnMapping, responseType } = req.body;
+        if (!columnMapping) {
+          return res.status(400).json({
+            status: false,
+            msg: "Column mapping configuration is required",
+          });
+        }
+
+        let parsedMapping = columnMapping;
+        if (typeof columnMapping === "string") {
+          console.log("[API] 📝 Parsing columnMapping from string...");
+          parsedMapping = JSON.parse(columnMapping);
+        }
+
+        const returnJson = String(responseType || req.query.responseType || "").toLowerCase() === "json";
+
+        const startTime = Date.now();
+
+        if (returnJson) {
+          const result = await service.ParseExcelFarmerCodesAsJson(
+            req.file.buffer,
+            parsedMapping
+          );
+          const duration = Date.now() - startTime;
+          return res.json({ status: true, msg: "Fetched successfully", data: result });
+        }
+
+        const enrichedBuffer = await service.GenerateFarmerCodesExcelBuffer(
+          req.file.buffer,
+          parsedMapping
+        );
+        const duration = Date.now() - startTime;
+
+        const fileName = `Matched_Farmers_${moment().format('YYYY-MM-DD_HH-mm-ss')}.xlsx`;
+        res.status(200);
+        res.attachment(fileName);
+        return res.send(enrichedBuffer);
+      } catch (err) {
+        console.error("[API] ❌ Exception in /respectiveFarmerCodes:", err);
+        if (!res.headersSent) {
+          return res.status(500).json({
+            status: false,
+            msg: "Error processing Excel file",
+            error: err.message,
+          });
+        } else {
+        }
+      }
+    }
+  );
 
 
 };

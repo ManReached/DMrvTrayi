@@ -56,7 +56,6 @@ export class DistrictComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dataSourceDistrict.paginator = this.paginatorSectionRole;
   }
 
   // Model Open while Delete District Fcuntion

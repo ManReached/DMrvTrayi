@@ -12,7 +12,7 @@ const operationDate = require("../utils/functions/updateOperationDates");
 const Repository = require("../database/models/harvesting");
 const { uploadFile } = require("../utils/functions/blobStorage");
 const { removeFieldsFromObject, convertToCamelCase } = require("../utils");
-const exportToExcel = require("../utils/functions/reports");
+const { exportToExcelBuffer } = require("../utils/functions/reports");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
@@ -151,10 +151,11 @@ class Service {
 
   async Report(query, body) {
     // Destructuring query and body parameters
-    const { resource = "dataCollector", clientId } = query;
+    const { resource = "dataCollector", clientId, page = 1, size = 10 } = query;
     const { start, end, filters } = body;
     let params;
-
+    const limit = parseInt(size);
+    const skip = (page - 1) * limit;
     // Setting up params based on start and end dates if provided
     if (start && end) {
       params = {
@@ -170,7 +171,7 @@ class Service {
     let data = [];
     let headers = [];
     let Database;
-
+    let totalCount = 0;
     try {
       // Attempting to load the appropriate Database model based on resource
       Database = require(`../database/models/${resource}`);
@@ -193,7 +194,8 @@ class Service {
               },
             };
             // Fetching data based on params
-            const find = await Database.find(params);
+            const find = await Database.find(params).skip(skip).limit(limit);
+            totalCount = await Database.countDocuments(params);
             if (find && find.length) {
               find.forEach((i, n) => {
                 let res = i._doc;
@@ -246,7 +248,10 @@ class Service {
             const farmerDetails = await FarmerRepository.find({
               ...params,
               projectId: project.projectId,
-            });
+            })
+              .skip(skip)
+              .limit(limit);
+            totalCount = await Database.countDocuments(params);
             if (resource === "projects") {
               params.id = project.projectId;
               find = await Database.find(params);
@@ -313,7 +318,8 @@ class Service {
       }
     } else {
       // Fetching data if clientId is not provided
-      const find = await Database.find(params);
+      const find = await Database.find(params).skip(skip).limit(limit);
+      totalCount = await Database.countDocuments(params);
       if (find && find.length) {
         find.forEach((i, n) => {
           let res = i._doc;
@@ -370,7 +376,13 @@ class Service {
 
     // Returning response based on data availability
     if (data) {
-      return { status: true, msg: "Fetched successfully", headers, data };
+      return {
+        status: true,
+        msg: "Fetched successfully",
+        headers,
+        data,
+        totalCount,
+      };
     } else {
       return { status: false, msg: "Failed" };
     }
@@ -1630,6 +1642,8 @@ class Service {
         end,
         projectIds,
         dcId,
+        farmerNames,
+        farmerMobiles,
         // cropId,
         // cropTypeId,
         cultivationYear,
@@ -1649,11 +1663,13 @@ class Service {
       if (projectIds && projectIds.length > 0) {
         params.projectId = { $in: projectIds };
       }
-      if(stateId) params.stateId = stateId;
-      if(districtId && districtId.length > 0) params.districtId = { $in: districtId };
-      if(blockId && blockId.length > 0) params.blockId = { $in: blockId };
-      if(villageId && villageId.length > 0) params.villageId = { $in: villageId };
-      if(dcId && dcId.length > 0) params.dcId = { $in: dcId };
+      if (stateId) params.stateId = stateId;
+      if (districtId && districtId.length > 0)
+        params.districtId = { $in: districtId };
+      if (blockId && blockId.length > 0) params.blockId = { $in: blockId };
+      if (villageId && villageId.length > 0)
+        params.villageId = { $in: villageId };
+      if (dcId && dcId.length > 0) params.dcId = { $in: dcId };
       // Initialize arrays to store fetched data
       const dataCollections = {
         registration: [],
@@ -1693,6 +1709,8 @@ class Service {
         seasons: [],
         transplanting: [],
         finalSubmission: [],
+        unMatchedFarmersNames:[],
+        unMatchedFarmersMobile:[]
       };
       let projectNames = [];
       let projectsData = await ProjectRepository.find({
@@ -2756,9 +2774,103 @@ class Service {
         };
       };
 
-      delete params.clientId;
+      const parseList = (value) => {
+        if (!value) return [];
+        const values = Array.isArray(value) ? value : [value];
+        return values
+          .flatMap((item) =>
+            typeof item === "string" ? item.split(",") : [item],
+          )
+          .map((item) => (typeof item === "string" ? item.trim() : item))
+          .filter((item) => item);
+      };
 
-      const farmersData = await FarmerRepository.find(params).lean();
+      const escapeRegex = (value) =>
+        typeof value === "string"
+          ? value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          : value;
+
+      const farmerQuery = { ...params };
+      const farmerNameValues = parseList(farmerNames);
+      const farmerMobileValues = parseList(farmerMobiles);
+      const regexClauses = [];
+
+      if (farmerNameValues.length) {
+        regexClauses.push(
+          ...farmerNameValues.map((name) => ({
+            farmerName: { $regex: escapeRegex(name), $options: "i" },
+          })),
+        );
+      }
+      if (farmerMobileValues.length) {
+        regexClauses.push(
+          ...farmerMobileValues.map((mobile) => ({
+            farmerMobile: { $regex: escapeRegex(mobile), $options: "i" },
+          })),
+        );
+      }
+
+      if (regexClauses.length) {
+        farmerQuery.$or = [...(farmerQuery.$or || []), ...regexClauses];
+        delete farmerQuery.farmerName;
+        delete farmerQuery.farmerMobile;
+      }
+
+      delete farmerQuery.clientId;
+
+      const farmersData = await FarmerRepository.find(farmerQuery).lean();
+      
+      // Track unmatched farmer names and mobiles
+      if (farmerNameValues.length > 0 || farmerMobileValues.length > 0) {
+        // Pre-compile regex patterns once
+        const namePatterns = farmerNameValues.map((name) => ({
+          value: name,
+          regex: new RegExp(escapeRegex(name), "i"),
+        }));
+        const mobilePatterns = farmerMobileValues.map((mobile) => ({
+          value: mobile,
+          regex: new RegExp(escapeRegex(mobile), "i"),
+        }));
+
+        const matchedNames = new Set();
+        const matchedMobiles = new Set();
+
+        // Single pass through farmers
+        for (const farmer of farmersData) {
+          // Check names
+          for (const pattern of namePatterns) {
+            if (!matchedNames.has(pattern.value) && pattern.regex.test(farmer.farmerName)) {
+              matchedNames.add(pattern.value);
+            }
+          }
+
+          // Check mobiles
+          for (const pattern of mobilePatterns) {
+            if (!matchedMobiles.has(pattern.value) && pattern.regex.test(farmer.farmerMobile)) {
+              matchedMobiles.add(pattern.value);
+            }
+          }
+
+          // Early exit if all matches found
+          if (matchedNames.size === farmerNameValues.length && matchedMobiles.size === farmerMobileValues.length) {
+            break;
+          }
+        }
+
+        // Find unmatched names and mobiles
+        const unMatchedNames = farmerNameValues.filter(
+          (name) => !matchedNames.has(name),
+        );
+        const unMatchedMobiles = farmerMobileValues.filter(
+          (mobile) => !matchedMobiles.has(mobile),
+        );
+
+        // Store unmatched farmers
+      
+        dataCollections["unMatchedFarmersNames"] = unMatchedNames
+        dataCollections["unMatchedFarmersMobile"] = unMatchedMobiles
+      }
+
       const farmerIds = farmersData.map((farmer) => farmer.id);
       const allPlots = await PlotRepository.find({
         farmerId: { $in: farmerIds },
@@ -2801,10 +2913,12 @@ class Service {
       }, {});
 
       const seasonIds = allSeasons.map((season) => season.id);
-      const { allResults: popDataBySeasonId, rawResults: rawPopDataBySeasonId } =
-        seasonIds.length
-          ? await this._getPOPResourcesBySeasonIds(seasonIds)
-          : { allResults: {}, rawResults: {} };
+      const {
+        allResults: popDataBySeasonId,
+        rawResults: rawPopDataBySeasonId,
+      } = seasonIds.length
+        ? await this._getPOPResourcesBySeasonIds(seasonIds)
+        : { allResults: {}, rawResults: {} };
 
       const fetchFarmerData = (farmer, baseCommonFields) => {
         const farmerPlots = plotsByFarmerId[farmer.id] || [];
@@ -2880,7 +2994,6 @@ class Service {
           for (const farmer of farmersData) {
             const commonFields = {
               Project: farmer.projectName,
-              State: farmer.stateName,
               "Field Officer": farmer.dcName,
               "Farmer Code": farmer.farmerCode,
               "Name of the farmer": farmer.farmerName,
@@ -2909,11 +3022,13 @@ class Service {
         }
       }
 
+      const excelBuffer = await exportToExcelBuffer(dataCollections, 'POP_Report');
       return {
         status: true,
         msg: "Fetched successfully",
         data: dataCollections,
         projectNames: projectNames,
+        excelBuffer: excelBuffer,
       };
     } catch (error) {
       console.log(error, "==errortext");
@@ -2922,96 +3037,98 @@ class Service {
   }
   //new one
   async KMLReport(req) {
-  try {
-    const {
-      stateId,
-      districtId,
-      blockId,
-      villageId,
-      dcId,
-      farmerId,
-      projectId,
-      cultivationYear,
-      seasonName,
-      createdAt,  
-    } = req.query;
+    try {
+      const {
+        stateId,
+        districtId,
+        blockId,
+        villageId,
+        dcId,
+        farmerId,
+        projectId,
+        cultivationYear,
+        seasonName,
+        createdAt,
+      } = req.query;
 
-    const farmerCodes = req.body.farmerCodes || [];
+      const farmerCodes = req.body.farmerCodes || [];
 
-    let farmerFilter = {};
+      let farmerFilter = {};
 
-    if (stateId) farmerFilter.stateId = stateId;
-    if (districtId && districtId.length > 0) farmerFilter.districtId = { $in: districtId };
-    if (blockId && blockId.length > 0) farmerFilter.blockId = { $in: blockId };
-    if (villageId && villageId.length > 0) farmerFilter.villageId = { $in: villageId };
-    if (farmerId) farmerFilter.id = farmerId;
-    if (dcId) farmerFilter.dcId = dcId;
-    if (projectId) farmerFilter.projectId = projectId;
+      if (stateId) farmerFilter.stateId = stateId;
+      if (districtId && districtId.length > 0)
+        farmerFilter.districtId = { $in: districtId };
+      if (blockId && blockId.length > 0)
+        farmerFilter.blockId = { $in: blockId };
+      if (villageId && villageId.length > 0)
+        farmerFilter.villageId = { $in: villageId };
+      if (farmerId) farmerFilter.id = farmerId;
+      if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
+      if (projectId) farmerFilter.projectId = projectId;
 
-    // ✅ Normalize
-    const normalizedCodes = [...new Set(
-      farmerCodes.map(c => c.trim().toUpperCase())
-    )];
+      // ✅ Normalize
+      const normalizedCodes = [
+        ...new Set(farmerCodes.map((c) => c.trim().toUpperCase())),
+      ];
 
-    if (normalizedCodes.length) {
-      farmerFilter.farmerCode = { $in: normalizedCodes };
-    }
+      if (normalizedCodes.length) {
+        farmerFilter.farmerCode = { $in: normalizedCodes };
+      }
 
-    // 🟢 Fetch farmers
-    const farmers = await FarmerRepository.find(farmerFilter);
+      // 🟢 Fetch farmers
+      const farmers = await FarmerRepository.find(farmerFilter);
 
-    const farmerMap = {};
-    farmers.forEach(f => (farmerMap[f.id] = f));
+      const farmerMap = {};
+      farmers.forEach((f) => (farmerMap[f.id] = f));
 
-    const farmerIds = farmers.map(f => f.id);
+      const farmerIds = farmers.map((f) => f.id);
 
-    
-    // 🟢 Seasons
-    let seasonFilter = {
-      farmerId: { $in: farmerIds },
-    };
-
-    if (cultivationYear) seasonFilter.cultivationYear = cultivationYear;
-    if (seasonName) seasonFilter.seasonName = seasonName;
-
-    if (createdAt && !isNaN(new Date(createdAt))) {
-      seasonFilter.createdAt = {
-        $gte: new Date(createdAt),
+      // 🟢 Seasons
+      let seasonFilter = {
+        farmerId: { $in: farmerIds },
       };
-    }
 
-    const seasons = await SeasonRepository.find(seasonFilter);
+      if (cultivationYear) seasonFilter.cultivationYear = cultivationYear;
+      if (seasonName) seasonFilter.seasonName = seasonName;
 
-    const validPlotIds = [...new Set(seasons.map(s => s.plotId))];
-    const seasonMap = {};
-    seasons.forEach((s) => {
-      seasonMap[s.plotId] = s; 
-     });
+      if (createdAt && !isNaN(new Date(createdAt))) {
+        seasonFilter.createdAt = {
+          $gte: new Date(createdAt),
+        };
+      }
 
-    const plots = await PlotRepository.find({
-      farmerId: { $in: farmerIds },
-      id: { $in: validPlotIds },
-    });
+      const seasons = await SeasonRepository.find(seasonFilter);
 
-    const dcIds = [...new Set(farmers.map((f) => f.dcId))];
-    const dcs = await DCRepository.find({ id: { $in: dcIds } });
+      const validPlotIds = [...new Set(seasons.map((s) => s.plotId))];
+      const seasonMap = {};
+      seasons.forEach((s) => {
+        seasonMap[s.plotId] = s;
+      });
 
-    const dcMap = {};
-    dcs.forEach((dc) => (dcMap[dc.id] = dc));
+      const plots = await PlotRepository.find({
+        farmerId: { $in: farmerIds },
+        id: { $in: validPlotIds },
+      });
 
-    let kml = `<?xml version="1.0" encoding="UTF-8"?>
+      const dcIds = [...new Set(farmers.map((f) => f.dcId))];
+      const dcs = await DCRepository.find({ id: { $in: dcIds } });
+
+      const dcMap = {};
+      dcs.forEach((dc) => (dcMap[dc.id] = dc));
+
+      let kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
 <Document>
   <name>Filtered Farm Plots</name>`;
 
-    for (const plot of plots) {
-      const farmer = farmerMap[plot.farmerId];
-      const dc = dcMap[farmer?.dcId];
-      const season = seasonMap[plot.id];
-      if (!plot.plotBoundries?.length) {
-        continue;
-      }
-      const description = `
+      for (const plot of plots) {
+        const farmer = farmerMap[plot.farmerId];
+        const dc = dcMap[farmer?.dcId];
+        const season = seasonMap[plot.id];
+        if (!plot.plotBoundries?.length) {
+          continue;
+        }
+        const description = `
       <![CDATA[
       <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
       <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
@@ -3027,17 +3144,17 @@ class Service {
       <b>Crop:</b> ${season?.cropName || "-"}<br/>
       ]]>`;
 
-      let coords = plot.plotBoundries
-        .map(b => `${b.longitude},${b.latitude},0`)
-        .join(" ");
+        let coords = plot.plotBoundries
+          .map((b) => `${b.longitude},${b.latitude},0`)
+          .join(" ");
 
-      const first = plot.plotBoundries[0];
-      coords += ` ${first.longitude},${first.latitude},0`;
-      let farmerName = farmer?.farmerCode 
-      if(farmer?.fieldLevelFarmerId){
-         farmerName = farmer.fieldLevelFarmerId
-      }
-      kml += `
+        const first = plot.plotBoundries[0];
+        coords += ` ${first.longitude},${first.latitude},0`;
+        let farmerName = farmer?.farmerCode;
+        if (farmer?.fieldLevelFarmerId) {
+          farmerName = farmer.fieldLevelFarmerId;
+        }
+        kml += `
   <Placemark>
     <name>${farmerName}</name>
     <Polygon>
@@ -3049,7 +3166,7 @@ class Service {
     </Polygon>
   </Placemark>`;
 
-      kml += `
+        kml += `
   <Placemark>
     <name>${farmer?.farmerName || "Point"}</name>
     <description>${description}</description>
@@ -3057,29 +3174,88 @@ class Service {
       <coordinates>${first.longitude},${first.latitude},0</coordinates>
     </Point>
   </Placemark>`;
-    }
+      }
 
-    kml += `
+      kml += `
 </Document>
 </kml>`;
 
-    
+      const fileParts = [];
 
-    return {
-      status: true,
-      msg: "KML generated successfully",
-      kml,
-    };
+      // District
+      if (districtId) {
+        const districtIds = Array.isArray(districtId)
+          ? districtId
+          : [districtId];
 
-  } catch (error) {
-    console.error("KML ERROR:", error);
-    return {
-      status: false,
-      msg: "Error generating KML",
-      error: error.message,
-    };
+        if (districtIds.length === 1) {
+          fileParts.push(plots[0]?.districtName || "District");
+        } else {
+          fileParts.push(`${districtIds.length}Districts`);
+        }
+      }
+
+      // Block
+      if (blockId) {
+        const blockIds = Array.isArray(blockId) ? blockId : [blockId];
+
+        if (blockIds.length === 1) {
+          fileParts.push(plots[0]?.blockName || "Block");
+        } else {
+          fileParts.push(`${blockIds.length}Blocks`);
+        }
+      }
+
+      // Village
+      if (villageId) {
+        const villageIds = Array.isArray(villageId) ? villageId : [villageId];
+
+        if (villageIds.length === 1) {
+          fileParts.push(plots[0]?.villageName || "Village");
+        } else {
+          fileParts.push(`${villageIds.length}Villages`);
+        }
+      }
+
+      // DC
+      if (dcId) {
+        const dcIds = Array.isArray(dcId) ? dcId : [dcId];
+
+        if (dcIds.length === 1) {
+          fileParts.push(dcs[0]?.fullName || "DC");
+        } else {
+          fileParts.push(`${dcIds.length}DCs`);
+        }
+      }
+
+      // Farmer
+      if (farmerCodes?.length || farmerId) {
+        if ((farmerCodes?.length || 0) <= 1 && !Array.isArray(farmerId)) {
+          fileParts.push(farmers[0]?.farmerName || "Farmer");
+        } else {
+          fileParts.push(`${farmers.length}Farmers`);
+        }
+      }
+      const today = new Date().toISOString().split("T")[0];
+      fileParts.push(today);
+
+      const fileName = fileParts.join("_").replace(/\s+/g, "_") + ".kml";
+
+      return {
+        status: true,
+        msg: "KML generated successfully",
+        kml,
+        fileName,
+      };
+    } catch (error) {
+      console.error("KML ERROR:", error);
+      return {
+        status: false,
+        msg: "Error generating KML",
+        error: error.message,
+      };
+    }
   }
-}
 
   async UpdateAllForSingleDatabase() {
     // Update all documents in the Repository collection
@@ -3138,15 +3314,20 @@ class Service {
         projectId,
         cultivationYear,
         seasonName,
+        createdAt,
         farmerCodes,
       } = req.query;
 
       let farmerFilter = {};
+
       if (stateId) farmerFilter.stateId = stateId;
-      if (districtId) farmerFilter.districtId = districtId;
-      if (blockId) farmerFilter.blockId = blockId;
-      if (villageId) farmerFilter.villageId = villageId;
-      if (dcId) farmerFilter.dcId = dcId;
+      if (districtId && districtId.length > 0)
+        farmerFilter.districtId = { $in: districtId };
+      if (blockId && blockId.length > 0)
+        farmerFilter.blockId = { $in: blockId };
+      if (villageId && villageId.length > 0)
+        farmerFilter.villageId = { $in: villageId };
+      if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
       if (projectId) farmerFilter.projectId = projectId;
 
       if (farmerCodes) {
@@ -3165,6 +3346,11 @@ class Service {
       farmers.forEach((f) => (farmerMap[f.id] = f));
 
       let seasonFilter = { farmerId: { $in: farmerIds } };
+      if (createdAt && !isNaN(new Date(createdAt))) {
+        seasonFilter.createdAt = {
+          $gte: new Date(createdAt),
+        };
+      }
       if (cultivationYear && cultivationYear !== "All Years")
         seasonFilter.cultivationYear = cultivationYear;
       if (seasonName) seasonFilter.seasonName = seasonName;
@@ -3227,6 +3413,582 @@ class Service {
       return { status: false, msg: "Version Number Not Matched" };
     }
   }
+
+  async EnrichExcelWithFarmerCodes(excelBuffer, columnMapping) {
+    try {
+      const startTime = Date.now();
+
+      const ExcelJS = require("exceljs");
+      const workbook = new ExcelJS.Workbook();
+      
+      const loadStart = Date.now();
+      await workbook.xlsx.load(excelBuffer);
+      const worksheet = workbook.worksheets[0];
+
+      if (!worksheet) {
+        throw new Error("No worksheet found in Excel file");
+      }
+
+      // Extract column headers
+      const headerRow = worksheet.getRow(1);
+      const headers = [];
+      headerRow.eachCell((cell, colNumber) => {
+        headers.push({ colNumber, value: cell.value });
+      });
+
+      // Validate that provided columns exist in Excel
+      const farmerNameExcelCol = columnMapping.farmerNameColumn;
+      const farmerMobileExcelCol = columnMapping.farmerMobileColumn;
+      const databaseNameField = columnMapping.databaseNameField || "farmerName";
+      const databaseMobileField = columnMapping.databaseMobileField || "farmerMobile";
+
+      const nameColNum = headers.findIndex((h) => h.value === farmerNameExcelCol);
+      const mobileColNum = headers.findIndex(
+        (h) => h.value === farmerMobileExcelCol
+      );
+
+      if (nameColNum === -1 && mobileColNum === -1) {
+        throw new Error(
+          "Neither farmer name nor mobile column found in Excel"
+        );
+      }
+
+      // Add farmerCode column header
+      const farmerCodeColNum = headers.length + 1;
+      worksheet.getRow(1).getCell(farmerCodeColNum).value = "farmerCode";
+
+      // Utility function to escape regex
+      const escapeRegex = (value) =>
+        typeof value === "string"
+          ? value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          : value;
+
+      // Utility function to add country code prefix to mobile
+      const addMobilePrefix = (mobile) => {
+        if (!mobile) return mobile;
+        const mobileStr = String(mobile).trim();
+        if (!mobileStr.startsWith("91")) {
+          return "91" + mobileStr;
+        }
+        return mobileStr;
+      };
+
+      // Cache for farmers to reduce database queries
+      const farmerCache = {};
+      const unMatchedRows = [];
+      let cacheHits = 0;
+      let cacheMisses = 0;
+      let processedRows = 0;
+
+
+      // Process each row (skip header row)
+      const processStart = Date.now();
+      for (let rowNum = 2; rowNum <= worksheet.rowCount; rowNum++) {
+        const row = worksheet.getRow(rowNum);
+        const farmerName = nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
+        let farmerMobile = mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
+        
+        // Add "91" prefix to mobile number
+        farmerMobile = addMobilePrefix(farmerMobile);
+
+        let matchedFarmer = null;
+
+        // Try to find farmer by name first (if available)
+        if (farmerName) {
+          const cacheKey = `name_${farmerName}`;
+          if (cacheKey in farmerCache) {
+            matchedFarmer = farmerCache[cacheKey];
+            cacheHits++;
+          } else {
+            const queryStart = Date.now();
+            const regex = new RegExp(escapeRegex(String(farmerName)), "i");
+            const farmers = await FarmerRepository.findOne({
+              [databaseNameField]: { $regex: regex },
+            }).lean();
+            const queryTime = Date.now() - queryStart;
+
+            matchedFarmer = farmers || null;
+            farmerCache[cacheKey] = matchedFarmer;
+            cacheMisses++;
+          }
+        }
+
+        // Try to find farmer by mobile if name didn't match
+        if (!matchedFarmer && farmerMobile) {
+          const cacheKey = `mobile_${farmerMobile}`;
+          if (cacheKey in farmerCache) {
+            matchedFarmer = farmerCache[cacheKey];
+            cacheHits++;
+          } else {
+            const queryStart = Date.now();
+            const regex = new RegExp(escapeRegex(String(farmerMobile)), "i");
+            const farmers = await FarmerRepository.findOne({
+              [databaseMobileField]: { $regex: regex },
+            }).lean();
+            const queryTime = Date.now() - queryStart;
+
+            matchedFarmer = farmers || null;
+            farmerCache[cacheKey] = matchedFarmer;
+            cacheMisses++;
+          }
+        }
+
+        // Add farmerCode or unmatched marker
+        if (matchedFarmer && matchedFarmer.farmerCode) {
+          row.getCell(farmerCodeColNum).value = matchedFarmer.farmerCode;
+        } else {
+          row.getCell(farmerCodeColNum).value = "NOT MATCHED";
+          unMatchedRows.push({
+            rowNumber: rowNum,
+            farmerName: farmerName || "N/A",
+            farmerMobile: farmerMobile || "N/A",
+          });
+        }
+
+        processedRows++;
+      }
+
+      const processDuration = Date.now() - processStart;
+
+      // Add unmatched summary sheet if there are unmatched rows
+      if (unMatchedRows.length > 0) {
+        
+        const summaryWorksheet = workbook.addWorksheet("Unmatched Farmers");
+        summaryWorksheet.columns = [
+          { header: "Row Number", key: "rowNumber", width: 12 },
+          { header: "Farmer Name", key: "farmerName", width: 30 },
+          { header: "Farmer Mobile", key: "farmerMobile", width: 15 },
+        ];
+
+        unMatchedRows.forEach((row) => {
+          summaryWorksheet.addRow(row);
+        });
+      }
+
+      // Sanitize all cell strings before writing Excel
+      const sanitizeString = (value) =>
+        typeof value === "string"
+          ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+          : value;
+      const sanitizeCellValue = (value) => {
+        if (typeof value === "string") {
+          return sanitizeString(value);
+        }
+        if (Array.isArray(value)) {
+          return value.map((item) => (typeof item === "string" ? sanitizeString(item) : item));
+        }
+        if (value && typeof value === "object") {
+          if (value.richText) {
+            return {
+              ...value,
+              richText: value.richText.map((part) => ({
+                ...part,
+                text: typeof part.text === "string" ? sanitizeString(part.text) : part.text,
+              })),
+            };
+          }
+          if (typeof value.text === "string") {
+            return { ...value, text: sanitizeString(value.text) };
+          }
+        }
+        return value;
+      };
+      workbook.eachSheet((sheet) => {
+        sheet.eachRow((row) => {
+          row.eachCell((cell) => {
+            cell.value = sanitizeCellValue(cell.value);
+          });
+        });
+      });
+
+      // Generate Excel buffer
+      const bufferStart = Date.now();
+      const enrichedBuffer = await workbook.xlsx.writeBuffer();
+      const bufferDuration = Date.now() - bufferStart;
+
+      const totalDuration = Date.now() - startTime;
+      return enrichedBuffer;
+    } catch (error) {
+      console.error("[ENRICH_EXCEL] ❌ Error enriching Excel:", error);
+      throw error;
+    }
+  }
+
+async ParseExcelFarmerCodesAsJson(
+  excelBuffer,
+  columnMapping
+) {
+  try {
+
+    const ExcelJS = require("exceljs");
+    const stringSimilarity = require("string-similarity");
+
+    const workbook = new ExcelJS.Workbook();
+
+    await workbook.xlsx.load(excelBuffer);
+
+    const worksheet = workbook.worksheets[0];
+
+    if (!worksheet) {
+      throw new Error(
+        "No worksheet found in Excel file"
+      );
+    }
+
+
+    const headerRow = worksheet.getRow(1);
+
+    const headers = [];
+
+    headerRow.eachCell((cell, colNumber) => {
+
+      headers.push({
+        colNumber,
+        value: String(cell.value).trim(),
+      });
+
+    });
+
+    const farmerNameExcelCol =
+      columnMapping.farmerNameColumn;
+
+    const farmerMobileExcelCol =
+      columnMapping.farmerMobileColumn;
+
+    const databaseNameField =
+      columnMapping.databaseNameField
+      || "farmerName";
+
+    const databaseMobileField =
+      columnMapping.databaseMobileField
+      || "farmerMobile";
+
+    const nameColNum = headers.findIndex(
+      (h) =>
+        h.value === farmerNameExcelCol
+    );
+
+    const mobileColNum = headers.findIndex(
+      (h) =>
+        h.value === farmerMobileExcelCol
+    );
+
+    if (
+      nameColNum === -1 &&
+      mobileColNum === -1
+    ) {
+      throw new Error(
+        "Neither farmer name nor mobile column found in Excel"
+      );
+    }
+
+    // Helpers
+
+    const normalize = (value = "") =>
+      String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9 ]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const addMobilePrefix = (mobile) => {
+
+      if (!mobile) return null;
+
+      let mobileStr =
+        String(mobile)
+          .replace(/\D/g, "")
+          .trim();
+
+      if (!mobileStr.startsWith("91")) {
+        mobileStr = `91${mobileStr}`;
+      }
+
+      return mobileStr;
+    };
+
+    const farmerCache = {};
+
+    const rows = [];
+
+    // Loop rows
+
+    for (
+      let rowNum = 2;
+      rowNum <= worksheet.rowCount;
+      rowNum++
+    ) {
+
+      const row =
+        worksheet.getRow(rowNum);
+
+      const excelFarmerName =
+        nameColNum !== -1
+          ? row
+              .getCell(nameColNum + 1)
+              .value
+          : null;
+
+      let excelFarmerMobile =
+        mobileColNum !== -1
+          ? row
+              .getCell(mobileColNum + 1)
+              .value
+          : null;
+
+      excelFarmerMobile =
+        addMobilePrefix(
+          excelFarmerMobile
+        );
+
+      let matchedFarmer = null;
+
+      let similarityScore = 0;
+
+
+
+      let mobileMatchedFarmers = [];
+
+      if (excelFarmerMobile) {
+
+        const cacheKey =
+          `mobile_${excelFarmerMobile}`;
+
+        if (cacheKey in farmerCache) {
+
+          mobileMatchedFarmers =
+            farmerCache[cacheKey];
+
+        } else {
+
+          mobileMatchedFarmers =
+            await FarmerRepository.find({
+              [databaseMobileField]: {
+                $regex:
+                  excelFarmerMobile,
+                $options: "i",
+              },
+            }).lean();
+
+          farmerCache[cacheKey] =
+            mobileMatchedFarmers;
+        }
+      }
+
+
+      if (
+        mobileMatchedFarmers.length &&
+        excelFarmerName
+      ) {
+
+        const normalizedExcelName =
+          normalize(
+            excelFarmerName
+          );
+
+        const dbFarmerNames =
+          mobileMatchedFarmers.map(
+            (f) =>
+              normalize(
+                f.farmerName
+              )
+          );
+
+        const similarityResult =
+          stringSimilarity.findBestMatch(
+            normalizedExcelName,
+            dbFarmerNames
+          );
+
+
+        similarityScore =
+          similarityResult.bestMatch
+            .rating;
+
+
+
+        matchedFarmer =
+          mobileMatchedFarmers[
+            similarityResult
+              .bestMatchIndex
+          ];
+      }
+
+      if (
+        !matchedFarmer &&
+        excelFarmerName
+      ) {
+
+        const cacheKey =
+          `name_${normalize(
+            excelFarmerName
+          )}`;
+
+        if (cacheKey in farmerCache) {
+
+          matchedFarmer =
+            farmerCache[cacheKey];
+
+        } else {
+
+          matchedFarmer =
+            (
+              await FarmerRepository.findOne({
+                [databaseNameField]: {
+                  $regex:
+                    normalize(
+                      excelFarmerName
+                    ),
+                  $options: "i",
+                },
+              }).lean()
+            ) || null;
+
+          farmerCache[cacheKey] =
+            matchedFarmer;
+        }
+
+        if (matchedFarmer) {
+          similarityScore = 1;
+        }
+      }
+
+
+      rows.push({
+
+        rowNumber: rowNum,
+
+        excelFarmerName:
+          excelFarmerName || null,
+
+        excelFarmerMobile:
+          excelFarmerMobile || null,
+
+        dbFarmerName:
+          matchedFarmer?.farmerName
+          || null,
+
+        dbFarmerMobile:
+          matchedFarmer?.farmerMobile
+          || null,
+
+        farmerCode:
+          matchedFarmer?.farmerCode
+          || null,
+
+        similarityScore:
+          Number(
+            similarityScore.toFixed(2)
+          ),
+
+        status:
+          similarityScore >= 0.7
+            ? "MATCHED"
+            : "NOT MATCHED",
+      });
+    }
+
+    return rows;
+
+  } catch (error) {
+
+    console.error(
+      "[ENRICH_EXCEL_JSON] ❌ Error parsing Excel to JSON:",
+      error
+    );
+
+    throw error;
+  }
+}
+
+async GenerateFarmerCodesExcelBuffer(
+  excelBuffer,
+  columnMapping
+) {
+  try {
+
+    const rows =
+      await this.ParseExcelFarmerCodesAsJson(
+        excelBuffer,
+        columnMapping
+      );
+
+    // Main Farmers Sheet
+
+    const matchedRows = rows.map(
+      (row) => ({
+
+        rowNumber:
+          row.rowNumber,
+
+        excelFarmerName:
+          row.excelFarmerName,
+
+        excelFarmerMobile:
+          row.excelFarmerMobile,
+
+        dbFarmerName:
+          row.dbFarmerName,
+
+        dbFarmerMobile:
+          row.dbFarmerMobile,
+
+        farmerCode:
+          row.farmerCode,
+
+        similarityScore:
+          row.similarityScore,
+
+        status:
+          row.status,
+      })
+    );
+
+    // Separate unmatched rows
+
+    const unmatchedRows =
+      rows
+        .filter(
+          (row) =>
+            row.status ===
+            "NOT MATCHED"
+        )
+        .map((row) => ({
+          rowNumber:
+            row.rowNumber,
+
+          excelFarmerName:
+            row.excelFarmerName,
+
+          excelFarmerMobile:
+            row.excelFarmerMobile,
+        }));
+
+    // Generate Excel
+
+    return await exportToExcelBuffer(
+      {
+        Farmers:
+          matchedRows,
+
+        UnmatchedFarmers:
+          unmatchedRows,
+      },
+      "Farmer_Codes"
+    );
+
+  } catch (error) {
+
+    console.error(
+      "[GENERATE_FARMER_CODES_EXCEL] ❌ Error generating Excel buffer:",
+      error
+    );
+
+    throw error;
+  }
+}
+
+  
 }
 
 module.exports = Service;

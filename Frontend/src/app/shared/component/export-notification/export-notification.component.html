@@ -1,0 +1,32 @@
+<div class="export-notifications-container">
+  <div *ngFor="let job of jobs" class="export-card" [class]="'status-' + job.status" [class.closing]="closingJobs.has(job.id)">
+    <div class="export-header">
+      <div class="export-icon">
+        <span>📄</span>
+      </div>
+      <div class="export-title">{{ job.name }}</div>
+    </div>
+
+    <div class="export-message">{{ job.message }}</div>
+
+    <div class="export-progress-section">
+      <div class="progress-bar-container">
+        <div class="progress-track">
+          <div class="progress-fill" [style.transform]="'scaleX(' + (job.progress || 0) / 100 + ')'">
+          </div>
+        </div>
+        <div class="progress-percentage">{{ job.progress || 0 }}%</div>
+      </div>
+      
+      <div class="estimated-time-container">
+        <div class="estimated-time">{{ job.estimatedTime || 'Estimating...' }}</div>
+      </div>
+    </div>
+
+    <div class="export-footer">
+      <button class="btn-secondary" (click)="onClose(job)">
+        {{ job.status === 'preparing' || job.status === 'exporting' ? 'Cancel' : 'Close' }}
+      </button>
+    </div>
+  </div>
+</div>

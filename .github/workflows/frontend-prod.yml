@@ -1,0 +1,52 @@
+name: Deploy Frontend to PROD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Frontend/**'
+
+concurrency:
+  group: frontend-prod
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy Frontend PROD
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Install Dependencies
+        working-directory: Frontend
+        run: npm ci
+
+      - name: Build Frontend
+        working-directory: Frontend
+        run: npm run build:prod
+
+      - name: Deploy to Firebase PROD
+        working-directory: Frontend
+        run: |
+          firebase deploy \
+          --only hosting \
+          --project mrvtrayi \
+          --token "${{ secrets.FIREBASE_TOKEN }}"
+
+      - name: Deployment Success
+        run: |
+          echo "Frontend PROD deployment completed successfully."

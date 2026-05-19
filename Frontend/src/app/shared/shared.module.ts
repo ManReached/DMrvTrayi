@@ -56,6 +56,7 @@ import { FilterToolbarComponent } from './component/filter-system/filter-toolbar
 import { AdvancedFilterPanelComponent } from './component/filter-system/advanced-filter-panel/advanced-filter-panel.component';
 import { FilterChipsComponent } from './component/filter-system/filter-chips/filter-chips.component';
 import { ExportMenuComponent } from './component/filter-system/export-menu/export-menu.component';
+import { ExportNotificationComponent } from './component/export-notification/export-notification.component';
 
 @NgModule({
   declarations: [
@@ -102,7 +103,8 @@ import { ExportMenuComponent } from './component/filter-system/export-menu/expor
     FilterToolbarComponent,
     AdvancedFilterPanelComponent,
     FilterChipsComponent,
-    ExportMenuComponent
+    ExportMenuComponent,
+    ExportNotificationComponent
   ],
   imports: [
     CommonModule,
@@ -128,7 +130,8 @@ import { ExportMenuComponent } from './component/filter-system/export-menu/expor
     FilterToolbarComponent,
     AdvancedFilterPanelComponent,
     FilterChipsComponent,
-    ExportMenuComponent
+    ExportMenuComponent,
+    ExportNotificationComponent
   ],
   providers: [DatePipe,CsvService]
 })

@@ -64,7 +64,6 @@ export class ProjectComponent implements AfterViewInit {
 
   // ngAfterViewInit Function
   ngAfterViewInit() {
-    this.dataSourceProjects.paginator = this.paginatorSectionRole;
   }
 
   // Load All Project APIs Function

@@ -5,8 +5,8 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "set NODE_ENV=prod && nodemon src/server.js",
-    "dev": "set NODE_ENV=dev && nodemon src/server.js && prettier --write src/server.js ",
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
     "debug": "node inspect src/server.js"
   },
   "keywords": [],
@@ -19,6 +19,7 @@
     "aws-sdk": "^2.1531.0",
     "axios": "^1.6.2",
     "bcrypt": "^5.1.0",
+    "compression": "^1.8.1",
     "cors": "^2.8.5",
     "dotenv": "^16.0.3",
     "exceljs": "^4.4.0",

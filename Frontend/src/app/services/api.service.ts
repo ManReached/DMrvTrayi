@@ -3,6 +3,7 @@ import {
   HttpClient,
   HttpErrorResponse,
   HttpHeaders,
+  HttpEvent,
 } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable, throwError } from 'rxjs';
@@ -897,12 +898,12 @@ export class ApiService {
   //   return this.http.post(url,info,resource);
   // }
 
-  postReport(info: any, resource: any) {
-    let url = `${apiUrl}/reports/?resource=${resource}`;
+  postReport(info: any, resource: any, page: any = 1, size: any = 10) {
+    let url = `${apiUrl}/reports/?resource=${resource}&page=${page}&size=${size}`;
     let loginType = localStorage.getItem('loginType');
     if (loginType === 'client') {
       let clientId = localStorage.getItem('uid')?.replace(/['"]+/g, '');
-      url = `${apiUrl}/reports/?resource=${resource}&clientId=${clientId}`;
+      url = `${apiUrl}/reports/?resource=${resource}&clientId=${clientId}&page=${page}&size=${size}`;
     }
     return this.http.post(url, info, resource);
   }
@@ -913,8 +914,18 @@ export class ApiService {
   }
 
   postPartidata(info: any, clientId: any) {
-    let url = `${apiUrl}/farmersreportswithpops/?clientId=${clientId}`;
+    let url = `${apiUrl}/farmersreportswithpops?clientId=${clientId}`;
     return this.http.post(url, info);
+  }
+
+  postFarmersReportsWithPOPs(info: any, clientId: any, options?: any): Observable<any> {
+    let url = `${apiUrl}/farmersreportswithpops?clientId=${clientId}`;
+    return this.http.post(url, info, { 
+      observe: 'events',
+      reportProgress: true,
+      responseType: 'blob',
+      ...options
+    });
   }
 
   /* ---- Practice APIs Module ---- */
