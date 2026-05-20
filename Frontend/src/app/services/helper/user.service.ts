@@ -100,7 +100,7 @@ export class UserService {
         Regions: ['/State', '/District', '/Block', '/Village'],
         Practice: ['/Practice'],
         Projects: ['/Projects'],
-        Farmers: ['/Farmers'],
+        Farmers: ['/Farmers', '/FarmerVerification'],
         Clients: ['/Clients'],
         DataCollectors: ['/DataCollectors'],
         Configurations: ['/CropType', '/Crop', '/Seeds', '/Intervention'],
