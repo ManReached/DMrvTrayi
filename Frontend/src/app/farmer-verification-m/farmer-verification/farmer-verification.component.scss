@@ -1,0 +1,820 @@
+/* ============================================================
+   FARMER VERIFICATION — COMPLETE UI REFACTOR
+   ============================================================ */
+
+:host {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* ============================================================
+   CONTAINER
+   ============================================================ */
+.farmer_verification_container {
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px;
+  background: #F8F9FA;
+}
+
+.farmer_verification_content {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.farmer_verification_header {
+  height: 64px;
+  padding: 0 24px;
+  background: white;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+}
+
+.farmer_verification_header_content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.farmer_verification_header_icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(79, 164, 99, 0.1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4FA463;
+  font-size: 20px;
+}
+
+.farmer_verification_page_title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 32px;
+  color: #111827;
+  margin: 0;
+}
+
+/* ============================================================
+   MAIN CARD
+   ============================================================ */
+.farmer_verification_card {
+  background: white;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.farmer_verification_card_body {
+  padding: 32px;
+}
+
+/* ============================================================
+   STEPPER
+   ============================================================ */
+.farmer_verification_stepper {
+  margin-bottom: 40px;
+}
+
+.farmer_verification_stepper_wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.farmer_verification_step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+}
+
+.farmer_verification_step_number {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  color: #6B7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 10px;
+  transition: all 0.3s ease;
+}
+
+.farmer_verification_step_label {
+  font-size: 15px;
+  font-weight: 500;
+  color: #6B7280;
+  transition: all 0.3s ease;
+}
+
+.farmer_verification_step.active .farmer_verification_step_number,
+.farmer_verification_step.completed .farmer_verification_step_number {
+  background: #4FA463;
+  color: white;
+}
+
+.farmer_verification_step.active .farmer_verification_step_label,
+.farmer_verification_step.completed .farmer_verification_step_label {
+  color: #4FA463;
+  font-weight: 600;
+}
+
+.farmer_verification_step_line {
+  height: 3px;
+  background: #E5E7EB;
+  flex: 1;
+  margin: 0 16px;
+  margin-bottom: 30px;
+  border-radius: 10px;
+  transition: background 0.3s ease;
+}
+
+.farmer_verification_step_line.active {
+  background: #4FA463;
+}
+
+/* ============================================================
+   UPLOAD SECTION
+   ============================================================ */
+.farmer_verification_upload_step {
+  width: 100%;
+}
+
+.farmer_verification_upload_card {
+  min-height: 320px;
+  border-radius: 16px;
+  padding: 40px;
+  border: 2px dashed #7A5C3E;
+  background: #F8F9FA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.farmer_verification_upload_card:hover {
+  border-color: #4FA463;
+  background: rgba(79, 164, 99, 0.05);
+}
+
+.farmer_verification_upload_content {
+  text-align: center;
+}
+
+.farmer_verification_upload_icon {
+  font-size: 56px;
+  color: #7A5C3E;
+  margin-bottom: 20px;
+}
+
+.farmer_verification_upload_title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 8px 0;
+}
+
+.farmer_verification_upload_subtitle {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6B7280;
+  margin: 0 0 20px 0;
+}
+
+.farmer_verification_upload_info {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6B7280;
+  margin: 20px 0 0 0;
+}
+
+/* ============================================================
+   FILE INFO
+   ============================================================ */
+.farmer_verification_file_info {
+  margin-top: 24px;
+}
+
+.farmer_verification_file_card {
+  background: #F8F9FA;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.farmer_verification_file_card_content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.farmer_verification_file_icon {
+  font-size: 40px;
+  color: #217346;
+}
+
+.farmer_verification_file_details {
+  flex: 1;
+}
+
+.farmer_verification_file_name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 4px 0;
+}
+
+.farmer_verification_file_size {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6B7280;
+  margin: 0;
+}
+
+/* ============================================================
+   BUTTON SYSTEM
+   ============================================================ */
+.farmer_verification_button_primary,
+.farmer_verification_button_secondary,
+.farmer_verification_button_danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  height: 48px;
+}
+
+.farmer_verification_button_primary:disabled,
+.farmer_verification_button_secondary:disabled,
+.farmer_verification_button_danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.farmer_verification_button_primary {
+  background: #4FA463;
+  color: white;
+}
+
+.farmer_verification_button_primary:hover:not(:disabled) {
+  background: #3E8A50;
+}
+
+.farmer_verification_button_secondary {
+  background: #F3F4F6;
+  color: #4B5563;
+}
+
+.farmer_verification_button_secondary:hover:not(:disabled) {
+  background: #E5E7EB;
+}
+
+.farmer_verification_button_danger {
+  background: #E25C5C;
+  color: white;
+}
+
+.farmer_verification_button_danger:hover:not(:disabled) {
+  background: #C44D4D;
+}
+
+.farmer_verification_button_large {
+  width: 100%;
+}
+
+/* ============================================================
+   SPINNER
+   ============================================================ */
+.farmer_verification_spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: farmer_verification_spin 0.8s linear infinite;
+}
+
+.farmer_verification_spinner_large {
+  width: 64px;
+  height: 64px;
+  border: 4px solid rgba(79, 164, 99, 0.2);
+  border-top-color: #4FA463;
+  border-radius: 50%;
+  animation: farmer_verification_spin 0.8s linear infinite;
+}
+
+@keyframes farmer_verification_spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================
+   MAPPING STEP
+   ============================================================ */
+.farmer_verification_mapping_step {
+  width: 100%;
+}
+
+.farmer_verification_section_header {
+  margin-bottom: 32px;
+}
+
+.farmer_verification_section_title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 8px 0;
+}
+
+.farmer_verification_section_description {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6B7280;
+  margin: 0;
+}
+
+.farmer_verification_mapping_form {
+  width: 100%;
+}
+
+.farmer_verification_form_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.farmer_verification_form_group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.farmer_verification_form_label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.farmer_verification_form_required {
+  color: #E25C5C;
+  margin-left: 4px;
+}
+
+.farmer_verification_form_select {
+  height: 52px;
+  border-radius: 10px;
+  padding: 0 16px;
+  border: 1px solid #E5E7EB;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  color: #111827;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.farmer_verification_form_select:focus {
+  outline: none;
+  border-color: #4FA463;
+  box-shadow: 0 0 0 3px rgba(79, 164, 99, 0.1);
+}
+
+.farmer_verification_form_error {
+  font-size: 13px;
+  font-weight: 400;
+  color: #E25C5C;
+}
+
+.farmer_verification_form_actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ============================================================
+   VERIFICATION STEP (LOADING)
+   ============================================================ */
+.farmer_verification_verification_step {
+  width: 100%;
+}
+
+.farmer_verification_loading_state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.farmer_verification_loading_title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 24px 0 8px 0;
+}
+
+.farmer_verification_loading_subtitle {
+  font-size: 14px;
+  font-weight: 400;
+  color: #6B7280;
+  margin: 0;
+}
+
+/* ============================================================
+   DOWNLOAD STEP - STATS CARDS
+   ============================================================ */
+.farmer_verification_download_step {
+  width: 100%;
+}
+
+.farmer_verification_stats_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.farmer_verification_stats_card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.farmer_verification_stats_icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.farmer_verification_stats_details {
+  flex: 1;
+}
+
+.farmer_verification_stats_label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6B7280;
+  margin: 0 0 4px 0;
+}
+
+.farmer_verification_stats_value {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* ============================================================
+   RESULTS TABLE
+   ============================================================ */
+.farmer_verification_results_card,
+.farmer_verification_download_card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.farmer_verification_results_header,
+.farmer_verification_download_header {
+  padding: 20px 24px;
+  background: #7A5C3E;
+}
+
+.farmer_verification_results_title,
+.farmer_verification_download_title {
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.farmer_verification_results_body,
+.farmer_verification_download_body {
+  padding: 24px;
+}
+
+.farmer_verification_table_wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.farmer_verification_table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.farmer_verification_table_thead {
+  background: #7A5C3E;
+}
+
+.farmer_verification_table_thead th {
+  padding: 16px 20px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.farmer_verification_table_tbody tr {
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.farmer_verification_table_tbody tr:hover {
+  background: #F8F9FA;
+}
+
+.farmer_verification_table_tbody td {
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #374151;
+}
+
+/* ============================================================
+   BADGE
+   ============================================================ */
+.farmer_verification_badge {
+  display: inline-flex;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.badge-success {
+  background: #4FA463;
+  color: white;
+}
+
+.badge-danger {
+  background: #E25C5C;
+  color: white;
+}
+
+.badge-warning {
+  background: #E8B949;
+  color: white;
+}
+
+/* ============================================================
+   DOWNLOAD GRID
+   ============================================================ */
+.farmer_verification_download_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* ============================================================
+   SUMMARY AND FILTERS
+   ============================================================ */
+.farmer_verification_summary_and_filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.farmer_verification_summary_pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.farmer_verification_summary_pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #F8F9FA;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4B5563;
+}
+
+.farmer_verification_filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.farmer_verification_search_wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 0 16px;
+  height: 48px;
+}
+
+.farmer_verification_search_icon {
+  color: #9CA3AF;
+  font-size: 14px;
+}
+
+.farmer_verification_search_input {
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  color: #111827;
+  background: transparent;
+  flex: 1;
+  min-width: 200px;
+}
+
+.farmer_verification_search_input::placeholder {
+  color: #9CA3AF;
+}
+
+.farmer_verification_status_dropdown {
+  height: 48px;
+  border-radius: 10px;
+  padding: 0 16px;
+  border: 1px solid #E5E7EB;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  color: #111827;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.farmer_verification_status_dropdown:focus {
+  outline: none;
+  border-color: #4FA463;
+  box-shadow: 0 0 0 3px rgba(79, 164, 99, 0.1);
+}
+
+/* ============================================================
+   TABLE WRAPPER WITH SCROLL
+   ============================================================ */
+.farmer_verification_table_wrapper {
+  width: 100%;
+  max-height: 650px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.farmer_verification_table_thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+.farmer_verification_pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: #F8F9FA;
+  border-top: 1px solid #E5E7EB;
+}
+
+.farmer_verification_pagination_info {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4B5563;
+}
+
+.farmer_verification_pagination_controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.farmer_verification_page_size_selector {
+  height: 40px;
+  border-radius: 8px;
+  padding: 0 12px;
+  border: 1px solid #E5E7EB;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  color: #111827;
+  background: white;
+  cursor: pointer;
+}
+
+.farmer_verification_pagination_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background: white;
+  color: #4B5563;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.farmer_verification_pagination_button:hover:not(:disabled) {
+  border-color: #4FA463;
+  color: #4FA463;
+}
+
+.farmer_verification_pagination_button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.farmer_verification_page_numbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.farmer_verification_page_number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.farmer_verification_page_number:hover {
+  background: #F3F4F6;
+}
+
+.farmer_verification_page_number.active {
+  background: #4FA463;
+  color: white;
+}
+
+/* ============================================================
+   REDUCE EXCESSIVE SPACING
+   ============================================================ */
+.farmer_verification_card_body {
+  padding: 24px;
+}
+
+.farmer_verification_stats_grid {
+  margin-bottom: 20px;
+}
+
+.farmer_verification_download_card {
+  margin-bottom: 20px;
+}
+
+.farmer_verification_results_card {
+  margin-bottom: 20px;
+}
+
+/* ============================================================
+   FINAL ACTIONS
+   ============================================================ */
+.farmer_verification_final_actions {
+  display: flex;
+  justify-content: flex-start;
+}

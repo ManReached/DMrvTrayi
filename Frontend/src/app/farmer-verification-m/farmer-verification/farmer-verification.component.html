@@ -1,0 +1,328 @@
+<div class="farmer_verification_container">
+  <!-- PERMANENTLY MOUNTED HIDDEN FILE INPUT -->
+  <input
+    #fileInput
+    type="file"
+    accept=".xlsx,.xls"
+    hidden
+    (change)="onFileSelected($event)"
+  />
+
+  <div class="farmer_verification_content">
+    <!-- Header -->
+    <div class="farmer_verification_header">
+      <div class="farmer_verification_header_content">
+        <div class="farmer_verification_header_icon">
+        </div>
+        <div class="farmer_verification_header_text">
+          <h1 class="farmer_verification_page_title">Farmer Verification System</h1>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="farmer_verification_card">
+      <div class="farmer_verification_card_body">
+        <!-- Step Indicator -->
+        <div class="farmer_verification_stepper">
+          <div class="farmer_verification_stepper_wrapper">
+            <div class="farmer_verification_step" [class.active]="currentStep === 'upload'" [class.completed]="['mapping', 'verification', 'download'].includes(currentStep)">
+              <div class="farmer_verification_step_number">1</div>
+              <div class="farmer_verification_step_label">Upload</div>
+            </div>
+            <div class="farmer_verification_step_line" [class.active]="['mapping', 'verification', 'download'].includes(currentStep)"></div>
+            <div class="farmer_verification_step" [class.active]="currentStep === 'mapping'" [class.completed]="['verification', 'download'].includes(currentStep)">
+              <div class="farmer_verification_step_number">2</div>
+              <div class="farmer_verification_step_label">Mapping</div>
+            </div>
+            <div class="farmer_verification_step_line" [class.active]="['verification', 'download'].includes(currentStep)"></div>
+            <div class="farmer_verification_step" [class.active]="currentStep === 'verification'" [class.completed]="currentStep === 'download'">
+              <div class="farmer_verification_step_number">3</div>
+              <div class="farmer_verification_step_label">Verification</div>
+            </div>
+            <div class="farmer_verification_step_line" [class.active]="currentStep === 'download'"></div>
+            <div class="farmer_verification_step" [class.active]="currentStep === 'download'">
+              <div class="farmer_verification_step_number">4</div>
+              <div class="farmer_verification_step_label">Download</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Step -->
+        <div [hidden]="currentStep !== 'upload'" class="farmer_verification_upload_step">
+          <div class="farmer_verification_upload_card" (drop)="handleDrop($event)" (dragover)="$event.preventDefault()">
+            <div class="farmer_verification_upload_content">
+              <i class="fas fa-cloud-upload-alt farmer_verification_upload_icon"></i>
+              <h3 class="farmer_verification_upload_title">Drag & Drop your Excel file here</h3>
+              <p class="farmer_verification_upload_subtitle">or</p>
+              <button type="button" class="farmer_verification_button_primary" (click)="openFilePicker()">
+                Browse Excel File
+              </button>
+              <p class="farmer_verification_upload_info">
+                Supported formats: .xlsx, .xls (Max size: 10MB)
+              </p>
+            </div>
+          </div>
+
+          <div *ngIf="uploadedFile" class="farmer_verification_file_info">
+            <div class="farmer_verification_file_card">
+              <div class="farmer_verification_file_card_content">
+                <i class="fas fa-file-excel farmer_verification_file_icon"></i>
+                <div class="farmer_verification_file_details">
+                  <h4 class="farmer_verification_file_name">{{ uploadedFile.name }}</h4>
+                  <p class="farmer_verification_file_size">{{ (uploadedFile.size / 1024).toFixed(2) }} KB</p>
+                </div>
+                <button type="button" class="farmer_verification_button_danger" (click)="goToUpload()">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mapping Step -->
+        <div [hidden]="currentStep !== 'mapping'" class="farmer_verification_mapping_step">
+          <div class="farmer_verification_section_header">
+            <h2 class="farmer_verification_section_title">Column Mapping</h2>
+            <p class="farmer_verification_section_description">Map the Excel columns to the required fields</p>
+          </div>
+
+          <form [formGroup]="mappingForm" class="farmer_verification_mapping_form">
+            <div class="farmer_verification_form_grid">
+              <div *ngFor="let field of requiredFields" class="farmer_verification_form_group">
+                <label class="farmer_verification_form_label">
+                  {{ field.label }}
+                  <span *ngIf="field.required" class="farmer_verification_form_required">*</span>
+                </label>
+                <select class="farmer_verification_form_select" [formControlName]="field.key">
+                  <option value="">-- Select Column --</option>
+                  <option *ngFor="let header of excelHeaders" [value]="header">{{ header }}</option>
+                </select>
+                <div *ngIf="mappingForm.get(field.key)?.invalid && mappingForm.get(field.key)?.touched" class="farmer_verification_form_error">
+                  This field is required
+                </div>
+              </div>
+            </div>
+
+            <div class="farmer_verification_form_actions">
+              <button type="button" class="farmer_verification_button_secondary" (click)="goToUpload()">
+                Back
+              </button>
+              <button type="button" class="farmer_verification_button_primary" (click)="submitMapping()" [disabled]="mappingForm.invalid || isLoading">
+                <span *ngIf="isLoading" class="farmer_verification_spinner"></span>
+                Verify Farmers
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Verification Step -->
+        <div [hidden]="currentStep !== 'verification'" class="farmer_verification_verification_step">
+          <div class="farmer_verification_loading_state">
+            <div class="farmer_verification_spinner_large"></div>
+            <h3 class="farmer_verification_loading_title">Verifying Farmers...</h3>
+            <p class="farmer_verification_loading_subtitle">Please wait while we verify the farmers against our database</p>
+          </div>
+        </div>
+
+        <!-- Download Step -->
+        <div [hidden]="currentStep !== 'download'" class="farmer_verification_download_step">
+          <!-- Statistics Cards -->
+          <div class="farmer_verification_stats_grid">
+            <div class="farmer_verification_stats_card">
+              <div class="farmer_verification_stats_icon" style="background: #7A5C3E;">
+                <i class="fas fa-list"></i>
+              </div>
+              <div class="farmer_verification_stats_details">
+                <h4 class="farmer_verification_stats_label">Total</h4>
+                <h3 class="farmer_verification_stats_value" style="color: #7A5C3E;">{{ verificationStats.total }}</h3>
+              </div>
+            </div>
+            <div class="farmer_verification_stats_card">
+              <div class="farmer_verification_stats_icon" style="background: #4FA463;">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div class="farmer_verification_stats_details">
+                <h4 class="farmer_verification_stats_label">Matched</h4>
+                <h3 class="farmer_verification_stats_value" style="color: #4FA463;">{{ verificationStats.matched }}</h3>
+              </div>
+            </div>
+            <div class="farmer_verification_stats_card">
+              <div class="farmer_verification_stats_icon" style="background: #E25C5C;">
+                <i class="fas fa-times-circle"></i>
+              </div>
+              <div class="farmer_verification_stats_details">
+                <h4 class="farmer_verification_stats_label">Unmatched</h4>
+                <h3 class="farmer_verification_stats_value" style="color: #E25C5C;">{{ verificationStats.unmatched }}</h3>
+              </div>
+            </div>
+            <div class="farmer_verification_stats_card">
+              <div class="farmer_verification_stats_icon" style="background: #E8B949;">
+                <i class="fas fa-copy"></i>
+              </div>
+              <div class="farmer_verification_stats_details">
+                <h4 class="farmer_verification_stats_label">Duplicates</h4>
+                <h3 class="farmer_verification_stats_value" style="color: #E8B949;">{{ verificationStats.duplicate }}</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Download Buttons -->
+          <div class="farmer_verification_download_card">
+            <div class="farmer_verification_download_header">
+              <h2 class="farmer_verification_download_title">
+                <i class="fas fa-download"></i>
+                Download Options
+              </h2>
+            </div>
+            <div class="farmer_verification_download_body">
+              <div class="farmer_verification_download_grid">
+                <button type="button" class="farmer_verification_button_primary farmer_verification_button_large" (click)="downloadVerifiedExcel()" [disabled]="isLoading">
+                  <i class="fas fa-file-excel"></i>
+                  Download Verified Excel
+                </button>
+                <button type="button" class="farmer_verification_button_danger farmer_verification_button_large" (click)="downloadUnmatched()">
+                  <i class="fas fa-file-excel"></i>
+                  Download Unmatched
+                </button>
+                <button type="button" class="farmer_verification_button_secondary farmer_verification_button_large" (click)="downloadCompleteReport()">
+                  <i class="fas fa-file-export"></i>
+                  Download Complete Report
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary and Filters -->
+          <div class="farmer_verification_summary_and_filters">
+            <div class="farmer_verification_summary_pills">
+              <span class="farmer_verification_summary_pill">
+                Total: {{ verificationStats.total }}
+              </span>
+              <span class="farmer_verification_summary_pill">
+                Matched: {{ verificationStats.matched }}
+              </span>
+              <span class="farmer_verification_summary_pill">
+                Unmatched: {{ verificationStats.unmatched }}
+              </span>
+              <span class="farmer_verification_summary_pill">
+                Duplicates: {{ verificationStats.duplicate }}
+              </span>
+            </div>
+
+            <div class="farmer_verification_filters">
+              <div class="farmer_verification_search_wrapper">
+                <i class="fas fa-search farmer_verification_search_icon"></i>
+                <input 
+                  type="text" 
+                  class="farmer_verification_search_input" 
+                  placeholder="Search by farmer name, code, or status..."
+                  [(ngModel)]="farmer_verification_search_query"
+                  (input)="farmer_verification_apply_filters()"
+                >
+              </div>
+              <select 
+                class="farmer_verification_status_dropdown"
+                [(ngModel)]="farmer_verification_status_filter"
+                (change)="farmer_verification_apply_filters()"
+              >
+                <option value="All">All</option>
+                <option value="MATCHED">Matched</option>
+                <option value="NOT MATCHED">Unmatched</option>
+                <option value="DUPLICATE">Duplicate</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Results Table -->
+          <div class="farmer_verification_results_card">
+            <div class="farmer_verification_results_header">
+              <h2 class="farmer_verification_results_title">
+                <i class="fas fa-table"></i>
+                Verification Results
+              </h2>
+            </div>
+            <div class="farmer_verification_results_body">
+              <div class="farmer_verification_table_wrapper">
+                <table class="farmer_verification_table">
+                  <thead class="farmer_verification_table_thead">
+                    <tr>
+                      <th>Row #</th>
+                      <th>Farmer Name</th>
+                      <th>Status</th>
+                      <th>Farmer Code</th>
+                      <th>Similarity Score</th>
+                    </tr>
+                  </thead>
+                  <tbody class="farmer_verification_table_tbody">
+                    <tr *ngFor="let result of farmer_verification_paginated_results; trackBy: farmer_verification_track_by">
+                      <td>{{ result.rowNumber }}</td>
+                      <td>{{ result.excelFarmerName || '-' }}</td>
+                      <td>
+                        <span class="farmer_verification_badge" [ngClass]="getStatusClass(result.status)">
+                          {{ getStatusLabel(result.status) }}
+                        </span>
+                      </td>
+                      <td>{{ result.farmerCode || '-' }}</td>
+                      <td>{{ result.similarityScore ? (result.similarityScore * 100).toFixed(0) + '%' : '-' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="farmer_verification_pagination">
+              <div class="farmer_verification_pagination_info">
+                Showing {{ (farmer_verification_current_page - 1) * farmer_verification_page_size + 1 }} – 
+                {{ Math.min(farmer_verification_current_page * farmer_verification_page_size, farmer_verification_filtered_results.length) }} 
+                of {{ farmer_verification_filtered_results.length }} records
+              </div>
+              <div class="farmer_verification_pagination_controls">
+                <select 
+                  class="farmer_verification_page_size_selector"
+                  [(ngModel)]="farmer_verification_page_size"
+                  (change)="farmer_verification_current_page = 1; farmer_verification_update_pagination()"
+                >
+                  <option *ngFor="let size of farmer_verification_page_size_options" [value]="size">
+                    {{ size }} per page
+                  </option>
+                </select>
+                <button 
+                  class="farmer_verification_pagination_button"
+                  [disabled]="farmer_verification_current_page === 1"
+                  (click)="farmer_verification_prev_page()"
+                >
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="farmer_verification_page_numbers">
+                  <button 
+                    *ngFor="let page of farmer_verification_get_page_numbers()"
+                    class="farmer_verification_page_number"
+                    [class.active]="page === farmer_verification_current_page"
+                    (click)="farmer_verification_go_to_page(page)"
+                  >
+                    {{ page }}
+                  </button>
+                </div>
+                <button 
+                  class="farmer_verification_pagination_button"
+                  [disabled]="farmer_verification_current_page === farmer_verification_get_total_pages()"
+                  (click)="farmer_verification_next_page()"
+                >
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="farmer_verification_final_actions">
+            <button type="button" class="farmer_verification_button_secondary" (click)="goToUpload()">
+              <i class="fas fa-redo"></i>
+              Start New Verification
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
