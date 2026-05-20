@@ -1119,6 +1119,27 @@ export class ApiService {
     });
   }
 
+  verifyFarmersExcel(file: File, columnMapping: any, responseType: 'json' | 'excel'): Observable<any> {
+    const formData = new FormData();
+    formData.append('excel', file);
+    formData.append('columnMapping', JSON.stringify(columnMapping));
+    formData.append('responseType', responseType);
+    const url = `${apiUrl}/respectiveFarmerCodes`;
+    
+    if (responseType === 'json') {
+      return this.http.post(url, formData, {
+        headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') }
+      });
+    } else {
+      return this.http.post(url, formData, {
+        headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') },
+        responseType: 'blob',
+        observe: 'events',
+        reportProgress: true
+      });
+    }
+  }
+
   getMapData(params: any = {}) {
     return this.http.get(`${apiUrl}/map-data`, {
       params,
