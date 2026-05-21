@@ -100,6 +100,15 @@
         </a>
       </li>
 
+      <!-- Farmer Verification -->
+      <li class="nav-item" routerLinkActive="active"
+          *ngIf="PerMi.includes('Farmers') || PerMi === 'SuperAdmin'">
+        <a routerLink="/FarmerVerification" class="nav-link" id="nav-farmer-verification">
+          <span class="nav-icon"><i class="fa fa-user"></i></span>
+          <span class="nav-label">Farmer Verification</span>
+        </a>
+      </li>
+
       <!-- Configurations -->
       <li class="nav-item has-sub" [class.sub-open]="activeSubMenuIndex === 2"
           *ngIf="PerMi.includes('Configurations') || PerMi === 'SuperAdmin'">

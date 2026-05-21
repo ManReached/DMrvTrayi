@@ -156,6 +156,11 @@ const routes: Routes = [
        loadChildren: () => import('../data-collector-transfer-m/data-collector-transfer-m.module').then(mod => mod.DataCollectorTransferMModule),
         canActivate: [AuthGuard],
       },
+      {
+        path: 'FarmerVerification',
+        loadChildren: () => import('../farmer-verification-m/farmer-verification-m.module').then(mod => mod.FarmerVerificationMModule),
+        canActivate: [AuthGuard],
+      },
     ],
   },
 ];
