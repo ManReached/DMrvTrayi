@@ -3467,10 +3467,8 @@ class Service {
       const addMobilePrefix = (mobile) => {
         if (!mobile) return mobile;
         const mobileStr = String(mobile).trim();
-        if (!mobileStr.startsWith("91")) {
-          return "91" + mobileStr;
-        }
-        return mobileStr;
+        return "91" + mobileStr;
+
       };
 
       // Cache for farmers to reduce database queries
