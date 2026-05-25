@@ -111,6 +111,19 @@ module.exports = {
       addedByName: 'Admin',
     }
   ],
+  // Added VerificationOfficer role configuration (seeded separately if needed)
+  DEFAULT_VERIFICATION_OFFICER: {
+    name: 'VerificationOfficer',
+    description: 'Verification officer for reviewing and verifying farmer, plot and POP data.',
+    userPermissions: [
+      'VerificationOfficer'
+    ],
+    defaultPages: [
+      'verification'
+    ],
+    status: true,
+    addedByName: 'Admin',
+  },
   DEFAULT_ADMIN: {
     fullName: 'AAdmin_Mrv',
     email: 'adminmrv@gmail.com',

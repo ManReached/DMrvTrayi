@@ -67,6 +67,7 @@ const {
   amendments,
   irrigationFieldObservations,
   irrigationBaseline,
+  verificationOfficer,
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
@@ -182,4 +183,5 @@ module.exports = async (app) => {
   dcTransfer(app);
   amendments(app);
   irrigationFieldObservations(app);
+  verificationOfficer(app);
 };

@@ -61,4 +61,5 @@ module.exports = {
     dcTransfer : require('./dctransfer'),
     amendments : require('./amendments'),
     irrigationFieldObservations : require('./irrigationFieldobservations'),   
+    verificationOfficer: require('./verificationOfficer'),
 }
