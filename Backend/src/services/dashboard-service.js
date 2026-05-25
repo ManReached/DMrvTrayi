@@ -3322,100 +3322,173 @@ const season = plotSeasons[0];
     }
   }
   async MapData(req) {
-    try {
-      const {
-        stateId,
-        districtId,
-        blockId,
-        villageId,
-        dcId,
-        projectId,
-        cultivationYear,
-        seasonName,
-        createdAt,
-        farmerCodes,
-      } = req.query;
+  try {
+    const {
+      stateId,
+      districtId,
+      blockId,
+      villageId,
+      dcId,
+      projectId,
+      cultivationYear,
+      seasonName,
+      createdAt,
+      farmerCodes,
+    } = req.query;
 
-      let farmerFilter = {};
+    let farmerFilter = {};
 
-      if (stateId) farmerFilter.stateId = stateId;
-      if (districtId && districtId.length > 0)
-        farmerFilter.districtId = { $in: districtId };
-      if (blockId && blockId.length > 0)
-        farmerFilter.blockId = { $in: blockId };
-      if (villageId && villageId.length > 0)
-        farmerFilter.villageId = { $in: villageId };
-      if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
-      if (projectId) farmerFilter.projectId = projectId;
+    if (stateId) farmerFilter.stateId = stateId;
 
-      if (farmerCodes) {
-        const codes = farmerCodes
-          .split(",")
-          .map((c) => c.trim().toUpperCase())
-          .filter((c) => c);
-        if (codes.length > 0) {
-          farmerFilter.farmerCode = { $in: codes };
-        }
+    if (districtId && districtId.length > 0) {
+      farmerFilter.districtId = { $in: districtId };
+    }
+
+    if (blockId && blockId.length > 0) {
+      farmerFilter.blockId = { $in: blockId };
+    }
+
+    if (villageId && villageId.length > 0) {
+      farmerFilter.villageId = { $in: villageId };
+    }
+
+    if (dcId && dcId.length > 0) {
+      farmerFilter.dcId = { $in: dcId };
+    }
+
+    if (projectId) {
+      farmerFilter.projectId = projectId;
+    }
+
+    // Farmer codes
+    if (farmerCodes) {
+      const codes = farmerCodes
+        .split(",")
+        .map((c) => c.trim().toUpperCase())
+        .filter((c) => c);
+
+      if (codes.length > 0) {
+        farmerFilter.farmerCode = { $in: codes };
       }
+    }
 
-      const farmers = await FarmerRepository.find(farmerFilter).lean();
-      const farmerIds = farmers.map((f) => f.id);
-      const farmerMap = {};
-      farmers.forEach((f) => (farmerMap[f.id] = f));
+    // Fetch farmers
+    const farmers = await FarmerRepository.find(farmerFilter).lean();
 
-      let seasonFilter = { farmerId: { $in: farmerIds } };
-      if (createdAt && !isNaN(new Date(createdAt))) {
-        seasonFilter.createdAt = {
-          $gte: new Date(createdAt),
-        };
-      }
-      if (cultivationYear && cultivationYear !== "All Years")
-        seasonFilter.cultivationYear = cultivationYear;
-      if (seasonName) seasonFilter.seasonName = seasonName;
+    const farmerIds = farmers.map((f) => f.id);
 
-      const seasons = await SeasonRepository.find(seasonFilter).lean();
-      const validPlotIds = [...new Set(seasons.map((s) => s.plotId))];
-      const seasonMap = {};
-      seasons.forEach((s) => {
-        seasonMap[s.plotId] = s;
-      });
+    const farmerMap = {};
+    farmers.forEach((f) => {
+      farmerMap[f.id] = f;
+    });
 
-      const plots = await PlotRepository.find({
-        id: { $in: validPlotIds },
-      }).lean();
+    // Season filter
+    let seasonFilter = {
+      farmerId: { $in: farmerIds },
+    };
 
-      const result = plots.map((plot) => {
-        const farmer = farmerMap[plot.farmerId];
-        const season = seasonMap[plot.id];
-        return {
-          farmerName: farmer?.farmerName || "-",
-          farmerCode: farmer?.farmerCode || "-",
-          farmerMobile: farmer?.farmerMobile || "-",
-          projectName: farmer?.projectName || "-",
-          villageName: plot.villageName || farmer?.villageName || "-",
-          districtName: plot.districtName || farmer?.districtName || "-",
-          blockName: plot.blockName || farmer?.blockName || "-",
-          stateName: plot.stateName || farmer?.stateName || "-",
-          cropName: season?.cropName || "-",
-          seasonName: season?.seasonName || "-",
-          cultivationYear: season?.cultivationYear || "-",
-          area: plot.totalAreaUnderProjectInAcres || 0,
-          latitude: plot.latitude,
-          longitude: plot.longitude,
-          plotBoundaries: plot.plotBoundries || [],
-        };
-      });
-
-      return { status: true, data: result };
-    } catch (error) {
-      console.error("MapData Error:", error);
-      return {
-        status: false,
-        msg: "Error fetching map data",
-        error: error.message,
+    if (createdAt && !isNaN(new Date(createdAt))) {
+      seasonFilter.createdAt = {
+        $gte: new Date(createdAt),
       };
     }
+
+    if (cultivationYear && cultivationYear !== "All Years") {
+      seasonFilter.cultivationYear = cultivationYear;
+    }
+
+    if (seasonName) {
+      seasonFilter.seasonName = seasonName;
+    }
+
+    // Fetch seasons
+    const seasons = await SeasonRepository.find(seasonFilter).lean();
+
+    // Multiple seasons per plot support
+    const seasonMap = {};
+
+    seasons.forEach((s) => {
+      if (!seasonMap[s.plotId]) {
+        seasonMap[s.plotId] = [];
+      }
+
+      seasonMap[s.plotId].push(s);
+    });
+
+    // Plot filter
+    let plotFilter = {
+      farmerId: { $in: farmerIds },
+    };
+
+    // Apply season-based plot filtering only if season filters exist
+    if (cultivationYear || seasonName || createdAt) {
+      const validPlotIds = [
+        ...new Set(seasons.map((s) => s.plotId)),
+      ];
+
+      plotFilter.id = { $in: validPlotIds };
+    }
+
+    // Fetch plots
+    const plots = await PlotRepository.find(plotFilter).lean();
+
+    // Result
+    const result = plots.map((plot) => {
+      const farmer = farmerMap[plot.farmerId];
+
+      const plotSeasons = seasonMap[plot.id] || [];
+
+      // Taking first season for now
+      const season = plotSeasons[0];
+
+      return {
+        farmerName: farmer?.farmerName || "-",
+        farmerCode: farmer?.farmerCode || "-",
+        farmerMobile: farmer?.farmerMobile || "-",
+        projectName: farmer?.projectName || "-",
+
+        villageName:
+          plot.villageName || farmer?.villageName || "-",
+
+        districtName:
+          plot.districtName || farmer?.districtName || "-",
+
+        blockName:
+          plot.blockName || farmer?.blockName || "-",
+
+        stateName:
+          plot.stateName || farmer?.stateName || "-",
+
+        cropName: season?.cropName || "-",
+        seasonName: season?.seasonName || "-",
+        cultivationYear:
+          season?.cultivationYear || "-",
+
+        area:
+          plot.totalAreaUnderProjectInAcres || 0,
+
+        latitude: plot.latitude,
+        longitude: plot.longitude,
+
+        plotBoundaries:
+          plot.plotBoundries || [],
+      };
+    });
+
+    return {
+      status: true,
+      data: result,
+    };
+  } catch (error) {
+    console.error("MapData Error:", error);
+
+    return {
+      status: false,
+      msg: "Error fetching map data",
+      error: error.message,
+    };
   }
+}
 
   //version check Api
   async versionCheck() {
