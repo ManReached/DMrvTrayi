@@ -76,4 +76,40 @@ module.exports = (app) => {
     }
   });
 
+  // Update VerificationOfficer
+  app.post("/verificationOfficer/update", UserAuth, async (req, res, next) => {
+    try {
+      const { _id, fullName } = req.user;
+      const { id } = req.query;
+      const userId = id ? id : req.user.id;
+      const inputs = req.body;
+      inputs.updatedByName = fullName;
+      inputs.updatedById = _id;
+      const data = await service.Update(userId, inputs);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Delete VerificationOfficer
+  app.delete("/verificationOfficer", UserAuth, async (req, res, next) => {
+    try {
+      const data = await service.HardDelete(req.query);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Get VerificationOfficers
+  app.get("/verificationOfficers", UserAuth, async (req, res, next) => {
+    try {
+      const data = await service.Get(req.query);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
 };

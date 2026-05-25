@@ -1,7 +1,7 @@
 const Repository = require("../database/models/verificationOfficer");
 const RolesRepository = require("../database/models/roles");
 
-const { GenerateSignature, Encrypt, Decrypt, generateRandomNumber, addPrefix } = require('../utils');
+const { GenerateSignature, Encrypt, Decrypt, generateRandomNumber, addPrefix, removeDuplicateObjects } = require('../utils');
 const sendSMS = require('../utils/functions/sms');
 
 class Service {
@@ -148,6 +148,71 @@ class Service {
       return { status: true, msg: 'Verified', data: { token, data: existing } };
     }
     return { status: false, msg: 'Invalid OTP!' };
+  }
+
+  async Update(id, userInputs) {
+
+    if (userInputs.password) {
+      userInputs.password = await Encrypt(userInputs.password);
+    }
+    if (userInputs.phone) {
+      userInputs.phone = addPrefix(userInputs.phone);
+      const find = await Repository.find({ id: { $ne: id }, phone: addPrefix(userInputs.phone) });
+      if (find.length) return { status: false, msg: 'Mobile number already exist' };
+    }
+    if (typeof userInputs.photo === 'string') {
+      userInputs.photo = {}
+    }
+    const data = await Repository.findOneAndUpdate({ id }, { $set: userInputs }, { new: true, useFindAndModify: false });
+    if (data) {
+      return { status: true, msg: 'Updated successfully', data };
+    }
+    return { status: false, msg: 'Failed to Update' };
+  }
+
+  async Get(query) {
+    const { size = 20, page = 1, search } = query
+    const limit = parseInt(size);
+    const skip = (page - 1) * size;
+    if (size) delete query.size;
+    if (page) delete query.page;
+    if (search) {
+      query['$or'] = [
+        {
+          fullName: {
+            $regex: search,
+            $options: 'i',
+          },
+        },
+        {
+          email: {
+            $regex: search,
+            $options: 'i',
+          },
+        },
+        {
+          phone: {
+            $regex: '91' + search,
+            $options: 'i',
+          },
+        },
+        {
+          location: {
+            $regex: search,
+            $options: 'i',
+          },
+        },
+      ];
+      delete query.search;
+    }
+    const count = await Repository.find(query).countDocuments();
+    const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
+    if (data) {
+      const res = search ? removeDuplicateObjects(data, 'id') : data;
+      const total = search ? res.length : count;
+      return { status: true, msg: 'Featched successfully', data: res, total };
+    }
+    return { status: false, msg: 'User not found' };
   }
 
   async HardDelete(query) {
