@@ -17,7 +17,7 @@ module.exports = (app) => {
 
     app.post("/verification/resourceStatusUpdate",UserAuth, AuthRole(['SuperAdmin','VerificationOfficer']), async (req, res, next) => {
         try {
-            const data = await service.updateResourceVerificationStatus();
+            const data = await service.updateResourceVerificationStatus(req);
             return res.json(data);
         } catch (err) {
             next(err);
@@ -26,7 +26,7 @@ module.exports = (app) => {
 
     app.get("/verification/status", UserAuth, AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
         try {
-            const data = await service.getVerificationStatus();
+            const data = await service.getVerificationStatus(req);
             return res.json(data);
         } catch (err) {
             next(err);

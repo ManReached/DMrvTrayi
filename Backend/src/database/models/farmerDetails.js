@@ -2,12 +2,13 @@ const mongoose = require("mongoose");
 const {
   OVERALL_STATUS,FIELD_STATUS,
 } = require("../../config/verificationFields");
+const {buildInitialFieldVerification} = require("../../utils/index");
 
 const fieldVerificationSchema = new mongoose.Schema(
   {
     status: {
       type: String,
-      enum: FIELD_STATUS,
+      enum: Object.values(FIELD_STATUS),
       default: "UNVERIFIED",
     },
     verifiedById: {
@@ -84,13 +85,16 @@ const schema = new mongoose.Schema(
     verificationOfficerName: { type: String, default: "" },
     status: {
       type: String,
-      enum: OVERALL_STATUS,
+      enum: Object.values(OVERALL_STATUS),
       default: "PENDING_VERIFICATION",
     },
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: {},
+       default: () =>
+      buildInitialFieldVerification(
+         "Farmerdetails"
+      )
     },
     auditLogs: {
       type: [auditLogSchema],
