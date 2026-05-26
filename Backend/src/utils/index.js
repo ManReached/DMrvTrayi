@@ -21,6 +21,15 @@ module.exports.removeDuplicateObjects = (arr, prop = 'id') => {
   });
 };
 
+module.exports.isValidFieldVerificationKey = (fieldName) => {
+  return (
+    typeof fieldName === "string" &&
+    fieldName.trim() !== "" &&
+    !fieldName.includes(".") &&
+    !fieldName.includes("$")
+  );
+};
+
 module.exports.GenerateSalt = async () => {
   return await bcrypt.genSalt();
 };
@@ -269,6 +278,51 @@ function replaceNullWithEmptyString(obj) {
   }
   return obj;
 }
+
+function getFieldVerification (resource, fieldName) {
+  console.log("Getting field verification for:", fieldName, "from resource:", resource);
+  console.log("Get Field Verification")
+  if (!resource.fieldVerification) return null;
+  if (typeof resource.fieldVerification.get === "function") {
+    return resource.fieldVerification.get(fieldName);
+  }
+  return resource.fieldVerification[fieldName];
+};
+module.exports.buildVerificationUpdate = ({resource, fieldName, status, comments }, user) => {
+  const previousVerification = getFieldVerification(resource, fieldName);
+  const previousStatus = previousVerification?.status || "UNVERIFIED";
+  const fieldValue =
+   typeof resource.get === "function"
+      ? resource.get(fieldName)
+      : resource[fieldName];
+  const updatedAt = new Date();
+
+  return {
+    setPath: `fieldVerification.${fieldName}`,
+    verification: {
+      status,
+      verifiedById: user?._id || "",
+      verifiedByName: user?.fullName || "",
+      verifiedAt: updatedAt,
+      verifiedByRole: user?.role || "",
+      comments: comments || "",
+    },
+    auditLog: {
+      fieldName,
+      action: "STATUS_CHANGED",
+      previousValue: fieldValue,
+      newValue: fieldValue,
+      previousStatus,
+      newStatus: status,
+      updatedById: user?._id || "",
+      updatedByRole: user?.role || "",
+      updatedByName: user?.fullName || "",
+      comments: comments || "",
+      updatedAt,
+    },
+  };
+};
+
 
 module.exports.removeFieldsFromObject = (data, options = [], convert = true) => {
   delete data._id;

@@ -1,4 +1,58 @@
 const mongoose = require("mongoose");
+const {
+  OVERALL_STATUS,FIELD_STATUS,
+} = require("../../config/verificationFields");
+
+const fieldVerificationSchema = new mongoose.Schema(
+  {
+    status: {
+      type: String,
+      enum: FIELD_STATUS,
+      default: "UNVERIFIED",
+    },
+    verifiedById: {
+      type: String,
+      default: "",
+    },
+    verifiedByName: {
+      type: String,
+      default: "",
+    },
+    verifiedByRole:{
+      type: String,
+      default: "",
+    },
+    verifiedAt: {
+      type: Date,
+      default: null,
+    },
+    comments: {
+      type: String,
+      default: "",
+    },
+  },
+  { _id: false }
+);
+
+const auditLogSchema = new mongoose.Schema(
+  {
+    fieldName: String,
+    action: String,
+    previousValue: mongoose.Schema.Types.Mixed,
+    newValue: mongoose.Schema.Types.Mixed,
+    previousStatus: String,
+    newStatus: String,
+    updatedById: String,
+    updatedByName: String,
+    updatedByRole:String,
+    comments: String,
+    updatedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: false }
+);
 
 const schema = new mongoose.Schema(
   {
@@ -28,6 +82,20 @@ const schema = new mongoose.Schema(
     dcName: { type: String, required: true },
     verificationOfficerId: { type: String, default: "" },
     verificationOfficerName: { type: String, default: "" },
+    status: {
+      type: String,
+      enum: OVERALL_STATUS,
+      default: "PENDING_VERIFICATION",
+    },
+    fieldVerification: {
+      type: Map,
+      of: fieldVerificationSchema,
+      default: {},
+    },
+    auditLogs: {
+      type: [auditLogSchema],
+      default: [],
+    },
     dateOfRegistration: {
       type: String,
       default: "",
@@ -72,7 +140,14 @@ const schema = new mongoose.Schema(
       type: String,
       length: 12,
     },
-    aadhaarPhoto: {
+    aadhaarPhotoFront: {
+      originalName: { type: String, default: "" },
+      blobName: { type: String, default: "" },
+      url: { type: String, default: "" },
+      timeStamp: { type: String, default: "" },
+      coords: { type: Array, default: "" },
+    },
+    aadhaarPhotoBack:{
       originalName: { type: String, default: "" },
       blobName: { type: String, default: "" },
       url: { type: String, default: "" },
@@ -194,6 +269,13 @@ const schema = new mongoose.Schema(
     accountNumber: {
       type: String,
       default: "",
+    },
+    bankPassbookPhoto:{
+      originalName: { type: String, default: "" },
+      blobName: { type: String, default: "" },
+      url: { type: String, default: "" },
+      timeStamp: { type: String, default: "" },
+      coords: { type: Array, default: "" },
     },
     otp: { type: Number, default: 1234 },
     phoneVerification: { type: Boolean, default: false },

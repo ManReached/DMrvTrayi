@@ -1,0 +1,35 @@
+const Service = require("../services/verification-service");
+const UserAuth = require("./middlewares/auth");
+const AuthRole = require("./middlewares/authRole");
+const { v4: uuidv4 } = require('uuid');
+
+module.exports = (app) => {
+    const service = new Service();
+
+    app.post("/verification/fieldUpdate", UserAuth, AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
+        try {
+            const data = await service.updateFieldVerification(req);
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
+
+    app.post("/verification/resourceStatusUpdate",UserAuth, AuthRole(['SuperAdmin','VerificationOfficer']), async (req, res, next) => {
+        try {
+            const data = await service.updateResourceVerificationStatus();
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
+
+    app.get("/verification/status", UserAuth, AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
+        try {
+            const data = await service.getVerificationStatus();
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
+}
