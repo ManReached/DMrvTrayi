@@ -91,6 +91,15 @@
         </a>
       </li>
 
+      <!-- Verification Officers -->
+      <li class="nav-item" routerLinkActive="active"
+          *ngIf="PerMi.includes('VerificationOfficers') || PerMi.includes('DataCollectors') || PerMi === 'SuperAdmin' || isAdmin">
+        <a routerLink="/VerificationOfficers" class="nav-link" id="nav-verification-officers">
+          <span class="nav-icon"><i class="fa fa-id-badge"></i></span>
+          <span class="nav-label">Verification Officer</span>
+        </a>
+      </li>
+
       <!-- Farmers -->
       <li class="nav-item" routerLinkActive="active"
           *ngIf="PerMi.includes('Farmers') || PerMi === 'SuperAdmin'">
@@ -108,6 +117,8 @@
           <span class="nav-label">Farmer Verification</span>
         </a>
       </li>
+
+
 
       <!-- Configurations -->
       <li class="nav-item has-sub" [class.sub-open]="activeSubMenuIndex === 2"

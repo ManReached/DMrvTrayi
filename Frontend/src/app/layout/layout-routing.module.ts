@@ -161,6 +161,11 @@ const routes: Routes = [
         loadChildren: () => import('../farmer-verification-m/farmer-verification-m.module').then(mod => mod.FarmerVerificationMModule),
         canActivate: [AuthGuard],
       },
+      {
+        path: 'VerificationOfficers',
+        loadChildren: () => import('../verification-officer-m/verification-officer-m.module').then(mod => mod.VerificationOfficerMModule),
+        canActivate: [AuthGuard],
+      },
     ],
   },
 ];

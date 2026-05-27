@@ -26,8 +26,8 @@ export class LoginComponent implements OnInit {
   Latitude: any;
   Longitude: any;
 
-  /** Admin | Client toggle */
-  userType: 'admin' | 'client' = 'admin';
+  /** Admin | Client | verificationOfficer toggle */
+  userType: 'admin' | 'client' | 'verificationOfficer' = 'admin';
 
   constructor(
     private router: Router,
@@ -66,12 +66,20 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void { }
 
-  /** Switch between Admin and Client user types */
-  setUserType(type: 'admin' | 'client') {
+  /** Switch between Admin, Client and Verification Officer user types */
+  setUserType(type: 'admin' | 'client' | 'verificationOfficer') {
     this.userType = type;
     this.loginFormSubmitted = false;
     this.loginForm.reset();
     this.loginOtpForm.reset();
+  }
+
+  // check input based on userType
+  checkInput(event: any): boolean {
+    if (this.userType === 'verificationOfficer') {
+      return true; // allow email characters
+    }
+    return this.numberOnly(event);
   }
 
   // only number accept function
@@ -101,17 +109,41 @@ export class LoginComponent implements OnInit {
       this.loginForm.controls[i].markAsTouched();
   }
 
+  // Resolve the correct login API call based on userType
+  private getLoginCall(formValue: any) {
+    if (this.userType === 'client') {
+      return this._apiService.clientLogin(formValue);
+    } else if (this.userType === 'verificationOfficer') {
+      return this._apiService.verificationOfficerLogin(formValue);
+    } else {
+      return this._apiService.login(formValue);
+    }
+  }
+
+  // Resolve the correct OTP login API call based on userType
+  private getOtpCall(formValue: any) {
+    if (this.userType === 'client') {
+      return this._apiService.clientForgotPhone(formValue);
+    } else if (this.userType === 'verificationOfficer') {
+      return this._apiService.verificationOfficerLoginWithOTP(formValue);
+    } else {
+      return this._apiService.forgotPhone(formValue);
+    }
+  }
+
   // Submit Data with verified Function
   loginDataSubmit(user: any) {
     this.loginFormSubmitted = true;
     if (this.loginForm.valid) {
       this.loginFormSubmitting = true;
 
-      const loginCall = this.userType === 'client'
-        ? this._apiService.clientLogin(this.loginForm.value)
-        : this._apiService.login(this.loginForm.value);
+      let payload = { ...this.loginForm.value };
+      if (payload.phone && payload.phone.includes('@')) {
+        payload.email = payload.phone;
+        delete payload.phone;
+      }
 
-      loginCall.subscribe({
+      this.getLoginCall(payload).subscribe({
         next: (res: any) => {
           console.log(res);
           this.loginFormSubmitting = false;
@@ -156,6 +188,7 @@ export class LoginComponent implements OnInit {
           }
         },
         error: (error) => {
+          this.loginFormSubmitting = false;
           this.toastrService.error(error.msg, 'Error');
         },
       });
@@ -170,11 +203,13 @@ export class LoginComponent implements OnInit {
     if (this.loginOtpForm.valid) {
       this.loginFormSubmitting = true;
 
-      const otpCall = this.userType === 'client'
-        ? this._apiService.clientForgotPhone(this.loginOtpForm.value)
-        : this._apiService.forgotPhone(this.loginOtpForm.value);
+      let payload = { ...this.loginOtpForm.value };
+      if (payload.phone && payload.phone.includes('@')) {
+        payload.email = payload.phone;
+        delete payload.phone;
+      }
 
-      otpCall.subscribe({
+      this.getOtpCall(payload).subscribe({
         next: (res: any) => {
           console.log(res);
           this.loginFormSubmitting = false;
@@ -206,6 +241,7 @@ export class LoginComponent implements OnInit {
           }
         },
         error: (error) => {
+          this.loginFormSubmitting = false;
           this.toastrService.error(error.msg, 'Error');
         },
       });

@@ -61,16 +61,23 @@ export class VerifyPhoneComponent implements OnInit {
     return true;
   }
 
+  /** Resolve the correct verify API based on loginType */
+  private getVerifyCall(formValue: any) {
+    if (this.loginType === 'client') {
+      return this._apiService.clientVerifyNumber(formValue);
+    } else if (this.loginType === 'verificationOfficer') {
+      return this._apiService.verificationOfficerVerifyNumber(formValue);
+    } else {
+      return this._apiService.verify(formValue);
+    }
+  }
+
   loginDataSubmit() {
     this.verifyFormSubmitted = true;
     if (this.verifyForm.valid) {
       this.loginFormSubmitting = true;
 
-      const verifyCall = this.loginType === 'client'
-        ? this._apiService.clientVerifyNumber(this.verifyForm.value)
-        : this._apiService.verify(this.verifyForm.value);
-
-      verifyCall.subscribe((res: any) => {
+      this.getVerifyCall(this.verifyForm.value).subscribe((res: any) => {
         this.loginFormSubmitting = false;
         if (res.msg !== 'Invalid OTP!') {
           console.log(res);

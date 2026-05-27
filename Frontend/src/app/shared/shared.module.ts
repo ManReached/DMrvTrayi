@@ -57,6 +57,8 @@ import { AdvancedFilterPanelComponent } from './component/filter-system/advanced
 import { FilterChipsComponent } from './component/filter-system/filter-chips/filter-chips.component';
 import { ExportMenuComponent } from './component/filter-system/export-menu/export-menu.component';
 import { ExportNotificationComponent } from './component/export-notification/export-notification.component';
+import { AddVerificationOfficerComponent } from './component/add-verification-officer/add-verification-officer.component';
+import { ViewVerificationOfficerComponent } from './component/view-verification-officer/view-verification-officer.component';
 
 @NgModule({
   declarations: [
@@ -104,7 +106,9 @@ import { ExportNotificationComponent } from './component/export-notification/exp
     AdvancedFilterPanelComponent,
     FilterChipsComponent,
     ExportMenuComponent,
-    ExportNotificationComponent
+    ExportNotificationComponent,
+    AddVerificationOfficerComponent,
+    ViewVerificationOfficerComponent
   ],
   imports: [
     CommonModule,

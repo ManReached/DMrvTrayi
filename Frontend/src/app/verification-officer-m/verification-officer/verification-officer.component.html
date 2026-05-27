@@ -1,0 +1,164 @@
+<div class="trayi-page">
+  <!-- Aligned Toolbar -->
+  <div class="trayi-toolbar">
+    <div class="toolbar-left">
+      <button class="btn-trayi btn-trayi--primary" (click)="addVerificationOfficer()" id="create-vo-btn">
+        <i class="fa fa-plus"></i> Create New Verification Officer
+      </button>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="trayi-search-wrapper">
+        <i class="fa fa-search search-icon"></i>
+        <input type="text" [(ngModel)]="filterData" (keyup)="applyFilter($event)"
+               placeholder="Search by name, email or phone..." id="vo-search-input">
+      </div>
+      <div class="toolbar-actions">
+        <button [disabled]="!filterData" class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="applybtn()" id="apply-vo-filter">
+          Apply
+        </button>
+        <button [disabled]="!filterData" class="btn-trayi btn-trayi--ghost btn-trayi--sm text-coral" (click)="cancelfilter()" id="reset-vo-filter">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verification Officer Table Section -->
+  <div class="trayi-table-container">
+    <table mat-table [dataSource]="dataSource.data.length > 0 && dataSource.filteredData.length > 0 ? dataSource : emptyData"
+           matSort class="trayi-modern-table">
+
+      <!-- Profile Column -->
+      <ng-container matColumnDef="profile">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header="fullName"> Officer Name </th>
+        <td mat-cell *matCellDef="let row">
+          <div class="verification-table-profile-cell">
+            <img
+              [src]="row.photo?.url || 'assets/img/default-avatar.png'"
+              class="verification-table-profile-image"
+              alt="Profile"
+            />
+            <div class="verification-table-profile-info">
+              <p class="verification-table-profile-name">
+                {{ row.fullName }}
+              </p>
+              <span class="verification-table-profile-email">
+                {{ row.email || '-' }}
+              </span>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Phone Column -->
+      <ng-container matColumnDef="phone">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Phone </th>
+        <td mat-cell *matCellDef="let row">
+          <span class="user-phone-text">{{ (row?.phone?.slice(2, 12) || row?.phone) || '-' }}</span>
+        </td>
+      </ng-container>
+
+      <!-- State Column -->
+      <ng-container matColumnDef="stateName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> State </th>
+        <td mat-cell *matCellDef="let row">
+          <span class="text-capitalize">{{ row?.stateName || '-' }}</span>
+        </td>
+      </ng-container>
+
+      <!-- District Column -->
+      <ng-container matColumnDef="districtName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> District </th>
+        <td mat-cell *matCellDef="let row">
+          <span class="text-capitalize">{{ row?.districtName || '-' }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Blocks Column -->
+      <ng-container matColumnDef="blocks">
+        <th mat-header-cell *matHeaderCellDef> Blocks </th>
+        <td mat-cell *matCellDef="let row">
+          <div class="verification-table-tags-container" *ngIf="row?.blocks?.length; else noBlocks">
+            <span class="verification-table-tag" *ngFor="let block of row.blocks">
+              {{ block.blockName }}
+            </span>
+          </div>
+          <ng-template #noBlocks><span>-</span></ng-template>
+        </td>
+      </ng-container>
+
+      <!-- Villages Column -->
+      <ng-container matColumnDef="villages">
+        <th mat-header-cell *matHeaderCellDef> Villages </th>
+        <td mat-cell *matCellDef="let row">
+          <div class="verification-table-tags-container" *ngIf="row?.villages?.length; else noVillages">
+            <span class="verification-table-tag" *ngFor="let village of row.villages">
+              {{ village.villageName }}
+            </span>
+          </div>
+          <ng-template #noVillages><span>-</span></ng-template>
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
+        <td mat-cell *matCellDef="let row">
+          <span class="trayi-status-pill" [class.trayi-status-pill--active]="row.status">
+            {{ row.status ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="text-center"> Action </th>
+        <td mat-cell *matCellDef="let row" class="text-center">
+          <div class="verification-table-action-group">
+            <button class="verification-table-action-btn action-view" (click)="viewParticularData(row)" title="View Officer">
+              <i class="fa fa-eye"></i>
+            </button>
+            <button class="verification-table-action-btn action-edit" (click)="updateParticularData(row)" title="Edit Officer">
+              <i class="fa fa-pencil"></i>
+            </button>
+            <button class="verification-table-action-btn action-delete" (click)="openModal(template, row.id || row._id)" title="Delete Officer">
+              <i class="fa fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Empty Row -->
+      <ng-container matColumnDef="empty-row">
+        <td mat-cell *matCellDef="let element" [attr.colspan]="displayableColumns.length">
+          <div class="trayi-empty-state">
+            <i class="fa fa-user-circle"></i>
+            <p>No verification officers found matching your criteria</p>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayableColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: dataSource.data.length > 0 && dataSource.filteredData.length > 0 ? displayableColumns : ['empty-row'];"></tr>
+    </table>
+
+    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 25, 50]"
+                   showFirstLastButtons hidePageSize="true" [length]="count"
+                   (page)="getPageDetails($event)"
+                   [hidden]="!(dataSource.data && dataSource.data.length)"></mat-paginator>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<ng-template #template>
+  <div class="trayi-modal-content text-center">
+    <div class="modal-alert-icon"><i class="fa fa-user-times"></i></div>
+    <h3 class="modal-title">Delete Verification Officer?</h3>
+    <p class="modal-text">Are you sure you want to remove this verification officer? This action cannot be undone.</p>
+    <div class="modal-footer">
+      <button type="button" class="btn-trayi btn-trayi--ghost" (click)="cancel()">No, Keep it</button>
+      <button type="button" class="btn-trayi btn-trayi--danger" (click)="deleteParticularData()">Yes, Delete</button>
+    </div>
+  </div>
+</ng-template>

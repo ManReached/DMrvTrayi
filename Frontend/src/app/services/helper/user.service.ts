@@ -94,6 +94,24 @@ export class UserService {
         return true;
       }
 
+      // Allow VerificationOfficer role to access their specific routes
+      if (userInformation?.data?.roleName === 'VerificationOfficer' ||
+          userInformation?.data?.role === 'VerificationOfficer') {
+        const voRoutes = ['/Dashboard', '/VerificationOfficers'];
+        if (voRoutes.some((r) => route === r || route.startsWith(r + '/'))) {
+          return true;
+        }
+        return false;
+      }
+
+      // Ensure Admin role or users with DataCollectors permission can access Verification Officers route
+      if (userInformation?.data?.roleName === 'Admin' || userInformation?.data?.role === 'Admin' || 
+          (userInformation?.data?.userPermissions && userInformation.data.userPermissions.includes('DataCollectors'))) {
+        if (route === '/VerificationOfficers' || route.startsWith('/VerificationOfficers/')) {
+          return true;
+        }
+      }
+
       let Obj: any = {
         Dashboard: ['/Dashboard'],
         Profile: ['/Role', '/User'],
@@ -103,6 +121,7 @@ export class UserService {
         Farmers: ['/Farmers', '/FarmerVerification'],
         Clients: ['/Clients'],
         DataCollectors: ['/DataCollectors'],
+        VerificationOfficers: ['/VerificationOfficers'],
         Configurations: ['/CropType', '/Crop', '/Seeds', '/Intervention'],
         MasterScreens: [
           '/Machinetype',
@@ -114,7 +133,7 @@ export class UserService {
         ],
         Reports: ['/Reports'],
         Notifications: ['/Notifications'],
-        DataCollectorTransfer: ['/dctransfer', '/dc-transfer'], // Added both variants just in case
+        DataCollectorTransfer: ['/dctransfer', '/dc-transfer'],
       };
 
       if (

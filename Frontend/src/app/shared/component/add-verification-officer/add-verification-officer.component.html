@@ -1,0 +1,250 @@
+<div class="trayi-modal">
+  <div class="modal-header">
+    <div class="header-left">
+      <h2 class="modal-title" *ngIf="!data">Add New Verification Officer</h2>
+      <h2 class="modal-title" *ngIf="data">Edit Verification Officer</h2>
+      <p class="modal-subtitle">Register a verification officer and assign them to specific regions.</p>
+    </div>
+    <button type="button" class="btn-close-circle" aria-label="Close" (click)="modalclose()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <form [formGroup]="addDataForm" (ngSubmit)="onSubmit(addDataForm.value)">
+      <div class="form-row">
+        <!-- Full Name -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">Full Name <span class="text-danger">*</span></label>
+          <div class="verification-input-container">
+            <i class="fa fa-user verification-input-icon"></i>
+            <input type="text" placeholder="e.g. Jacinth B" class="verification-input-field" trim
+                   formControlName="fullName" maxlength="50" />
+          </div>
+          <div class="error-msg" *ngIf="formData.fullName.touched && formData.fullName.errors">
+            {{ formData.fullName.errors!['required'] ? 'Name is required' : 'Invalid name format' }}
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">Email Address <span class="text-danger">*</span></label>
+          <div class="verification-input-container">
+            <i class="fa fa-envelope verification-input-icon"></i>
+            <input trim type="text" oninput="this.value = this.value.toLowerCase()"
+                   placeholder="officer@example.com" class="verification-input-field"
+                   formControlName="email" />
+          </div>
+          <div class="error-msg" *ngIf="formData.email.touched && formData.email.errors">
+            {{ formData.email.errors!['required'] ? 'Email is required' : 'Invalid email format' }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- Phone -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">Phone Number <span class="text-danger">*</span></label>
+          <div class="verification-input-container">
+            <i class="fa fa-phone verification-input-icon"></i>
+            <input class="verification-input-field" type="text" minLength="10" maxLength="10"
+                   (keypress)="numberOnly($event)" formControlName="phone" placeholder="10-digit number" />
+          </div>
+          <div class="error-msg" *ngIf="formData.phone.touched && formData.phone.errors">
+            {{ formData.phone.errors!['required'] ? 'Phone is required' : 'Invalid phone number' }}
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">Password <span class="text-danger">*</span></label>
+          <div class="verification-input-container">
+            <i class="fa fa-lock verification-input-icon"></i>
+            <input type="password" placeholder="Enter password" class="verification-input-field"
+                   formControlName="password" />
+          </div>
+          <div class="error-msg" *ngIf="formData.password.touched && formData.password.errors">
+            Password is required
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- State -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">State <span class="text-danger">*</span></label>
+          <div class="verification-input-container">
+            <i class="fa fa-map-marker verification-input-icon"></i>
+            <select class="verification-input-field text-capitalize" formControlName="stateId" (change)="changevent($event)">
+              <option value="" hidden>Select State</option>
+              <option class="text-capitalize" *ngFor="let item of StateData" value="{{item.id+','+item.name}}">
+                {{item.name}}
+              </option>
+            </select>
+          </div>
+          <div class="error-msg" *ngIf="formData.stateId.touched && formData.stateId.errors?.['required']">State is required</div>
+        </div>
+
+        <!-- District -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">District <span class="text-danger">*</span></label>
+          <div class="verification-input-container">
+            <i class="fa fa-map verification-input-icon"></i>
+            <select class="verification-input-field text-capitalize" formControlName="districtId" (change)="changDistrictevent($event)">
+              <option value="" hidden>Select District</option>
+              <option class="text-capitalize" *ngFor="let item of DistrictData" value="{{item.id+','+item.name}}">
+                {{item.name}}
+              </option>
+            </select>
+          </div>
+          <div class="error-msg" *ngIf="formData.districtId.touched && formData.districtId.errors?.['required']">District is required</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- Blocks (Multi-select) -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">Blocks <span class="text-danger">*</span></label>
+          <div class="verification-input-container trayi-ng-select-wrapper">
+            <ng-select [items]="BlockData" class="trayi-ng-select w-100" bindLabel="name" bindValue="id"
+                       [multiple]="true" [clearSearchOnAdd]="true" [closeOnSelect]="false"
+                       placeholder="Select Blocks" formControlName="blockId" (change)="changBlockevent($event)">
+              <ng-template ng-header-tmp>
+                <div class="ng-select-header-actions">
+                  <button type="button" (click)="onSelectAllBlocks()" class="btn-action-text">Select all</button>
+                  <button type="button" (click)="unselectAllBlocks()" class="btn-action-text">Unselect all</button>
+                </div>
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                <div class="custom-checkbox-option">
+                  <input id="block-vo-{{index}}" type="checkbox" [ngModel]="item$.selected" [ngModelOptions]="{standalone: true}" />
+                  <span>{{item['name']}}</span>
+                </div>
+              </ng-template>
+            </ng-select>
+          </div>
+          <div class="error-msg" *ngIf="formData.blockId.touched && formData.blockId.errors?.['required']">At least one block must be selected</div>
+        </div>
+
+        <!-- Villages (Multi-select) -->
+        <div class="verification-form-field-wrapper">
+          <label class="verification-form-label">Villages</label>
+          <div class="verification-input-container trayi-ng-select-wrapper">
+            <ng-select [items]="VillageData" class="trayi-ng-select w-100" bindLabel="name" bindValue="id"
+                       [multiple]="true" [clearSearchOnAdd]="true" [closeOnSelect]="false"
+                       placeholder="Select Villages" formControlName="villageId" (change)="changVillageevent($event)">
+              <ng-template ng-header-tmp>
+                <div class="ng-select-header-actions">
+                  <button type="button" (click)="onSelectAllVillages()" class="btn-action-text">Select all</button>
+                  <button type="button" (click)="unselectAllVillages()" class="btn-action-text">Unselect all</button>
+                </div>
+              </ng-template>
+              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                <div class="custom-checkbox-option">
+                  <input id="village-vo-{{index}}" type="checkbox" [ngModel]="item$.selected" [ngModelOptions]="{standalone: true}" />
+                  <span>{{item['name']}}</span>
+                </div>
+              </ng-template>
+            </ng-select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <!-- Profile Picture Upload -->
+        <div class="form-group">
+          <label class="trayi-label">Profile Picture</label>
+          <div class="verification-profile-upload-wrapper">
+            <div class="verification-profile-image-section">
+              <img
+                [src]="previewUrl || defaultAvatar"
+                alt="Profile Preview"
+                class="verification-profile-image"
+              />
+              <button
+                type="button"
+                class="verification-profile-view-btn"
+                (click)="openImagePreview()"
+                *ngIf="previewUrl && previewUrl !== defaultAvatar"
+              >
+                <i class="fa fa-eye"></i>
+              </button>
+            </div>
+
+            <div class="verification-profile-upload-details">
+              <p class="verification-profile-file-text">
+                {{ selectedFileName || 'No file selected' }}
+              </p>
+              <div class="verification-profile-action-buttons">
+                <label class="verification-profile-upload-btn btn-trayi btn-trayi--ghost btn-trayi--sm m-0">
+                  Upload Photo
+                  <input
+                    type="file"
+                    accept="image/*"
+                    (change)="onFileSelected($event)"
+                    hidden
+                    #myFileInput
+                  />
+                </label>
+                <button
+                  type="button"
+                  class="verification-profile-remove-btn btn-trayi btn-trayi--danger btn-trayi--sm"
+                  (click)="removeProfileImage()"
+                  *ngIf="previewUrl && previewUrl !== defaultAvatar"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Status Card -->
+      <div class="settings-card">
+        <div class="settings-card__info">
+          <h4 class="settings-card__title">Officer Status</h4>
+          <p class="settings-card__description">Active officers can log in and perform verification tasks.</p>
+        </div>
+        <label class="status-toggle">
+          <input type="checkbox" formControlName="status" class="status-toggle__input">
+          <span class="status-toggle__track">
+            <span class="status-toggle__thumb"></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn-trayi btn-trayi--ghost" (click)="modalclose()">CANCEL</button>
+        <button type="submit" class="btn-trayi btn-trayi--primary" [disabled]="addFormSubmitted">
+          {{ data ? 'UPDATE OFFICER' : 'CREATE OFFICER' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div
+  class="verification-profile-modal-overlay"
+  *ngIf="showImagePreview"
+  (click)="closeImagePreview()"
+>
+  <div
+    class="verification-profile-modal-content"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      class="verification-profile-modal-close"
+      (click)="closeImagePreview()"
+    >
+      ×
+    </button>
+    <img
+      [src]="previewUrl"
+      class="verification-profile-modal-image"
+      alt="Preview"
+    />
+  </div>
+</div>
