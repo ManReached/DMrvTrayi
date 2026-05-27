@@ -5,7 +5,7 @@ const algorithm = "aes-256-ctr";
 const key = "d6F3Efeqabcdefghij1234567890ABCD";
 const iv = crypto.randomBytes(16);
 const { APP_SECRET } = require("../config");
-const {FIELD_STATUS,OVERALL_STATUS,MANDATORY_VERIFICATION_FIELDS,} = require("../config/verificationFields");
+const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS, } = require("../config/verificationFields");
 
 //Utility functions
 module.exports.generateRandomNumber = (size = 4) => {
@@ -399,6 +399,48 @@ module.exports.buildVerificationUpdate = (
     },
   };
 };
+
+module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
+  const auditLogs = [];
+  const updatedAt = new Date();
+
+  const getOldVal = (key) => typeof oldDoc.get === 'function' ? oldDoc.get(key) : oldDoc[key];
+
+  const verifiedFields = [];
+
+  for (const key of Object.keys(newData)) {
+    const verification = getFieldVerification(oldDoc, key);
+
+    if (verification?.status === "VERIFIED") {
+      delete newData[key];
+      verifiedFields.push(key);
+      continue;
+    }
+
+    if (["_id", "__v", "updatedAt", "createdAt", "updatedById", "updatedByName", "auditLogs", "fieldVerification"].includes(key)) continue;
+
+    const oldVal = getOldVal(key);
+    const newVal = newData[key];
+
+    if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {
+      auditLogs.push({
+        fieldName: key,
+        action: "VALUE_CHANGED",
+        previousValue: oldVal,
+        newValue: newVal,
+        previousStatus: "",
+        newStatus: "",
+        updatedById: user?._id || "",
+        updatedByRole: user?.role || "",
+        updatedByName: user?.fullName || "",
+        comments: "",
+        updatedAt,
+      });
+    }
+  }
+  return { auditLogs, verifiedFields };
+};
+
 
 module.exports.removeFieldsFromObject = (
   data,
