@@ -784,7 +784,7 @@ export class KmlMapCleanComponent implements OnInit, AfterViewInit {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `farmer-data-${Date.now()}.kml`;
+        a.download = `farmer-data-${Date.now()}.zip`;
         a.click();
         URL.revokeObjectURL(url);
       },
