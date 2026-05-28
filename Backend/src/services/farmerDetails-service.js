@@ -15,7 +15,7 @@ const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
-const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
+const { RESOURCES_DATA, POP_RESOURCES_DATA,OVERALL_STATUS } = require("../config/index");
 
 class Service {
   async Create(userInputs, id, user) {
@@ -294,7 +294,7 @@ class Service {
     }
   }
   async GetFilterFarmers(req) {
-    const { size, page, search, dcId } = req.query;
+    const { size, page, search, dcId ,status=OVERALL_STATUS.VERIFIED} = req.query;
     const { stateId, districtId, blockId, villageId } = req.body;
     const limit = parseInt(size);
     const skip = (page - 1) * size;
@@ -335,6 +335,9 @@ class Service {
         ? villageId
         : villageId.split(",");
       query.villageId = { $in: villageArray };
+    }
+    if(status){
+      query.status = status;
     }
 
     // Count total matching documents
