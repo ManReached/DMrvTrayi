@@ -77,7 +77,7 @@ module.exports = (app) => {
   });
 
   // Update VerificationOfficer
-  app.post("/verificationOfficer/update", UserAuth, async (req, res, next) => {
+  app.post("/verificationOfficer/update", AuthRole(['SuperAdmin']), async (req, res, next) => {
     try {
       const { _id, fullName } = req.user;
       const { id } = req.query;

@@ -5,6 +5,7 @@ const {
   generateRandomNumber,
   GenerateSignature,
   removeDuplicateObjects,
+  buildEditAuditLogs,
 } = require("../utils");
 const sendSMS = require("../utils/functions/sms");
 const generateFarmerCode = require("../utils/functions/generateFarmerCode");
@@ -14,10 +15,10 @@ const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
-const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
+const { RESOURCES_DATA, POP_RESOURCES_DATA,OVERALL_STATUS } = require("../config/index");
 
 class Service {
-  async Create(userInputs, id) {
+  async Create(userInputs, id, user) {
     if (id) {
       if (userInputs.farmerMobile) {
         userInputs.farmerMobile = addPrefix(userInputs.farmerMobile);
@@ -35,19 +36,20 @@ class Service {
         }
       }
 
+      let existingFarmer = null;
       // Generate PDF if farmer accepts terms and conditions
       if (userInputs.farmer_accept_terms_conditions === true) {
         try {
-          const existingFarmer = await Repository.findOne({ id });
+          existingFarmer = await Repository.findOne({ id });
           const farmerData = { ...existingFarmer.toObject(), ...userInputs };
-          
+
           // Generate PDF buffer
           const pdfBuffer = await generateFarmerAgreementPDF(farmerData);
-          
+
           // Upload to Azure Blob Storage
           const fileName = `${farmerData.farmerCode || id}_agreement.pdf`;
           const pdfUrl = await uploadPDFBuffer(pdfBuffer, fileName);
-          
+
           // Add the PDF URL to userInputs
           userInputs.farmer_agreement_url = pdfUrl;
         } catch (pdfError) {
@@ -56,16 +58,34 @@ class Service {
         }
       }
 
+      if (!existingFarmer) {
+        existingFarmer = await Repository.findOne({ id });
+      }
+     
+      let updateQuery = { $set: userInputs };
+      let skippedFields = [];
+      if (existingFarmer) {
+        const { auditLogs, verifiedFields } = buildEditAuditLogs(existingFarmer, userInputs, user);
+        skippedFields = verifiedFields || [];
+        if (auditLogs.length > 0) {
+          updateQuery.$push = { auditLogs: { $each: auditLogs } };
+        }
+      }
+
       const data = await Repository.findOneAndUpdate(
         { id },
-        { $set: userInputs },
+        updateQuery,
         { new: true, useFindAndModify: false }
       );
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
         const responseData = data.toObject();
         responseData.aadhaarPhoto = (data.aadhaarPhoto && data.aadhaarPhoto.url) ? data.aadhaarPhoto.url : "";
-        return { status: true, msg: "Updated successfully", data: responseData };
+        let msg = "Updated successfully";
+        if (skippedFields.length > 0) {
+          msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+        }
+        return { status: true, msg, data: responseData };
       } else {
         return { status: false, msg: "Failed to update" };
       }
@@ -186,8 +206,8 @@ class Service {
         msg: `Otp Has Been Sent To ${phone
           .toString()
           .substring(0, 4)}XXXXX${phone
-          .toString()
-          .slice(-2)}, Please verify OTP`,
+            .toString()
+            .slice(-2)}, Please verify OTP`,
         otp,
       };
     }
@@ -257,13 +277,13 @@ class Service {
           ...itemDoc,
           aadhaarPhoto:
             itemDoc.aadhaarPhoto == null ||
-            (typeof itemDoc.aadhaarPhoto === "object" &&
-              itemDoc.aadhaarPhoto.originalName === "" &&
-              itemDoc.aadhaarPhoto.blobName === "" &&
-              itemDoc.aadhaarPhoto.url === "")
+              (typeof itemDoc.aadhaarPhoto === "object" &&
+                itemDoc.aadhaarPhoto.originalName === "" &&
+                itemDoc.aadhaarPhoto.blobName === "" &&
+                itemDoc.aadhaarPhoto.url === "")
               ? ""
-              : (typeof itemDoc.aadhaarPhoto === "object" && itemDoc.aadhaarPhoto.url) 
-                ? itemDoc.aadhaarPhoto.url 
+              : (typeof itemDoc.aadhaarPhoto === "object" && itemDoc.aadhaarPhoto.url)
+                ? itemDoc.aadhaarPhoto.url
                 : itemDoc.aadhaarPhoto,
         };
       });
@@ -274,7 +294,7 @@ class Service {
     }
   }
   async GetFilterFarmers(req) {
-    const { size, page, search, dcId } = req.query;
+    const { size, page, search, dcId ,status=OVERALL_STATUS.VERIFIED} = req.query;
     const { stateId, districtId, blockId, villageId } = req.body;
     const limit = parseInt(size);
     const skip = (page - 1) * size;
@@ -316,6 +336,9 @@ class Service {
         : villageId.split(",");
       query.villageId = { $in: villageArray };
     }
+    if(status){
+      query.status = status;
+    }
 
     // Count total matching documents
     const count = await Repository.find(query).countDocuments();
@@ -334,13 +357,13 @@ class Service {
           ...itemDoc,
           aadhaarPhoto:
             itemDoc.aadhaarPhoto == null ||
-            (typeof itemDoc.aadhaarPhoto === "object" &&
-              itemDoc.aadhaarPhoto.originalName === "" &&
-              itemDoc.aadhaarPhoto.blobName === "" &&
-              itemDoc.aadhaarPhoto.url === "")
+              (typeof itemDoc.aadhaarPhoto === "object" &&
+                itemDoc.aadhaarPhoto.originalName === "" &&
+                itemDoc.aadhaarPhoto.blobName === "" &&
+                itemDoc.aadhaarPhoto.url === "")
               ? ""
-              : (typeof itemDoc.aadhaarPhoto === "object" && itemDoc.aadhaarPhoto.url) 
-                ? itemDoc.aadhaarPhoto.url 
+              : (typeof itemDoc.aadhaarPhoto === "object" && itemDoc.aadhaarPhoto.url)
+                ? itemDoc.aadhaarPhoto.url
                 : itemDoc.aadhaarPhoto,
         };
       });
@@ -408,6 +431,7 @@ class Service {
 
     // Batch size to prevent overloading the system
     const BATCH_SIZE = 100;
+    let allSkippedFields = new Set();
 
     // Helper function to process a single batch
     const processBatch = async (batch) => {
@@ -441,10 +465,19 @@ class Service {
                 };
               }
 
+              let updateQuery = { $set: inputs };
+              const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, inputs, req.user);
+              if (verifiedFields && verifiedFields.length > 0) {
+                verifiedFields.forEach(f => allSkippedFields.add(f));
+              }
+              if (auditLogs.length > 0) {
+                updateQuery.$push = { auditLogs: { $each: auditLogs } };
+              }
+
               bulkOps.push({
                 updateOne: {
                   filter: { id: exist.id },
-                  update: { $set: inputs },
+                  update: updateQuery,
                   upsert: false,
                 },
               });
@@ -497,7 +530,11 @@ class Service {
         await processBatch(batch);
       }
 
-      return { status: true, msg: "Data Synced Successfully" };
+      let msg = "Data Synced Successfully";
+      if (allSkippedFields.size > 0) {
+        msg = `Data Synced Successfully. Some fields could not be edited because they are verified: ${Array.from(allSkippedFields).join(", ")}`;
+      }
+      return { status: true, msg };
     } catch (error) {
       console.error("Error syncing data:", error.message);
       return { status: false, msg: "Data Sync Failed", error: error.message };

@@ -1,10 +1,11 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const crypto = require('crypto');
-const algorithm = 'aes-256-ctr';
-const key = 'd6F3Efeqabcdefghij1234567890ABCD';
+const crypto = require("crypto");
+const algorithm = "aes-256-ctr";
+const key = "d6F3Efeqabcdefghij1234567890ABCD";
 const iv = crypto.randomBytes(16);
 const { APP_SECRET } = require("../config");
+const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS, } = require("../config/verificationFields");
 
 //Utility functions
 module.exports.generateRandomNumber = (size = 4) => {
@@ -14,12 +15,13 @@ module.exports.generateRandomNumber = (size = 4) => {
   return otp;
 };
 
-module.exports.removeDuplicateObjects = (arr, prop = 'id') => {
+module.exports.removeDuplicateObjects = (arr, prop = "id") => {
   return arr.filter((obj, index, array) => {
     const firstIndex = array.findIndex((item) => item[prop] === obj[prop]);
     return index === firstIndex;
   });
 };
+
 
 module.exports.GenerateSalt = async () => {
   return await bcrypt.genSalt();
@@ -31,43 +33,48 @@ module.exports.GeneratePassword = async (password, salt) => {
 
 module.exports.isObjectEmpty = (obj) => {
   return Object.keys(obj).length && obj.constructor === Object;
-}
+};
 
 module.exports.isValueAvaliableInObject = (obj, value) => {
-  const res = []
+  const res = [];
   for (let key in obj) {
     if (obj.hasOwnProperty(key) && obj[key].toString().includes(value)) {
       res.push(obj[key].toString());
     }
   }
   return res;
-}
+};
 
 module.exports.Encrypt = (password) => {
   const cipher = crypto.createCipheriv(algorithm, key, iv);
-  let encrypted = cipher.update(password, 'utf8', 'hex');
-  encrypted += cipher.final('hex');
+  let encrypted = cipher.update(password, "utf8", "hex");
+  encrypted += cipher.final("hex");
   return {
-    iv: iv.toString('hex'),
-    encryptedPassword: encrypted
+    iv: iv.toString("hex"),
+    encryptedPassword: encrypted,
   };
-}
+};
 
 module.exports.Decrypt = async (passwordData) => {
   if (this.isObjectEmpty(passwordData)) {
-    const decipher = crypto.createDecipheriv(algorithm, key, Buffer.from(passwordData.iv, 'hex'));
-    let decrypted = decipher.update(passwordData.encryptedPassword, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
+    const decipher = crypto.createDecipheriv(
+      algorithm,
+      key,
+      Buffer.from(passwordData.iv, "hex"),
+    );
+    let decrypted = decipher.update(
+      passwordData.encryptedPassword,
+      "hex",
+      "utf8",
+    );
+    decrypted += decipher.final("utf8");
     return decrypted;
   } else {
     return null;
   }
-}
+};
 
-module.exports.ValidatePassword = async (
-  enteredPassword,
-  savedPassword,
-) => {
+module.exports.ValidatePassword = async (enteredPassword, savedPassword) => {
   return bcrypt.compareSync(enteredPassword, savedPassword);
 };
 
@@ -100,18 +107,22 @@ module.exports.ValidateSignature = async (req) => {
 };
 
 module.exports.convertToCamelCase = (inputString) => {
-  const words = inputString.split(' ');
-  const capitalizedWords = words.map((word, index) => index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1));
-  const camelCaseString = capitalizedWords.join('');
+  const words = inputString.split(" ");
+  const capitalizedWords = words.map((word, index) =>
+    index === 0
+      ? word.toLowerCase()
+      : word.charAt(0).toUpperCase() + word.slice(1),
+  );
+  const camelCaseString = capitalizedWords.join("");
   return camelCaseString;
 };
 
 module.exports.convertToLowerCase = (inputString) => {
-  return inputString.toLowerCase().replace(/\s+/g, '');
+  return inputString.toLowerCase().replace(/\s+/g, "");
 };
 
 module.exports.convertFirstLetterToUppercase = (string) => {
-  return string.charAt(0).toUpperCase() + string.slice(1)
+  return string.charAt(0).toUpperCase() + string.slice(1);
 };
 
 module.exports.removePrefix = (number) => {
@@ -120,120 +131,120 @@ module.exports.removePrefix = (number) => {
   } else {
     return number.toString();
   }
-}
+};
 module.exports.addPrefix = (number) => {
   if (number?.toString().length < 11) {
     return "91" + number?.toString();
   } else {
     return number?.toString();
   }
-}
+};
 
 const convertBooleanToApplicable = (data) => {
   for (let key in data) {
     const fields = [
-      'isDynamicSeasonCompleted',
-      'isBaselineSeasonCompleted',
-      'isBaselineCompleted',
-      'isSoliTestCompleted'
-    ]
+      "isDynamicSeasonCompleted",
+      "isBaselineSeasonCompleted",
+      "isBaselineCompleted",
+      "isSoliTestCompleted",
+    ];
     if (fields.includes(key)) {
       switch (data[key]) {
         case true:
           // Update the value to 'Applicable'
-          data[key] = 'Completed';
+          data[key] = "Completed";
           break;
         case false:
           // Update the value to 'Not Applicable'
-          data[key] = 'Not Complete';
+          data[key] = "Not Complete";
           break;
       }
     } else if (key === "isDynamicOngoing") {
       switch (data[key]) {
         case true:
           // Update the value to 'Dynamic'
-          data[key] = 'Yes';
+          data[key] = "Yes";
           break;
         case false:
           // Update the value to 'Baseline'
-          data[key] = 'No';
+          data[key] = "No";
           break;
       }
     } else if (key === "seasonType") {
       switch (data[key]) {
         case 1:
           // Update the value to 'Dynamic'
-          data[key] = 'Dynamic';
+          data[key] = "Dynamic";
           break;
         case 0:
           // Update the value to 'Baseline'
-          data[key] = 'Baseline';
+          data[key] = "Baseline";
           break;
       }
     } else {
       switch (data[key]) {
         case true:
           // Update the value to 'Applicable'
-          data[key] = 'Applicable';
+          data[key] = "Applicable";
           break;
         case false:
           // Update the value to 'Not Applicable'
-          data[key] = 'Not Applicable';
+          data[key] = "Not Applicable";
           break;
       }
     }
   }
   return data;
-}
+};
 
 module.exports.convertApplicableToBoolean = (data) => {
   for (let key in data) {
     const fields = [
-      'isDynamicSeasonCompleted',
-      'isBaselineSeasonCompleted',
-      'isBaselineCompleted',
-      'isSoliTestCompleted'
-    ]
+      "isDynamicSeasonCompleted",
+      "isBaselineSeasonCompleted",
+      "isBaselineCompleted",
+      "isSoliTestCompleted",
+    ];
     if (fields.includes(key)) {
       switch (data[key]) {
-        case 'Completed':
+        case "Completed":
           // Update the value to 'true'
           data[key] = true;
           break;
-        case 'Not Complete':
+        case "Not Complete":
           // Update the value to 'Not false'
           data[key] = false;
           break;
       }
     } else if (key === "isDynamicOngoing") {
       switch (data[key]) {
-        case 'Yes':
+        case "Yes":
           // Update the value to 'true'
           data[key] = true;
           break;
-        case 'No':
+        case "No":
           // Update the value to 'false'
           data[key] = false;
           break;
       }
     } else if (key === "seasonType") {
       switch (data[key]) {
-        case 'Dynamic':
+        case "Dynamic":
           // Update the value to '1'
           data[key] = 1;
           break;
-        case 'Baseline':
+        case "Baseline":
           // Update the value to '0'
           data[key] = 0;
           break;
       }
     } else {
       switch (data[key]) {
-        case 'Applicable':
+        case "Applicable":
           // Update the value to 'true'
           data[key] = true;
           break;
-        case 'Not Applicable':
+        case "Not Applicable":
           // Update the value to 'false'
           data[key] = false;
           break;
@@ -241,27 +252,27 @@ module.exports.convertApplicableToBoolean = (data) => {
     }
   }
   return data;
-}
+};
 
 module.exports.dateValidate = (dateString) => {
   const iso8601Regex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/;
 
   if (!iso8601Regex.test(dateString)) {
     let date = new Date(dateString);
-    return (date.toISOString());
+    return date.toISOString();
   }
   return dateString;
-}
+};
 
 function replaceNullWithEmptyString(obj) {
   for (let key in obj) {
     if (obj[key] === null) {
-      obj[key] = '';
-    } else if (key === 'operations') {
+      obj[key] = "";
+    } else if (key === "operations") {
       for (let i = 0; i < obj[key].length; i++) {
         for (let j in obj[key][i].operationItems) {
           if (obj[key][i].operationItems[j] === null) {
-            obj[key][i].operationItems[j] = ''
+            obj[key][i].operationItems[j] = "";
           }
         }
       }
@@ -270,7 +281,172 @@ function replaceNullWithEmptyString(obj) {
   return obj;
 }
 
-module.exports.removeFieldsFromObject = (data, options = [], convert = true) => {
+function getFieldVerification(resource, fieldName) {
+  if (!resource.fieldVerification) return null;
+  if (typeof resource.fieldVerification.get === "function") {
+    return resource.fieldVerification.get(fieldName);
+  }
+  return resource.fieldVerification[fieldName];
+}
+
+module.exports.isValidFieldVerificationKey = (fieldName) => {
+  return (
+    typeof fieldName === "string" &&
+    fieldName.trim() !== "" &&
+    !fieldName.includes(".") &&
+    !fieldName.includes("$")
+  );
+};
+
+module.exports.validateOverallVerificationEligibility = (resource) => {
+  if (!resource) {
+    return {
+      status: false,
+      msg: "Resource not found",
+    };
+  }
+  const fieldVerification = resource.fieldVerification;
+  if (
+    !fieldVerification ||
+    (typeof fieldVerification.size === "number" &&
+      fieldVerification.size === 0) ||
+    (typeof fieldVerification === "object" &&
+      Object.keys(fieldVerification).length === 0)
+  ) {
+    return {
+      status: false,
+      msg: "No field verifications found",
+    };
+  }
+
+  const entries =
+    typeof fieldVerification.entries === "function"
+      ? Array.from(fieldVerification.entries())
+      : Object.entries(fieldVerification);
+
+  const invalidFields = [];
+
+  for (const [fieldName, verification] of entries) {
+    if (verification?.status !== FIELD_STATUS.VERIFIED) {
+      invalidFields.push({
+        fieldName,
+        status: verification?.status || "UNVERIFIED",
+      });
+    }
+  }
+  if (invalidFields.length > 0) {
+    return {
+      status: false,
+      msg: "All fields must be VERIFIED before updating overall status",
+      invalidFields,
+    };
+  }
+  return {
+    status: true,
+  };
+};
+
+module.exports.buildInitialFieldVerification = (modelName) => {
+  const fields = MANDATORY_VERIFICATION_FIELDS[modelName] || [];
+  const verification = {};
+  for (const field of fields) {
+    verification[field] = {
+      status: FIELD_STATUS.UNVERIFIED,
+      verifiedById: "",
+      verifiedByName: "",
+      verifiedByRole: "",
+      verifiedAt: null,
+      comments: "",
+    };
+  }
+  return verification;
+};
+
+module.exports.buildVerificationUpdate = (
+  { resource, fieldName, status, comments },
+  user,
+) => {
+  const previousVerification = getFieldVerification(resource, fieldName);
+  const previousStatus = previousVerification?.status || "UNVERIFIED";
+  const fieldValue =
+    typeof resource.get === "function"
+      ? resource.get(fieldName)
+      : resource[fieldName];
+  const updatedAt = new Date();
+
+  return {
+    setPath: `fieldVerification.${fieldName}`,
+    verification: {
+      status,
+      verifiedById: user?._id || "",
+      verifiedByName: user?.fullName || "",
+      verifiedAt: updatedAt,
+      verifiedByRole: user?.role || "",
+      comments: comments || "",
+    },
+    auditLog: {
+      fieldName,
+      action: "STATUS_CHANGED",
+      previousValue: fieldValue,
+      newValue: fieldValue,
+      previousStatus,
+      newStatus: status,
+      updatedById: user?._id || "",
+      updatedByRole: user?.role || "",
+      updatedByName: user?.fullName || "",
+      comments: comments || "",
+      updatedAt,
+    },
+  };
+};
+
+module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
+  const auditLogs = [];
+  const updatedAt = new Date();
+
+  const getOldVal = (key) => typeof oldDoc.get === 'function' ? oldDoc.get(key) : oldDoc[key];
+
+  const verifiedFields = [];
+
+  for (const key of Object.keys(newData)) {
+    const verification = getFieldVerification(oldDoc, key);
+
+    if (verification?.status === "VERIFIED") {
+      delete newData[key];
+      verifiedFields.push(key);
+      continue;
+    }
+
+    if (["_id", "__v", "updatedAt", "createdAt", "updatedById", "updatedByName", "auditLogs", "fieldVerification"].includes(key)) continue;
+
+    const oldVal = getOldVal(key);
+    const newVal = newData[key];
+
+    if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {
+      auditLogs.push({
+        fieldName: key,
+        action: "VALUE_CHANGED",
+        previousValue: oldVal,
+        newValue: newVal,
+        previousStatus: "",
+        newStatus: "",
+        updatedById: user?._id || "",
+        updatedByRole: user?.role || "",
+        updatedByName: user?.fullName || "",
+        comments: "",
+        updatedAt,
+      });
+    }
+  }
+  return { auditLogs, verifiedFields };
+};
+
+
+module.exports.removeFieldsFromObject = (
+  data,
+  options = [],
+  convert = true,
+) => {
   delete data._id;
   delete data.__v;
   delete data.otp;
@@ -293,7 +469,7 @@ module.exports.removeFieldsFromObject = (data, options = [], convert = true) => 
   }
   replaceNullWithEmptyString(data);
   if (convert) {
-    return data = convertBooleanToApplicable(data);
+    return (data = convertBooleanToApplicable(data));
   }
   return data;
-}
+};

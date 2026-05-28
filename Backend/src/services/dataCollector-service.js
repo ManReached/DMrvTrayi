@@ -202,7 +202,7 @@ class Service {
         { id },
         { $set: userInputs },
         { new: true, useFindAndModify: false }
-      );
+      );  
       if (data) {
         return { status: true, msg: "Updated successfully", data };
       }

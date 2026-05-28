@@ -7,8 +7,6 @@ module.exports = (app) => {
 
     const service = new Service();
 
-    // To listen
-
     app.post("/plotDetails", UserAuth, async (req, res, next) => {
         try {
             const { id } = req.query;
@@ -22,7 +20,7 @@ module.exports = (app) => {
                 inputs.addedByName = fullName;
                 inputs.addedById = _id;
             }
-            const data = await service.Create(inputs, id);
+            const data = await service.Create(inputs, id, req.user);
             return res.json(data);
         } catch (error) {
             if (error.code === 11000 && error.keyPattern) {

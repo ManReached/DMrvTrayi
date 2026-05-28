@@ -90,6 +90,7 @@ module.exports = (app) => {
       next(err);
     }
   });
+
   app.get("/versioncheck", async (req, res, next) => {
     try {
       const data = await service.versionCheck();
