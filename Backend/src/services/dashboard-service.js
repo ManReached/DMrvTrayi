@@ -1970,11 +1970,18 @@ class Service {
       const processSowing = (data, commonFields) => {
         pushData("sowing", formatSowing(data, commonFields));
       };
-      const processIrrigationFieldObservation = (data, commonFields) => {
-        pushData(
-          "irrigationFieldObservation",
-          formatIrrigationFieldObservation(data, commonFields),
-        );
+      const processIrrigationFieldObservation  = (data, commonFields) => {
+        for (const operation of data.operations) {
+          pushData(
+            "irrigationFieldObservation",
+            formatIrrigationFieldObservation(
+              null,
+              commonFields,
+              operation,
+              "Irrigation Field Observation",
+            ),
+          );
+        }
       };
       const processWeeding = (data, commonFields) => {
         pushData("weeding", formatWeeding(data, commonFields));
@@ -2003,53 +2010,46 @@ class Service {
       };
 
       // Formatting functions
-      const formatIrrigationFieldObservation = (data, commonFields) => {
-        const observations = data?.irrigation_field_observations || [];
+      const formatIrrigationFieldObservation = (
+        item,
+        commonFields,
+        operation
+      ) => {
 
-        // defaults
-        let wetDate = "";
-        let dryDate = "";
-        let wetImage = "";
-        let dryImage = "";
-        let waterLoggedImage = "";
-        let waterDepth = "";
+        const operationItems =
+          operation?.operationItems || {};
 
-        observations.forEach((obs) => {
-          switch (obs.observation_type) {
-            case "Wet":
-              wetDate = obs?.date ? moment(obs.date).format("DD-MM-YYYY") : "";
-              wetImage = obs?.photograph?.url || "";
-              break;
-
-            case "Dry":
-              dryDate = obs?.date ? moment(obs.date).format("DD-MM-YYYY") : "";
-              dryImage = obs?.photograph?.url || "";
-              break;
-
-            case "Water logged":
-              waterLoggedImage = obs?.photograph?.url || "";
-              waterDepth = obs?.water_depth_cm ?? "";
-              break;
-
-            default:
-              break;
-          }
-        });
+        const observationType =
+          operationItems?.observation_type || "";
 
         return {
+
           ...commonFields,
 
-          "Wet - Date of Operation": wetDate,
-          "Wet - Image": wetImage,
-          "Dry - Date of Operation": dryDate,
-          "Dry - Image": dryImage,
+          "Observation Type":
+            observationType,
 
-          "Water Logged Image": waterLoggedImage,
-          "Water Depth in Plot (in cm)": waterDepth,
+          "Date of Observation":
+            operationItems?.date
+              ? moment(
+                  operationItems.date
+                ).format("DD-MM-YYYY")
+              : "",
 
-          "Upload date": moment(data.createdAt).format("DD-MM-YYYY"),
+          "Photograph":
+            operationItems?.photograph?.url || "",
+
+          "Water Depth in Plot (in cm)":
+            operationItems?.water_depth_cm ?? "",
+
+          "Upload Date":
+            item?.createdAt
+              ? moment(item.createdAt)
+                  .format("DD-MM-YYYY")
+              : ""
         };
       };
+      
       const formatAmendments = (data, commonFields) => {
         const amendmentFields = {};
         // Always include this

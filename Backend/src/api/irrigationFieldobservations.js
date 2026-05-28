@@ -11,7 +11,7 @@ module.exports = (app) => {
 
     app.post("/irrigationFieldObservations", UserAuth, async (req, res, next) => {
         try {
-            const { id } = req.query;
+            const { id, newItem, objectId } = req.query;
             const { _id, fullName } = req.user;
             let inputs = req.body;
             if (id) {
@@ -22,7 +22,7 @@ module.exports = (app) => {
                 inputs.addedByName = fullName;
                 inputs.addedById = _id;
             }
-            const data = await service.Create(inputs, id);
+            const data = await service.Create(inputs, id, newItem, objectId);
             return res.json(data);
         } catch (error) {
             if (error.code === 11000 && error.keyPattern) {
