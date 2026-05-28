@@ -16,6 +16,7 @@ const { exportToExcelBuffer } = require("../utils/functions/reports");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
+const JSZip = require("jszip");
 
 // All Business logic will be here
 class Service {
@@ -880,14 +881,14 @@ class Service {
                         seasonInterventionMap[season.interventionId] || {},
                       popStatus: seasonInterventionMap[season.interventionId]
                         ? seasonInterventionMap[season.interventionId].pop.map(
-                            (pop) => {
-                              return {
-                                status: true,
-                                name: pop.popName,
-                                msg: `${pop.popName} is submitted`,
-                              };
-                            },
-                          )
+                          (pop) => {
+                            return {
+                              status: true,
+                              name: pop.popName,
+                              msg: `${pop.popName} is submitted`,
+                            };
+                          },
+                        )
                         : [],
                     })) || [];
 
@@ -1015,14 +1016,14 @@ class Service {
           rawResults[seasonId][key] = res;
           allResults[seasonId][key] = manditaryData
             ? {
-                ...manditaryData,
-                ...removeFieldsFromObject(res, [
-                  "id",
-                  "seasonId",
-                  "plotId",
-                  "farmerId",
-                ]),
-              }
+              ...manditaryData,
+              ...removeFieldsFromObject(res, [
+                "id",
+                "seasonId",
+                "plotId",
+                "farmerId",
+              ]),
+            }
             : removeFieldsFromObject(res, [], false);
         });
       }),
@@ -1051,9 +1052,9 @@ class Service {
           : 0;
         total += op?.fertilizer?.length
           ? op.fertilizer.reduce(
-              (av, cv) => av + Number(cv.costOfTheFertilizer),
-              0,
-            )
+            (av, cv) => av + Number(cv.costOfTheFertilizer),
+            0,
+          )
           : 0;
         total += op.unitCostPerAcre ? Number(op.unitCostPerAcre) : 0;
         total += op.fuelCostPerAcre ? Number(op.fuelCostPerAcre) : 0;
@@ -1095,7 +1096,7 @@ class Service {
     total += resource.isMachineHired ? Number(resource.machineRentPerAcre) : 0;
     total += resource.seedQuantityPerAcre
       ? Number(resource.amountAcurredForSeedInKG) *
-        Number(resource.seedQuantityPerAcre)
+      Number(resource.seedQuantityPerAcre)
       : 0;
     total += resource?.chemicalBioAgentCostPerAcre
       ? Number(resource.chemicalBioAgentCostPerAcre)
@@ -1368,14 +1369,14 @@ class Service {
                         seasonInterventionMap[season.interventionId] || {},
                       popStatus: seasonInterventionMap[season.interventionId]
                         ? seasonInterventionMap[season.interventionId].pop.map(
-                            (pop) => {
-                              return {
-                                status: true,
-                                name: pop.popName,
-                                msg: `${pop.popName} is submitted`,
-                              };
-                            },
-                          )
+                          (pop) => {
+                            return {
+                              status: true,
+                              name: pop.popName,
+                              msg: `${pop.popName} is submitted`,
+                            };
+                          },
+                        )
                         : [],
                     })) || [];
 
@@ -1521,7 +1522,7 @@ class Service {
                           seasonId: data.seasonId,
                         },
                         POP_RESOURCES_DATA[key] +
-                          ` (${operation.operationName})`,
+                        ` (${operation.operationName})`,
                       );
 
                       // Return error if operationDate fails
@@ -1581,7 +1582,7 @@ class Service {
                           seasonId: data.seasonId,
                         },
                         POP_RESOURCES_DATA[key] +
-                          ` (${operation.operationName})`,
+                        ` (${operation.operationName})`,
                       );
 
                       // Return error if operationDate fails
@@ -1710,7 +1711,7 @@ class Service {
         transplanting: [],
         finalSubmission: [],
         unMatchedFarmersNames: [],
-        unMatchedFarmersMobile: [],
+        unMatchedFarmersMobile: []
       };
       let projectNames = [];
       let projectsData = await ProjectRepository.find({
@@ -2179,8 +2180,8 @@ class Service {
           "Date of Application of Calcitic Limestone/Dolomite": data
             .calciticLimestoneDolomite?.dateOfApplication
             ? moment(data.calciticLimestoneDolomite.dateOfApplication).format(
-                "DD-MM-YYYY",
-              )
+              "DD-MM-YYYY",
+            )
             : "",
           "Biochar Applied": data.biochar?.isApplied ? "Yes" : "No",
           "Biochar Quantity (Kg)": data.biochar?.quantityInKg || "",
@@ -2388,11 +2389,11 @@ class Service {
           "Plot Boundaries":
             plot.plotBoundries && plot.plotBoundries.length > 0
               ? plot.plotBoundries
-                  .map(
-                    (boundary) =>
-                      `Lat: ${boundary.latitude}, Lng: ${boundary.longitude}`,
-                  )
-                  .join("; ")
+                .map(
+                  (boundary) =>
+                    `Lat: ${boundary.latitude}, Lng: ${boundary.longitude}`,
+                )
+                .join("; ")
               : "",
           "Total Land Owned (Acres)": parseFloat(plot.totalLandOwnedInAcres),
           "Leased Land": parseFloat(plot.leasedLand),
@@ -2587,7 +2588,7 @@ class Service {
           "50% Flowering/Anthesis Date Image": cropAttributes
             ?.floweringOrAnthesisDateGreaterThen50FieldPhoto?.url
             ? cropAttributes?.floweringOrAnthesisDateGreaterThen50FieldPhoto
-                ?.url
+              ?.url
             : "",
         };
       };
@@ -2820,6 +2821,7 @@ class Service {
 
       const farmersData = await FarmerRepository.find(farmerQuery).lean();
 
+
       // Track unmatched farmer names and mobiles
       if (farmerNameValues.length > 0 || farmerMobileValues.length > 0) {
         // Pre-compile regex patterns once
@@ -2876,8 +2878,8 @@ class Service {
 
         // Store unmatched farmers
 
-        dataCollections["unMatchedFarmersNames"] = unMatchedNames;
-        dataCollections["unMatchedFarmersMobile"] = unMatchedMobiles;
+        dataCollections["unMatchedFarmersNames"] = unMatchedNames
+        dataCollections["unMatchedFarmersMobile"] = unMatchedMobiles
       }
 
       const farmerIds = farmersData.map((farmer) => farmer.id);
@@ -2926,8 +2928,8 @@ class Service {
         allResults: popDataBySeasonId,
         rawResults: rawPopDataBySeasonId,
       } = seasonIds.length
-        ? await this._getPOPResourcesBySeasonIds(seasonIds)
-        : { allResults: {}, rawResults: {} };
+          ? await this._getPOPResourcesBySeasonIds(seasonIds)
+          : { allResults: {}, rawResults: {} };
 
       const fetchFarmerData = (farmer, baseCommonFields) => {
         const farmerPlots = plotsByFarmerId[farmer.id] || [];
@@ -3274,6 +3276,331 @@ const season = plotSeasons[0];
       };
     }
   }
+  chunkArray(array, chunkSize) {
+    const result = [];
+
+    for (let i = 0; i < array.length; i += chunkSize) {
+      result.push(array.slice(i, i + chunkSize));
+    }
+
+    return result;
+  }
+  escapeXML(str = "") {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+  async generateKMZ(kmlContent) {
+
+    const zip = new JSZip();
+
+    zip.file("doc.kml", kmlContent);
+
+    const kmzBuffer = await zip.generateAsync({
+      type: "nodebuffer",
+      compression: "DEFLATE",
+      compressionOptions: {
+        level: 9,
+      },
+    });
+
+    return kmzBuffer;
+  }
+
+  generateKML(plots, farmerMap = {}, dcMap = {}, seasonMap = {}) {
+    let kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>Filtered Farm Plots</name>`;
+
+    for (const plot of plots) {
+      const farmer = farmerMap[plot.farmerId];
+      const dc = dcMap[farmer?.dcId];
+      const season = seasonMap[plot.id];
+      if (!plot.plotBoundries?.length) {
+        continue;
+      }
+      const description = `
+      <![CDATA[
+      <b>Farmer:</b> ${farmer?.farmerName || "-"}<br/>
+      <b>Mobile:</b> ${farmer?.farmerMobile || "-"}<br/>
+      <b>DC:</b> ${dc?.fullName || "-"}<br/>
+      <b>Project:</b> ${farmer?.projectName || "-"}<br/>
+      <b>State:</b> ${plot.stateName || "-"}<br/>
+      <b>District:</b> ${plot.districtName || "-"}<br/>
+      <b>Block:</b> ${plot.blockName || "-"}<br/>
+      <b>Village:</b> ${plot.villageName || "-"}<br/>
+      <b>Area:</b> ${plot.totalAreaUnderProjectInAcres || 0} acres<br/>
+      <b>Season:</b> ${season?.seasonName || "-"}<br/>
+      <b>Year:</b> ${season?.cultivationYear || "-"}<br/>
+      <b>Crop:</b> ${season?.cropName || "-"}<br/>
+      ]]>`;
+
+      const validBoundaries = plot.plotBoundries.filter(
+        (b) =>
+          b &&
+          b.latitude !== undefined &&
+          b.longitude !== undefined &&
+          !isNaN(Number(b.latitude)) &&
+          !isNaN(Number(b.longitude))
+      );
+
+      if (validBoundaries.length < 3) {
+        console.log("INVALID POLYGON", plot.id);
+        continue;
+      }
+
+      if (
+        validBoundaries.some(
+          (b) =>
+            isNaN(Number(b.latitude)) ||
+            isNaN(Number(b.longitude))
+        )
+      ) {
+        console.log("INVALID BOUNDARY", plot.id);
+        continue;
+      }
+
+      let coords = validBoundaries
+        .map(
+          (b) =>
+            `${Number(b.longitude)},${Number(b.latitude)},0`
+        )
+        .join(" ");
+
+      const first = validBoundaries[0];
+
+      coords += ` ${first.longitude},${first.latitude},0`;
+      let farmerName = farmer?.farmerCode;
+      if (farmer?.fieldLevelFarmerId) {
+        farmerName = farmer.fieldLevelFarmerId;
+      }
+      kml += `
+  <Placemark>
+   <name>${this.escapeXML(farmerName)}</name>
+    <Polygon>
+      <outerBoundaryIs>
+        <LinearRing>
+          <coordinates>${coords}</coordinates>
+        </LinearRing>
+      </outerBoundaryIs>
+    </Polygon>
+  </Placemark>`;
+
+      kml += `
+  <Placemark>
+  <name>${this.escapeXML(farmer?.farmerName || "Point")}</name>
+    <description>${description}</description>
+    <Point>
+      <coordinates>${first.longitude},${first.latitude},0</coordinates>
+    </Point>
+  </Placemark>`;
+    }
+
+    kml += `
+</Document>
+</kml>`;
+
+    return kml;
+  }
+
+  async KMLReportChunked(req) {
+    try {
+      const {
+        stateId,
+        districtId,
+        blockId,
+        villageId,
+        dcId,
+        farmerId,
+        projectId,
+        cultivationYear,
+        seasonName,
+        createdAt,
+      } = req.query;
+
+      const farmerCodes = req.body.farmerCodes || [];
+
+      let farmerFilter = {};
+
+      if (stateId) farmerFilter.stateId = stateId;
+      if (districtId && districtId.length > 0)
+        farmerFilter.districtId = { $in: districtId };
+      if (blockId && blockId.length > 0)
+        farmerFilter.blockId = { $in: blockId };
+      if (villageId && villageId.length > 0)
+        farmerFilter.villageId = { $in: villageId };
+      if (farmerId) farmerFilter.id = farmerId;
+      if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
+      if (projectId) farmerFilter.projectId = projectId;
+
+      // ✅ Normalize
+      const normalizedCodes = [
+        ...new Set(farmerCodes.map((c) => c.trim().toUpperCase())),
+      ];
+      if (normalizedCodes.length) {
+        farmerFilter.farmerCode = { $in: normalizedCodes };
+      }
+
+      // 🟢 Fetch farmers
+      const farmers = await FarmerRepository.find(farmerFilter).lean();
+      const farmerMap = {};
+      farmers.forEach((f) => (farmerMap[f.id] = f));
+
+      const farmerIds = farmers.map((f) => f.id);
+
+      // 🟢 Seasons
+      let seasonFilter = {
+        farmerId: { $in: farmerIds },
+      };
+
+      if (cultivationYear) seasonFilter.cultivationYear = cultivationYear;
+      if (seasonName) seasonFilter.seasonName = seasonName;
+
+      if (createdAt && !isNaN(new Date(createdAt))) {
+        seasonFilter.createdAt = {
+          $gte: new Date(createdAt),
+        };
+      }
+
+      const seasons = await SeasonRepository.find(seasonFilter).lean();
+      const validPlotIds = [...new Set(seasons.map((s) => s.plotId))];
+      const seasonMap = {};
+      seasons.forEach((s) => {
+        seasonMap[s.plotId] = s;
+      });
+
+      // 🟢 Pre-fetch Data Collectors (Moved above the loop to avoid TDZ Error)
+      const dcIds = [...new Set(farmers.map((f) => f.dcId))];
+      const dcs = await DCRepository.find({ id: { $in: dcIds } }).lean();
+      const dcMap = {};
+      dcs.forEach((dc) => (dcMap[dc.id] = dc));
+
+      // 🟢 Process Plots using MongoDB Cursor (O(1) memory space scale)
+      const plotCursor = PlotRepository.find({
+        farmerId: { $in: farmerIds },
+        id: { $in: validPlotIds },
+      }).lean().cursor();
+
+      const finalZip = new JSZip();
+      let currentChunkPlots = [];
+      let currentFeatureCount = 0;
+      let partIndex = 1;
+      const MAX_KMZ_SIZE_BYTES = 4.5 * 1024 * 1024; // Strict 4.5 MB threshold limit
+
+      for await (const plot of plotCursor) {
+        currentChunkPlots.push(plot);
+        currentFeatureCount += 2;
+
+        // Build temporary KML of current chunk to check size
+        const kmlContent = this.generateKML(
+          currentChunkPlots,
+          farmerMap,
+          dcMap,
+          seasonMap
+        );
+
+        const tempKmzBuffer = await this.generateKMZ(kmlContent);
+
+        // Dynamic size enforcement (Step 5)
+        if (
+          tempKmzBuffer.length > MAX_KMZ_SIZE_BYTES ||
+          currentFeatureCount >= 1800
+        ) {
+          if (currentChunkPlots.length > 1) {
+            // Remove the last plot which caused the overflow
+            const lastPlot = currentChunkPlots.pop();
+
+            // Finalize previous chunk
+            const finalKml = this.generateKML(
+              currentChunkPlots,
+              farmerMap,
+              dcMap,
+              seasonMap
+            );
+            const finalKmzBuffer = await this.generateKMZ(finalKml);
+            finalZip.file(`part_${partIndex}.kmz`, finalKmzBuffer);
+
+            partIndex++;
+
+            // Start new chunk with the overflowed plot
+            currentChunkPlots = [lastPlot];
+            currentFeatureCount = 2;
+          } else {
+            // Edge case: A single plot exceeds 4.5MB on its own.
+            // We must preserve it intact as per rule "Never partially split a plot / No data loss".
+            finalZip.file(`part_${partIndex}.kmz`, tempKmzBuffer);
+            partIndex++;
+            currentChunkPlots = [];
+            currentFeatureCount = 0;
+          }
+        }
+      }
+
+      // Finalize the last remaining chunk
+      if (currentChunkPlots.length > 0) {
+        const finalKml = this.generateKML(
+          currentChunkPlots,
+          farmerMap,
+          dcMap,
+          seasonMap
+        );
+        const finalKmzBuffer = await this.generateKMZ(finalKml);
+        finalZip.file(`part_${partIndex}.kmz`, finalKmzBuffer);
+      }
+
+      // 🟢 Build Filename Parts
+      const fileParts = [];
+      if (districtId) {
+        const districtIds = Array.isArray(districtId) ? districtId : [districtId];
+        fileParts.push(districtIds.length === 1 ? (farmers[0]?.districtName || "District") : `${districtIds.length}Districts`);
+      }
+      if (blockId) {
+        const blockIds = Array.isArray(blockId) ? blockId : [blockId];
+        fileParts.push(blockIds.length === 1 ? (farmers[0]?.blockName || "Block") : `${blockIds.length}Blocks`);
+      }
+      if (villageId) {
+        const villageIds = Array.isArray(villageId) ? villageId : [villageId];
+        fileParts.push(villageIds.length === 1 ? (farmers[0]?.villageName || "Village") : `${villageIds.length}Villages`);
+      }
+      if (dcId) {
+        const dcIds = Array.isArray(dcId) ? dcId : [dcId];
+        fileParts.push(dcIds.length === 1 ? (dcs[0]?.fullName || "DC") : `${dcIds.length}DCs`);
+      }
+      if (farmerCodes?.length || farmerId) {
+        fileParts.push(farmers.length === 1 ? (farmers[0]?.farmerName || "Farmer") : `${farmers.length}Farmers`);
+      }
+      const today = new Date().toISOString().split("T")[0];
+      fileParts.push(today);
+
+      const fileName = fileParts.join("_").replace(/\s+/g, "_");
+
+      const zipBuffer = await finalZip.generateAsync({
+        type: "nodebuffer",
+        compression: "DEFLATE",
+        compressionOptions: {
+          level: 9,
+        },
+      });
+
+      return {
+        status: true,
+        msg: "KMZ archive generated successfully",
+        zipBuffer,
+        fileName: fileName || "filtered_plots",
+      };
+    } catch (error) {
+      console.error("KML ERROR:", error);
+      return {
+        status: false,
+        msg: "Error generating KML",
+        error: error.message,
+      };
+    }
+  }
 
   async UpdateAllForSingleDatabase() {
     // Update all documents in the Repository collection
@@ -3512,6 +3839,7 @@ const season = plotSeasons[0];
       const ExcelJS = require("exceljs");
       const workbook = new ExcelJS.Workbook();
 
+
       const loadStart = Date.now();
       await workbook.xlsx.load(excelBuffer);
       const worksheet = workbook.worksheets[0];
@@ -3574,10 +3902,8 @@ const season = plotSeasons[0];
       const processStart = Date.now();
       for (let rowNum = 2; rowNum <= worksheet.rowCount; rowNum++) {
         const row = worksheet.getRow(rowNum);
-        const farmerName =
-          nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
-        let farmerMobile =
-          mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
+        const farmerName = nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
+        let farmerMobile = mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
 
         // Add "91" prefix to mobile number
         farmerMobile = addMobilePrefix(farmerMobile);
@@ -3643,6 +3969,7 @@ const season = plotSeasons[0];
 
       // Add unmatched summary sheet if there are unmatched rows
       if (unMatchedRows.length > 0) {
+
         const summaryWorksheet = workbook.addWorksheet("Unmatched Farmers");
         summaryWorksheet.columns = [
           { header: "Row Number", key: "rowNumber", width: 12 },
@@ -3709,8 +4036,12 @@ const season = plotSeasons[0];
     }
   }
 
-  async ParseExcelFarmerCodesAsJson(excelBuffer, columnMapping) {
+  async ParseExcelFarmerCodesAsJson(
+    excelBuffer,
+    columnMapping
+  ) {
     try {
+
       const ExcelJS = require("exceljs");
       const stringSimilarity = require("string-similarity");
 
@@ -3721,39 +4052,56 @@ const season = plotSeasons[0];
       const worksheet = workbook.worksheets[0];
 
       if (!worksheet) {
-        throw new Error("No worksheet found in Excel file");
+        throw new Error(
+          "No worksheet found in Excel file"
+        );
       }
+
 
       const headerRow = worksheet.getRow(1);
 
       const headers = [];
 
       headerRow.eachCell((cell, colNumber) => {
+
         headers.push({
           colNumber,
           value: String(cell.value).trim(),
         });
+
       });
 
-      const farmerNameExcelCol = columnMapping.farmerNameColumn;
+      const farmerNameExcelCol =
+        columnMapping.farmerNameColumn;
 
-      const farmerMobileExcelCol = columnMapping.farmerMobileColumn;
+      const farmerMobileExcelCol =
+        columnMapping.farmerMobileColumn;
 
-      const databaseNameField = columnMapping.databaseNameField || "farmerName";
+      const databaseNameField =
+        columnMapping.databaseNameField
+        || "farmerName";
 
       const databaseMobileField =
-        columnMapping.databaseMobileField || "farmerMobile";
+        columnMapping.databaseMobileField
+        || "farmerMobile";
 
       const nameColNum = headers.findIndex(
-        (h) => h.value === farmerNameExcelCol,
+        (h) =>
+          h.value === farmerNameExcelCol
       );
 
       const mobileColNum = headers.findIndex(
-        (h) => h.value === farmerMobileExcelCol,
+        (h) =>
+          h.value === farmerMobileExcelCol
       );
 
-      if (nameColNum === -1 && mobileColNum === -1) {
-        throw new Error("Neither farmer name nor mobile column found in Excel");
+      if (
+        nameColNum === -1 &&
+        mobileColNum === -1
+      ) {
+        throw new Error(
+          "Neither farmer name nor mobile column found in Excel"
+        );
       }
 
       // Helpers
@@ -3766,9 +4114,13 @@ const season = plotSeasons[0];
           .trim();
 
       const addMobilePrefix = (mobile) => {
+
         if (!mobile) return null;
 
-        let mobileStr = String(mobile).replace(/\D/g, "").trim();
+        let mobileStr =
+          String(mobile)
+            .replace(/\D/g, "")
+            .trim();
 
         if (!mobileStr.startsWith("91")) {
           mobileStr = `91${mobileStr}`;
@@ -3783,72 +4135,139 @@ const season = plotSeasons[0];
 
       // Loop rows
 
-      for (let rowNum = 2; rowNum <= worksheet.rowCount; rowNum++) {
-        const row = worksheet.getRow(rowNum);
+      for (
+        let rowNum = 2;
+        rowNum <= worksheet.rowCount;
+        rowNum++
+      ) {
+
+        const row =
+          worksheet.getRow(rowNum);
 
         const excelFarmerName =
-          nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
+          nameColNum !== -1
+            ? row
+              .getCell(nameColNum + 1)
+              .value
+            : null;
 
         let excelFarmerMobile =
-          mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
+          mobileColNum !== -1
+            ? row
+              .getCell(mobileColNum + 1)
+              .value
+            : null;
 
-        excelFarmerMobile = addMobilePrefix(excelFarmerMobile);
+        excelFarmerMobile =
+          addMobilePrefix(
+            excelFarmerMobile
+          );
 
         let matchedFarmer = null;
 
         let similarityScore = 0;
 
+
+
         let mobileMatchedFarmers = [];
 
         if (excelFarmerMobile) {
-          const cacheKey = `mobile_${excelFarmerMobile}`;
+
+          const cacheKey =
+            `mobile_${excelFarmerMobile}`;
 
           if (cacheKey in farmerCache) {
-            mobileMatchedFarmers = farmerCache[cacheKey];
-          } else {
-            mobileMatchedFarmers = await FarmerRepository.find({
-              [databaseMobileField]: {
-                $regex: excelFarmerMobile,
-                $options: "i",
-              },
-            }).lean();
 
-            farmerCache[cacheKey] = mobileMatchedFarmers;
+            mobileMatchedFarmers =
+              farmerCache[cacheKey];
+
+          } else {
+
+            mobileMatchedFarmers =
+              await FarmerRepository.find({
+                [databaseMobileField]: {
+                  $regex:
+                    excelFarmerMobile,
+                  $options: "i",
+                },
+              }).lean();
+
+            farmerCache[cacheKey] =
+              mobileMatchedFarmers;
           }
         }
 
-        if (mobileMatchedFarmers.length && excelFarmerName) {
-          const normalizedExcelName = normalize(excelFarmerName);
 
-          const dbFarmerNames = mobileMatchedFarmers.map((f) =>
-            normalize(f.farmerName),
-          );
+        if (
+          mobileMatchedFarmers.length &&
+          excelFarmerName
+        ) {
 
-          const similarityResult = stringSimilarity.findBestMatch(
-            normalizedExcelName,
-            dbFarmerNames,
-          );
+          const normalizedExcelName =
+            normalize(
+              excelFarmerName
+            );
 
-          similarityScore = similarityResult.bestMatch.rating;
+          const dbFarmerNames =
+            mobileMatchedFarmers.map(
+              (f) =>
+                normalize(
+                  f.farmerName
+                )
+            );
 
-          matchedFarmer = mobileMatchedFarmers[similarityResult.bestMatchIndex];
+          const similarityResult =
+            stringSimilarity.findBestMatch(
+              normalizedExcelName,
+              dbFarmerNames
+            );
+
+
+          similarityScore =
+            similarityResult.bestMatch
+              .rating;
+
+
+
+          matchedFarmer =
+            mobileMatchedFarmers[
+            similarityResult
+              .bestMatchIndex
+            ];
         }
 
-        if (!matchedFarmer && excelFarmerName) {
-          const cacheKey = `name_${normalize(excelFarmerName)}`;
+        if (
+          !matchedFarmer &&
+          excelFarmerName
+        ) {
+
+          const cacheKey =
+            `name_${normalize(
+              excelFarmerName
+            )}`;
 
           if (cacheKey in farmerCache) {
-            matchedFarmer = farmerCache[cacheKey];
-          } else {
-            matchedFarmer =
-              (await FarmerRepository.findOne({
-                [databaseNameField]: {
-                  $regex: normalize(excelFarmerName),
-                  $options: "i",
-                },
-              }).lean()) || null;
 
-            farmerCache[cacheKey] = matchedFarmer;
+            matchedFarmer =
+              farmerCache[cacheKey];
+
+          } else {
+
+            matchedFarmer =
+              (
+                await FarmerRepository.findOne({
+                  [databaseNameField]: {
+                    $regex:
+                      normalize(
+                        excelFarmerName
+                      ),
+                    $options: "i",
+                  },
+                }).lean()
+              ) || null;
+
+            farmerCache[cacheKey] =
+              matchedFarmer;
           }
 
           if (matchedFarmer) {
@@ -3856,94 +4275,142 @@ const season = plotSeasons[0];
           }
         }
 
+
         rows.push({
+
           rowNumber: rowNum,
 
-          excelFarmerName: excelFarmerName || null,
+          excelFarmerName:
+            excelFarmerName || null,
 
-          excelFarmerMobile: excelFarmerMobile || null,
+          excelFarmerMobile:
+            excelFarmerMobile || null,
 
-          dbFarmerName: matchedFarmer?.farmerName || null,
+          dbFarmerName:
+            matchedFarmer?.farmerName
+            || null,
 
-          dbFarmerMobile: matchedFarmer?.farmerMobile || null,
+          dbFarmerMobile:
+            matchedFarmer?.farmerMobile
+            || null,
 
-          farmerCode: matchedFarmer?.farmerCode || null,
+          farmerCode:
+            matchedFarmer?.farmerCode
+            || null,
 
-          similarityScore: Number(similarityScore.toFixed(2)),
+          similarityScore:
+            Number(
+              similarityScore.toFixed(2)
+            ),
 
-          status: similarityScore >= 0.7 ? "MATCHED" : "NOT MATCHED",
+          status:
+            similarityScore >= 0.7
+              ? "MATCHED"
+              : "NOT MATCHED",
         });
       }
 
       return rows;
+
     } catch (error) {
+
       console.error(
         "[ENRICH_EXCEL_JSON] ❌ Error parsing Excel to JSON:",
-        error,
+        error
       );
 
       throw error;
     }
   }
 
-  async GenerateFarmerCodesExcelBuffer(excelBuffer, columnMapping) {
+  async GenerateFarmerCodesExcelBuffer(
+    excelBuffer,
+    columnMapping
+  ) {
     try {
-      const rows = await this.ParseExcelFarmerCodesAsJson(
-        excelBuffer,
-        columnMapping,
-      );
+
+      const rows =
+        await this.ParseExcelFarmerCodesAsJson(
+          excelBuffer,
+          columnMapping
+        );
 
       // Main Farmers Sheet
 
-      const matchedRows = rows.map((row) => ({
-        rowNumber: row.rowNumber,
+      const matchedRows = rows.map(
+        (row) => ({
 
-        excelFarmerName: row.excelFarmerName,
+          rowNumber:
+            row.rowNumber,
 
-        excelFarmerMobile: row.excelFarmerMobile,
+          excelFarmerName:
+            row.excelFarmerName,
 
-        dbFarmerName: row.dbFarmerName,
+          excelFarmerMobile:
+            row.excelFarmerMobile,
 
-        dbFarmerMobile: row.dbFarmerMobile,
+          dbFarmerName:
+            row.dbFarmerName,
 
-        farmerCode: row.farmerCode,
+          dbFarmerMobile:
+            row.dbFarmerMobile,
 
-        similarityScore: row.similarityScore,
+          farmerCode:
+            row.farmerCode,
 
-        status: row.status,
-      }));
+          similarityScore:
+            row.similarityScore,
+
+          status:
+            row.status,
+        })
+      );
 
       // Separate unmatched rows
 
-      const unmatchedRows = rows
-        .filter((row) => row.status === "NOT MATCHED")
-        .map((row) => ({
-          rowNumber: row.rowNumber,
+      const unmatchedRows =
+        rows
+          .filter(
+            (row) =>
+              row.status ===
+              "NOT MATCHED"
+          )
+          .map((row) => ({
+            rowNumber:
+              row.rowNumber,
 
-          excelFarmerName: row.excelFarmerName,
+            excelFarmerName:
+              row.excelFarmerName,
 
-          excelFarmerMobile: row.excelFarmerMobile,
-        }));
+            excelFarmerMobile:
+              row.excelFarmerMobile,
+          }));
 
       // Generate Excel
 
       return await exportToExcelBuffer(
         {
-          Farmers: matchedRows,
+          Farmers:
+            matchedRows,
 
-          UnmatchedFarmers: unmatchedRows,
+          UnmatchedFarmers:
+            unmatchedRows,
         },
-        "Farmer_Codes",
+        "Farmer_Codes"
       );
+
     } catch (error) {
+
       console.error(
         "[GENERATE_FARMER_CODES_EXCEL] ❌ Error generating Excel buffer:",
-        error,
+        error
       );
 
       throw error;
     }
   }
+
+
 }
 
 module.exports = Service;

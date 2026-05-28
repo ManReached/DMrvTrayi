@@ -124,7 +124,7 @@ module.exports = (app) => {
     try {
       const { id } = req.user;
       const data = await service.DCDataUpdateFilter(
-       req
+        req
       );
       return res.json(data);
     } catch (err) {
@@ -178,7 +178,7 @@ module.exports = (app) => {
   });
   app.post("/kmlreport", UserAuth, async (req, res, next) => {
     try {
-      const result = await service.KMLReport(req);
+      const result = await service.KMLReportChunked(req);
 
       if (!result.status) {
         return res.status(404).json(result);
@@ -186,17 +186,17 @@ module.exports = (app) => {
       const today = new Date().toISOString().split("T")[0];
 
       let fileName = `filtered_plots_${today}.kml`;
-      if(result.fileName){
+      if (result.fileName) {
         fileName = result.fileName;
       }
       // 🔥 Force download
       res.writeHead(200, {
-        "Content-Type": "application/vnd.google-earth.kml+xml",
-        "Content-Disposition": `attachment; filename=${fileName}`,
-        "Content-Length": Buffer.byteLength(result.kml, "utf8"),
+        "Content-Type": "application/zip",
+        "Content-Disposition": `attachment; filename=${fileName}.zip`,
+        "Content-Length": result.zipBuffer.length,
       });
 
-      return res.end(result.kml);
+      return res.end(result.zipBuffer);
     } catch (err) {
       next(err);
     }
@@ -230,7 +230,7 @@ module.exports = (app) => {
       }
     }
   });
-   // API to enrich Excel with farmer codes
+  // API to enrich Excel with farmer codes
   app.post(
     "/respectiveFarmerCodes",
     UserAuth,
