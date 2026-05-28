@@ -90,6 +90,14 @@ module.exports = (app) => {
       next(err);
     }
   });
+  app.get("/list", UserAuth, async (req, res, next) => {
+  try {
+    const data = await service.List(req);
+    return res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
   app.get("/versioncheck", async (req, res, next) => {
     try {
       const data = await service.versionCheck();
