@@ -102,7 +102,7 @@ class Service {
   }
 
   async Get(query) {
-    const { size = 20, page = 1 } = query;
+    const { size = 20, page = 1,farmerId } = query;
     const limit = parseInt(size);
     const skip = (page - 1) * size;
     if (size) delete query.size;

@@ -22,10 +22,19 @@ const MANDATORY_VERIFICATION_FIELDS =
          "aadhaarNumber",
          "aadhaarPhotoFront",
          "aadhaarPhotoBack",
-         "bankPassbookPhoto"
+         "bankPassbookPhoto",
+         "villageName",
+         "blockName",
+         "districtName",
+         "accountNumber"
       ],
 
       PlotDetails: [
+         "villageName",
+         "blockName",
+         "districtName",
+         "totalAreaUnderProjectInAcres",
+         "totalLandOwnedInAcres",
       ]
 });
 
