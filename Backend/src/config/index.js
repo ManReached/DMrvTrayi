@@ -5,12 +5,8 @@ const {
   MANDATORY_VERIFICATION_FIELDS,
 } = require("./verificationFields");
 
-if (process.env.NODE_ENV && process.env.NODE_ENV.trim() !== "prod") {
-  const configFile = `./.env.dev`;
-  dotEnv.config({ path: configFile });
-} else {
-  dotEnv.config();
-}
+// Unconditionally load .env for local development; in Docker, process.env variables take precedence.
+dotEnv.config();
 
 module.exports = {
   PORT: process.env.PORT,
@@ -59,13 +55,13 @@ module.exports = {
     fertilizerApplications: 'Fertilizer Applications',
     weeding: 'Weeding',
     pesticides: 'Pescticides',
-    fertilizerDetailsBaseline : 'Fertilizer Details Baseline',
-    organicAmendmentsBaseline : 'Organic Amendments Baseline',
-    harvestBaseline : 'Harvest Baseline',
-    postHarvestBaseline : 'Post Harvest Baseline',
-    irrigationBaseline : 'Irrigation Baseline',
-    landPreparationBaseline:'Land Preparation Baseline',
-    soilAmendmentsBaseline:'Soil Amendments Baseline',
+    fertilizerDetailsBaseline: 'Fertilizer Details Baseline',
+    organicAmendmentsBaseline: 'Organic Amendments Baseline',
+    harvestBaseline: 'Harvest Baseline',
+    postHarvestBaseline: 'Post Harvest Baseline',
+    irrigationBaseline: 'Irrigation Baseline',
+    landPreparationBaseline: 'Land Preparation Baseline',
+    soilAmendmentsBaseline: 'Soil Amendments Baseline',
     fossilFuelsBaseline: 'Fossil Fuels Baseline',
     cropProtection: 'crop Protection',
     cropAttributes: 'Crop Attributes',
@@ -148,5 +144,5 @@ module.exports = {
     status: true,
     addedByName: 'Admin',
   },
-  
+
 };
