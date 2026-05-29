@@ -1,4 +1,9 @@
 const dotEnv = require("dotenv");
+const {
+  FIELD_STATUS,
+  OVERALL_STATUS,
+  MANDATORY_VERIFICATION_FIELDS,
+} = require("./verificationFields");
 
 if (process.env.NODE_ENV && process.env.NODE_ENV.trim() !== "prod") {
   const configFile = `./.env.dev`;
@@ -17,6 +22,9 @@ module.exports = {
   SAS_TOKEN: process.env.SAS_TOKEN,
   ACCOUNT_KEY: process.env.ACCOUNT_KEY,
   SERVER_KEY: process.env.SERVER_KEY,
+  FIELD_STATUS,
+  OVERALL_STATUS,
+  MANDATORY_VERIFICATION_FIELDS,
   RESOURCES_DATA: {
     roles: 'Roles',
     user: 'Users',

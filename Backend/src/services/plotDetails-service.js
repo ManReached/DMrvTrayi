@@ -3,17 +3,33 @@ const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
+const { buildEditAuditLogs } = require("../utils");
 
 class Service {
-  async Create(userInputs, id) {
+  async Create(userInputs, id, user) {
     if (id) {
+      const exist = await Repository.findOne({ id });
+      let updateQuery = { $set: userInputs };
+      let skippedFields = [];
+      if (exist) {
+        const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, userInputs, user);
+        skippedFields = verifiedFields || [];
+        if (auditLogs.length > 0) {
+          updateQuery.$push = { auditLogs: { $each: auditLogs } };
+        }
+      }
+
       const data = await Repository.findOneAndUpdate(
         { id },
-        { $set: userInputs },
+        updateQuery,
         { new: true, useFindAndModify: false }
       );
       if (data) {
-        return { status: true, msg: "Updated successfully", data };
+        let msg = "Updated successfully";
+        if (skippedFields.length > 0) {
+          msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+        }
+        return { status: true, msg, data };
       } else {
         return { status: false, msg: "Failed to update" };
       }
@@ -102,7 +118,7 @@ class Service {
   }
 
   async Get(query) {
-    const { size = 20, page = 1 } = query;
+    const { size = 20, page = 1,farmerId } = query;
     const limit = parseInt(size);
     const skip = (page - 1) * size;
     if (size) delete query.size;
@@ -128,6 +144,7 @@ class Service {
 
     // Check if `offlineData` array has any elements
     if (!!offlineData.length) {
+      let allSkippedFields = new Set();
       // Loop through each `inputs` object in `offlineData`
       for (const inputs of offlineData) {
         // Check if `inputs` has an `id` property
@@ -141,10 +158,19 @@ class Service {
           inputs.updatedByName = fullName;
           inputs.updatedById = _id;
 
+          let updateQuery = { $set: inputs };
+          const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, inputs, req.user);
+          if (verifiedFields && verifiedFields.length > 0) {
+             verifiedFields.forEach(f => allSkippedFields.add(f));
+          }
+          if (auditLogs.length > 0) {
+             updateQuery.$push = { auditLogs: { $each: auditLogs } };
+          }
+
           // Find and update the existing data with `inputs`
           const data = await Repository.findOneAndUpdate(
             { id: exist.id },
-            { $set: inputs },
+            updateQuery,
             { new: true, useFindAndModify: false }
           );
 
@@ -177,7 +203,11 @@ class Service {
         }
       }
       // Return success message after syncing all data
-      return { status: true, msg: "Data Synced" };
+      let msg = "Data Synced";
+      if (allSkippedFields.size > 0) {
+        msg = `Data Synced. Some fields could not be edited because they are verified: ${Array.from(allSkippedFields).join(", ")}`;
+      }
+      return { status: true, msg };
     } else {
       // Return error message if `offlineData` is empty
       return { status: false, msg: "Got empty data" };
