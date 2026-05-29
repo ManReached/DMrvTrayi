@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 import { Observable, throwError } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-const apiUrl = environment.api;
+const apiUrl = environment.apiUrl;
 
 @Injectable({
   providedIn: 'root',
