@@ -6,7 +6,13 @@ module.exports = async () => {
     // Set 'strictQuery' option to false to suppress the deprecation warning
     mongoose.set('strictQuery', false);
 
-    mongoose.connect(DB_URL, { useNewUrlParser: true, useUnifiedTopology: true });
+    const connectionUri = process.env.MONGODB_URI || DB_URL;
+    if (!connectionUri) {
+        console.error("CRITICAL ERROR: process.env.MONGODB_URI is not defined.");
+        process.exit(1);
+    }
+
+    mongoose.connect(connectionUri, { useNewUrlParser: true, useUnifiedTopology: true });
 
     // Get the default connection
     const db = mongoose.connection;

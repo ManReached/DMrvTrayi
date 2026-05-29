@@ -1,7 +1,5 @@
 const axios = require('axios');
-const dotenv = require('dotenv');
 
-dotenv.config();
 // function sms(number, otp) {
 //     // Make the POST request using axios
 //     axios.post(`https://www.metamorphsystems.com/index.php/api/bulk-sms?username=viseljobs&password=DbcU33@eljobs&from=VISSMS&to=${number}&message=${otp} is your one-time password for Farmers onboarding. From: VRISMS&sms_type=2&template_id=1707169987342399441`)
