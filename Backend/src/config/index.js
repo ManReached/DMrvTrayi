@@ -18,6 +18,7 @@ module.exports = {
   SAS_TOKEN: process.env.SAS_TOKEN,
   ACCOUNT_KEY: process.env.ACCOUNT_KEY,
   SERVER_KEY: process.env.SERVER_KEY,
+  CORS_ORIGIN: process.env.CORS_ORIGIN,
   FIELD_STATUS,
   OVERALL_STATUS,
   MANDATORY_VERIFICATION_FIELDS,
