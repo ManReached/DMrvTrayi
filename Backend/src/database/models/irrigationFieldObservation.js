@@ -14,23 +14,15 @@ const objectSchema = new mongoose.Schema({
 
   operationItems: {
 
-    observation_type: {
-      type: String,
-      required: true,
-      enum: [
-        "Dry",
-        "Wet",
-        "Water logged"
-      ]
-    },
-
-    date: {
+    dryDate: {
       type: Date,
       default: null
     },
-
-    photograph: {
-
+    wetDate:{
+      type: Date,
+      default: null
+    },
+    wetPhotograph: {
       originalName: {
         type: String,
         default: ""
@@ -56,7 +48,58 @@ const objectSchema = new mongoose.Schema({
         default: []
       }
     },
+    dryPhotograph: {
+      originalName: {
+        type: String,
+        default: ""
+      },
 
+      blobName: {
+        type: String,
+        default: ""
+      },
+
+      url: {
+        type: String,
+        default: ""
+      },
+
+      timeStamp: {
+        type: Date,
+        default: null
+      },
+
+      coords: {
+        type: Array,
+        default: []
+      }
+    },
+    waterLoggedPhotograph: {
+      originalName: {
+        type: String,
+        default: ""
+      },
+
+      blobName: {
+        type: String,
+        default: ""
+      },
+
+      url: {
+        type: String,
+        default: ""
+      },
+
+      timeStamp: {
+        type: Date,
+        default: null
+      },
+
+      coords: {
+        type: Array,
+        default: []
+      }
+    },
     water_depth_cm: {
       type: Number,
       min: 0,

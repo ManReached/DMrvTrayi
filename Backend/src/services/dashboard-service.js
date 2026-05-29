@@ -2019,27 +2019,34 @@ class Service {
         const operationItems =
           operation?.operationItems || {};
 
-        const observationType =
-          operationItems?.observation_type || "";
-
         return {
 
           ...commonFields,
 
-          "Observation Type":
-            observationType,
-
-          "Date of Observation":
-            operationItems?.date
+          "Wet - Date":
+            operationItems?.wetDate
               ? moment(
-                  operationItems.date
+                  operationItems.wetDate
                 ).format("DD-MM-YYYY")
               : "",
 
-          "Photograph":
-            operationItems?.photograph?.url || "",
+          "Wet - Image":
+            operationItems?.wetPhotograph?.url || "",
 
-          "Water Depth in Plot (in cm)":
+          "Dry - Date":
+            operationItems?.dryDate
+              ? moment(
+                  operationItems.dryDate
+                ).format("DD-MM-YYYY")
+              : "",
+
+          "Dry - Image":
+            operationItems?.dryPhotograph?.url || "",
+
+          "Water Logged Image":
+            operationItems?.waterLoggedPhotograph?.url || "",
+
+          "Water Depth in Plot (cm)":
             operationItems?.water_depth_cm ?? "",
 
           "Upload Date":

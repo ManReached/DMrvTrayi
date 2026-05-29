@@ -58,7 +58,7 @@ class Service {
                                 dateOfOperation: operation.operationItems.dateOfOperation,
                                 seasonId: results.data.seasonId,
                             },
-                            POP_RESOURCES_DATA.waterManagement + ` (${operation.operationName})`
+                            POP_RESOURCES_DATA.irrigationFieldObservation + ` (${operation.operationName})`
                         )
                         if (!status) {
                             return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data: results.data };
