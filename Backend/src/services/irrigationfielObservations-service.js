@@ -51,20 +51,30 @@ class Service {
             }
             if (results.status) {
                 for (const operation of results.data.operations) {
-                    if (operation.operationItems.dateOfOperation) {
-                        const { status, msg } = await operationDate(
-                            {
-                                id: operation.objectId,
-                                dateOfOperation: operation.operationItems.dateOfOperation,
-                                seasonId: results.data.seasonId,
-                            },
-                            POP_RESOURCES_DATA.irrigationFieldObservation + ` (${operation.operationName})`
-                        )
-                        if (!status) {
-                            return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data: results.data };
-                        }
+                const dates = [
+                    operation?.operationItems?.wetDate,
+                    operation?.operationItems?.dryDate
+                ].filter(Boolean);
+                for (const dateOfOperation of dates) {
+                    const { status, msg } = await operationDate(
+                        {
+                            id: operation.objectId,
+                            dateOfOperation,
+                            seasonId: results.data.seasonId,
+                        },
+                        POP_RESOURCES_DATA.irrigationFieldObservation + ` (${operation.operationName})`
+                    );
+
+                    if (!status) {
+                        return {
+                            status: true,
+                            msg: "Failed to Note operation date. please update the data with same values",
+                            errorMsg: msg,
+                            data: results.data,
+                        };
                     }
                 }
+            }
                 return results;
             } else {
                 return results;
