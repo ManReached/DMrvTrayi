@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 import { Observable, throwError } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-const apiUrl = environment.api;
+const apiUrl = environment.apiUrl;
 
 @Injectable({
   providedIn: 'root',
@@ -54,6 +54,58 @@ export class ApiService {
           return data;
         })
       );
+  }
+
+  /*--- Verification Officer Auth APIs ---*/
+  verificationOfficerLogin(info: any) {
+    let url = `${apiUrl}/verificationOfficer/login`;
+    return this.http.post(url, info);
+  }
+
+  verificationOfficerLoginWithOTP(info: any) {
+    let url = `${apiUrl}/verificationOfficer/loginWithOTP`;
+    return this.http.post(url, info);
+  }
+
+  verificationOfficerVerifyEmail(info: any) {
+    let url = `${apiUrl}/verificationOfficer/verifyEmail`;
+    return this.http.post(url, info);
+  }
+
+  verificationOfficerVerifyNumber(info: any) {
+    let url = `${apiUrl}/verificationOfficer/verifyNumber`;
+    return this.http.post(url, info);
+  }
+
+  /*--- Verification Officer CRUD APIs ---*/
+  getVerificationOfficers(page: any, size: any) {
+    let url = `${apiUrl}/verificationOfficers?page=${page}&size=${size}`;
+    return this.http.get(url);
+  }
+
+  getVerificationOfficersSearch(page: any, size: any, search: any) {
+    let url = `${apiUrl}/verificationOfficers?page=${page}&size=${size}&search=${search}`;
+    return this.http.get(url);
+  }
+
+  getVerificationOfficerById(id: any) {
+    let url = `${apiUrl}/verificationOfficers?id=${id}`;
+    return this.http.get(url);
+  }
+
+  addVerificationOfficer(info: any) {
+    let url = `${apiUrl}/verificationOfficer`;
+    return this.http.post(url, info);
+  }
+
+  editVerificationOfficer(info: any, id: any) {
+    let url = `${apiUrl}/verificationOfficer?id=${id}`;
+    return this.http.post(url, info);
+  }
+
+  deleteVerificationOfficer(id: any) {
+    let url = `${apiUrl}/verificationOfficer/${id}`;
+    return this.http.delete(url);
   }
 
   /*--- Client Auth APIs ---*/

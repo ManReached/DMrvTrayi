@@ -4,7 +4,7 @@
     <!-- Left Panel — Agriculture Hero -->
     <div class="auth__left">
       <div class="brand__wrapper">
-        <img class="brand__logo" src="../../assets/images/trayi.png" alt="Trayi Logo" />
+        <img class="brand__logo" src="../../assets/images/Trayi_Mrv.png" alt="Trayi Logo" />
         <p class="left-tagline">Intelligent Agriculture Platform</p>
         <p class="left-subtitle">
           Manage farmers, plots, data collectors and crop operations from one unified dashboard.
@@ -36,15 +36,19 @@
         <h2 class="card__title">Welcome back</h2>
         <p class="card__desc">Sign in to access your agriculture dashboard</p>
 
-        <!-- Admin / Client Toggle -->
+        <!-- Admin / Client / Verification Officer Toggle -->
         <div class="user-type-toggle">
-          <button class="toggle-pill" [class.active]="userType === 'admin'"
-                  (click)="setUserType('admin')" type="button" id="toggle-admin">
+          <button class="toggle-pill" [class.active]="userType === 'admin'" (click)="setUserType('admin')" type="button"
+            id="toggle-admin">
             <i class="fa fa-user-shield"></i> Admin
           </button>
-          <button class="toggle-pill" [class.active]="userType === 'client'"
-                  (click)="setUserType('client')" type="button" id="toggle-client">
+          <button class="toggle-pill" [class.active]="userType === 'client'" (click)="setUserType('client')"
+            type="button" id="toggle-client">
             <i class="fa fa-user"></i> Client
+          </button>
+          <button class="toggle-pill" [class.active]="userType === 'verificationOfficer'"
+            (click)="setUserType('verificationOfficer')" type="button" id="toggle-verification-officer">
+            <i class="fa fa-id-badge"></i> Verification Officer
           </button>
         </div>
 
@@ -54,35 +58,38 @@
             <div class="tab__content">
               <form [formGroup]="loginForm" (ngSubmit)="loginDataSubmit(loginForm.value)">
 
-                <div class="form-group"
-                     [ngClass]="{'has-error': !formData.phone.valid && formData.phone.touched}">
+                <div class="form-group" [ngClass]="{'has-error': !formData.phone.valid && formData.phone.touched}">
                   <label for="loginInput" class="form-label">
-                    Phone Number <span class="text-danger">*</span>
+                    {{ userType === 'verificationOfficer' ? 'Email / Phone Number' : 'Phone Number' }} <span
+                      class="text-danger">*</span>
                   </label>
-                  <input id="loginInput" type="text" minLength="1" maxLength="10"
-                         (keypress)="numberOnly($event)" formControlName="phone"
-                         class="form-control" placeholder="Enter your phone number">
+                  <input id="loginInput" type="text" minLength="1"
+                    [maxLength]="userType === 'verificationOfficer' ? 50 : 10" (keypress)="checkInput($event)"
+                    formControlName="phone" class="form-control"
+                    [placeholder]="userType === 'verificationOfficer' ? 'Enter Email or Phone Number' : 'Enter your phone number'">
                   <div *ngIf="formData.phone.touched && formData.phone.errors" class="error-message">
-                    <div *ngIf="formData.phone.errors.required">Phone number is required</div>
-                    <div *ngIf="formData.phone.errors.pattern">Please enter a valid phone number</div>
+                    <div *ngIf="formData.phone.errors.required">{{ userType === 'verificationOfficer' ? 'Email or Phone
+                      number is required' : 'Phone number is required' }}</div>
+                    <div *ngIf="formData.phone.errors.pattern">Please enter a valid {{ userType ===
+                      'verificationOfficer' ? 'email or phone number' : 'phone number' }}</div>
                   </div>
                 </div>
 
                 <div class="form-group"
-                     [ngClass]="{'has-error': !formData.password.valid && formData.password.touched}">
+                  [ngClass]="{'has-error': !formData.password.valid && formData.password.touched}">
                   <label for="passwordInput" class="form-label">
                     Password <span class="text-danger">*</span>
                   </label>
                   <div class="password-wrapper">
                     <input trim id="passwordInput" formControlName="password"
-                           [type]="showPassword ? 'text' : 'password'"
-                           class="form-control" placeholder="Enter your password">
+                      [type]="showPassword ? 'text' : 'password'" class="form-control"
+                      placeholder="Enter your password">
                     <span class="eye-button" (click)="showPassword = !showPassword">
                       <i class="fa" [class.fa-eye-slash]="!showPassword" [class.fa-eye]="showPassword"></i>
                     </span>
                   </div>
                   <div class="error-message"
-                       *ngIf="loginForm.get('password')?.errors && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)">
+                    *ngIf="loginForm.get('password')?.errors && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)">
                     <div *ngIf="loginForm.get('password')?.hasError('required')">Password is required</div>
                     <div *ngIf="loginForm.get('password')?.hasError('pattern')">
                       Password must be 1–15 characters with alphanumeric and special characters
@@ -115,15 +122,14 @@
               <form [formGroup]="loginOtpForm" (ngSubmit)="loginOtpSubmit(loginOtpForm.value)">
 
                 <div class="form-group"
-                     [ngClass]="{'has-error': !loginOtpForm.get('phone')?.valid && loginOtpForm.get('phone')?.touched}">
+                  [ngClass]="{'has-error': !loginOtpForm.get('phone')?.valid && loginOtpForm.get('phone')?.touched}">
                   <label for="otpLoginInput" class="form-label">
                     Phone Number <span class="text-danger">*</span>
                   </label>
-                  <input id="otpLoginInput" type="text" minLength="1" maxLength="10"
-                         (keypress)="numberOnly($event)" formControlName="phone"
-                         class="form-control" placeholder="Enter phone number for OTP">
+                  <input id="otpLoginInput" type="text" minLength="1" maxLength="10" (keypress)="numberOnly($event)"
+                    formControlName="phone" class="form-control" placeholder="Enter phone number for OTP">
                   <div *ngIf="loginOtpForm.get('phone')?.touched && loginOtpForm.get('phone')?.errors"
-                       class="error-message">
+                    class="error-message">
                     <div *ngIf="loginOtpForm.get('phone')?.errors?.['required']">Phone number is required</div>
                     <div *ngIf="loginOtpForm.get('phone')?.errors?.['pattern']">Please enter a valid phone number</div>
                   </div>

@@ -1,0 +1,222 @@
+const {RESOURCES_DATA,POP_RESOURCES_DATA,OVERALL_STATUS,FIELD_STATUS,} = require("../config/index");
+const {buildVerificationUpdate,isValidFieldVerificationKey,validateOverallVerificationEligibility} = require("../utils/index");
+
+class Service {
+  async updateFieldVerification(req) {
+    const { resource, fieldName, id } = req.query;
+    const { status, comments = "" } = req.body;
+
+    try {
+      if (!isValidFieldVerificationKey(fieldName)) {
+        return {
+          status: false,
+          msg: "Invalid field name",
+        };
+      }
+      if (!Object.values(FIELD_STATUS).includes(status)) {
+        return {
+          status: false,
+          msg: "Invalid status value",
+        };
+      }
+
+      let Database;
+
+      try {
+        Database = require(`../database/models/${resource}`);
+      } catch (error) {
+        return {
+          status: false,
+          msg: "resource not found",
+          error: error.message,
+        };
+      }
+
+      const document = await Database.findOne({ id });
+      if (!document) {
+        return {
+          status: false,
+          msg: `${resource} not found`,
+        };
+      }
+      if (document.status === OVERALL_STATUS.VERIFIED) {
+        return {
+          status: false,
+          msg: `Cannot update field verification for a verified resource`,
+        };
+      }
+
+      const verificationUpdate = buildVerificationUpdate(
+        {
+          resource: document,
+          fieldName,
+          status,
+          comments,
+        },
+        req.user,
+      );
+
+      const updatedDocument = await Database.findOneAndUpdate(
+        { id },
+        {
+          $set: {
+            [verificationUpdate.setPath]: verificationUpdate.verification,
+          },
+          $push: {
+            auditLogs: verificationUpdate.auditLog,
+          },
+        },
+        {
+          new: true,
+        },
+      );
+
+      return {
+        status: true,
+        msg: "Field verification updated successfully",
+        data: updatedDocument,
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        status: false,
+        msg: "Failed to update field verification",
+        error: error.message,
+      };
+    }
+  }
+
+  async updateResourceVerificationStatus(req) {
+    const { resource, id } = req.query;
+    const { status, comments = "" } = req.body;
+
+    if (!Object.values(OVERALL_STATUS).includes(status)) {
+      return {
+        status: false,
+        msg: "Invalid status value",
+      };
+    }
+    try {
+      let Database;
+      try {
+        Database = require(`../database/models/${resource}`);
+      } catch (error) {
+        return {
+          status: false,
+          msg: "resource not found",
+        };
+      }
+      const document = await Database.findOne({ id });
+      if (!document) {
+        return {
+          status: false,
+          msg: `${resource} not found`,
+        };
+      }
+      if (status === OVERALL_STATUS.VERIFIED) {
+        const validation = validateOverallVerificationEligibility(document);
+        if (!validation.status) {
+          return validation;
+        }
+      }
+      const verificationUpdate = buildVerificationUpdate(
+        {
+          resource: document,
+          fieldName: "status",
+          status,
+          comments,
+        },
+        req.user,
+      );
+      const updatedDocument = await Database.findOneAndUpdate(
+        { id },
+        {
+          $set: {
+            status: status,
+          },
+          $push: {
+            auditLogs: verificationUpdate.auditLog,
+          },
+        },
+        {
+          new: true,
+        },
+      );
+      return {
+        status: true,
+        msg: `${resource} verification updated successfully`,
+        data: updatedDocument,
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        status: false,
+        msg: "Failed to update resource verification status",
+        error: error.message,
+      };
+    }
+  }
+
+  async getVerificationStatus(req) {
+    const { resource, id } = req.query;
+    try {
+      let Database;
+      try {
+        Database = require(`../database/models/${resource}`);
+      } catch (error) {
+        return {
+          status: false,
+          msg: "resource not found",
+        };
+      }
+      const document = await Database.findOne({ id }).lean();
+      if (!document) {
+        return {
+          status: false,
+          msg: `${resource} not found`,
+        };
+      }
+      const fieldVerification = document.fieldVerification || {};
+      const verificationEntries =
+        fieldVerification instanceof Map
+          ? Array.from(fieldVerification.entries())
+          : Object.entries(fieldVerification);
+      const fields = verificationEntries.map(([fieldName, verification]) => {
+        const value = document[fieldName];
+        const audits = (document.auditLogs || [])
+          .filter((log) => log.fieldName === fieldName)
+          .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+        return {
+          fieldName,
+          value,
+          verification,
+          audits,
+        };
+      });
+      const overallAudits = (document.auditLogs || [])
+        .filter((log) => log.fieldName === "status")
+        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      return {
+        status: true,
+        msg: "Verification status fetched successfully",
+        data: {
+          resource,
+          id,
+          overallStatus: document.status,
+          overallAudits,
+          fields,
+        },
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        status: false,
+        msg: "Failed to fetch verification status",
+        error: error.message,
+      };
+    }
+  }
+}
+
+module.exports = Service;

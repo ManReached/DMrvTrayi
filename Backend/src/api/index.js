@@ -62,4 +62,5 @@ module.exports = {
     amendments : require('./amendments'),
     irrigationFieldObservations : require('./irrigationFieldobservations'),   
     verificationOfficer: require('./verificationOfficer'),
+    verification: require('./verification'),
 }

@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  api: 'https://dev-api.mrvtrayi.org'
+  apiUrl: 'https://dev-api.mrvtrayi.org'
 };

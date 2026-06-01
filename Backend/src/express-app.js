@@ -68,6 +68,7 @@ const {
   irrigationFieldObservations,
   irrigationBaseline,
   verificationOfficer,
+  verification,
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
@@ -77,9 +78,17 @@ module.exports = async (app) => {
   app.use(expressApp.urlencoded({ extended: true, limit: "10mb" }));
   app.use(expressApp.static(path.join(__dirname, "../")));
 
+  const { CORS_ORIGIN } = require("./config");
+  const allowedOrigins = CORS_ORIGIN ? CORS_ORIGIN.split(',') : [];
   const corsOptions = {
-    origin: "*",
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   };
@@ -184,4 +193,5 @@ module.exports = async (app) => {
   amendments(app);
   irrigationFieldObservations(app);
   verificationOfficer(app);
+  verification(app);
 };

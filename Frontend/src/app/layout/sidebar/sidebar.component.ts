@@ -11,6 +11,7 @@ export class SidebarComponent implements OnInit {
   @Output() toggleEvent = new EventEmitter<boolean>();
 
   PerMi: any;
+  isAdmin = false;
   activeSubMenuIndex: number | null = null;
 
   constructor(private router: Router) {}
@@ -30,6 +31,13 @@ export class SidebarComponent implements OnInit {
 
   ngOnInit(): void {
     this.PerMi = localStorage.getItem('userPermission') || '';
+    const details = localStorage.getItem('userDetails');
+    if (details) {
+      try {
+        const parsed = JSON.parse(details);
+        this.isAdmin = parsed?.data?.role === 'Admin' || parsed?.data?.roleName === 'Admin';
+      } catch (e) {}
+    }
   }
 
   logout(): void {

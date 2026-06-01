@@ -1,0 +1,96 @@
+<div class="trayi-modal">
+  <div class="modal-header">
+    <div class="header-left">
+      <h2 class="modal-title">Verification Officer Details</h2>
+      <p class="modal-subtitle">View detailed information about this officer.</p>
+    </div>
+    <button type="button" class="btn-close-circle" aria-label="Close" (click)="modalclose()">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+
+  <div class="modal-body p-4">
+    <div class="d-flex flex-column align-items-center mb-4">
+      <div class="user-avatar-large mb-3">
+        <img *ngIf="data?.photo?.url" [src]="data?.photo?.url" class="rounded-circle shadow-sm" style="width: 120px; height: 120px; object-fit: cover;" alt="Profile Photo">
+        <div *ngIf="!data?.photo?.url" class="d-flex align-items-center justify-content-center rounded-circle bg-light text-primary fs-1 fw-bold shadow-sm" style="width: 120px; height: 120px;">
+          {{ data?.fullName?.charAt(0) | uppercase }}
+        </div>
+      </div>
+      <h3 class="fw-bold mb-1">{{ data?.fullName }}</h3>
+      <span class="trayi-status-pill" [class.trayi-status-pill--active]="data?.status">
+        {{ data?.status ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="detail-card p-3 bg-light rounded h-100">
+          <label class="text-muted small fw-semibold text-uppercase mb-1">Email Address</label>
+          <div class="d-flex align-items-center mt-2">
+            <i class="fa fa-envelope text-primary me-3 fs-5"></i>
+            <span class="text-dark fw-medium text-break">{{ data?.email || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-card p-3 bg-light rounded h-100">
+          <label class="text-muted small fw-semibold text-uppercase mb-1">Phone Number</label>
+          <div class="d-flex align-items-center mt-2">
+            <i class="fa fa-phone text-primary me-3 fs-5"></i>
+            <span class="text-dark fw-medium">{{ data?.phone || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-card p-3 bg-light rounded h-100">
+          <label class="text-muted small fw-semibold text-uppercase mb-1">State</label>
+          <div class="d-flex align-items-center mt-2">
+            <i class="fa fa-map-marker text-primary me-3 fs-5"></i>
+            <span class="text-dark fw-medium text-capitalize">{{ data?.stateName || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="detail-card p-3 bg-light rounded h-100">
+          <label class="text-muted small fw-semibold text-uppercase mb-1">District</label>
+          <div class="d-flex align-items-center mt-2">
+            <i class="fa fa-map text-primary me-3 fs-5"></i>
+            <span class="text-dark fw-medium text-capitalize">{{ data?.districtName || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="detail-card p-3 bg-light rounded">
+          <label class="text-muted small fw-semibold text-uppercase mb-2">Assigned Blocks</label>
+          <div class="d-flex flex-wrap gap-2" *ngIf="data?.blocks?.length; else noBlocks">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill" *ngFor="let block of data?.blocks">
+              <i class="fa fa-th-large me-1"></i> {{ block.blockName }}
+            </span>
+          </div>
+          <ng-template #noBlocks><span class="text-muted fst-italic">No blocks assigned</span></ng-template>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="detail-card p-3 bg-light rounded">
+          <label class="text-muted small fw-semibold text-uppercase mb-2">Assigned Villages</label>
+          <div class="d-flex flex-wrap gap-2" *ngIf="data?.villages?.length; else noVillages">
+            <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill" *ngFor="let village of data?.villages">
+              <i class="fa fa-home me-1"></i> {{ village.villageName }}
+            </span>
+          </div>
+          <ng-template #noVillages><span class="text-muted fst-italic">No villages assigned</span></ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer border-top p-3 bg-light justify-content-end">
+    <button type="button" class="btn-trayi btn-trayi--ghost" (click)="modalclose()">Close</button>
+  </div>
+</div>
