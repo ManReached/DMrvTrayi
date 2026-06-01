@@ -154,4 +154,8 @@ export class DataCollectionComponent implements AfterViewInit {
       size: 'lg',
     });
   }
+
+  openFarmerDetails(id: string) {
+    this.router.navigate(['Farmers/farmer-details'], { queryParams: { id } });
+  }
 }

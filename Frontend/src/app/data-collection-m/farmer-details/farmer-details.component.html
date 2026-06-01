@@ -1,0 +1,830 @@
+<!-- ═══════════════════════════════════════════════════════════
+     FARMER DETAILS — EQUILIBRIUM EARTH STYLE
+     Route: /Farmers/farmer-details?id=...
+══════════════════════════════════════════════════════════ -->
+
+<!-- ── SKELETON LOADER ── -->
+<div class="fd-skeleton" *ngIf="loading">
+  <div class="fd-skeleton__hero">
+    <div class="sk sk-avatar"></div>
+    <div class="sk-lines">
+      <div class="sk sk-line sk-line--lg"></div>
+      <div class="sk sk-line sk-line--md"></div>
+      <div class="sk sk-line sk-line--sm"></div>
+    </div>
+  </div>
+  <div class="fd-skeleton__strip">
+    <div class="sk sk-card" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+  <div class="fd-skeleton__tabs">
+    <div class="sk sk-tab" *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></div>
+  </div>
+</div>
+
+<!-- ── ERROR STATE ── -->
+<div class="fd-error-state" *ngIf="!loading && error">
+  <div class="fd-error-icon"><i class="fa fa-exclamation-triangle"></i></div>
+  <h3>Unable to Load Farmer Details</h3>
+  <p>{{ errorMessage }}</p>
+  <div class="fd-error-actions">
+    <button class="btn-trayi btn-trayi--primary" (click)="retry()">
+      <i class="fa fa-refresh"></i> Retry
+    </button>
+    <button class="btn-trayi btn-trayi--ghost" (click)="goBack()">
+      <i class="fa fa-arrow-left"></i> Back to List
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════════ -->
+<div class="fd-page" *ngIf="!loading && !error && farmer">
+
+  <!-- ── BREADCRUMB ── -->
+  <div class="fd-breadcrumb">
+    <span class="fd-bc-link" (click)="goBack()">Farmers</span>
+    <i class="fa fa-angle-right"></i>
+    <span>{{ farmer?.farmerName || 'Farmer Details' }}</span>
+  </div>
+
+  <!-- ══ HERO HEADER ══════════════════════════════════════════ -->
+  <div class="fd-hero">
+    <div class="fd-hero__avatar">{{ (farmer?.farmerName || 'F').charAt(0).toUpperCase() }}</div>
+    <div class="fd-hero__info">
+      <h1 class="fd-hero__name">{{ farmer?.farmerName || '—' }}</h1>
+      <div class="fd-hero__meta">
+        <span class="fd-hero__code">
+          <i class="fa fa-tag"></i> {{ farmer?.farmerCode || '—' }}
+        </span>
+        <span class="fd-hero__id" title="{{ farmer?.id }}">
+          <i class="fa fa-barcode"></i>
+          <span class="fd-id-text">{{ farmer?.id }}</span>
+          <button class="fd-copy-btn" (click)="copyToClipboard(farmer?.id, 'Farmer ID')" title="Copy ID">
+            <i class="fa fa-copy"></i>
+          </button>
+        </span>
+      </div>
+    </div>
+    <div class="fd-hero__actions">
+      <span class="fd-overall-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
+      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="goBack()">
+        <i class="fa fa-arrow-left"></i> Back
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ SUMMARY STRIP ════════════════════════════════════════ -->
+  <div class="fd-summary-strip">
+    <div class="fd-summary-card">
+      <div class="fd-summary-icon fd-icon--blue"><i class="fa fa-calendar-o"></i></div>
+      <div class="fd-summary-body">
+        <div class="fd-summary-label">Created</div>
+        <div class="fd-summary-value">{{ formatDate(farmer?.createdAt) }}</div>
+      </div>
+    </div>
+    <div class="fd-summary-card">
+      <div class="fd-summary-icon fd-icon--green"><i class="fa fa-calendar-check-o"></i></div>
+      <div class="fd-summary-body">
+        <div class="fd-summary-label">Last Updated</div>
+        <div class="fd-summary-value">{{ formatDate(farmer?.updatedAt) }}</div>
+      </div>
+    </div>
+    <div class="fd-summary-card">
+      <div class="fd-summary-icon fd-icon--amber"><i class="fa fa-user"></i></div>
+      <div class="fd-summary-body">
+        <div class="fd-summary-label">Added By</div>
+        <div class="fd-summary-value">{{ farmer?.addedByName || '—' }}</div>
+      </div>
+    </div>
+    <div class="fd-summary-card">
+      <div class="fd-summary-icon fd-icon--purple"><i class="fa fa-shield"></i></div>
+      <div class="fd-summary-body">
+        <div class="fd-summary-label">Verification</div>
+        <div class="fd-summary-value">
+          <span class="fd-mini-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ STICKY TAB BAR ═══════════════════════════════════════ -->
+  <div class="fd-tab-bar">
+    <div class="fd-tab-bar__inner">
+      <button
+        *ngFor="let tab of tabs"
+        class="fd-tab-btn"
+        [class.fd-tab-btn--active]="activeTab === tab.key"
+        (click)="setTab(tab.key)"
+        [id]="'tab-' + tab.key">
+        <i class="fa" [ngClass]="tab.icon"></i>
+        {{ tab.label }}
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ TAB CONTENT ══════════════════════════════════════════ -->
+  <div class="fd-tab-content">
+
+    <!-- ╔══════════════════════════════════════╗
+         ║  TAB: FARMERS                        ║
+         ╚══════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab === 'farmers'">
+
+      <!-- ── FARMER ADDRESS ── -->
+      <div class="fd-section" id="fd-section-address">
+        <div class="fd-section-header" (click)="sections['address'] = !sections['address']">
+          <div class="fd-section-title"><i class="fa fa-map-marker"></i> Farmer Address</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['address']"></i>
+        </div>
+        <div class="fd-section-body" *ngIf="sections['address']">
+          <div class="fd-field-grid fd-field-grid--3">
+            <ng-container *ngFor="let f of addressFields">
+              <div class="fd-field-card" *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                  <div class="fd-field-actions">
+                    <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus(f.key))">
+                      {{ statusLabel(getFieldStatus(f.key)) }}
+                    </button>
+                    <button class="fd-dot-btn" (click)="toggleMenu(f.key, $event)" [id]="'menu-' + f.key">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                    <!-- 3-dot dropdown -->
+                    <div class="fd-dropdown" *ngIf="openMenuField === f.key" (click)="$event.stopPropagation()">
+                      <button class="fd-dropdown-item" (click)="openHistory(f.key, f.label)">
+                        <i class="fa fa-history"></i> View History
+                      </button>
+                      <button class="fd-dropdown-item" [class.fd-dropdown-item--disabled]="isAlreadyVerified(f.key)"
+                              [disabled]="isAlreadyVerified(f.key)"
+                              (click)="openCommentModal(f.key, 'VERIFIED')">
+                        <i class="fa fa-check-circle-o"></i> Mark as Verified
+                      </button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'IN_REVIEW')">
+                        <i class="fa fa-check-circle"></i> Mark as Accepted
+                      </button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'EDIT_REQUESTED')">
+                        <i class="fa fa-pencil"></i> Request Edit
+                      </button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'CLARIFICATION_REQUESTED')">
+                        <i class="fa fa-info-circle"></i> Request Clarification
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PRIMARY INFORMATION ── -->
+      <div class="fd-section" id="fd-section-primary">
+        <div class="fd-section-header" (click)="sections['primary'] = !sections['primary']">
+          <div class="fd-section-title"><i class="fa fa-user-circle-o"></i> Primary Information</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['primary']"></i>
+        </div>
+        <div class="fd-section-body" *ngIf="sections['primary']">
+          <div class="fd-field-grid fd-field-grid--3">
+            <ng-container *ngFor="let f of primaryFields">
+              <div class="fd-field-card">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                  <div class="fd-field-actions">
+                    <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus(f.key))">
+                      {{ statusLabel(getFieldStatus(f.key)) }}
+                    </button>
+                    <button class="fd-dot-btn" (click)="toggleMenu(f.key, $event)" [id]="'menu-primary-' + f.key">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                    <div class="fd-dropdown" *ngIf="openMenuField === f.key" (click)="$event.stopPropagation()">
+                      <button class="fd-dropdown-item" (click)="openHistory(f.key, f.label)">
+                        <i class="fa fa-history"></i> View History
+                      </button>
+                      <button class="fd-dropdown-item" [class.fd-dropdown-item--disabled]="isAlreadyVerified(f.key)"
+                              [disabled]="isAlreadyVerified(f.key)"
+                              (click)="openCommentModal(f.key, 'VERIFIED')">
+                        <i class="fa fa-check-circle-o"></i> Mark as Verified
+                      </button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'IN_REVIEW')">
+                        <i class="fa fa-check-circle"></i> Mark as Accepted
+                      </button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'EDIT_REQUESTED')">
+                        <i class="fa fa-pencil"></i> Request Edit
+                      </button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'CLARIFICATION_REQUESTED')">
+                        <i class="fa fa-info-circle"></i> Request Clarification
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── IDENTITY DOCUMENTS ── -->
+      <div class="fd-section" id="fd-section-identity">
+        <div class="fd-section-header" (click)="sections['identity'] = !sections['identity']">
+          <div class="fd-section-title"><i class="fa fa-id-card-o"></i> Identity Documents</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['identity']"></i>
+        </div>
+        <div class="fd-section-body" *ngIf="sections['identity']">
+          <!-- Aadhaar Number field card -->
+          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
+            <div class="fd-field-card">
+              <div class="fd-field-card__header">
+                <span class="fd-field-label">Aadhaar Number</span>
+                <div class="fd-field-actions">
+                  <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus('aadhaarNumber'))">
+                    {{ statusLabel(getFieldStatus('aadhaarNumber')) }}
+                  </button>
+                  <button class="fd-dot-btn" (click)="toggleMenu('aadhaarNumber', $event)" id="menu-aadhaarNumber">
+                    <i class="fa fa-ellipsis-v"></i>
+                  </button>
+                  <div class="fd-dropdown" *ngIf="openMenuField === 'aadhaarNumber'" (click)="$event.stopPropagation()">
+                    <button class="fd-dropdown-item" (click)="openHistory('aadhaarNumber', 'Aadhaar Number')"><i class="fa fa-history"></i> View History</button>
+                    <button class="fd-dropdown-item" [disabled]="isAlreadyVerified('aadhaarNumber')" [class.fd-dropdown-item--disabled]="isAlreadyVerified('aadhaarNumber')" (click)="openCommentModal('aadhaarNumber', 'VERIFIED')"><i class="fa fa-check-circle-o"></i> Mark as Verified</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarNumber', 'IN_REVIEW')"><i class="fa fa-check-circle"></i> Mark as Accepted</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarNumber', 'EDIT_REQUESTED')"><i class="fa fa-pencil"></i> Request Edit</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarNumber', 'CLARIFICATION_REQUESTED')"><i class="fa fa-info-circle"></i> Request Clarification</button>
+                  </div>
+                </div>
+              </div>
+              <div class="fd-field-value">{{ farmer?.aadhaarNumber ? '****-****-' + (farmer.aadhaarNumber+'').slice(-4) : '—' }}</div>
+            </div>
+          </div>
+
+          <!-- Document Cards -->
+          <div class="fd-doc-row">
+            <!-- Aadhaar Front -->
+            <div class="fd-doc-card">
+              <div class="fd-doc-card__header">
+                <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Front</span>
+                <div class="fd-field-actions">
+                  <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus('aadhaarPhotoFront'))">
+                    {{ statusLabel(getFieldStatus('aadhaarPhotoFront')) }}
+                  </button>
+                  <button class="fd-dot-btn" (click)="toggleMenu('aadhaarPhotoFront', $event)" id="menu-aadhaarPhotoFront">
+                    <i class="fa fa-ellipsis-v"></i>
+                  </button>
+                  <div class="fd-dropdown" *ngIf="openMenuField === 'aadhaarPhotoFront'" (click)="$event.stopPropagation()">
+                    <button class="fd-dropdown-item" (click)="openHistory('aadhaarPhotoFront', 'Aadhaar Front')"><i class="fa fa-history"></i> View History</button>
+                    <button class="fd-dropdown-item" [disabled]="isAlreadyVerified('aadhaarPhotoFront')" [class.fd-dropdown-item--disabled]="isAlreadyVerified('aadhaarPhotoFront')" (click)="openCommentModal('aadhaarPhotoFront','VERIFIED')"><i class="fa fa-check-circle-o"></i> Mark as Verified</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarPhotoFront','IN_REVIEW')"><i class="fa fa-check-circle"></i> Mark as Accepted</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarPhotoFront','EDIT_REQUESTED')"><i class="fa fa-pencil"></i> Request Edit</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarPhotoFront','CLARIFICATION_REQUESTED')"><i class="fa fa-info-circle"></i> Request Clarification</button>
+                  </div>
+                </div>
+              </div>
+              <div class="fd-doc-body">
+                <ng-container *ngIf="hasDoc(farmer?.aadhaarPhotoFront); else noDoc">
+                  <div class="fd-doc-thumb" (click)="openImage(farmer.aadhaarPhotoFront.url)">
+                    <img [src]="farmer.aadhaarPhotoFront.url" alt="Aadhaar Front" />
+                    <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                  </div>
+                  <div class="fd-doc-actions">
+                    <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="openImage(farmer.aadhaarPhotoFront.url)">
+                      <i class="fa fa-eye"></i> Preview
+                    </button>
+                  </div>
+                </ng-container>
+                <ng-template #noDoc>
+                  <div class="fd-no-doc"><i class="fa fa-ban"></i><span>No Document</span></div>
+                </ng-template>
+              </div>
+            </div>
+
+            <!-- Aadhaar Back -->
+            <div class="fd-doc-card">
+              <div class="fd-doc-card__header">
+                <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Back</span>
+                <div class="fd-field-actions">
+                  <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus('aadhaarPhotoBack'))">
+                    {{ statusLabel(getFieldStatus('aadhaarPhotoBack')) }}
+                  </button>
+                  <button class="fd-dot-btn" (click)="toggleMenu('aadhaarPhotoBack', $event)" id="menu-aadhaarPhotoBack">
+                    <i class="fa fa-ellipsis-v"></i>
+                  </button>
+                  <div class="fd-dropdown" *ngIf="openMenuField === 'aadhaarPhotoBack'" (click)="$event.stopPropagation()">
+                    <button class="fd-dropdown-item" (click)="openHistory('aadhaarPhotoBack', 'Aadhaar Back')"><i class="fa fa-history"></i> View History</button>
+                    <button class="fd-dropdown-item" [disabled]="isAlreadyVerified('aadhaarPhotoBack')" [class.fd-dropdown-item--disabled]="isAlreadyVerified('aadhaarPhotoBack')" (click)="openCommentModal('aadhaarPhotoBack','VERIFIED')"><i class="fa fa-check-circle-o"></i> Mark as Verified</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarPhotoBack','IN_REVIEW')"><i class="fa fa-check-circle"></i> Mark as Accepted</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarPhotoBack','EDIT_REQUESTED')"><i class="fa fa-pencil"></i> Request Edit</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('aadhaarPhotoBack','CLARIFICATION_REQUESTED')"><i class="fa fa-info-circle"></i> Request Clarification</button>
+                  </div>
+                </div>
+              </div>
+              <div class="fd-doc-body">
+                <ng-container *ngIf="hasDoc(farmer?.aadhaarPhotoBack); else noDocBack">
+                  <div class="fd-doc-thumb" (click)="openImage(farmer.aadhaarPhotoBack.url)">
+                    <img [src]="farmer.aadhaarPhotoBack.url" alt="Aadhaar Back" />
+                    <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                  </div>
+                  <div class="fd-doc-actions">
+                    <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="openImage(farmer.aadhaarPhotoBack.url)">
+                      <i class="fa fa-eye"></i> Preview
+                    </button>
+                  </div>
+                </ng-container>
+                <ng-template #noDocBack><div class="fd-no-doc"><i class="fa fa-ban"></i><span>No Document</span></div></ng-template>
+              </div>
+            </div>
+
+            <!-- Bank Passbook -->
+            <div class="fd-doc-card">
+              <div class="fd-doc-card__header">
+                <span class="fd-field-label"><i class="fa fa-book"></i> Bank Passbook</span>
+                <div class="fd-field-actions">
+                  <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus('bankPassbookPhoto'))">
+                    {{ statusLabel(getFieldStatus('bankPassbookPhoto')) }}
+                  </button>
+                  <button class="fd-dot-btn" (click)="toggleMenu('bankPassbookPhoto', $event)" id="menu-bankPassbookPhoto">
+                    <i class="fa fa-ellipsis-v"></i>
+                  </button>
+                  <div class="fd-dropdown" *ngIf="openMenuField === 'bankPassbookPhoto'" (click)="$event.stopPropagation()">
+                    <button class="fd-dropdown-item" (click)="openHistory('bankPassbookPhoto', 'Bank Passbook')"><i class="fa fa-history"></i> View History</button>
+                    <button class="fd-dropdown-item" [disabled]="isAlreadyVerified('bankPassbookPhoto')" [class.fd-dropdown-item--disabled]="isAlreadyVerified('bankPassbookPhoto')" (click)="openCommentModal('bankPassbookPhoto','VERIFIED')"><i class="fa fa-check-circle-o"></i> Mark as Verified</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('bankPassbookPhoto','IN_REVIEW')"><i class="fa fa-check-circle"></i> Mark as Accepted</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('bankPassbookPhoto','EDIT_REQUESTED')"><i class="fa fa-pencil"></i> Request Edit</button>
+                    <button class="fd-dropdown-item" (click)="openCommentModal('bankPassbookPhoto','CLARIFICATION_REQUESTED')"><i class="fa fa-info-circle"></i> Request Clarification</button>
+                  </div>
+                </div>
+              </div>
+              <div class="fd-doc-body">
+                <ng-container *ngIf="hasDoc(farmer?.bankPassbookPhoto); else noDocPassbook">
+                  <div class="fd-doc-thumb" (click)="openImage(farmer.bankPassbookPhoto.url)">
+                    <img [src]="farmer.bankPassbookPhoto.url" alt="Bank Passbook" />
+                    <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                  </div>
+                  <div class="fd-doc-actions">
+                    <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="openImage(farmer.bankPassbookPhoto.url)">
+                      <i class="fa fa-eye"></i> Preview
+                    </button>
+                  </div>
+                </ng-container>
+                <ng-template #noDocPassbook><div class="fd-no-doc"><i class="fa fa-ban"></i><span>No Document</span></div></ng-template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BANK DETAILS ── -->
+      <div class="fd-section" id="fd-section-bank">
+        <div class="fd-section-header" (click)="sections['bank'] = !sections['bank']">
+          <div class="fd-section-title"><i class="fa fa-university"></i> Bank Details</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['bank']"></i>
+        </div>
+        <div class="fd-section-body" *ngIf="sections['bank']">
+          <div class="fd-field-grid fd-field-grid--3">
+            <ng-container *ngFor="let f of bankFields">
+              <div class="fd-field-card">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                  <div class="fd-field-actions">
+                    <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus(f.key))">
+                      {{ statusLabel(getFieldStatus(f.key)) }}
+                    </button>
+                    <button class="fd-dot-btn" (click)="toggleMenu('bank-'+f.key, $event)" [id]="'menu-bank-' + f.key">
+                      <i class="fa fa-ellipsis-v"></i>
+                    </button>
+                    <div class="fd-dropdown" *ngIf="openMenuField === 'bank-'+f.key" (click)="$event.stopPropagation()">
+                      <button class="fd-dropdown-item" (click)="openHistory(f.key, f.label)"><i class="fa fa-history"></i> View History</button>
+                      <button class="fd-dropdown-item" [disabled]="isAlreadyVerified(f.key)" [class.fd-dropdown-item--disabled]="isAlreadyVerified(f.key)" (click)="openCommentModal(f.key, 'VERIFIED')"><i class="fa fa-check-circle-o"></i> Mark as Verified</button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'IN_REVIEW')"><i class="fa fa-check-circle"></i> Mark as Accepted</button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'EDIT_REQUESTED')"><i class="fa fa-pencil"></i> Request Edit</button>
+                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'CLARIFICATION_REQUESTED')"><i class="fa fa-info-circle"></i> Request Clarification</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AGRICULTURE INFO ── -->
+      <div class="fd-section" id="fd-section-agriculture">
+        <div class="fd-section-header" (click)="sections['agriculture'] = !sections['agriculture']">
+          <div class="fd-section-title"><i class="fa fa-leaf"></i> Agriculture Information</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['agriculture']"></i>
+        </div>
+        <div class="fd-section-body" *ngIf="sections['agriculture']">
+          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
+            <div class="fd-field-card" *ngFor="let f of agriTextFields">
+              <div class="fd-field-card__header">
+                <span class="fd-field-label">{{ f.label }}</span>
+              </div>
+              <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+            </div>
+          </div>
+          <div class="fd-bool-grid">
+            <div class="fd-bool-item" *ngFor="let f of agriFields">
+              <span class="fd-bool-label">{{ f.label }}</span>
+              <span class="fd-bool-badge" [ngClass]="boolClass(farmer[f.key])">{{ boolBadge(farmer[f.key]) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REDESIGNED AUDIT HISTORY ── -->
+      <div class="fd-section" id="fd-section-audit">
+        <div class="fd-section-header" (click)="sections['audit'] = !sections['audit']">
+          <div class="fd-section-title">
+            <i class="fa fa-clock-o"></i> Audit Dashboard
+            <span class="fd-section-count">{{ farmer?.auditLogs?.length || 0 }}</span>
+          </div>
+          <div class="fd-audit-header-meta">
+            <span class="fd-header-meta-item">Unique Fields Changed: <strong>{{ uniqueFieldsChangedCount }}</strong></span>
+            <span class="fd-header-meta-divider">|</span>
+            <span class="fd-header-meta-item">Last Updated: <strong>{{ getLastUpdatedAuditDate() }}</strong></span>
+            <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['audit']"></i>
+          </div>
+        </div>
+
+        <div class="fd-section-body" *ngIf="sections['audit']">
+          
+          <!-- 1. SUMMARY STATS PANEL -->
+          <div class="fd-audit-summary-panel">
+            <div class="fd-audit-stat-card border-left-blue">
+              <div class="fd-stat-value">{{ auditSummaryStats.total }}</div>
+              <div class="fd-stat-label">Total Events</div>
+            </div>
+            <div class="fd-audit-stat-card border-left-green">
+              <div class="fd-stat-value">{{ auditSummaryStats.verificationActions }}</div>
+              <div class="fd-stat-label">Verification Actions</div>
+            </div>
+            <div class="fd-audit-stat-card border-left-blue-light">
+              <div class="fd-stat-value">{{ auditSummaryStats.fieldUpdates }}</div>
+              <div class="fd-stat-label">Field Updates</div>
+            </div>
+            <div class="fd-audit-stat-card border-left-purple">
+              <div class="fd-stat-value">{{ auditSummaryStats.docUpdates }}</div>
+              <div class="fd-stat-label">Document Updates</div>
+            </div>
+          </div>
+
+          <!-- 2. SEARCH & QUICK FILTERS ROW -->
+          <div class="fd-audit-controls">
+            <div class="fd-audit-search-wrapper">
+              <i class="fa fa-search fd-search-icon"></i>
+              <input
+                type="text"
+                class="fd-audit-search-input"
+                [(ngModel)]="auditSearchQuery"
+                placeholder="Search audit by field name, updater, or comments..."
+              />
+              <button class="fd-search-clear" *ngIf="auditSearchQuery" (click)="auditSearchQuery = ''">
+                <i class="fa fa-times"></i>
+              </button>
+            </div>
+            
+            <div class="fd-quick-filters-scroll">
+              <button
+                *ngFor="let filter of quickFilters"
+                class="fd-quick-filter-btn"
+                [class.active]="auditQuickFilter === filter.key"
+                (click)="auditQuickFilter = filter.key">
+                {{ filter.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. ACCORDIONS / GROUPED CHANGES LIST -->
+          <div class="fd-audit-accordion-list" *ngIf="groupedAuditLogs.length">
+            <div class="fd-audit-accordion-item" *ngFor="let group of groupedAuditLogs">
+              
+              <!-- Accordion Header -->
+              <div class="fd-accordion-header" (click)="toggleFieldAccordion(group.fieldName)" [class.expanded]="isFieldExpanded(group.fieldName)">
+                <div class="fd-accordion-header-left">
+                  <i class="fa fa-angle-right fd-accordion-caret"></i>
+                  <span class="fd-accordion-field-name">{{ group.label }}</span>
+                  <span class="fd-accordion-category-badge" [ngClass]="'cat--' + group.category.toLowerCase()">
+                    {{ group.category.replace('_', ' ') }}
+                  </span>
+                </div>
+                <div class="fd-accordion-header-right">
+                  <span class="fd-accordion-change-counter">
+                    {{ group.changeCount }} {{ group.changeCount === 1 ? 'change' : 'changes' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Accordion Body (Expanded Timeline) -->
+              <div class="fd-accordion-body" *ngIf="isFieldExpanded(group.fieldName)">
+                <div class="fd-timeline-compact">
+                  <div class="fd-timeline-compact-item" *ngFor="let log of group.logs">
+                    
+                    <!-- Vertical line node -->
+                    <div class="fd-timeline-compact-node">
+                      <div class="fd-timeline-compact-dot" [ngClass]="getEventBadgeClass(log)"></div>
+                    </div>
+
+                    <!-- Change details card on the right -->
+                    <div class="fd-timeline-compact-content">
+                      
+                      <!-- Meta header with user info -->
+                      <div class="fd-compact-card-meta">
+                        <div class="fd-compact-meta-user">
+                          <span class="fd-compact-avatar">{{ getInitials(log.updatedByName) }}</span>
+                          <div class="fd-compact-user-info">
+                            <span class="fd-compact-username">{{ log.updatedByName || 'System User' }}</span>
+                            <span class="fd-compact-userrole" *ngIf="log.updatedByRole">
+                              <i class="fa fa-tag"></i> {{ log.updatedByRole }}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="fd-compact-meta-date">
+                          <i class="fa fa-calendar"></i> {{ formatDateTime(log.updatedAt) }}
+                        </div>
+                      </div>
+
+                      <!-- Side by Side Values Comparison Grid -->
+                      <div class="fd-compact-comparison-grid">
+                        
+                        <!-- Value changed or verification status change -->
+                        <ng-container *ngIf="log.action === 'VALUE_CHANGED'; else statusComparison">
+                          
+                          <!-- Previous Value Column -->
+                          <div class="fd-comparison-column">
+                            <div class="fd-comparison-header">Previous Value</div>
+                            <div class="fd-comparison-body text-muted line-through">
+                              {{ getDisplayValue(log.previousValue) }}
+                            </div>
+                          </div>
+
+                          <!-- Arrow Divider (Desktop only) -->
+                          <div class="fd-comparison-arrow">
+                            <i class="fa fa-arrow-right"></i>
+                          </div>
+
+                          <!-- Current Value Column -->
+                          <div class="fd-comparison-column">
+                            <div class="fd-comparison-header">Current Value</div>
+                            <div class="fd-comparison-body text-primary font-bold">
+                              {{ getDisplayValue(log.newValue) }}
+                            </div>
+                          </div>
+
+                        </ng-container>
+
+                        <ng-template #statusComparison>
+                          <!-- Status comparison with badges -->
+                          <div class="fd-comparison-column">
+                            <div class="fd-comparison-header">Previous Verification</div>
+                            <div class="fd-comparison-body">
+                              <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.previousStatus || 'UNVERIFIED')">
+                                {{ statusLabel(log.previousStatus || 'UNVERIFIED') }}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div class="fd-comparison-arrow">
+                            <i class="fa fa-arrow-right"></i>
+                          </div>
+
+                          <div class="fd-comparison-column">
+                            <div class="fd-comparison-header">Current Verification</div>
+                            <div class="fd-comparison-body">
+                              <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.newStatus)">
+                                {{ statusLabel(log.newStatus) }}
+                              </span>
+                            </div>
+                          </div>
+                        </ng-template>
+
+                      </div>
+
+                      <!-- Document specifics badge if applicable -->
+                      <div class="fd-compact-doc-info" *ngIf="group.category === 'DOCUMENTS' && log.action === 'VALUE_CHANGED'">
+                        <i class="fa fa-file-image-o doc-icon-purple"></i>
+                        <span>New Document Uploaded</span>
+                      </div>
+
+                      <!-- Comments section -->
+                      <div class="fd-compact-card-comment" *ngIf="log.comments">
+                        <i class="fa fa-commenting-o comment-bubble-icon"></i>
+                        <span class="fd-comment-text">{{ log.comments }}</span>
+                      </div>
+
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 4. EMPTY RESULTS STATE -->
+          <div class="fd-audit-empty" *ngIf="!groupedAuditLogs.length">
+            <i class="fa fa-search-plus"></i>
+            <p>No changes found matching the filters or search term</p>
+          </div>
+
+        </div>
+      </div>
+
+    </ng-container>
+    <!-- END TAB: FARMERS -->
+
+    <!-- ╔══════════════════════════════════════╗
+         ║  TAB: FARM (Plot List)               ║
+         ╚══════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab === 'farm'">
+      <div class="fd-section fd-section--no-collapse">
+        <div class="fd-section-header-static">
+          <div class="fd-section-title"><i class="fa fa-map"></i> Farm List</div>
+          <span class="fd-section-count">{{ plots.length }} plot(s)</span>
+        </div>
+        <div class="fd-section-body">
+
+          <!-- Loading -->
+          <div class="fd-plot-loading" *ngIf="plotsLoading">
+            <div class="sk sk-line" *ngFor="let i of [1,2,3]"></div>
+          </div>
+
+          <!-- Empty -->
+          <div class="fd-audit-empty" *ngIf="!plotsLoading && !plots.length">
+            <i class="fa fa-map-o"></i>
+            <p>No plots found for this farmer</p>
+          </div>
+
+          <!-- Plot table -->
+          <div class="fd-plot-table-wrapper" *ngIf="!plotsLoading && plots.length">
+            <table class="fd-plot-table">
+              <thead>
+                <tr>
+                  <th>Plot Code</th>
+                  <th>Village</th>
+                  <th>Block</th>
+                  <th>Area (Project)</th>
+                  <th>Total Land</th>
+                  <th>Baseline</th>
+                  <th>Dynamic</th>
+                  <th>Verification</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let plot of plots" class="fd-plot-row" (click)="openPlotDetails(plot)">
+                  <td><span class="fd-plot-code">{{ plot.plotCode || '—' }}</span></td>
+                  <td>{{ plot.villageName || '—' }}</td>
+                  <td>{{ plot.blockName || '—' }}</td>
+                  <td>{{ plot.totalAreaUnderProjectInAcres || '—' }} Acres</td>
+                  <td>{{ plot.totalLandOwnedInAcres || '—' }} Acres</td>
+                  <td>
+                    <span class="status-pill" [ngClass]="plotStatusClass(plot.isBaselineStatus)">
+                      {{ plotStatusLabel(plot.isBaselineStatus) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-pill" [ngClass]="plotStatusClass(plot.isDynamicStatus)">
+                      {{ plotStatusLabel(plot.isDynamicStatus) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(plot.status)">
+                      {{ statusLabel(plot.status) }}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="action-btn action-btn--edit" (click)="openPlotDetails(plot); $event.stopPropagation()" title="View Plot Details">
+                      <i class="fa fa-eye"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ╔══════════════════════════════════════╗
+         ║  TABS: Baseline / Fertilizer / etc.  ║
+         ╚══════════════════════════════════════╝ -->
+    <ng-container *ngIf="activeTab !== 'farmers' && activeTab !== 'farm'">
+      <div class="fd-coming-soon">
+        <div class="fd-coming-soon__icon">
+          <i class="fa fa-file-text-o"></i>
+        </div>
+        <h3>{{ getActiveTabLabel() }}</h3>
+        <p>This section is connected to the dynamic form data. Navigation to the full form view is coming soon.</p>
+        <button class="btn-trayi btn-trayi--ghost" (click)="setTab('farm')">
+          <i class="fa fa-arrow-left"></i> Back to Farm List
+        </button>
+      </div>
+    </ng-container>
+
+  </div><!-- END fd-tab-content -->
+</div><!-- END fd-page -->
+
+<!-- ══════════════════════════════════════════════════════════
+     HISTORY MODAL
+══════════════════════════════════════════════════════════ -->
+<div class="fd-modal-overlay" *ngIf="historyModalOpen" (click)="closeHistory()">
+  <div class="fd-modal" (click)="$event.stopPropagation()">
+    <div class="fd-modal__header">
+      <div>
+        <h2 class="fd-modal__title">Comments History</h2>
+        <p class="fd-modal__subtitle">Audit trail for: <strong>{{ historyFieldLabel }}</strong></p>
+      </div>
+      <button class="fd-modal__close" (click)="closeHistory()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="fd-modal__body">
+      <div class="fd-modal__left">
+        <div class="fd-qs-card">
+          <h4>Quick summary</h4>
+          <div class="fd-qs-row"><span>Total events</span><span>{{ historyStats.total }}</span></div>
+        </div>
+        <div class="fd-legend-card">
+          <h4>Legend</h4>
+          <div class="fd-legend-item fd-legend-item--blue">
+            <span class="fd-legend-dot"></span> Status change <span class="fd-legend-count">{{ historyStats.statusChanges }}</span>
+          </div>
+          <div class="fd-legend-item fd-legend-item--green">
+            <span class="fd-legend-dot"></span> Data update <span class="fd-legend-count">{{ historyStats.dataUpdates }}</span>
+          </div>
+          <div class="fd-legend-item fd-legend-item--amber">
+            <span class="fd-legend-dot"></span> Edit requests <span class="fd-legend-count">{{ historyStats.editRequests }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="fd-modal__right">
+        <div class="fd-modal-timeline-header">
+          <i class="fa fa-clock-o"></i> Timeline of changes (most recent first)
+        </div>
+        <div class="fd-audit-empty" *ngIf="!historyLogs.length">
+          <i class="fa fa-list-alt"></i>
+          <p>No history for this field</p>
+        </div>
+        <div class="fd-modal-timeline" *ngIf="historyLogs.length">
+          <div class="fd-modal-event" *ngFor="let log of historyLogs">
+            <div class="fd-modal-event__dot" [ngClass]="log.action === 'STATUS_CHANGED' ? 'dot--blue' : 'dot--green'"></div>
+            <div class="fd-modal-event__card">
+              <div class="fd-modal-event__type">
+                <i class="fa" [ngClass]="log.action === 'STATUS_CHANGED' ? 'fa-refresh' : 'fa-pencil'"></i>
+                {{ log.action === 'STATUS_CHANGED' ? 'Status Changed' : 'Data Updated' }}
+              </div>
+              <div class="fd-modal-status-row" *ngIf="log.action === 'STATUS_CHANGED'">
+                <span class="fd-status-pill fd-status-pill--prev">{{ log.previousStatus || 'N/A' }}</span>
+                <i class="fa fa-arrow-right"></i>
+                <span class="fd-status-pill" [ngClass]="getStatusBadgeClass(log.newStatus)">{{ log.newStatus }}</span>
+              </div>
+              <div class="fd-modal-value-row" *ngIf="log.action === 'VALUE_CHANGED'">
+                <span class="fd-change-label">Before:</span> <span class="fd-change-value--old">{{ log.previousValue || '—' }}</span>
+                <i class="fa fa-arrow-right"></i>
+                <span class="fd-change-label">After:</span> <span class="fd-change-value--new">{{ log.newValue || '—' }}</span>
+              </div>
+              <div class="fd-modal-event__meta">
+                <i class="fa fa-clock-o"></i> {{ formatDateTime(log.updatedAt) }}
+                <span class="fd-meta-user">
+                  <span class="fd-meta-avatar">{{ (log.updatedByName || 'U').charAt(0).toUpperCase() }}</span>
+                  Updated by <strong>{{ log.updatedByName || '—' }}</strong>
+                </span>
+              </div>
+              <div class="fd-modal-comment" *ngIf="log.comments">
+                <i class="fa fa-comment"></i> {{ log.comments }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     COMMENT / VERIFICATION ACTION MODAL
+══════════════════════════════════════════════════════════ -->
+<div class="fd-modal-overlay" *ngIf="commentModalOpen" (click)="closeCommentModal()">
+  <div class="fd-modal fd-modal--sm" (click)="$event.stopPropagation()">
+    <div class="fd-modal__header">
+      <div>
+        <h2 class="fd-modal__title">{{ commentModalAction }}</h2>
+        <p class="fd-modal__subtitle">Field: <strong>{{ commentModalField }}</strong></p>
+      </div>
+      <button class="fd-modal__close" (click)="closeCommentModal()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="fd-modal__body fd-modal__body--sm">
+      <label class="fd-input-label">Comments (optional)</label>
+      <textarea
+        class="fd-textarea"
+        [(ngModel)]="commentText"
+        rows="3"
+        placeholder="Add a comment..."></textarea>
+    </div>
+    <div class="fd-modal__footer">
+      <button class="btn-trayi btn-trayi--ghost" (click)="closeCommentModal()">Cancel</button>
+      <button class="btn-trayi btn-trayi--primary" (click)="confirmVerification()">
+        <i class="fa fa-check"></i> Confirm
+      </button>
+    </div>
+  </div>
+</div>

@@ -37,3 +37,19 @@
   font-size: 11px;
   font-weight: 600;
 }
+
+/* Clickable row hover effect */
+::ng-deep .clickable-row {
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+
+  &:hover td.mat-mdc-cell {
+    background: rgba(78, 159, 109, 0.06) !important;
+  }
+}
+
+.user-email-text,
+.user-phone-text {
+  font-size: 13px;
+  color: var(--color-gray-mid);
+}

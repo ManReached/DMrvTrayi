@@ -213,6 +213,32 @@ class Service {
       return { status: false, msg: "Got empty data" };
     }
   }
+  async VerifyField({ plotId, fieldName, status, comments }, user) {
+    const { buildVerificationUpdate, isValidFieldVerificationKey } = require('../utils');
+    if (!isValidFieldVerificationKey(fieldName)) {
+      return { status: false, msg: 'Invalid field name' };
+    }
+    const resource = await Repository.findOne({ id: plotId });
+    if (!resource) {
+      return { status: false, msg: 'Plot not found' };
+    }
+    const { setPath, verification, auditLog } = buildVerificationUpdate(
+      { resource, fieldName, status, comments },
+      user
+    );
+    const updated = await Repository.findOneAndUpdate(
+      { id: plotId },
+      {
+        $set: { [setPath]: verification },
+        $push: { auditLogs: auditLog },
+      },
+      { new: true, useFindAndModify: false }
+    );
+    if (updated) {
+      return { status: true, msg: 'Field verification updated', data: updated };
+    }
+    return { status: false, msg: 'Failed to update verification' };
+  }
 }
 
 module.exports = Service;

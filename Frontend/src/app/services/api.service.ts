@@ -505,6 +505,31 @@ export class ApiService {
     return this.http.get(url);
   }
 
+  getFarmerById(id: string) {
+    let url = `${apiUrl}/farmerDetails?id=${id}`;
+    return this.http.get(url);
+  }
+
+  getPlotsByFarmerId(farmerId: string) {
+    let url = `${apiUrl}/plotDetails?farmerId=${farmerId}&size=100&page=1`;
+    return this.http.get(url);
+  }
+
+  getPlotById(id: string) {
+    let url = `${apiUrl}/plotDetails?id=${id}`;
+    return this.http.get(url);
+  }
+
+  verifyFarmerField(payload: { farmerId: string; fieldName: string; status: string; comments?: string }) {
+    let url = `${apiUrl}/farmerDetails/verifyField`;
+    return this.http.patch(url, payload);
+  }
+
+  verifyPlotField(payload: { plotId: string; fieldName: string; status: string; comments?: string }) {
+    let url = `${apiUrl}/plotDetails/verifyField`;
+    return this.http.patch(url, payload);
+  }
+
   addFarmer(info: any) {
     let url = `${apiUrl}/farmerDetails`;
     return this.http.post(url, info);
