@@ -80,7 +80,6 @@ module.exports = async (app) => {
 
   const { CORS_ORIGIN } = require("./config");
   const allowedOrigins = CORS_ORIGIN ? CORS_ORIGIN.split(',') : [];
-  console.log("Allowed CORS Origins:", allowedOrigins);
   const corsOptions = {
     origin: function (origin, callback) {
       if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
