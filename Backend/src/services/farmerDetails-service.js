@@ -294,7 +294,7 @@ class Service {
     }
   }
   async GetFilterFarmers(req) {
-    const { size, page, search, dcId ,status=OVERALL_STATUS.VERIFIED} = req.query;
+    const { size, page, search, dcId ,status} = req.query;
     const { stateId, districtId, blockId, villageId } = req.body;
     const limit = parseInt(size);
     const skip = (page - 1) * size;
