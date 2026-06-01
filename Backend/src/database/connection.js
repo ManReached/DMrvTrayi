@@ -24,6 +24,17 @@ module.exports = async () => {
     db.once('open', function () {
         console.log('Connected to MongoDB');
     });
+    db.once('open', function () {
+    console.log('Connected to MongoDB');
+    console.log(
+        'Database Name:',
+        mongoose.connection.db.databaseName
+    );
+    console.log(
+        'Host:',
+        mongoose.connection.host
+    );
+});
 
     // Close the Mongoose connection when the Node.js application is terminated
     process.on('SIGINT', function () {

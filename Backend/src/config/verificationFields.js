@@ -16,7 +16,7 @@ const OVERALL_STATUS = {
 const MANDATORY_VERIFICATION_FIELDS =
    Object.freeze({
 
-      Farmerdetails: [
+      FarmerDetails: [
          "farmerName",
          "farmerMobile",
          "aadhaarNumber",
@@ -38,6 +38,13 @@ const MANDATORY_VERIFICATION_FIELDS =
          "passBookNumber",
          "passBookPhotoFront",
          "passBookPhotoBack",
+      ],
+      SeasonDetails:[
+         "seasonName",
+         "cultivationYear",
+         "interventionName",
+         "cropName",
+         "cropTypeName"
       ],
       FarmOperations: [
          "seasonId",

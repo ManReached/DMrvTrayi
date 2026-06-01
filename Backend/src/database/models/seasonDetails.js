@@ -1,5 +1,12 @@
 
 const mongoose = require('mongoose');
+const {
+  OVERALL_STATUS,FIELD_STATUS,
+} = require("../../config/verificationFields");
+
+const { fieldVerificationSchema } = require("./fieldVerification");
+const {buildInitialFieldVerification} = require("../../utils/index");
+const { auditLogSchema } = require("./auditLog");
 
 const schema = new mongoose.Schema({
     id: {
@@ -41,6 +48,18 @@ const schema = new mongoose.Schema({
     seasonType: {
         type: Number,
         required: true,
+    },
+    fieldVerification: {
+        type: Map,
+        of: fieldVerificationSchema,
+        default: () =>
+        buildInitialFieldVerification(
+            "SeasonDetails"
+        )
+    },
+    auditLogs: {
+        type: [auditLogSchema],
+        default: [],
     },
     cropTypeId: {
         type: String,
