@@ -1,6 +1,6 @@
-
 const Service = require("../services/farmerDetails-service");
 const UserAuth = require("./middlewares/auth");
+const AuthRole = require("./middlewares/authRole");
 const { v4: uuidv4 } = require('uuid');
 
 module.exports = (app) => {
@@ -93,6 +93,20 @@ module.exports = (app) => {
                 console.error(error);
                 res.status(500).json({ error: 'Internal Server Error' });
             }
+        }
+    });
+
+    // Field-level verification endpoint — restricted to VerificationOfficer / SuperAdmin
+    app.patch("/farmerDetails/verifyField", AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
+        try {
+            const { farmerId, fieldName, status, comments } = req.body;
+            if (!farmerId || !fieldName || !status) {
+                return res.status(400).json({ status: false, msg: 'farmerId, fieldName and status are required' });
+            }
+            const data = await service.VerifyField({ farmerId, fieldName, status, comments }, req.user);
+            return res.json(data);
+        } catch (err) {
+            next(err);
         }
     });
 };

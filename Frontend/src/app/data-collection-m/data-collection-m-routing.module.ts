@@ -10,6 +10,8 @@ import { AddPlotNewComponent } from '../shared/component/add-plot-new/add-plot-n
 import { SoilInformationComponent } from '../shared/component/soil-information/soil-information.component';
 import { PoPListComponent } from '../shared/component/pop-list/pop-list.component';
 import { AuthGuard } from '../auth.guard';
+import { FarmerDetailsComponent } from './farmer-details/farmer-details.component';
+import { PlotDetailsComponent } from './plot-details/plot-details.component';
 
 const routes: Routes = [
   {
@@ -18,6 +20,16 @@ const routes: Routes = [
       {
         path: '',
         component: DataCollectionComponent,
+        // canActivate: [AuthGuard]
+      },
+      {
+        path: 'farmer-details',
+        component: FarmerDetailsComponent,
+        // canActivate: [AuthGuard]
+      },
+      {
+        path: 'plot-details',
+        component: PlotDetailsComponent,
         // canActivate: [AuthGuard]
       },
       {

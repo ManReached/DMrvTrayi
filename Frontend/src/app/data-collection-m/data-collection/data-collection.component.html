@@ -101,7 +101,10 @@
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayableRoleColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: dataSourceCollection.data.length > 0 && dataSourceCollection.filteredData.length > 0 ? displayableRoleColumns : ['empty-row'];"></tr>
+      <tr mat-row *matRowDef="let row; columns: dataSourceCollection.data.length > 0 && dataSourceCollection.filteredData.length > 0 ? displayableRoleColumns : ['empty-row'];"
+          class="clickable-row"
+          (click)="openFarmerDetails(row.id)"
+          [style.cursor]="row.id ? 'pointer' : 'default'"></tr>
     </table>
 
     <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
