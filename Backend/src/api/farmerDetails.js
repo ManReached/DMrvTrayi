@@ -95,18 +95,4 @@ module.exports = (app) => {
             }
         }
     });
-
-    // Field-level verification endpoint — restricted to VerificationOfficer / SuperAdmin
-    app.patch("/farmerDetails/verifyField", AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
-        try {
-            const { farmerId, fieldName, status, comments } = req.body;
-            if (!farmerId || !fieldName || !status) {
-                return res.status(400).json({ status: false, msg: 'farmerId, fieldName and status are required' });
-            }
-            const data = await service.VerifyField({ farmerId, fieldName, status, comments }, req.user);
-            return res.json(data);
-        } catch (err) {
-            next(err);
-        }
-    });
 };

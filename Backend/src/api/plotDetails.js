@@ -69,17 +69,4 @@ module.exports = (app) => {
         }
     });
 
-    // Field-level verification — restricted to VerificationOfficer / SuperAdmin
-    app.patch("/plotDetails/verifyField", AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
-        try {
-            const { plotId, fieldName, status, comments } = req.body;
-            if (!plotId || !fieldName || !status) {
-                return res.status(400).json({ status: false, msg: 'plotId, fieldName and status are required' });
-            }
-            const data = await service.VerifyField({ plotId, fieldName, status, comments }, req.user);
-            return res.json(data);
-        } catch (err) {
-            next(err);
-        }
-    });
 };
