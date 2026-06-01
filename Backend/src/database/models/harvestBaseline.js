@@ -1,4 +1,10 @@
 const mongoose = require('mongoose');
+const { fieldVerificationSchema } = require("./fieldVerification");
+const {buildInitialFieldVerification} = require("../../utils/index");
+const { auditLogSchema } = require("./auditLog");
+const {
+  OVERALL_STATUS,FIELD_STATUS,
+} = require("../../config/verificationFields");
 
 const schema = new mongoose.Schema({
 
@@ -37,6 +43,23 @@ const schema = new mongoose.Schema({
     },
     updatedById: {
         type: String,
+    },
+     status: {
+          type: String,
+          enum: Object.values(OVERALL_STATUS),
+          default: "PENDING_VERIFICATION",
+        },
+     fieldVerification: {
+      type: Map,
+      of: fieldVerificationSchema,
+       default: () =>
+      buildInitialFieldVerification(
+         "HarvestBaseline"
+      )
+    },
+    auditLogs: {
+      type: [auditLogSchema],
+      default: [],
     },
 
 }, {

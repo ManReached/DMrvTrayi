@@ -1,4 +1,11 @@
 const mongoose = require("mongoose");
+const { fieldVerificationSchema } = require("./fieldVerification");
+const {buildInitialFieldVerification} = require("../../utils/index");
+const { auditLogSchema } = require("./auditLog");
+const {
+  OVERALL_STATUS,FIELD_STATUS,
+} = require("../../config/verificationFields");
+
 
 const objectSchema = new mongoose.Schema({
   operationName: {
@@ -96,6 +103,19 @@ const objectSchema = new mongoose.Schema({
       type: Boolean,
       default: false,
     },
+   
+    fieldVerification: {
+      type: Map,
+      of: fieldVerificationSchema,
+       default: () =>
+      buildInitialFieldVerification(
+         "FarmInnerOperations"
+      )
+    },
+    auditLogs: {
+      type: [auditLogSchema],
+      default: [],
+    },
 
   },
 });
@@ -136,7 +156,25 @@ const schema = new mongoose.Schema(
       required: true,
     },
     operations: [objectSchema],
+     status: {
+      type: String,
+      enum: Object.values(OVERALL_STATUS),
+      default: "PENDING_VERIFICATION",
+    },
+    fieldVerification: {
+          type: Map,
+          of: fieldVerificationSchema,
+           default: () =>
+          buildInitialFieldVerification(
+             "FarmOperations"
+          )
+        },
+        auditLogs: {
+          type: [auditLogSchema],
+          default: [],
+        },
   },
+  
   {
     toJSON: {
       transform(doc, ret) {

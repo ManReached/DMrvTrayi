@@ -1,4 +1,10 @@
 const mongoose = require("mongoose");
+const { fieldVerificationSchema } = require("./fieldVerification");
+const {buildInitialFieldVerification} = require("../../utils/index");
+const { auditLogSchema } = require("./auditLog");
+const {
+  OVERALL_STATUS,FIELD_STATUS,
+} = require("../../config/verificationFields");
 
 const objectSchema = new mongoose.Schema({
 
@@ -11,7 +17,6 @@ const objectSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-
   operationItems: {
 
     dryDate: {
@@ -104,7 +109,20 @@ const objectSchema = new mongoose.Schema({
       type: Number,
       min: 0,
       default: null
-    }
+    },
+    
+     fieldVerification: {
+      type: Map,
+      of: fieldVerificationSchema,
+       default: () =>
+      buildInitialFieldVerification(
+         "IrrigationFieldObservationOperations"
+      )
+    },
+    auditLogs: {
+      type: [auditLogSchema],
+      default: [],
+    },
   }
 });
 
@@ -157,7 +175,24 @@ const schema = new mongoose.Schema(
   operations: {
     type: [objectSchema],
     default: []
-  }
+  },
+   status: {
+        type: String,
+        enum: Object.values(OVERALL_STATUS),
+        default: "PENDING_VERIFICATION",
+      },
+   fieldVerification: {
+      type: Map,
+      of: fieldVerificationSchema,
+       default: () =>
+      buildInitialFieldVerification(
+         "IrrigationFieldObservation"
+      )
+    },
+    auditLogs: {
+      type: [auditLogSchema],
+      default: [],
+    },
 },
 
 {
