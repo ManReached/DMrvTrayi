@@ -226,12 +226,23 @@ const schema = new mongoose.Schema({
         type: Boolean,
         default : false
     },
-    passBookPhoto: {
+    passBookPhotoFront: {
       originalName: { type: String, default: "" },
       blobName: { type: String, default: "" },
       url: { type: String, default: "" },
       timeStamp: { type: String, default: "" },
       coords: { type: Array, default: "" },
+    },
+    passBookPhotoBack: {
+      originalName: { type: String, default: "" },
+      blobName: { type: String, default: "" },
+      url: { type: String, default: "" },
+      timeStamp: { type: String, default: "" },
+      coords: { type: Array, default: "" },
+    },
+    passBookNumber:{
+        type:String,
+        default:''
     }
 }, {
     toJSON: {
