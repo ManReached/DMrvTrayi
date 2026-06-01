@@ -3427,6 +3427,7 @@ const season = plotSeasons[0];
         cultivationYear,
         seasonName,
         createdAt,
+        farmerCreatedAfter
       } = req.query;
 
       const farmerCodes = req.body.farmerCodes || [];
@@ -3443,7 +3444,14 @@ const season = plotSeasons[0];
       if (farmerId) farmerFilter.id = farmerId;
       if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
       if (projectId) farmerFilter.projectId = projectId;
-
+      if (
+          farmerCreatedAfter &&
+          !isNaN(new Date(farmerCreatedAfter))
+      ) {
+        farmerFilter.createdAt = {
+          $gte: new Date(farmerCreatedAfter)
+        };
+}
       // ✅ Normalize
       const normalizedCodes = [
         ...new Set(farmerCodes.map((c) => c.trim().toUpperCase())),
@@ -3668,6 +3676,7 @@ const season = plotSeasons[0];
       seasonName,
       createdAt,
       farmerCodes,
+      farmerCreatedAfter
     } = req.query;
 
     let farmerFilter = {};
@@ -3693,6 +3702,14 @@ const season = plotSeasons[0];
     if (projectId) {
       farmerFilter.projectId = projectId;
     }
+    if (
+  farmerCreatedAfter &&
+  !isNaN(new Date(farmerCreatedAfter))
+) {
+  farmerFilter.createdAt = {
+    $gte: new Date(farmerCreatedAfter)
+  };
+}
 
     // Farmer codes
     if (farmerCodes) {
