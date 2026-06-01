@@ -35,6 +35,9 @@ const MANDATORY_VERIFICATION_FIELDS =
          "districtName",
          "totalAreaUnderProjectInAcres",
          "totalLandOwnedInAcres",
+         "passBookNumber",
+         "passBookPhotoFront",
+         "passBookPhotoBack",
       ],
       FarmOperations: [
          "seasonId",
