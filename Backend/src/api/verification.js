@@ -6,7 +6,7 @@ const { v4: uuidv4 } = require('uuid');
 module.exports = (app) => {
     const service = new Service();
 
-    app.post("/verification/fieldUpdate", UserAuth, AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
+    app.post("/verification/fieldUpdate", UserAuth, AuthRole(['VerificationOfficer']), async (req, res, next) => {
         try {
             const data = await service.updateFieldVerification(req);
             return res.json(data);
@@ -15,7 +15,7 @@ module.exports = (app) => {
         }
     });
 
-    app.post("/verification/resourceStatusUpdate",UserAuth, AuthRole(['SuperAdmin','VerificationOfficer']), async (req, res, next) => {
+    app.post("/verification/resourceStatusUpdate",UserAuth, AuthRole(['VerificationOfficer']), async (req, res, next) => {
         try {
             const data = await service.updateResourceVerificationStatus(req);
             return res.json(data);
@@ -24,7 +24,7 @@ module.exports = (app) => {
         }
     });
 
-    app.get("/verification/status", UserAuth, AuthRole(['SuperAdmin', 'VerificationOfficer']), async (req, res, next) => {
+    app.get("/verification/status", UserAuth, AuthRole(['VerificationOfficer']), async (req, res, next) => {
         try {
             const data = await service.getVerificationStatus(req);
             return res.json(data);

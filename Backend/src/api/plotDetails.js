@@ -7,7 +7,7 @@ module.exports = (app) => {
 
     const service = new Service();
 
-    app.post("/plotDetails", UserAuth, async (req, res, next) => {
+    app.post("/plotDetails", UserAuth,AuthRole(['DataCollector', 'VerificationOfficer']), async (req, res, next) => {
         try {
             const { id } = req.query;
             const { _id, fullName } = req.user;

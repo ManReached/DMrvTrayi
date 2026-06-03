@@ -34,8 +34,6 @@ const schema = new mongoose.Schema(
     projectName: { type: String, required: true },
     dcId: { type: String, required: true },
     dcName: { type: String, required: true },
-    verificationOfficerId: { type: String, default: "" },
-    verificationOfficerName: { type: String, default: "" },
     status: {
       type: String,
       enum: Object.values(OVERALL_STATUS),
