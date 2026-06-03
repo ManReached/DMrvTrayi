@@ -12,34 +12,106 @@ const MANDATORY_VERIFICATION_FIELDS =
    Object.freeze({
 
       FarmerDetails: [
+         "dateOfRegistration",
+         "farmerCategory",
          "farmerName",
-         "farmerMobile",
+         "farmerCode",
+         "fieldLevelFarmerId",
+         "gender",
+         "villageCode",
+         "villageName",
+         "villageId",
+         "stateName",
          "aadhaarNumber",
          "aadhaarPhotoFront",
          "aadhaarPhotoBack",
+         "stateId",
+         "districtId",
+         "districtName",
+         "blockId",
+         "blockName",
+         "age",
+         "farmerMobile",
+         "educationInYears",
+         "maritalStatus",
+         "familySize",
+         "membershipInFamilysOriganization",
+         "farmExperience",
+         "distanceToTheMainMarketYard",
+         "distanceToTheMainRoad",
+         "havingKisanCreditCard",
+         "optedForInstitutionalCropLoanInThisCroppingSeason",
+         "ifOptedFromTheCropLoanThenWhichBank",
+         "optedForCropInsurance",
+         "havingAssuredIrrigation",
+         "havingLiveStock",
+         "addOffFarmIncome",
+         "havingAJobCardUnderMGNREGA",
+         "havingTelevision",
+         "havingSmartPhone",
+         "havingBankAccount",
+         "bankName",
+         "branchName",
+         "ifscCode",
+         "accountNumber",
          "bankPassbookPhoto",
-         "villageName",
-         "blockName",
-         "districtName",
-         "accountNumber"
+         "isTermsAccepted",
+         "consent_accept_terms_conditions",
+         "farmer_accept_terms_conditions",
+         "consent_document",
+         "farmer_agreement_url",
       ],
-
       PlotDetails: [
-         "villageName",
-         "blockName",
+         "plotCode",
+         "farmerId",
+         "landmarkOrAddress",
+         "stateName",
+         "stateId",
          "districtName",
-         "totalAreaUnderProjectInAcres",
+         "districtId",
+         "blockName",
+         "blockId",
+         "villageName",
+         "villageId",
+         "latitude",
+         "longitude",
          "totalLandOwnedInAcres",
-         "passBookNumber",
+         "plotBoundries",
+         "totalAreaUnderProjectInAcres",
+         "leasedLand",
+         "totalLeasedLandInAcres",
+         "leasedLandCostPerAcreForYear",
+         "leasedLandPeriod",
+         "isBaselineCompleted",
+         "isDynamicOngoing",
+         "isBaselineStatus",
+         "isDynamicStatus",
+         "isSoliTestCompleted",
+         "baselineSeasonId",
+         "dynamicSeasonId",
+         "land_owner_name",
+         "land_owner_contact_number",
+         "lease_expiry_date",
+         "isLandUnderInterventionLeased",
          "passBookPhotoFront",
          "passBookPhotoBack",
+         "passBookNumber",
       ],
-      SeasonDetails:[
-         "seasonName",
+      SeasonDetails: [
+         "farmerId",
+         "plotId",
          "cultivationYear",
-         "interventionName",
+         "seasonName",
+         "seasonType",
+         "cropTypeId",
+         "cropTypeName",
+         "cropId",
          "cropName",
-         "cropTypeName"
+         "interventionId",
+         "interventionName",
+         "isDynamicSeasonCompleted",
+         "isBaselineSeasonCompleted",
+         "last_3yrs_history",
       ],
       FarmOperations: [
          "seasonId",
@@ -53,22 +125,24 @@ const MANDATORY_VERIFICATION_FIELDS =
          "modeOfPloughing",
          "isMachine",
          "machineType",
+         "machineTypeId",
          "isMachineHired",
          "machineRentPerAcre",
          "brandOfMachine",
+         "brandOfMachineId",
          "isLabour",
          "hiredMaleLabours",
          "hiredFemaleLabours",
          "wagesPerDayPerMale",
          "wagesPerDayPerFemale",
+         "domesticMaleLabours",
          "domesticFemaleLabours",
          "contractual",
          "costPerAcre",
          "isReferancePhotoAvailable",
          "referancePhoto",
-         "haveYouDoneInLast3Years"
+         "haveYouDoneInLast3Years",
       ],
-
       SeedDetails: [
          "seedVariety",
          "seedQuantityPerAcre",
@@ -86,7 +160,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "referancePhoto",
          "seasonId",
          "plotId",
-         "farmerId"
+         "farmerId",
       ],
       Transplanting: [
          "seasonId",
@@ -108,14 +182,17 @@ const MANDATORY_VERIFICATION_FIELDS =
          "contractual",
          "costPerAcre",
          "isReferancePhotoAvailable",
-         "referancePhoto"
+         "referancePhoto",
       ],
       Sowing: [
          "seasonId",
          "plotId",
          "farmerId",
          "dateOfOperation",
+         "methodOfSowing",
          "isMachine",
+         "machineTypeId",
+         "brandOfMachineId",
          "machineType",
          "isMachineHired",
          "machineRentPerAcre",
@@ -132,7 +209,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "isReferancePhotoAvailable",
          "referancePhoto",
          "plotDocumentPhoto",
-         "plotLivePhoto"
+         "plotLivePhoto",
       ],
       Irrigation: [
          "howManyDaysYouWillKeepLandUnderSubmergedCondition",
@@ -171,9 +248,8 @@ const MANDATORY_VERIFICATION_FIELDS =
          "domesticFemaleLabours",
          "contractual",
          "costPerAcre",
-         "referancePhoto"
+         "referancePhoto",
       ],
-
       WaterManagement: [
          "seasonId",
          "plotId",
@@ -182,7 +258,8 @@ const MANDATORY_VERIFICATION_FIELDS =
       ],
       WaterManagementOperations: [
          "dateOfOperation",
-         "referancePhoto"
+         "isReferancePhotoAvailable",
+         "referancePhoto",
       ],
       fertilizerApplications: [
          "seasonId",
@@ -190,30 +267,29 @@ const MANDATORY_VERIFICATION_FIELDS =
          "farmerId",
          "operations",
       ],
+      fertilizerApplicationsOperations: [
+         "dateOfApplication",
+         "fertilizer",
+         "isLabour",
+         "hiredMaleLabours",
+         "hiredFemaleLabours",
+         "wagesPerDayPerMale",
+         "wagesPerDayPerFemale",
+         "domesticMaleLabours",
+         "domesticFemaleLabours",
+         "contractual",
+         "costPerAcre",
+         "isReferancePhotoAvailable",
+         "referancePhoto",
+      ],
       Fertilizers: [
          "typeOfApplication",
          "nameOfTheFertilizer",
          "fertilizerTypeId",
          "costOfTheFertilizer",
          "quantityPerAcre",
-         "unit"
+         "unit",
       ],
-      // fertilizerApplicationsOperations: [
-      //    "dateOfApplication",
-      //    "fertilizer",
-      //    "isLabour",
-      //    "hiredMaleLabours",
-      //    "hiredFemaleLabours",
-      //    "wagesPerDayPerMale",
-      //    "wagesPerDayPerFemale",
-      //    "domesticMaleLabours",
-      //    "domesticFemaleLabours",
-      //    "contractual",
-      //    "costPerAcre",
-      //    "isReferancePhotoAvailable",
-      //    "referancePhoto"
-      // ],
-
       Weeding: [
          "seasonId",
          "plotId",
@@ -221,6 +297,9 @@ const MANDATORY_VERIFICATION_FIELDS =
          "dateOfOperation",
          "isMachine",
          "machineType",
+         "machineTypeId",
+         "brandOfMachineId",
+         "isWeeding",
          "isMachineHired",
          "machineRentPerAcre",
          "brandOfMachine",
@@ -234,21 +313,20 @@ const MANDATORY_VERIFICATION_FIELDS =
          "contractual",
          "costPerAcre",
          "isReferancePhotoAvailable",
-         "referancePhoto"
+         "referancePhoto",
       ],
       Pesticides: [
          "seasonId",
          "plotId",
          "farmerId",
-         "operations"
+         "operations",
       ],
       PesticidesOperations: [
          "dateOfApplication",
-         "nameOfThePesticide"
+         "nameOfThePesticide",
       ],
-
       Chemicals: [
-         "name"
+         "name",
       ],
       FertilizerDetailsBaseline: [
          "isNitrogenFertilizerApplied",
@@ -257,7 +335,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "avgQunatityInRabiInKg",
          "seasonId",
          "plotId",
-         "farmerId"
+         "farmerId",
       ],
       OrganicAmendmentsBaseline: [
          "seasonId",
@@ -266,10 +344,10 @@ const MANDATORY_VERIFICATION_FIELDS =
          "isOrganicAmendmentApplied",
          "typeOfFertilizer",
          "avgQunatityInKharifInKg",
-         "avgQunatityInRabiInKg"
+         "avgQunatityInRabiInKg",
       ],
       HarvestBaseline: [
-         "SeasonId",
+         "seasonId",
          "plotId",
          "farmerId",
          "kharifPaddyYieldPerAcreQuintals",
@@ -296,7 +374,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "pumpHP",
          "diameterOfPump",
          "kharifIrrigation",
-         "rabiIrrigation"
+         "rabiIrrigation",
       ],
       LandPreparationBaseline: [
          "seasonId",
@@ -305,7 +383,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "isTillageDoneInLast3Years",
          "averageTillageDepthinKharifInCm",
          "averageTillageDepthinRabiInCm",
-         "numberOfTillageOperations"
+         "numberOfTillageOperations",
       ],
       SoilAmendmentsBaseline: [
          "seasonId",
@@ -313,7 +391,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "farmerId",
          "calciticLimestoneDolomite",
          "biochar",
-         "methanotrophs"
+         "methanotrophs",
       ],
       FossilFuelsBaseline: [
          "seasonId",
@@ -324,7 +402,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "kharifSeasonQuantityPerAcreLitres",
          "rabiSeasonQuantityPerAcreLitres",
          "isReferancePhotoAvailable",
-         "referancePhoto"
+         "referancePhoto",
       ],
       CropProtection: [
          "seasonId",
@@ -332,38 +410,37 @@ const MANDATORY_VERIFICATION_FIELDS =
          "farmerId",
          "operations",
       ],
+      CropProtectionOperations: [
+         "dateOfOperation",
+         "problemType",
+         "problemName",
+         "chemicals",
+         "isMachine",
+         "machineType",
+         "machineTypeId",
+         "tankCapacity",
+         "isMachineHired",
+         "machineRentPerAcre",
+         "isLabour",
+         "hiredMaleLabours",
+         "hiredFemaleLabours",
+         "wagesPerDayPerMale",
+         "wagesPerDayPerFemale",
+         "domesticMaleLabours",
+         "domesticFemaleLabours",
+         "contractual",
+         "costPerAcre",
+         "isReferancePhotoAvailable",
+         "referancePhoto",
+      ],
       CropProtectionChemicals: [
          "chemicalName",
          "chemicalTypeId",
          "chemicalType",
          "costOfChemical",
          "quantityPerAcre",
-         "unit"
+         "unit",
       ],
-      // CropProtectionOperations: [
-      //    "dateOfOperation",
-      //    "problemType",
-      //    "problemName",
-      //    "chemicals",
-      //    "isMachine",
-      //    "machineType",
-      //    "tankCapacity",
-      //    "isMachineHired",
-      //    "machineRentPerAcre",
-      //    "isLabour",
-      //    "hiredMaleLabours",
-      //    "hiredFemaleLabours",
-      //    "wagesPerDayPerMale",
-      //    "wagesPerDayPerFemale",
-      //    "domesticMaleLabours",
-      //    "domesticFemaleLabours",
-      //    "contractual",
-      //    "costPerAcre",
-      //    "isReferancePhotoAvailable",
-      //    "referancePhoto"
-
-      // ],
-
 
       CropAttributes: [
          "sowingDepthInCms",
@@ -417,7 +494,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "seasonId",
          "plotId",
          "farmerId",
-         "residue_management_last_3yrs"
+         "residue_management_last_3yrs",
       ],
       Threshing: [
          "isThreshing",
@@ -454,7 +531,6 @@ const MANDATORY_VERIFICATION_FIELDS =
          "dateOfApplication",
          "isReferancePhotoAvailable",
          "referancePhoto",
-
       ],
       FossilFuels: [
          "seasonId",
@@ -491,24 +567,25 @@ const MANDATORY_VERIFICATION_FIELDS =
          "seasonId",
          "plotId",
          "farmerId",
-         "operations"
+         "operations",
       ],
       nitrogenFertilizersOperations: [
          "dateOfApplication",
          "nameOfTheFertilizer",
          "quantityPerAcre",
          "isReferancePhotoAvailable",
-         "referancePhoto"
+         "referancePhoto",
       ],
-
       Drying: [
          "isDrying",
          "dateOfOperation",
          "isMachine",
          "machineType",
+         "machineTypeId",
          "isMachineHired",
          "machineRentPerAcre",
          "brandOfMachine",
+         "brandOfMachineId",
          "isLabour",
          "hiredMaleLabours",
          "hiredFemaleLabours",
@@ -522,8 +599,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "referancePhoto",
          "seasonId",
          "plotId",
-         "farmerId"
-
+         "farmerId",
       ],
       Storage: [
          "isStorage",
@@ -549,27 +625,29 @@ const MANDATORY_VERIFICATION_FIELDS =
          "referancePhoto",
          "seasonId",
          "plotId",
-         "farmerId"
+         "farmerId",
       ],
       Amendments: [
          "seasonId",
          "plotId",
          "haveYouUsedAmendments",
          "farmerId",
-         "amendments_last_3yrs"
+         "amendments_last_3yrs",
       ],
       IrrigationFieldObservation: [
          "seasonId",
          "plotId",
          "farmerId",
-         "operations"
+         "operations",
       ],
       IrrigationFieldObservationOperations: [
-         "observation_type",
-         "date",
-         "photograph",
-         "water_depth_cm"
-      ]
+         "dryDate",
+         "wetDate",
+         "wetPhotograph",
+         "dryPhotograph",
+         "waterLoggedPhotograph",
+         "water_depth_cm",
+      ],
    });
 
 

@@ -108,8 +108,18 @@ const objectSchema = new mongoose.Schema({
             timeStamp: { type: String, default: '' },
             coords: { type: Array, default: '' }
         },
-       
-         
+        fieldVerification: {
+            type: Map,
+            of: fieldVerificationSchema,
+            default: () =>
+            buildInitialFieldVerification(
+               "fertilizerApplicationsOperations"
+            )
+        },
+        auditLogs: {
+            type: [auditLogSchema],
+            default: [],
+        },
     }
 });
 

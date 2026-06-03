@@ -45,7 +45,7 @@ const objectSchema = new mongoose.Schema({
           of: fieldVerificationSchema,
            default: () =>
           buildInitialFieldVerification(
-             "Farmerdetails"
+             "nitrogenFertilizersOperations"
           )
         },
         auditLogs: {
