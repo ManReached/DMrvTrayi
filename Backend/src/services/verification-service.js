@@ -1,5 +1,6 @@
-const {RESOURCES_DATA,POP_RESOURCES_DATA,OVERALL_STATUS,FIELD_STATUS,} = require("../config/index");
-const {buildVerificationUpdate,isValidFieldVerificationKey,validateOverallVerificationEligibility} = require("../utils/index");
+const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS, } = require("../config/index");
+const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVerificationEligibility } = require("../utils/index");
+const NotificationService = require("./datacollector_notification-service");
 
 class Service {
   async updateFieldVerification(req) {
@@ -70,6 +71,40 @@ class Service {
           new: true,
         },
       );
+
+      if (status === FIELD_STATUS.UNVERIFIED) {
+        try {
+          let farmerId = document.id;
+          let farmerName = document.farmerName || "";
+          let dcId = document.dcId || "";
+
+          if (resource !== "farmerDetails") {
+            farmerId = document.farmerId || id; // Fallback if no farmerId
+            const FarmerModel = require("../database/models/farmerDetails");
+            const farmer = await FarmerModel.findOne({ id: farmerId });
+            if (farmer) {
+              farmerName = farmer.farmerName;
+              dcId = farmer.dcId;
+            }
+          }
+
+          if (dcId) {
+            const notificationService = new NotificationService();
+            await notificationService.Create({
+              dataCollectorId: dcId,
+              farmerId: farmerId,
+              farmerName: farmerName || "Unknown",
+              fieldName: fieldName,
+              fieldValue: updatedDocument[fieldName],
+              fieldStatus: FIELD_STATUS.UNVERIFIED,
+              resourceId: id,
+              resourceName: resource,
+            });
+          }
+        } catch (error) {
+          console.error("Error creating notification for unverified field:", error);
+        }
+      }
 
       return {
         status: true,
