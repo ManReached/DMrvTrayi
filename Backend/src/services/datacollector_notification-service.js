@@ -1,0 +1,77 @@
+
+const Repository = require("../database/models/datacollector_notifications");
+const { v4: uuidv4 } = require("uuid");
+
+class Service {
+    async Create(userInputs) {
+        try {
+            userInputs.id = uuidv4();
+            const data = await Repository.create(userInputs);
+            if (data) {
+                return { status: true, msg: "Notification added successfully", data };
+            } else {
+                return { status: false, msg: "Failed to add notification" };
+            }
+        } catch (error) {
+            return { status: false, msg: "Error creating notification", error: error.message };
+        }
+    }
+
+    async Get(query) {
+        try {
+            const { dataCollectorId, isRead, id } = query;
+            
+            if (id) {
+                const data = await Repository.findOne({ id });
+                return data 
+                    ? { status: true, msg: "Fetched successfully", data }
+                    : { status: false, msg: "Failed to fetch" };
+            }
+
+            let filter = {};
+            if (dataCollectorId) filter.dataCollectorId = dataCollectorId;
+            if (isRead !== undefined) filter.isRead = isRead === 'true' || isRead === true;
+
+            const data = await Repository.find(filter).sort({ createdAt: -1 });
+            return { status: true, msg: "Fetched successfully", data };
+        } catch (error) {
+            return { status: false, msg: "Error fetching notifications", error: error.message };
+        }
+    }
+
+    async Update(id, updateData) {
+        try {
+            const data = await Repository.findOneAndUpdate(
+                { id },
+                { $set: updateData },
+                { new: true, useFindAndModify: false }
+            );
+            if (data) {
+                return { status: true, msg: "Updated successfully", data };
+            } else {
+                return { status: false, msg: "Failed to update" };
+            }
+        } catch (error) {
+            return { status: false, msg: "Error updating notification", error: error.message };
+        }
+    }
+
+    async MarkAsRead(id) {
+        return await this.Update(id, { isRead: true });
+    }
+
+    async HardDelete(id) {
+        try {
+            const data = await Repository.findOneAndDelete({ id });
+            if (data) {
+                return { status: true, msg: "Deleted successfully", data };
+            } else {
+                return { status: false, msg: "Failed to delete" };
+            }
+        } catch (error) {
+            return { status: false, msg: "Error deleting notification", error: error.message };
+        }
+    }
+}
+
+module.exports = Service;
