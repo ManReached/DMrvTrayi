@@ -373,12 +373,11 @@ module.exports.buildVerificationUpdate = (
       ? resource.get(fieldName)
       : resource[fieldName];
   const updatedAt = new Date();
-
   return {
     setPath: `fieldVerification.${fieldName}`,
     verification: {
       status,
-      verifiedById: user?._id || "",
+      verifiedById: user?.id || "",
       verifiedByName: user?.fullName || "",
       verifiedAt: updatedAt,
       verifiedByRole: user?.role || "",
@@ -391,7 +390,7 @@ module.exports.buildVerificationUpdate = (
       newValue: fieldValue,
       previousStatus,
       newStatus: status,
-      updatedById: user?._id || "",
+      updatedById: user?.id || "",
       updatedByRole: user?.role || "",
       updatedByName: user?.fullName || "",
       comments: comments || "",
@@ -430,7 +429,7 @@ module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
         newValue: newVal,
         previousStatus: "",
         newStatus: "",
-        updatedById: user?._id || "",
+        updatedById: user?.id || "",
         updatedByRole: user?.role || "",
         updatedByName: user?.fullName || "",
         comments: "",
