@@ -225,7 +225,12 @@ const schema = new mongoose.Schema({
     passBookNumber:{
         type:String,
         default:''
+    },
+    surveyNumber:{
+        type:Array,
+        default:[]
     }
+
 }, {
     toJSON: {
         transform(doc, ret) {
