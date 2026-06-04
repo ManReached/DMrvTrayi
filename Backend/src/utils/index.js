@@ -461,6 +461,8 @@ module.exports.removeFieldsFromObject = (
   delete data.isDeleted;
   delete data.addedByName;
   delete data.updatedByName;
+  delete data.auditLogs;
+  delete data.fieldVerification;
   if (options.length) {
     options.forEach((option) => {
       delete data[option];
