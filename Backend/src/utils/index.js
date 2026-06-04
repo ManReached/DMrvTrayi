@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const { v4: uuidv4 } = require("uuid");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const algorithm = "aes-256-ctr";
@@ -408,6 +409,80 @@ module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
   const verifiedFields = [];
 
   for (const key of Object.keys(newData)) {
+    if (key === "operations" && Array.isArray(newData.operations)) {
+      const oldOperations = getOldVal("operations") || [];
+      
+      newData.operations.forEach((newOp) => {
+        // Find corresponding old operation by objectId
+        const oldOp = oldOperations.find(o => o.objectId === newOp.objectId);
+        if (!oldOp) {
+          // New operation, no audit logs needed for existing differences, but ensure fields exist
+          if (!newOp.operationItems) newOp.operationItems = {};
+          if (!newOp.operationItems.auditLogs) newOp.operationItems.auditLogs = [];
+          return;
+        }
+
+        // Compare operationItems
+        if (newOp.operationItems && oldOp.operationItems) {
+          const oldItems = typeof oldOp.get === 'function' ? oldOp.get('operationItems') : oldOp.operationItems;
+          const newItems = newOp.operationItems;
+
+          // Ensure auditLogs array exists on newItems
+          if (!newItems.auditLogs) newItems.auditLogs = [];
+          // Preserve existing audit logs
+          const existingInnerLogs = oldItems.auditLogs || [];
+          newItems.auditLogs = [...existingInnerLogs];
+
+          for (const itemKey of Object.keys(newItems)) {
+            if (["_id", "__v", "updatedAt", "createdAt", "updatedById", "updatedByName", "auditLogs", "fieldVerification"].includes(itemKey)) {
+              continue;
+            }
+
+            // Get verification status from oldItems.fieldVerification
+            let verification = null;
+            if (oldItems.fieldVerification) {
+              if (typeof oldItems.fieldVerification.get === "function") {
+                verification = oldItems.fieldVerification.get(itemKey);
+              } else {
+                verification = oldItems.fieldVerification[itemKey];
+              }
+            }
+
+            const oldVal = typeof oldItems.get === 'function' ? oldItems.get(itemKey) : oldItems[itemKey];
+            const newVal = newItems[itemKey];
+
+            if (verification?.status === "VERIFIED") {
+              // Revert this field to old value
+              newItems[itemKey] = oldVal;
+              // Add to verifiedFields list
+              verifiedFields.push(`${newOp.operationName || 'operation'}.${itemKey}`);
+              continue;
+            }
+
+            if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {
+              // Generate audit log and push to newItems.auditLogs
+              const logEntry = {
+                fieldName: itemKey,
+                action: "VALUE_CHANGED",
+                previousValue: oldVal,
+                newValue: newVal,
+                previousStatus: "",
+                newStatus: "",
+                updatedById: user?.id || "",
+                updatedByRole: user?.role || "",
+                updatedByName: user?.fullName || "",
+                comments: "",
+                updatedAt,
+                id: uuidv4()
+              };
+              newItems.auditLogs.push(logEntry);
+            }
+          }
+        }
+      });
+      continue; // Skip root-level comparison for the "operations" array itself
+    }
+
     const verification = getFieldVerification(oldDoc, key);
 
     if (verification?.status === "VERIFIED") {
