@@ -3,10 +3,11 @@ const Repository = require("../database/models/farmOperations");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
 const { v4: uuidv4 } = require('uuid');
+const { buildEditAuditLogs } = require('../utils');
 
 class Service {
 
-    async Create(userInputs, id, newItem, objectId) {
+    async Create(userInputs, id, newItem, objectId, user) {
         let results;
         if (id) {
             if (newItem) {
@@ -16,14 +17,48 @@ class Service {
                 data.save();
                 results = { status: true, msg: 'New Item successfully', data };
             } else if (objectId) {
-                userInputs.objectId = objectId;
+                // Try matching by objectId field first, then fall back to _id (for legacy clients)
+                let matchFilter = { id, 'operations.objectId': objectId };
+                let updateFilter = { id, 'operations.objectId': objectId };
+
+                let existingDoc = await Repository.findOne(matchFilter);
+
+                // Fallback: client may be sending MongoDB _id as objectId param
+                if (!existingDoc) {
+                    matchFilter = { id, 'operations._id': objectId };
+                    existingDoc = await Repository.findOne(matchFilter);
+                    if (existingDoc) {
+                        // Find the actual objectId from the matched operation
+                        const matchedOp = existingDoc.operations.find(op => op._id?.toString() === objectId);
+                        if (matchedOp) {
+                            userInputs.objectId = matchedOp.objectId || objectId;
+                            updateFilter = { id, 'operations._id': objectId };
+                        }
+                    }
+                } else {
+                    userInputs.objectId = objectId;
+                }
+
+                if (existingDoc) {
+                    const resolvedObjectId = userInputs.objectId;
+                    // Wrap incoming changes as a fake top-level doc for buildEditAuditLogs
+                    const fakeNewData = { operations: [{ objectId: resolvedObjectId, operationName: userInputs.operationName, operationItems: userInputs.operationItems || {} }] };
+                    const { verifiedFields } = buildEditAuditLogs(existingDoc, fakeNewData, user);
+                    const updatedItems = fakeNewData.operations[0].operationItems;
+                    userInputs.operationItems = updatedItems;
+
+                    if (verifiedFields.length > 0) {
+                        userInputs._skippedFields = verifiedFields;
+                    }
+                }
+
                 const data = await Repository.findOneAndUpdate(
-                    { id: id, 'operations.objectId': objectId },
+                    updateFilter,
                     { $set: { 'operations.$': userInputs } },
-                    { new: true, useFindAndModify: false } // Set useFindAndModify to false to use native findOneAndUpdate
+                    { new: true, useFindAndModify: false }
                 );
                 if (data) {
-                    results = { status: true, msg: 'Objected Updated successfully', data };
+                    results = { status: true, msg: 'Objected Updated successfully', data, skippedFields: userInputs._skippedFields };
                 } else {
                     results = { status: false, msg: 'Failed to update' };
                 }

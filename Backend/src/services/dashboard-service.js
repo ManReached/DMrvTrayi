@@ -11,7 +11,8 @@ const InterventionRepository = require("../database/models/intervention");
 const operationDate = require("../utils/functions/updateOperationDates");
 const Repository = require("../database/models/harvesting");
 const { uploadFile } = require("../utils/functions/blobStorage");
-const { removeFieldsFromObject, convertToCamelCase } = require("../utils");
+const { removeFieldsFromObject, convertToCamelCase, buildEditAuditLogs } = require("../utils");
+const { v4: uuidv4 } = require("uuid");
 const { exportToExcelBuffer } = require("../utils/functions/reports");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const moment = require("moment");
@@ -1409,6 +1410,8 @@ class Service {
     // Extract offlineData from request body
     const { offlineData } = req.body;
 
+    let allSkippedFields = new Set();
+
     // Check if offlineData exists
     if (!!offlineData) {
       // Iterate through each key in offlineData object
@@ -1420,6 +1423,15 @@ class Service {
 
           // Iterate through each entry (inputs) in offlineData[key] array
           for (const inputs of offlineData[key]) {
+            // Ensure operations have objectId if missing
+            if (inputs.operations && Array.isArray(inputs.operations)) {
+              inputs.operations.forEach(operation => {
+                if (!operation.objectId) {
+                  operation.objectId = operation._id || uuidv4();
+                }
+              });
+            }
+
             // Check if inputs contain an id field to determine if data exists
             const exist = inputs.id
               ? await Database.findOne({ id: inputs.id })
@@ -1431,10 +1443,19 @@ class Service {
               inputs.updatedByName = fullName;
               inputs.updatedById = _id;
 
+              let updateQuery = { $set: inputs };
+              const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, inputs, req.user);
+              if (verifiedFields && verifiedFields.length > 0) {
+                verifiedFields.forEach(f => allSkippedFields.add(f));
+              }
+              if (auditLogs.length > 0) {
+                updateQuery.$push = { auditLogs: { $each: auditLogs } };
+              }
+
               // Update document in database and retrieve updated data
               const data = await Database.findOneAndUpdate(
                 { id: exist.id },
-                { $set: inputs },
+                updateQuery,
                 { new: true, useFindAndModify: false },
               );
 
@@ -1499,10 +1520,19 @@ class Service {
                 inputs.updatedByName = fullName;
                 inputs.updatedById = _id;
 
+                let updateQuery = { $set: inputs };
+                const { auditLogs, verifiedFields } = buildEditAuditLogs(ifSeasonExist[0], inputs, req.user);
+                if (verifiedFields && verifiedFields.length > 0) {
+                  verifiedFields.forEach(f => allSkippedFields.add(f));
+                }
+                if (auditLogs.length > 0) {
+                  updateQuery.$push = { auditLogs: { $each: auditLogs } };
+                }
+
                 // Update document in database and retrieve updated data
                 const data = await Database.findOneAndUpdate(
                   { seasonId: inputs.seasonId },
-                  { $set: inputs },
+                  updateQuery,
                   { new: true, useFindAndModify: false },
                 );
 
@@ -1625,7 +1655,11 @@ class Service {
         }
       }
       // Return success message if all operations are successful
-      return { status: true, msg: "Data Synced" };
+      let msg = "Data Synced";
+      if (allSkippedFields.size > 0) {
+        msg = `Data Synced. Some fields could not be edited because they are verified: ${Array.from(allSkippedFields).join(", ")}`;
+      }
+      return { status: true, msg };
     } else {
       // Return error if offlineData is empty
       return { status: false, msg: "Got empty data" };
@@ -1970,7 +2004,7 @@ class Service {
       const processSowing = (data, commonFields) => {
         pushData("sowing", formatSowing(data, commonFields));
       };
-      const processIrrigationFieldObservation  = (data, commonFields) => {
+      const processIrrigationFieldObservation = (data, commonFields) => {
         for (const operation of data.operations) {
           pushData(
             "irrigationFieldObservation",
@@ -2026,8 +2060,8 @@ class Service {
           "Wet - Date":
             operationItems?.wetDate
               ? moment(
-                  operationItems.wetDate
-                ).format("DD-MM-YYYY")
+                operationItems.wetDate
+              ).format("DD-MM-YYYY")
               : "",
 
           "Wet - Image":
@@ -2036,8 +2070,8 @@ class Service {
           "Dry - Date":
             operationItems?.dryDate
               ? moment(
-                  operationItems.dryDate
-                ).format("DD-MM-YYYY")
+                operationItems.dryDate
+              ).format("DD-MM-YYYY")
               : "",
 
           "Dry - Image":
@@ -2052,11 +2086,11 @@ class Service {
           "Upload Date":
             item?.createdAt
               ? moment(item.createdAt)
-                  .format("DD-MM-YYYY")
+                .format("DD-MM-YYYY")
               : ""
         };
       };
-      
+
       const formatAmendments = (data, commonFields) => {
         const amendmentFields = {};
         // Always include this
@@ -3151,7 +3185,7 @@ class Service {
         const farmer = farmerMap[plot.farmerId];
         const dc = dcMap[farmer?.dcId];
         const plotSeasons = seasonMap[plot.id] || [];
-const season = plotSeasons[0];
+        const season = plotSeasons[0];
         if (!plot.plotBoundries?.length) {
           continue;
         }
@@ -3445,13 +3479,13 @@ const season = plotSeasons[0];
       if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
       if (projectId) farmerFilter.projectId = projectId;
       if (
-          farmerCreatedAfter &&
-          !isNaN(new Date(farmerCreatedAfter))
+        farmerCreatedAfter &&
+        !isNaN(new Date(farmerCreatedAfter))
       ) {
         farmerFilter.createdAt = {
           $gte: new Date(farmerCreatedAfter)
         };
-}
+      }
       // ✅ Normalize
       const normalizedCodes = [
         ...new Set(farmerCodes.map((c) => c.trim().toUpperCase())),
@@ -3664,182 +3698,182 @@ const season = plotSeasons[0];
     }
   }
   async MapData(req) {
-  try {
-    const {
-      stateId,
-      districtId,
-      blockId,
-      villageId,
-      dcId,
-      projectId,
-      cultivationYear,
-      seasonName,
-      createdAt,
-      farmerCodes,
-      farmerCreatedAfter
-    } = req.query;
+    try {
+      const {
+        stateId,
+        districtId,
+        blockId,
+        villageId,
+        dcId,
+        projectId,
+        cultivationYear,
+        seasonName,
+        createdAt,
+        farmerCodes,
+        farmerCreatedAfter
+      } = req.query;
 
-    let farmerFilter = {};
+      let farmerFilter = {};
 
-    if (stateId) farmerFilter.stateId = stateId;
+      if (stateId) farmerFilter.stateId = stateId;
 
-    if (districtId && districtId.length > 0) {
-      farmerFilter.districtId = { $in: districtId };
-    }
-
-    if (blockId && blockId.length > 0) {
-      farmerFilter.blockId = { $in: blockId };
-    }
-
-    if (villageId && villageId.length > 0) {
-      farmerFilter.villageId = { $in: villageId };
-    }
-
-    if (dcId && dcId.length > 0) {
-      farmerFilter.dcId = { $in: dcId };
-    }
-
-    if (projectId) {
-      farmerFilter.projectId = projectId;
-    }
-    if (
-  farmerCreatedAfter &&
-  !isNaN(new Date(farmerCreatedAfter))
-) {
-  farmerFilter.createdAt = {
-    $gte: new Date(farmerCreatedAfter)
-  };
-}
-
-    // Farmer codes
-    if (farmerCodes) {
-      const codes = farmerCodes
-        .split(",")
-        .map((c) => c.trim().toUpperCase())
-        .filter((c) => c);
-
-      if (codes.length > 0) {
-        farmerFilter.farmerCode = { $in: codes };
+      if (districtId && districtId.length > 0) {
+        farmerFilter.districtId = { $in: districtId };
       }
-    }
 
-    // Fetch farmers
-    const farmers = await FarmerRepository.find(farmerFilter).lean();
+      if (blockId && blockId.length > 0) {
+        farmerFilter.blockId = { $in: blockId };
+      }
 
-    const farmerIds = farmers.map((f) => f.id);
+      if (villageId && villageId.length > 0) {
+        farmerFilter.villageId = { $in: villageId };
+      }
 
-    const farmerMap = {};
-    farmers.forEach((f) => {
-      farmerMap[f.id] = f;
-    });
+      if (dcId && dcId.length > 0) {
+        farmerFilter.dcId = { $in: dcId };
+      }
 
-    // Season filter
-    let seasonFilter = {
-      farmerId: { $in: farmerIds },
-    };
+      if (projectId) {
+        farmerFilter.projectId = projectId;
+      }
+      if (
+        farmerCreatedAfter &&
+        !isNaN(new Date(farmerCreatedAfter))
+      ) {
+        farmerFilter.createdAt = {
+          $gte: new Date(farmerCreatedAfter)
+        };
+      }
 
-    if (createdAt && !isNaN(new Date(createdAt))) {
-      seasonFilter.createdAt = {
-        $gte: new Date(createdAt),
+      // Farmer codes
+      if (farmerCodes) {
+        const codes = farmerCodes
+          .split(",")
+          .map((c) => c.trim().toUpperCase())
+          .filter((c) => c);
+
+        if (codes.length > 0) {
+          farmerFilter.farmerCode = { $in: codes };
+        }
+      }
+
+      // Fetch farmers
+      const farmers = await FarmerRepository.find(farmerFilter).lean();
+
+      const farmerIds = farmers.map((f) => f.id);
+
+      const farmerMap = {};
+      farmers.forEach((f) => {
+        farmerMap[f.id] = f;
+      });
+
+      // Season filter
+      let seasonFilter = {
+        farmerId: { $in: farmerIds },
       };
-    }
 
-    if (cultivationYear && cultivationYear !== "All Years") {
-      seasonFilter.cultivationYear = cultivationYear;
-    }
-
-    if (seasonName) {
-      seasonFilter.seasonName = seasonName;
-    }
-
-    // Fetch seasons
-    const seasons = await SeasonRepository.find(seasonFilter).lean();
-
-    // Multiple seasons per plot support
-    const seasonMap = {};
-
-    seasons.forEach((s) => {
-      if (!seasonMap[s.plotId]) {
-        seasonMap[s.plotId] = [];
+      if (createdAt && !isNaN(new Date(createdAt))) {
+        seasonFilter.createdAt = {
+          $gte: new Date(createdAt),
+        };
       }
 
-      seasonMap[s.plotId].push(s);
-    });
+      if (cultivationYear && cultivationYear !== "All Years") {
+        seasonFilter.cultivationYear = cultivationYear;
+      }
 
-    // Plot filter
-    let plotFilter = {
-      farmerId: { $in: farmerIds },
-    };
+      if (seasonName) {
+        seasonFilter.seasonName = seasonName;
+      }
 
-    // Apply season-based plot filtering only if season filters exist
-    if (cultivationYear || seasonName || createdAt) {
-      const validPlotIds = [
-        ...new Set(seasons.map((s) => s.plotId)),
-      ];
+      // Fetch seasons
+      const seasons = await SeasonRepository.find(seasonFilter).lean();
 
-      plotFilter.id = { $in: validPlotIds };
-    }
+      // Multiple seasons per plot support
+      const seasonMap = {};
 
-    // Fetch plots
-    const plots = await PlotRepository.find(plotFilter).lean();
+      seasons.forEach((s) => {
+        if (!seasonMap[s.plotId]) {
+          seasonMap[s.plotId] = [];
+        }
 
-    // Result
-    const result = plots.map((plot) => {
-      const farmer = farmerMap[plot.farmerId];
+        seasonMap[s.plotId].push(s);
+      });
 
-      const plotSeasons = seasonMap[plot.id] || [];
+      // Plot filter
+      let plotFilter = {
+        farmerId: { $in: farmerIds },
+      };
 
-      // Taking first season for now
-      const season = plotSeasons[0];
+      // Apply season-based plot filtering only if season filters exist
+      if (cultivationYear || seasonName || createdAt) {
+        const validPlotIds = [
+          ...new Set(seasons.map((s) => s.plotId)),
+        ];
+
+        plotFilter.id = { $in: validPlotIds };
+      }
+
+      // Fetch plots
+      const plots = await PlotRepository.find(plotFilter).lean();
+
+      // Result
+      const result = plots.map((plot) => {
+        const farmer = farmerMap[plot.farmerId];
+
+        const plotSeasons = seasonMap[plot.id] || [];
+
+        // Taking first season for now
+        const season = plotSeasons[0];
+
+        return {
+          farmerName: farmer?.farmerName || "-",
+          farmerCode: farmer?.farmerCode || "-",
+          farmerMobile: farmer?.farmerMobile || "-",
+          projectName: farmer?.projectName || "-",
+
+          villageName:
+            plot.villageName || farmer?.villageName || "-",
+
+          districtName:
+            plot.districtName || farmer?.districtName || "-",
+
+          blockName:
+            plot.blockName || farmer?.blockName || "-",
+
+          stateName:
+            plot.stateName || farmer?.stateName || "-",
+
+          cropName: season?.cropName || "-",
+          seasonName: season?.seasonName || "-",
+          cultivationYear:
+            season?.cultivationYear || "-",
+
+          area:
+            plot.totalAreaUnderProjectInAcres || 0,
+
+          latitude: plot.latitude,
+          longitude: plot.longitude,
+
+          plotBoundaries:
+            plot.plotBoundries || [],
+        };
+      });
 
       return {
-        farmerName: farmer?.farmerName || "-",
-        farmerCode: farmer?.farmerCode || "-",
-        farmerMobile: farmer?.farmerMobile || "-",
-        projectName: farmer?.projectName || "-",
-
-        villageName:
-          plot.villageName || farmer?.villageName || "-",
-
-        districtName:
-          plot.districtName || farmer?.districtName || "-",
-
-        blockName:
-          plot.blockName || farmer?.blockName || "-",
-
-        stateName:
-          plot.stateName || farmer?.stateName || "-",
-
-        cropName: season?.cropName || "-",
-        seasonName: season?.seasonName || "-",
-        cultivationYear:
-          season?.cultivationYear || "-",
-
-        area:
-          plot.totalAreaUnderProjectInAcres || 0,
-
-        latitude: plot.latitude,
-        longitude: plot.longitude,
-
-        plotBoundaries:
-          plot.plotBoundries || [],
+        status: true,
+        data: result,
       };
-    });
+    } catch (error) {
+      console.error("MapData Error:", error);
 
-    return {
-      status: true,
-      data: result,
-    };
-  } catch (error) {
-    console.error("MapData Error:", error);
-
-    return {
-      status: false,
-      msg: "Error fetching map data",
-      error: error.message,
-    };
+      return {
+        status: false,
+        msg: "Error fetching map data",
+        error: error.message,
+      };
+    }
   }
-}
 
   //version check Api
   async versionCheck() {
