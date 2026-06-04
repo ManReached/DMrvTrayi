@@ -4,7 +4,7 @@ const NotificationService = require("./datacollector_notification-service");
 
 class Service {
   async updateFieldVerification(req) {
-    const { resource, fieldName, id } = req.query;
+    const { resource, fieldName, id ,objectId} = req.query;
     const { status, comments = "" } = req.body;
 
     try {
@@ -33,7 +33,7 @@ class Service {
         };
       }
 
-      const document = await Database.findOne({ id });
+      let document = await Database.findOne({ id });
       if (!document) {
         return {
           status: false,
@@ -46,7 +46,15 @@ class Service {
           msg: `Cannot update field verification for a verified resource`,
         };
       }
-
+      if(objectId){
+        document = document.operations.find(op=> op.objectId === objectId);
+        if(!document){
+          return {
+            status: false,
+            msg: `Object with id ${objectId} not found in resource operations`,
+          };
+        }
+      }
       const verificationUpdate = buildVerificationUpdate(
         {
           resource: document,
@@ -57,19 +65,38 @@ class Service {
         req.user,
       );
 
-      const updatedDocument = await Database.findOneAndUpdate(
-        { id },
-        {
+      let query = { id };
+      let update = {};
+
+      if (objectId) {
+        query["operations.objectId"] = objectId;
+
+        update = {
           $set: {
-            [verificationUpdate.setPath]: verificationUpdate.verification,
+            [`operations.$.operationItems.fieldVerification.${fieldName}`]:
+              verificationUpdate.verification,
+          },
+          $push: {
+            "operations.$.operationItems.auditLogs":
+              verificationUpdate.auditLog,
+          },
+        };
+      } else {
+        update = {
+          $set: {
+            [verificationUpdate.setPath]:
+              verificationUpdate.verification,
           },
           $push: {
             auditLogs: verificationUpdate.auditLog,
           },
-        },
-        {
-          new: true,
-        },
+        };
+      }
+
+      const updatedDocument = await Database.findOneAndUpdate(
+        query,
+        update,
+        { new: true }
       );
 
       if (status === FIELD_STATUS.UNVERIFIED) {
