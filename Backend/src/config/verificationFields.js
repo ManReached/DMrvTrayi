@@ -86,7 +86,6 @@ const MANDATORY_VERIFICATION_FIELDS =
          "last_3yrs_history",
       ],
       FarmOperations: [
-         "operations",
       ],
       FarmInnerOperations: [
          "dateOfOperation",
@@ -169,7 +168,6 @@ const MANDATORY_VERIFICATION_FIELDS =
          "pumpHP",
          "diameterOfBoreOutletPipePumpInInches",
          "depthOfBorewell",
-         "operations",
          "durationOfFloodingPrePlantationDays",
          "typicalWaterLevelTopSurfaceCm",
       ],
@@ -195,14 +193,12 @@ const MANDATORY_VERIFICATION_FIELDS =
          "referancePhoto",
       ],
       WaterManagement: [
-         "operations",
       ],
       WaterManagementOperations: [
          "dateOfOperation",
          "referancePhoto",
       ],
       fertilizerApplications: [
-         "operations",
       ],
       fertilizerApplicationsOperations: [
          "dateOfApplication",
@@ -245,7 +241,6 @@ const MANDATORY_VERIFICATION_FIELDS =
          "referancePhoto",
       ],
       Pesticides: [
-         "operations",
       ],
       PesticidesOperations: [
          "dateOfApplication",
@@ -306,7 +301,6 @@ const MANDATORY_VERIFICATION_FIELDS =
          "referancePhoto",
       ],
       CropProtection: [
-         "operations",
       ],
       CropProtectionOperations: [
          "dateOfOperation",
@@ -429,7 +423,6 @@ const MANDATORY_VERIFICATION_FIELDS =
          "biomassResidueUsedFor",
       ],
       nitrogenFertilizers: [
-         "operations",
       ],
       nitrogenFertilizersOperations: [
          "dateOfApplication",
@@ -483,7 +476,6 @@ const MANDATORY_VERIFICATION_FIELDS =
          "amendments_last_3yrs",
       ],
       IrrigationFieldObservation: [
-         "operations",
       ],
       IrrigationFieldObservationOperations: [
          "dryDate",
