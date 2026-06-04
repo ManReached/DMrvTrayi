@@ -102,7 +102,7 @@ const objectSchema = new mongoose.Schema({
     status: {
           type: String,
           enum: Object.values(OVERALL_STATUS),
-          default: "PENDING_VERIFICATION",
+          default: OVERALL_STATUS.UNVERIFIED,
         },
      fieldVerification: {
        type: Map,
@@ -206,7 +206,7 @@ const schema = new mongoose.Schema(
    status: {
         type: String,
         enum: Object.values(OVERALL_STATUS),
-        default: "PENDING_VERIFICATION",
+        default: OVERALL_STATUS.UNVERIFIED,
       },
  fieldVerification: {
        type: Map,
