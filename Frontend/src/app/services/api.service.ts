@@ -278,6 +278,41 @@ export class ApiService {
     return this.http.get(url);
   }
 
+  getSeasonDetailsById(seasonId: string) {
+    let url = `${apiUrl}/seasonDetails?id=${seasonId}`;
+    return this.http.get(url);
+  }
+
+  /** Dynamic POP data fetcher — routes to correct endpoint by popName */
+  getPopData(popName: string, seasonId: string) {
+    const endpointMap: Record<string, string> = {
+      farmOperations: 'farmOperations',
+      seedDetails: 'SeedDetails',
+      transplanting: 'transplanting',
+      sowing: 'sowing',
+      irrigation: 'irrigation',
+      waterManagement: 'WaterManagement',
+      fertilizerApplications: 'fertilizerApplications',
+      weeding: 'weeding',
+      pesticides: 'Pesticides',
+      cropProtection: 'CropProtection',
+      cropAttributes: 'CropAttributes',
+      harvesting: 'harvesting',
+      threshing: 'threshing',
+      organicInputs: 'OrganicInputs',
+      fossilFuels: 'FossilFuels',
+      cleanRiseApplications: 'CleanRiseApplications',
+      postHarvest: 'PostHarvest',
+      nitrogenFertilizers: 'nitrogenFertilizers',
+      drying: 'drying',
+      storage: 'Storage',
+      amendments: 'Amendments',
+      irrigationFieldObservation: 'irrigationFieldObservations',
+    };
+    const endpoint = endpointMap[popName] || popName;
+    return this.http.get(`${apiUrl}/${endpoint}?seasonId=${seasonId}`);
+  }
+
   getDataCollector() {
     let url = `${apiUrl}/dataCollectors`;
     return this.http.get(url);
@@ -530,10 +565,16 @@ export class ApiService {
     return this.http.patch(url, payload);
   }
 
-  addFarmer(info: any) {
-    let url = `${apiUrl}/farmerDetails`;
-    return this.http.post(url, info);
+  verifyFieldDynamic(resource: string, fieldName: string, id: string, payload: { status: string; comments?: string }) {
+    let url = `${apiUrl}/verification/fieldUpdate?resource=${resource}&fieldName=${fieldName}&id=${id}`;
+    return this.http.post(url, payload);
   }
+
+  getVerificationStatus(resource: string, id: string) {
+    let url = `${apiUrl}/verification/status?resource=${resource}&id=${id}`;
+    return this.http.get(url);
+  }
+
 
   editFarmer(info: any, id: any) {
     let url = `${apiUrl}/farmerdetails/?id=${id}`;
@@ -997,7 +1038,7 @@ export class ApiService {
 
   postFarmersReportsWithPOPs(info: any, clientId: any, options?: any): Observable<any> {
     let url = `${apiUrl}/farmersreportswithpops?clientId=${clientId}`;
-    return this.http.post(url, info, { 
+    return this.http.post(url, info, {
       observe: 'events',
       reportProgress: true,
       responseType: 'blob',
@@ -1202,7 +1243,7 @@ export class ApiService {
     formData.append('columnMapping', JSON.stringify(columnMapping));
     formData.append('responseType', responseType);
     const url = `${apiUrl}/respectiveFarmerCodes`;
-    
+
     if (responseType === 'json') {
       return this.http.post(url, formData, {
         headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') }

@@ -915,6 +915,14 @@ $text-muted:     #94a3b8;
       flex-direction: column;
       gap: 16px;
     }
+
+    &--column {
+      display: flex;
+      flex-direction: column;
+      padding: 24px 28px;
+      gap: 20px;
+      overflow-y: auto;
+    }
   }
 
   &__left {
@@ -1117,15 +1125,21 @@ $text-muted:     #94a3b8;
 }
 
 /* ── COMMENT INPUT MODAL SPECIFICS ──────────────────────── */
-.fd-input-label {
+.fd-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.fd-comment-label {
   font-size: 12px;
   font-weight: 700;
   color: $text-secondary;
-  margin-bottom: 6px;
   display: block;
 }
 
-.fd-textarea {
+.fd-comment-textarea {
   width: 100%;
   border: 1.5px solid $border;
   border-radius: 10px;
@@ -1135,8 +1149,19 @@ $text-muted:     #94a3b8;
   resize: vertical;
   background: #fafbfc;
   transition: border-color 0.15s;
+  box-sizing: border-box;
   &:focus { border-color: $blue; outline: none; background: $surface; }
 }
+
+.fd-modal-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  width: 100%;
+}
+
 
 /* ── BUTTON STYLES ───────────────────────────────────────── */
 .btn-trayi {

@@ -29,12 +29,35 @@ export class AuthGuard implements CanActivate, CanActivateChild {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): boolean {
+    const tokenExists = !!localStorage.getItem('Token');
+    let authState: any = null;
+    try {
+      const details = localStorage.getItem('userDetails');
+      if (details) {
+        authState = JSON.parse(details);
+      }
+    } catch (e) {}
+
+    console.log('Clicked Menu:', route.routeConfig?.path);
+    console.log('Route:', route);
+    console.log('Current Path:', this.router.url);
+    console.log('Target Path:', state.url);
+    console.log('Auth State:', authState);
+    console.log('Token Exists:', tokenExists);
+
     if (this.userService.checkParmission(state.url)) {
       return true;
     } else {
-      localStorage.clear();
-      this.router.navigate(['/login']);
-      return false;
+      console.warn('AuthGuard: Access denied for', state.url);
+      if (tokenExists) {
+        this.toastrService.error('You do not have permission to access this page.');
+        this.router.navigate(['/Dashboard']);
+        return false;
+      } else {
+        localStorage.clear();
+        this.router.navigate(['/login']);
+        return false;
+      }
     }
   }
 

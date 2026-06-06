@@ -1,0 +1,53 @@
+<div class="iv-overlay" *ngIf="state.isOpen" (click)="close()">
+  
+  <div class="iv-toolbar" (click)="$event.stopPropagation()">
+    <div class="iv-toolbar-left">
+      <span class="iv-counter" *ngIf="state.images.length > 1">
+        {{ state.currentIndex + 1 }} / {{ state.images.length }}
+      </span>
+      <span class="iv-label" *ngIf="state.images[state.currentIndex]?.label">
+        {{ state.images[state.currentIndex].label }}
+      </span>
+    </div>
+    
+    <div class="iv-toolbar-right">
+      <button class="iv-btn" (click)="zoomIn($event)" title="Zoom In">
+        <i class="fa fa-search-plus"></i>
+      </button>
+      <button class="iv-btn" (click)="zoomOut($event)" title="Zoom Out">
+        <i class="fa fa-search-minus"></i>
+      </button>
+      <button class="iv-btn" (click)="resetTransform($event)" title="Reset Zoom/Pan">
+        <i class="fa fa-refresh"></i>
+      </button>
+      <button class="iv-btn" (click)="toggleFullscreen($event)" title="Fullscreen">
+        <i class="fa" [ngClass]="isFullscreen ? 'fa-compress' : 'fa-arrows-alt'"></i>
+      </button>
+      <button class="iv-btn iv-btn-close" (click)="close()" title="Close">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="iv-nav iv-nav-left" *ngIf="state.images.length > 1" (click)="previous($event)">
+    <i class="fa fa-chevron-left"></i>
+  </div>
+  
+  <div class="iv-nav iv-nav-right" *ngIf="state.images.length > 1" (click)="next($event)">
+    <i class="fa fa-chevron-right"></i>
+  </div>
+
+  <div class="iv-content" (click)="$event.stopPropagation()">
+    <img 
+      #imageElement
+      [src]="state.images[state.currentIndex]?.url" 
+      alt="Image Preview"
+      class="iv-image"
+      [class.iv-dragging]="isDragging"
+      [style.transform]="getTransform()"
+      (mousedown)="onMouseDown($event)"
+      (wheel)="onWheel($event)"
+      draggable="false"
+    />
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<div class="fvs-container">
+  <button 
+    class="fvs-badge" 
+    [class.fvs-badge--verified]="verificationStatus?.toUpperCase() === 'VERIFIED'" 
+    [class.fvs-badge--unverified]="verificationStatus?.toUpperCase() !== 'VERIFIED'"
+    [disabled]="loading"
+    (click)="toggleStatus($event)"
+    [title]="verificationStatus?.toUpperCase() === 'VERIFIED' ? 'Click to mark as Unverified' : 'Click to mark as Verified'"
+  >
+    <i class="fa" [class.fa-check-circle]="verificationStatus?.toUpperCase() === 'VERIFIED'" [class.fa-circle-o]="verificationStatus?.toUpperCase() !== 'VERIFIED'"></i>
+    {{ verificationStatus?.toUpperCase() === 'VERIFIED' ? 'Verified' : 'Unverified' }}
+  </button>
+
+  <button 
+    class="fvs-history-btn" 
+    (click)="onHistoryClick($event)"
+    title="View history logs"
+  >
+    <i class="fa fa-history"></i> History
+  </button>
+</div>

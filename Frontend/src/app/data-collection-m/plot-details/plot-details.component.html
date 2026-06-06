@@ -133,33 +133,14 @@
                   
                   <!-- Verifiable field action menu -->
                   <div class="fd-field-actions" *ngIf="isVerifiable(f.key)">
-                    <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus(f.key))">
-                      {{ statusLabel(getFieldStatus(f.key)) }}
-                    </button>
-                    <button class="fd-dot-btn" (click)="toggleMenu(f.key, $event)" [id]="'menu-' + f.key">
-                      <i class="fa fa-ellipsis-v"></i>
-                    </button>
-                    
-                    <!-- Dropdown -->
-                    <div class="fd-dropdown" *ngIf="openMenuField === f.key" (click)="$event.stopPropagation()">
-                      <button class="fd-dropdown-item" (click)="openHistory(f.key, f.label)">
-                        <i class="fa fa-history"></i> View History
-                      </button>
-                      <button class="fd-dropdown-item" [class.fd-dropdown-item--disabled]="isAlreadyVerified(f.key)"
-                              [disabled]="isAlreadyVerified(f.key)"
-                              (click)="openCommentModal(f.key, 'VERIFIED')">
-                        <i class="fa fa-check-circle-o"></i> Mark as Verified
-                      </button>
-                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'IN_REVIEW')">
-                        <i class="fa fa-check-circle"></i> Mark as Accepted
-                      </button>
-                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'EDIT_REQUESTED')">
-                        <i class="fa fa-pencil"></i> Request Edit
-                      </button>
-                      <button class="fd-dropdown-item" (click)="openCommentModal(f.key, 'CLARIFICATION_REQUESTED')">
-                        <i class="fa fa-info-circle"></i> Request Clarification
-                      </button>
-                    </div>
+                    <app-field-verification-status
+                      [resource]="'plotDetails'"
+                      [fieldName]="f.key"
+                      [recordId]="plot.id"
+                      [verificationStatus]="getFieldStatus(f.key)"
+                      (statusChanged)="plot = $event"
+                      (viewHistory)="openHistory(f.key, f.label)"
+                    ></app-field-verification-status>
                   </div>
 
                   <!-- Non-verifiable fields badge -->
@@ -189,19 +170,14 @@
               <div class="fd-field-card__header">
                 <span class="fd-field-label">Area Under Project (Acres)</span>
                 <div class="fd-field-actions">
-                  <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus('totalAreaUnderProjectInAcres'))">
-                    {{ statusLabel(getFieldStatus('totalAreaUnderProjectInAcres')) }}
-                  </button>
-                  <button class="fd-dot-btn" (click)="toggleMenu('totalAreaUnderProjectInAcres', $event)" id="menu-totalAreaUnderProjectInAcres">
-                    <i class="fa fa-ellipsis-v"></i>
-                  </button>
-                  <div class="fd-dropdown" *ngIf="openMenuField === 'totalAreaUnderProjectInAcres'" (click)="$event.stopPropagation()">
-                    <button class="fd-dropdown-item" (click)="openHistory('totalAreaUnderProjectInAcres', 'Project Area')"><i class="fa fa-history"></i> View History</button>
-                    <button class="fd-dropdown-item" [disabled]="isAlreadyVerified('totalAreaUnderProjectInAcres')" [class.fd-dropdown-item--disabled]="isAlreadyVerified('totalAreaUnderProjectInAcres')" (click)="openCommentModal('totalAreaUnderProjectInAcres', 'VERIFIED')"><i class="fa fa-check-circle-o"></i> Mark as Verified</button>
-                    <button class="fd-dropdown-item" (click)="openCommentModal('totalAreaUnderProjectInAcres', 'IN_REVIEW')"><i class="fa fa-check-circle"></i> Mark as Accepted</button>
-                    <button class="fd-dropdown-item" (click)="openCommentModal('totalAreaUnderProjectInAcres', 'EDIT_REQUESTED')"><i class="fa fa-pencil"></i> Request Edit</button>
-                    <button class="fd-dropdown-item" (click)="openCommentModal('totalAreaUnderProjectInAcres', 'CLARIFICATION_REQUESTED')"><i class="fa fa-info-circle"></i> Request Clarification</button>
-                  </div>
+                  <app-field-verification-status
+                    [resource]="'plotDetails'"
+                    [fieldName]="'totalAreaUnderProjectInAcres'"
+                    [recordId]="plot.id"
+                    [verificationStatus]="getFieldStatus('totalAreaUnderProjectInAcres')"
+                    (statusChanged)="plot = $event"
+                    (viewHistory)="openHistory('totalAreaUnderProjectInAcres', 'Project Area')"
+                  ></app-field-verification-status>
                 </div>
               </div>
               <div class="fd-field-value">{{ getFieldValue('totalAreaUnderProjectInAcres') }}</div>
@@ -212,19 +188,14 @@
               <div class="fd-field-card__header">
                 <span class="fd-field-label">Total Land Owned (Acres)</span>
                 <div class="fd-field-actions">
-                  <button class="fd-verify-badge" [ngClass]="getStatusBadgeClass(getFieldStatus('totalLandOwnedInAcres'))">
-                    {{ statusLabel(getFieldStatus('totalLandOwnedInAcres')) }}
-                  </button>
-                  <button class="fd-dot-btn" (click)="toggleMenu('totalLandOwnedInAcres', $event)" id="menu-totalLandOwnedInAcres">
-                    <i class="fa fa-ellipsis-v"></i>
-                  </button>
-                  <div class="fd-dropdown" *ngIf="openMenuField === 'totalLandOwnedInAcres'" (click)="$event.stopPropagation()">
-                    <button class="fd-dropdown-item" (click)="openHistory('totalLandOwnedInAcres', 'Total Land Owned')"><i class="fa fa-history"></i> View History</button>
-                    <button class="fd-dropdown-item" [disabled]="isAlreadyVerified('totalLandOwnedInAcres')" [class.fd-dropdown-item--disabled]="isAlreadyVerified('totalLandOwnedInAcres')" (click)="openCommentModal('totalLandOwnedInAcres', 'VERIFIED')"><i class="fa fa-check-circle-o"></i> Mark as Verified</button>
-                    <button class="fd-dropdown-item" (click)="openCommentModal('totalLandOwnedInAcres', 'IN_REVIEW')"><i class="fa fa-check-circle"></i> Mark as Accepted</button>
-                    <button class="fd-dropdown-item" (click)="openCommentModal('totalLandOwnedInAcres', 'EDIT_REQUESTED')"><i class="fa fa-pencil"></i> Request Edit</button>
-                    <button class="fd-dropdown-item" (click)="openCommentModal('totalLandOwnedInAcres', 'CLARIFICATION_REQUESTED')"><i class="fa fa-info-circle"></i> Request Clarification</button>
-                  </div>
+                  <app-field-verification-status
+                    [resource]="'plotDetails'"
+                    [fieldName]="'totalLandOwnedInAcres'"
+                    [recordId]="plot.id"
+                    [verificationStatus]="getFieldStatus('totalLandOwnedInAcres')"
+                    (statusChanged)="plot = $event"
+                    (viewHistory)="openHistory('totalLandOwnedInAcres', 'Total Land Owned')"
+                  ></app-field-verification-status>
                 </div>
               </div>
               <div class="fd-field-value">{{ getFieldValue('totalLandOwnedInAcres') }}</div>
