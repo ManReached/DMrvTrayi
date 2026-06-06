@@ -2,6 +2,7 @@ import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
+import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 
 declare const google: any;
 
@@ -113,7 +114,8 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     private route: ActivatedRoute,
     private router: Router,
     private apiService: ApiService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private imageViewer: ImageViewerService
   ) {}
 
   ngOnInit(): void {
@@ -301,14 +303,33 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     this.openMenuField = null;
     this.historyField = fieldKey;
     this.historyFieldLabel = fieldLabel;
-    if (!this.plot?.auditLogs) {
-      this.historyLogs = [];
+    
+    if (this.plot?.id) {
+      this.apiService.getVerificationStatus('plotDetails', this.plot.id).subscribe({
+        next: (res: any) => {
+          if (res?.status && res.data) {
+            const fieldData = res.data.fields?.find((f: any) => f.fieldName === fieldKey);
+            this.historyLogs = fieldData?.audits || [];
+          } else {
+            this.historyLogs = [];
+          }
+          this.historyModalOpen = true;
+        },
+        error: () => {
+          this.historyLogs = [];
+          this.historyModalOpen = true;
+        }
+      });
     } else {
-      this.historyLogs = [...this.plot.auditLogs]
-        .filter((l: any) => l.fieldName === fieldKey)
-        .sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      if (!this.plot?.auditLogs) {
+        this.historyLogs = [];
+      } else {
+        this.historyLogs = [...this.plot.auditLogs]
+          .filter((l: any) => l.fieldName === fieldKey)
+          .sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      }
+      this.historyModalOpen = true;
     }
-    this.historyModalOpen = true;
   }
 
   closeHistory(): void { this.historyModalOpen = false; }
@@ -338,12 +359,11 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   confirmVerification(): void {
     if (!this.plot) return;
     const payload = {
-      plotId: this.plot.id,
-      fieldName: this.commentModalField,
       status: this.commentModalStatus,
       comments: this.commentText,
     };
-    this.apiService.verifyPlotField(payload).subscribe({
+    
+    this.apiService.verifyFieldDynamic('plotDetails', this.commentModalField, this.plot.id, payload).subscribe({
       next: (res: any) => {
         if (res?.status) {
           this.plot = Array.isArray(res.data) ? res.data[0] : res.data;
@@ -599,7 +619,26 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
 
   hasDoc(obj: any): boolean { return !!(obj?.url); }
 
-  openImage(url: string): void { if (url) window.open(url, '_blank'); }
+  openImage(url: string): void {
+    if (!url) return;
+    
+    const allImages: { url: string; label: string }[] = [];
+    if (this.hasDoc(this.plot?.passBookPhoto)) {
+      allImages.push({ url: this.plot.passBookPhoto.url, label: 'Bank Passbook Photo' });
+    }
+    
+    if (allImages.length === 0) {
+      allImages.push({ url, label: 'Image Preview' });
+    }
+
+    let startIndex = allImages.findIndex(img => img.url === url);
+    if (startIndex === -1) {
+      allImages.unshift({ url, label: 'Image Preview' });
+      startIndex = 0;
+    }
+
+    this.imageViewer.open(allImages, startIndex);
+  }
 
   getFieldValue(key: string): string {
     if (!this.plot) return '—';

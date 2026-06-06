@@ -8,7 +8,6 @@ import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { AddClientComponent } from './component/add-client/add-client.component';
-import { AddFarmerComponent } from './component/add-farmer/add-farmer.component';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 import { ViewEditFarmerComponent } from './component/viewedit-farmer/viewedit-farmer.component';
 import { AddCategoryComponent } from './component/add-category/add-category.component';
@@ -28,7 +27,6 @@ import { AddPlotDetailComponent } from './component/add-plot-detail/add-plot-det
 import { CropDetailBaselineComponent } from './component/crop-detail-baseline/crop-detail-baseline.component';
 import { CropDetailDynamicComponent } from './component/crop-detail-dynamic/crop-detail-dynamic.component';
 import { AddDropdownComponent } from './component/add-dropdown/add-dropdown.component';
-import { AddPlotNewComponent } from './component/add-plot-new/add-plot-new.component';
 import { NgSelectModule, NgOption } from '@ng-select/ng-select';
 import { AddProjectComponent } from './component/add-project/add-project.component';
 import { AddIntervention1Component } from './component/add-intervention-1/add-intervention-1.component';
@@ -59,6 +57,8 @@ import { ExportMenuComponent } from './component/filter-system/export-menu/expor
 import { ExportNotificationComponent } from './component/export-notification/export-notification.component';
 import { AddVerificationOfficerComponent } from './component/add-verification-officer/add-verification-officer.component';
 import { ViewVerificationOfficerComponent } from './component/view-verification-officer/view-verification-officer.component';
+import { ImageViewerComponent } from './component/image-viewer/image-viewer.component';
+import { FieldVerificationStatusComponent } from './component/field-verification-status/field-verification-status.component';
 
 @NgModule({
   declarations: [
@@ -79,7 +79,6 @@ import { ViewVerificationOfficerComponent } from './component/view-verification-
     AddModelComponent,
     AddFieldComponent,
     EditFieldComponent,
-    AddFarmerComponent,
     AddSeedTreatmentComponent,
     AddBlockComponent,
     AddMachineTypeComponent,
@@ -92,7 +91,6 @@ import { ViewVerificationOfficerComponent } from './component/view-verification-
     AddSeedComponent,
     AddNotificationComponent,
     AddPlotDetailComponent,
-    AddPlotNewComponent,
     CropDetailBaselineComponent,
     CropDetailDynamicComponent,
     SoilInformationComponent,
@@ -108,7 +106,9 @@ import { ViewVerificationOfficerComponent } from './component/view-verification-
     ExportMenuComponent,
     ExportNotificationComponent,
     AddVerificationOfficerComponent,
-    ViewVerificationOfficerComponent
+    ViewVerificationOfficerComponent,
+    ImageViewerComponent,
+    FieldVerificationStatusComponent
   ],
   imports: [
     CommonModule,
@@ -135,7 +135,9 @@ import { ViewVerificationOfficerComponent } from './component/view-verification-
     AdvancedFilterPanelComponent,
     FilterChipsComponent,
     ExportMenuComponent,
-    ExportNotificationComponent
+    ExportNotificationComponent,
+    ImageViewerComponent,
+    FieldVerificationStatusComponent
   ],
   providers: [DatePipe,CsvService]
 })

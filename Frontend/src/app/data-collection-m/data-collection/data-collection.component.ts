@@ -11,8 +11,6 @@ import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
-import { SessionService } from 'src/app/services/helper/session.service';
-import { AddFarmerComponent } from 'src/app/shared/component/add-farmer/add-farmer.component';
 
 @Component({
   selector: 'app-data-collection',
@@ -53,8 +51,7 @@ export class DataCollectionComponent implements AfterViewInit {
     private router: Router,
     private ngbModal: NgbModal,
     private toastrService: ToastrService,
-    private _apiservice: ApiService,
-    private _session: SessionService
+    private _apiservice: ApiService
   ) {}
 
   ngOnInit(): void {
@@ -112,13 +109,6 @@ export class DataCollectionComponent implements AfterViewInit {
     });
   }
 
-  // Update Modal Fcuntion //
-  updateParticularCollection(data: any) {
-    console.log(data);
-    this._session.setNewUserInfo(data);
-    this.router.navigate(['Farmers/add-farmer', data]);
-  }
-
   // Search Filter Fcuntion //
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
@@ -140,19 +130,8 @@ export class DataCollectionComponent implements AfterViewInit {
     this.loadCollection(this.pageIndex, this.pageSize);
   }
 
-  plotDetailPage(id: any) {
-    console.log(id);
-    this.router.navigate(['Farmers/add-plot-new', id]);
-    localStorage.setItem('FarmerId', id);
-  }
-
   plotDetailEye(id: any) {
-    localStorage.setItem('FarmerId', id);
-    const modalRef = this.ngbModal.open(AddFarmerComponent, {
-      centered: true,
-      animation: true,
-      size: 'lg',
-    });
+    this.router.navigate(['Farmers/farmer-details'], { queryParams: { id } });
   }
 
   openFarmerDetails(id: string) {

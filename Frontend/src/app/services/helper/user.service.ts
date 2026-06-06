@@ -94,24 +94,6 @@ export class UserService {
         return true;
       }
 
-      // Allow VerificationOfficer role to access their specific routes
-      if (userInformation?.data?.roleName === 'VerificationOfficer' ||
-          userInformation?.data?.role === 'VerificationOfficer') {
-        const voRoutes = ['/Dashboard', '/VerificationOfficers'];
-        if (voRoutes.some((r) => route === r || route.startsWith(r + '/'))) {
-          return true;
-        }
-        return false;
-      }
-
-      // Ensure Admin role or users with DataCollectors permission can access Verification Officers route
-      if (userInformation?.data?.roleName === 'Admin' || userInformation?.data?.role === 'Admin' || 
-          (userInformation?.data?.userPermissions && userInformation.data.userPermissions.includes('DataCollectors'))) {
-        if (route === '/VerificationOfficers' || route.startsWith('/VerificationOfficers/')) {
-          return true;
-        }
-      }
-
       let Obj: any = {
         Dashboard: ['/Dashboard'],
         Profile: ['/Role', '/User'],
@@ -135,6 +117,40 @@ export class UserService {
         Notifications: ['/Notifications'],
         DataCollectorTransfer: ['/dctransfer', '/dc-transfer'],
       };
+
+      // Allow VerificationOfficer role to access their specific routes
+      if (userInformation?.data?.roleName === 'VerificationOfficer' ||
+          userInformation?.data?.role === 'VerificationOfficer') {
+        const voRoutes = [
+          '/Dashboard',
+          '/VerificationOfficers',
+          '/Farmers',
+          '/FarmerVerification',
+        ];
+        if (voRoutes.some((r) => route === r || route.startsWith(r + '/'))) {
+          return true;
+        }
+        if (
+          userInformation?.data?.userPermissions &&
+          userInformation.data.userPermissions?.length
+        ) {
+          const hasPermission = this.checkPermissions(
+            Obj,
+            userInformation?.data?.userPermissions,
+            route
+          );
+          if (hasPermission) return true;
+        }
+        return false;
+      }
+
+      // Ensure Admin role or users with DataCollectors permission can access Verification Officers route
+      if (userInformation?.data?.roleName === 'Admin' || userInformation?.data?.role === 'Admin' || 
+          (userInformation?.data?.userPermissions && userInformation.data.userPermissions.includes('DataCollectors'))) {
+        if (route === '/VerificationOfficers' || route.startsWith('/VerificationOfficers/')) {
+          return true;
+        }
+      }
 
       if (
         userInformation?.data?.userPermissions &&
