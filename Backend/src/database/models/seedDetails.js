@@ -11,6 +11,7 @@ const schema = new mongoose.Schema(
     id: {
       type: String,
       required: true,
+      index:true
     },
     addedByName: {
       type: String,
@@ -47,10 +48,12 @@ const schema = new mongoose.Schema(
     seedTreatmentTypeId: {
       type: String,
       default: "",
+      index:true
     },
     typeOfSeedTreatmentId: {
       type: String,
       default: "",
+      index:true
     },
 
     typeOfSeedTreatment: {
@@ -92,17 +95,17 @@ const schema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      default: "",
+      index:true
     },
     plotId: {
       type: String,
       required: true,
-      default: "",
+      index:true
     },
     farmerId: {
       type: String,
       required: true,
-      default: "",
+      index:true
     },
      status: {
           type: String,

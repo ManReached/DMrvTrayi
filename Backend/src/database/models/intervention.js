@@ -2,15 +2,15 @@ const mongoose = require('mongoose');
 
 const schema = new mongoose.Schema({
 
-    id: { type: String, required: true, unique: true },
+    id: { type: String, required: true, unique: true,index:true },
 
     name: { type: String, required: true, unique: true },
     
 
-    cropTypeId: { type: String, required: true },
+    cropTypeId: { type: String, required: true,index:true },
     cropTypeName: { type: String, required: true },
 
-    cropId: { type: String, required: true },
+    cropId: { type: String, required: true,index:true},
     cropName: { type: String, required: true },
 
     isBaselineDefault: { type: Boolean, default: false },

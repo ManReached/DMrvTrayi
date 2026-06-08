@@ -3,15 +3,18 @@ const mongoose = require("mongoose");
 const schema = new mongoose.Schema({
     id: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     dataCollectorId: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     farmerId: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     farmerName: {
         type: String,
@@ -27,7 +30,8 @@ const schema = new mongoose.Schema({
     },
     resourceId: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     resourceName: {
         type: String,

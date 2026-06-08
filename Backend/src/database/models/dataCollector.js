@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const schema = new mongoose.Schema({
-    id: { type: String, required: true },
+    id: { type: String, required: true,index:true },
     fullName: { type: String, required: true },
     password: { type: String, required: true },
     email: {
@@ -10,14 +10,16 @@ const schema = new mongoose.Schema({
         required: true,
         lowercase: true,
         trim: true,
+        index:true,
         uniqueCaseInsensitive: true
     },
     phone: {
         type: String,
-        unique: true
+        unique: true,
+        index:true
     },
     otp: { type: Number, default: 1234 },
-    roleId: { type: String, default: '' },
+    roleId: { type: String, default: '',index:true },
     roleName: { type: String, required: true },
     userPermissions: [],
     projects: [{

@@ -1,5 +1,5 @@
 
-const Repository = require("../database/models/datacollector_notifications");
+const Repository = require("../database/models/dataCollectorNotifications");
 const { v4: uuidv4 } = require("uuid");
 
 class Service {

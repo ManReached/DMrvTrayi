@@ -11,6 +11,7 @@ const schema = new mongoose.Schema(
     id: {
       type: String,
       required: true,
+      index:true
     },
     addedByName: {
       type: String,
@@ -32,10 +33,12 @@ const schema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      index: true,
     },
     plotId: {
       type: String,
       required: true,
+      index:true
     },
         haveYouUsedAmendments: {
       type: Boolean,
@@ -44,6 +47,7 @@ const schema = new mongoose.Schema(
     farmerId: {
       type: String,
       required: true,
+      index:true
     },
        amendments_last_3yrs: [
      {
@@ -71,6 +75,7 @@ const schema = new mongoose.Schema(
          type: String,
          enum: Object.values(OVERALL_STATUS),
          default:  OVERALL_STATUS.UNVERIFIED,
+         
        },
     fieldVerification: {
       type: Map,

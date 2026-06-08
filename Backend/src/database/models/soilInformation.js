@@ -4,7 +4,8 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
     id: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     addedByName: {
         type: String,
@@ -89,10 +90,12 @@ const schema = new mongoose.Schema({
     plotId: {
         type: String,
         required: true,
+        index:true
     },
     farmerId: {
         type: String,
         required: true,
+        index:true
     }
 }, {
     toJSON: {

@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const schema = new mongoose.Schema({
-    id: { type: String, required: true },
+    id: { type: String, required: true, index:true},
+    
 
     name: { type: String, required: true, unique: true },
     status: { type: Boolean, default: true },

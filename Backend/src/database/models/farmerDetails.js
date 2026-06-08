@@ -13,6 +13,7 @@ const schema = new mongoose.Schema(
     id: {
       type: String,
       required: true,
+      index:true
     },
     addedByName: {
       type: String,
@@ -30,9 +31,9 @@ const schema = new mongoose.Schema(
       type: String,
       default: "",
     },
-    projectId: { type: String, required: true },
+    projectId: { type: String, required: true ,index:true},
     projectName: { type: String, required: true },
-    dcId: { type: String, required: true },
+    dcId: { type: String, required: true ,index:true},
     dcName: { type: String, required: true },
     status: {
       type: String,
@@ -66,6 +67,7 @@ const schema = new mongoose.Schema(
     farmerCode: {
       type: String,
       required: true,
+      index:true
     },
     fieldLevelFarmerId:{
       type:String,
@@ -86,6 +88,7 @@ const schema = new mongoose.Schema(
     villageId: {
       type: String,
       default: "",
+      index:true
     },
     stateName: {
       type: String,
@@ -112,10 +115,12 @@ const schema = new mongoose.Schema(
     stateId: {
       type: String,
       default: "",
+      index:true
     },
     districtId: {
       type: String,
       default: "",
+      index:true
     },
     districtName: {
       type: String,
@@ -136,6 +141,7 @@ const schema = new mongoose.Schema(
     farmerMobile: {
       type: String,
       default: "",
+      index:true
     },
     educationInYears: {
       type: String,

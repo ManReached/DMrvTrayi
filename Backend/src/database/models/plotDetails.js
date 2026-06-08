@@ -42,7 +42,8 @@ const fieldVerificationSchema = new mongoose.Schema(
 const schema = new mongoose.Schema({
     id: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     addedByName: {
         type: String,
@@ -67,6 +68,7 @@ const schema = new mongoose.Schema({
     farmerId: {
         type: String,
         required: true,
+        index:true
     },
     landmarkOrAddress: {
         type: String,
@@ -79,6 +81,7 @@ const schema = new mongoose.Schema({
     stateId: {
         type: String,
         required: true,
+        index:true
     },
     districtName: {
         type: String,
@@ -87,6 +90,7 @@ const schema = new mongoose.Schema({
     districtId: {
         type: String,
         required: true,
+        index:true
     },
     blockName: {
         type: String,
@@ -95,6 +99,7 @@ const schema = new mongoose.Schema({
     blockId: {
         type: String,
         required: true,
+        index:true
     },
     villageName: {
         type: String,
@@ -102,7 +107,8 @@ const schema = new mongoose.Schema({
     },
     villageId: {
         type: String,
-        default: ''
+        default: '',
+        index:true
     },
     status: {
         type: String,
@@ -124,10 +130,12 @@ const schema = new mongoose.Schema({
     latitude: {
         type: String,
         default: '',
+        index:true
     },
     longitude: {
         type: String,
         default: '',
+        index:true
     },
     totalLandOwnedInAcres: {
         type: String,
@@ -186,11 +194,13 @@ const schema = new mongoose.Schema({
     },
     baselineSeasonId: {
         type: String,
-        default: ''
+        default: '',
+        index:true
     },
     dynamicSeasonId: {
         type: String,
-        default: ''
+        default: '',index:true
+
     },
     land_owner_name : {
         type: String,

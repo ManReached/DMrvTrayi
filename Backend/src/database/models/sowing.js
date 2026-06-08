@@ -11,6 +11,7 @@ const schema = new mongoose.Schema(
     id: {
       type: String,
       required: true,
+      index:true
     },
     addedByName: {
       type: String,
@@ -32,14 +33,17 @@ const schema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      index:true
     },
     plotId: {
       type: String,
       required: true,
+      index:true
     },
     farmerId: {
       type: String,
       required: true,
+      index:true
     },
     dateOfOperation: {
       type: String,

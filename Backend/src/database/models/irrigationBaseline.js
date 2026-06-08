@@ -8,19 +8,22 @@ const {
 
 const schema = new mongoose.Schema(
   {
-    id: { type: String, required: true },
+    id: { type: String, required: true ,index:true},
     seasonId: {
       type: String,
       required: true,
       unique: true,
+      index:true
     },
     plotId: {
       type: String,
       required: true,
+      index:true
     },
     farmerId: {
       type: String,
       required: true,
+      index:true
     },
     isIrrigationFacilitiesAvailable: {
       type: Boolean,

@@ -11,7 +11,8 @@ const { auditLogSchema } = require("./auditLog");
 const schema = new mongoose.Schema({
     id: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     addedByName: {
         type: String,
@@ -32,18 +33,23 @@ const schema = new mongoose.Schema({
     farmerId: {
         type: String,
         required: true,
+        index:true
     },
+    
     plotId: {
         type: String,
         required: true,
+        index:true
     },
     cultivationYear: {
         type: String,
         required: true,
+        index:true
     },
     seasonName: {
         type: String,
         required: true,
+        index:true
     },
     seasonType: {
         type: Number,
@@ -64,6 +70,7 @@ const schema = new mongoose.Schema({
     cropTypeId: {
         type: String,
         required: true,
+        index:true
     },
     cropTypeName: {
         type: String,
@@ -72,6 +79,7 @@ const schema = new mongoose.Schema({
     cropId: {
         type: String,
         required: false,
+        index:true
     },
     cropName: {
         type: String,
@@ -80,6 +88,7 @@ const schema = new mongoose.Schema({
     interventionId: {
         type: String,
         required: true,
+        index:true
     },
     interventionName: {
         type: String,

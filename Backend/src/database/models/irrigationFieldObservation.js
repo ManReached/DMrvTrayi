@@ -134,7 +134,8 @@ const schema = new mongoose.Schema(
   id: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
+    index:true
   },
 
   addedByName: {
@@ -159,17 +160,20 @@ const schema = new mongoose.Schema(
 
   seasonId: {
     type: String,
-    required: true
+    required: true,
+    index:true
   },
 
   plotId: {
     type: String,
-    required: true
+    required: true,
+    index:true
   },
 
   farmerId: {
     type: String,
-    required: true
+    required: true,
+    index:true
   },
 
   operations: {

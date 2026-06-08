@@ -2,13 +2,14 @@ const mongoose = require('mongoose');
 
 const schema = new mongoose.Schema({
 
-    id: { type: String, required: true },
+    id: { type: String, required: true,index:true
+     },
     name: {
         type: String,
         required: true,
     },
 
-    seedTreatmentTypeId: { type: String, required: true },
+    seedTreatmentTypeId: { type: String, required: true,index:true },
     seedTreatmentTypeName: { type: String, required: true },
 
     status: {

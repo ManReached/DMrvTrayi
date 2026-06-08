@@ -4,7 +4,8 @@ const mongoose = require('mongoose');
 const schema = new mongoose.Schema({
     id: {
         type: String,
-        required: true
+        required: true,
+        index:true
     },
     addedByName: {
         type: String,
@@ -23,11 +24,11 @@ const schema = new mongoose.Schema({
         default: ''
     },
     name: { type: String, required: true },
-    blockId: { type: String, required: true },
+    blockId: { type: String, required: true ,index:true},
     blockName: { type: String, required: true },
-    districtId: { type: String, required: true },
+    districtId: { type: String, required: true,index:true },
     districtName: { type: String, required: true },
-    stateId: { type: String, required: true },
+    stateId: { type: String, required: true ,index:true},
     stateName: { type: String, required: true },
     status: {
         type: Boolean,
