@@ -32,4 +32,22 @@ module.exports = (app) => {
             next(err);
         }
     });
+
+    app.get("/verification/statistics", UserAuth, AuthRole(['VerificationOfficer']), async (req, res, next) => {
+        try {
+            const data = await service.overallresourceStatistics(req);
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
+    app.get("/verification/farmerStatistics", UserAuth, AuthRole(['VerificationOfficer']), async (req, res, next) => {
+        try {
+            const data = await service.farmerResourceStatistics(req);
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
+
 }
