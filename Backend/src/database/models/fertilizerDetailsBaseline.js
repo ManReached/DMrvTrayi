@@ -1,51 +1,51 @@
 const mongoose = require("mongoose");
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+  OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const schema = new mongoose.Schema(
   {
-    id: { type: String, required: true,index:true },
+    id: { type: String, required: true, index: true },
     isNitrogenFertilizerApplied: {
       type: Boolean,
-      required:true
+      required: true
     },
-    typeOfFertilizer:{
-        type: String,
-        required: function () {
-            return this.isNitrogenFertilizerApplied === true;
-            }
-    },
-    avgQunatityInKharifInKg:{
-      type:Number,
+    typeOfFertilizer: {
+      type: String,
       required: function () {
-            return this.isNitrogenFertilizerApplied === true;
-            }
+        return this.isNitrogenFertilizerApplied === true;
+      }
     },
-    avgQunatityInRabiInKg:{
-      type:Number,
+    avgQunatityInKharifInKg: {
+      type: Number,
       required: function () {
-            return this.isNitrogenFertilizerApplied === true;
-            }
+        return this.isNitrogenFertilizerApplied === true;
+      }
+    },
+    avgQunatityInRabiInKg: {
+      type: Number,
+      required: function () {
+        return this.isNitrogenFertilizerApplied === true;
+      }
     },
     seasonId: {
       type: String,
       required: true,
       unique: true,
-      index:true
+      index: true
     },
     plotId: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     farmerId: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     addedByName: {
       type: String,
@@ -61,18 +61,18 @@ const schema = new mongoose.Schema(
     updatedById: {
       type: String,
     },
-     status: {
-          type: String,
-          enum: Object.values(OVERALL_STATUS),
-          default: OVERALL_STATUS.UNVERIFIED,
-        },
-     fieldVerification: {
+    status: {
+      type: String,
+      enum: Object.values(OVERALL_STATUS),
+      default: OVERALL_STATUS.PENDING,
+    },
+    fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "FertilizerDetailsBaseline"
-      )
+      default: () =>
+        buildInitialFieldVerification(
+          "FertilizerDetailsBaseline"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],

@@ -1,14 +1,14 @@
 const mongoose = require('mongoose');
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+    OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const schema = new mongoose.Schema({
 
-    id: { type: String, required:true ,index:true},
+    id: { type: String, required: true, index: true },
     name: {
         type: String,
         required: true,
@@ -34,22 +34,22 @@ const schema = new mongoose.Schema({
     updatedById: {
         type: String,
     },
-     status: {
-          type: String,
-          enum: Object.values(OVERALL_STATUS),
-          default: OVERALL_STATUS.UNVERIFIED,
-        },
-     fieldVerification: {
-       type: Map,
-       of: fieldVerificationSchema,
+    status: {
+        type: String,
+        enum: Object.values(OVERALL_STATUS),
+        default: OVERALL_STATUS.PENDING,
+    },
+    fieldVerification: {
+        type: Map,
+        of: fieldVerificationSchema,
         default: () =>
-       buildInitialFieldVerification(
-          "Chemicals"
-       )
-     },
-      auditLogs: {
-      type: [auditLogSchema],
-      default: [],
+            buildInitialFieldVerification(
+                "Chemicals"
+            )
+    },
+    auditLogs: {
+        type: [auditLogSchema],
+        default: [],
     },
 
 }, {

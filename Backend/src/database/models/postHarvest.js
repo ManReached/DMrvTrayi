@@ -1,53 +1,54 @@
 const mongoose = require('mongoose');
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+    OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const schema = new mongoose.Schema({
 
-    id: { type: String, required:true,
-        index:true
-     },
+    id: {
+        type: String, required: true,
+        index: true
+    },
     seasonId: {
-      type: String,
-      required: true,
-      unique: true,
-      index:true
+        type: String,
+        required: true,
+        unique: true,
+        index: true
     },
     plotId: {
-      type: String,
-      required: true,
-      index:true
+        type: String,
+        required: true,
+        index: true
     },
     farmerId: {
-      type: String,
-      required: true,
-      index:true
+        type: String,
+        required: true,
+        index: true
     },
     dateOfHarvest: {
         type: String,
-        required:true
+        required: true
     },
-    riceYieldInQuintals:{
+    riceYieldInQuintals: {
         type: Number,
-        required:true
+        required: true
     },
-    riceHarvestInQuintals:{
+    riceHarvestInQuintals: {
         type: Number,
-        required:true
+        required: true
     },
     burningBiomassResidue: {
         type: Boolean,
         required: true,
     },
-    biomassResidueUsedFor:{
+    biomassResidueUsedFor: {
         type: String,
         required: function () {
             return this.burningBiomassResidue === true;
-            },
+        },
         maxlength: 500
     },
     addedByName: {
@@ -64,22 +65,22 @@ const schema = new mongoose.Schema({
     updatedById: {
         type: String,
     },
-     status: {
-          type: String,
-          enum: Object.values(OVERALL_STATUS),
-          default: OVERALL_STATUS.UNVERIFIED,
-        },
-     fieldVerification: {
-      type: Map,
-      of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "PostHarvest"
-      )
+    status: {
+        type: String,
+        enum: Object.values(OVERALL_STATUS),
+        default: OVERALL_STATUS.PENDING,
+    },
+    fieldVerification: {
+        type: Map,
+        of: fieldVerificationSchema,
+        default: () =>
+            buildInitialFieldVerification(
+                "PostHarvest"
+            )
     },
     auditLogs: {
-      type: [auditLogSchema],
-      default: [],
+        type: [auditLogSchema],
+        default: [],
     },
 
 }, {

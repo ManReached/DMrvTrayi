@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+  OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 
@@ -9,7 +9,7 @@ const fieldVerificationSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: Object.values(FIELD_STATUS),
-      default: "UNVERIFIED",
+      default: "PENDING",
     },
     verifiedById: {
       type: String,
@@ -19,7 +19,7 @@ const fieldVerificationSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
-    verifiedByRole:{
+    verifiedByRole: {
       type: String,
       default: "",
     },
@@ -36,5 +36,5 @@ const fieldVerificationSchema = new mongoose.Schema(
 );
 module.exports = {
   fieldVerificationSchema,
- 
+
 };

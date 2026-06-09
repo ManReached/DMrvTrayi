@@ -1,40 +1,40 @@
 
 const mongoose = require('mongoose');
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+    OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 
 const fieldVerificationSchema = new mongoose.Schema(
-  {
-    status: {
-      type: String,
-      enum: Object.values(FIELD_STATUS),
-      default: "UNVERIFIED",
+    {
+        status: {
+            type: String,
+            enum: Object.values(FIELD_STATUS),
+            default: "PENDING",
+        },
+        verifiedById: {
+            type: String,
+            default: "",
+        },
+        verifiedByName: {
+            type: String,
+            default: "",
+        },
+        verifiedByRole: {
+            type: String,
+            default: "",
+        },
+        verifiedAt: {
+            type: Date,
+            default: null,
+        },
+        comments: {
+            type: String,
+            default: "",
+        },
     },
-    verifiedById: {
-      type: String,
-      default: "",
-    },
-    verifiedByName: {
-      type: String,
-      default: "",
-    },
-    verifiedByRole:{
-      type: String,
-      default: "",
-    },
-    verifiedAt: {
-      type: Date,
-      default: null,
-    },
-    comments: {
-      type: String,
-      default: "",
-    },
-  },
-  { _id: false }
+    { _id: false }
 );
 
 
@@ -43,7 +43,7 @@ const schema = new mongoose.Schema({
     id: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     addedByName: {
         type: String,
@@ -68,7 +68,7 @@ const schema = new mongoose.Schema({
     farmerId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     landmarkOrAddress: {
         type: String,
@@ -81,7 +81,7 @@ const schema = new mongoose.Schema({
     stateId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     districtName: {
         type: String,
@@ -90,7 +90,7 @@ const schema = new mongoose.Schema({
     districtId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     blockName: {
         type: String,
@@ -99,7 +99,7 @@ const schema = new mongoose.Schema({
     blockId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     villageName: {
         type: String,
@@ -108,20 +108,20 @@ const schema = new mongoose.Schema({
     villageId: {
         type: String,
         default: '',
-        index:true
+        index: true
     },
     status: {
         type: String,
         enum: Object.values(OVERALL_STATUS),
-        default: OVERALL_STATUS.UNVERIFIED,
+        default: OVERALL_STATUS.PENDING,
     },
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
         default: () =>
-        buildInitialFieldVerification(
-            "PlotDetails"
-        )
+            buildInitialFieldVerification(
+                "PlotDetails"
+            )
     },
     auditLogs: {
         type: [auditLogSchema],
@@ -130,12 +130,12 @@ const schema = new mongoose.Schema({
     latitude: {
         type: String,
         default: '',
-        index:true
+        index: true
     },
     longitude: {
         type: String,
         default: '',
-        index:true
+        index: true
     },
     totalLandOwnedInAcres: {
         type: String,
@@ -195,50 +195,50 @@ const schema = new mongoose.Schema({
     baselineSeasonId: {
         type: String,
         default: '',
-        index:true
+        index: true
     },
     dynamicSeasonId: {
         type: String,
-        default: '',index:true
+        default: '', index: true
 
     },
-    land_owner_name : {
+    land_owner_name: {
         type: String,
-        default : ''
+        default: ''
     },
-    land_owner_contact_number : {
+    land_owner_contact_number: {
         type: String,
-        default : ''
+        default: ''
     },
-    lease_expiry_date : {
+    lease_expiry_date: {
         type: String,
-        default : ''
+        default: ''
     },
-    isLandUnderInterventionLeased :{
+    isLandUnderInterventionLeased: {
         type: Boolean,
-        default : false
+        default: false
     },
     passBookPhotoFront: {
-      originalName: { type: String, default: "" },
-      blobName: { type: String, default: "" },
-      url: { type: String, default: "" },
-      timeStamp: { type: String, default: "" },
-      coords: { type: Array, default: "" },
+        originalName: { type: String, default: "" },
+        blobName: { type: String, default: "" },
+        url: { type: String, default: "" },
+        timeStamp: { type: String, default: "" },
+        coords: { type: Array, default: "" },
     },
     passBookPhotoBack: {
-      originalName: { type: String, default: "" },
-      blobName: { type: String, default: "" },
-      url: { type: String, default: "" },
-      timeStamp: { type: String, default: "" },
-      coords: { type: Array, default: "" },
+        originalName: { type: String, default: "" },
+        blobName: { type: String, default: "" },
+        url: { type: String, default: "" },
+        timeStamp: { type: String, default: "" },
+        coords: { type: Array, default: "" },
     },
-    passBookNumber:{
-        type:String,
-        default:''
+    passBookNumber: {
+        type: String,
+        default: ''
     },
-    surveyNumber:{
-        type:Array,
-        default:[]
+    surveyNumber: {
+        type: Array,
+        default: []
     }
 
 }, {
