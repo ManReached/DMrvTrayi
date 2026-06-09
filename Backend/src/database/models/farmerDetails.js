@@ -1,10 +1,10 @@
 const mongoose = require("mongoose");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+  OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 
 
@@ -13,7 +13,7 @@ const schema = new mongoose.Schema(
     id: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     addedByName: {
       type: String,
@@ -31,22 +31,22 @@ const schema = new mongoose.Schema(
       type: String,
       default: "",
     },
-    projectId: { type: String, required: true ,index:true},
+    projectId: { type: String, required: true, index: true },
     projectName: { type: String, required: true },
-    dcId: { type: String, required: true ,index:true},
+    dcId: { type: String, required: true, index: true },
     dcName: { type: String, required: true },
     status: {
       type: String,
       enum: Object.values(OVERALL_STATUS),
-      default: OVERALL_STATUS.UNVERIFIED,
+      default: OVERALL_STATUS.PENDING,
     },
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "FarmerDetails"
-      )
+      default: () =>
+        buildInitialFieldVerification(
+          "FarmerDetails"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -67,11 +67,11 @@ const schema = new mongoose.Schema(
     farmerCode: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
-    fieldLevelFarmerId:{
-      type:String,
-      default :""
+    fieldLevelFarmerId: {
+      type: String,
+      default: ""
     },
     gender: {
       type: String,
@@ -88,7 +88,7 @@ const schema = new mongoose.Schema(
     villageId: {
       type: String,
       default: "",
-      index:true
+      index: true
     },
     stateName: {
       type: String,
@@ -105,7 +105,7 @@ const schema = new mongoose.Schema(
       timeStamp: { type: String, default: "" },
       coords: { type: Array, default: "" },
     },
-    aadhaarPhotoBack:{
+    aadhaarPhotoBack: {
       originalName: { type: String, default: "" },
       blobName: { type: String, default: "" },
       url: { type: String, default: "" },
@@ -115,12 +115,12 @@ const schema = new mongoose.Schema(
     stateId: {
       type: String,
       default: "",
-      index:true
+      index: true
     },
     districtId: {
       type: String,
       default: "",
-      index:true
+      index: true
     },
     districtName: {
       type: String,
@@ -141,7 +141,7 @@ const schema = new mongoose.Schema(
     farmerMobile: {
       type: String,
       default: "",
-      index:true
+      index: true
     },
     educationInYears: {
       type: String,
@@ -231,7 +231,7 @@ const schema = new mongoose.Schema(
       type: String,
       default: "",
     },
-    bankPassbookPhoto:{
+    bankPassbookPhoto: {
       originalName: { type: String, default: "" },
       blobName: { type: String, default: "" },
       url: { type: String, default: "" },

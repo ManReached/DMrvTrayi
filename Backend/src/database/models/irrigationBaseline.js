@@ -1,76 +1,76 @@
 const mongoose = require("mongoose");
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+  OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const schema = new mongoose.Schema(
   {
-    id: { type: String, required: true ,index:true},
+    id: { type: String, required: true, index: true },
     seasonId: {
       type: String,
       required: true,
       unique: true,
-      index:true
+      index: true
     },
     plotId: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     farmerId: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     isIrrigationFacilitiesAvailable: {
       type: Boolean,
-      required:true
+      required: true
     },
-    source:{
-        type: String,
-        required: function () {
-          return this.isIrrigationFacilitiesAvailable === true;
-        }
+    source: {
+      type: String,
+      required: function () {
+        return this.isIrrigationFacilitiesAvailable === true;
+      }
     },
-    pumpTypeOfBore:{
-        type: String,
-        required: function () {
-          return this.isIrrigationFacilitiesAvailable === true;
-        },
+    pumpTypeOfBore: {
+      type: String,
+      required: function () {
+        return this.isIrrigationFacilitiesAvailable === true;
+      },
     },
-    pumpHP:{
-      type:Number,
+    pumpHP: {
+      type: Number,
       required: this.isIrrigationFacilitiesAvailable === true
     },
-    diameterOfPump:{
-      type:Number,
+    diameterOfPump: {
+      type: Number,
       required: this.isIrrigationFacilitiesAvailable === true
     },
-    kharifIrrigation:{
-      numberOfDays:{
+    kharifIrrigation: {
+      numberOfDays: {
         type: Number,
         required: function () {
           return this.isIrrigationFacilitiesAvailable === true;
         }
       },
-      averageTimePerAcreInHours:{
+      averageTimePerAcreInHours: {
         type: Number,
         required: function () {
           return this.isIrrigationFacilitiesAvailable === true;
         }
       }
     },
-    rabiIrrigation:{
-      numberOfDays:{
+    rabiIrrigation: {
+      numberOfDays: {
         type: Number,
         required: function () {
           return this.isIrrigationFacilitiesAvailable === true;
         }
       },
-      averageTimePerAcreInHours:{
+      averageTimePerAcreInHours: {
         type: Number,
         required: function () {
           return this.isIrrigationFacilitiesAvailable === true;
@@ -92,17 +92,17 @@ const schema = new mongoose.Schema(
       type: String,
     },
     status: {
-          type: String,
-          enum: Object.values(OVERALL_STATUS),
-          default: OVERALL_STATUS.UNVERIFIED,
-        },
-     fieldVerification: {
+      type: String,
+      enum: Object.values(OVERALL_STATUS),
+      default: OVERALL_STATUS.PENDING,
+    },
+    fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "IrrigationBaseline"
-      )
+      default: () =>
+        buildInitialFieldVerification(
+          "IrrigationBaseline"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],

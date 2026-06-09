@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+  OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const objectSchema = new mongoose.Schema({
@@ -30,14 +30,14 @@ const objectSchema = new mongoose.Schema({
       url: { type: String, default: "" },
       timeStamp: { type: String, default: "" },
       coords: { type: Array, default: "" },
-    } ,
-     fieldVerification: {
+    },
+    fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "WaterManagementOperations"
-      )
+      default: () =>
+        buildInitialFieldVerification(
+          "WaterManagementOperations"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -51,7 +51,7 @@ const schema = new mongoose.Schema(
     id: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     addedByName: {
       type: String,
@@ -73,36 +73,36 @@ const schema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      index:true
+      index: true
     },
     plotId: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     farmerId: {
       type: String,
       required: true,
-      index:true
+      index: true
     },
     operations: [objectSchema],
-     status: {
+    status: {
       type: String,
       enum: Object.values(OVERALL_STATUS),
-      default: OVERALL_STATUS.UNVERIFIED,
+      default: OVERALL_STATUS.PENDING,
     },
     fieldVerification: {
-          type: Map,
-          of: fieldVerificationSchema,
-           default: () =>
-          buildInitialFieldVerification(
-             "WaterManagement"
-          )
-        },
-        auditLogs: {
-          type: [auditLogSchema],
-          default: [],
-        },
+      type: Map,
+      of: fieldVerificationSchema,
+      default: () =>
+        buildInitialFieldVerification(
+          "WaterManagement"
+        )
+    },
+    auditLogs: {
+      type: [auditLogSchema],
+      default: [],
+    },
   },
   {
     toJSON: {

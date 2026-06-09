@@ -1,17 +1,17 @@
 
 const mongoose = require('mongoose');
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+    OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const schema = new mongoose.Schema({
     id: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     addedByName: {
         type: String,
@@ -120,34 +120,34 @@ const schema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        index:true
+        index: true
     },
     plotId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     farmerId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     status: {
-          type: String,
-          enum: Object.values(OVERALL_STATUS),
-          default: OVERALL_STATUS.UNVERIFIED,
-        },
-     fieldVerification: {
-      type: Map,
-      of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "Storage"
-      )
+        type: String,
+        enum: Object.values(OVERALL_STATUS),
+        default: OVERALL_STATUS.PENDING,
+    },
+    fieldVerification: {
+        type: Map,
+        of: fieldVerificationSchema,
+        default: () =>
+            buildInitialFieldVerification(
+                "Storage"
+            )
     },
     auditLogs: {
-      type: [auditLogSchema],
-      default: [],
+        type: [auditLogSchema],
+        default: [],
     },
 }, {
     toJSON: {

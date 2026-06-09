@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+    OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const objectSchema = new mongoose.Schema({
@@ -53,18 +53,18 @@ const objectSchema = new mongoose.Schema({
                 type: String,
                 default: '',
             },
-             fieldVerification: {
-      type: Map,
-      of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "CropProtectionChemicals"
-      )
-    },
-    auditLogs: {
-      type: [auditLogSchema],
-      default: [],
-    },
+            fieldVerification: {
+                type: Map,
+                of: fieldVerificationSchema,
+                default: () =>
+                    buildInitialFieldVerification(
+                        "CropProtectionChemicals"
+                    )
+            },
+            auditLogs: {
+                type: [auditLogSchema],
+                default: [],
+            },
         }],
         isMachine: {
             type: Boolean,
@@ -78,7 +78,7 @@ const objectSchema = new mongoose.Schema({
             type: String,
             default: '',
         },
-     
+
         tankCapacity: {
             type: String,
             default: '',
@@ -142,9 +142,9 @@ const objectSchema = new mongoose.Schema({
             type: Map,
             of: fieldVerificationSchema,
             default: () =>
-            buildInitialFieldVerification(
-               "CropProtectionOperations"
-            )
+                buildInitialFieldVerification(
+                    "CropProtectionOperations"
+                )
         },
         auditLogs: {
             type: [auditLogSchema],
@@ -157,7 +157,7 @@ const schema = new mongoose.Schema({
     id: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     addedByName: {
         type: String,
@@ -179,35 +179,35 @@ const schema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        index:true
+        index: true
     },
     plotId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
     farmerId: {
         type: String,
         required: true,
-        index:true
+        index: true
     },
-     status: {
-      type: String,
-      enum: Object.values(OVERALL_STATUS),
-      default: OVERALL_STATUS.UNVERIFIED,
+    status: {
+        type: String,
+        enum: Object.values(OVERALL_STATUS),
+        default: OVERALL_STATUS.PENDING,
     },
     operations: [objectSchema],
-     fieldVerification: {
-      type: Map,
-      of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "CropProtection"
-      )
+    fieldVerification: {
+        type: Map,
+        of: fieldVerificationSchema,
+        default: () =>
+            buildInitialFieldVerification(
+                "CropProtection"
+            )
     },
     auditLogs: {
-      type: [auditLogSchema],
-      default: [],
+        type: [auditLogSchema],
+        default: [],
     },
 }, {
     toJSON: {

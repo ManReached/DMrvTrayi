@@ -74,7 +74,7 @@ const schema = new mongoose.Schema(
     status: {
          type: String,
          enum: Object.values(OVERALL_STATUS),
-         default:  OVERALL_STATUS.UNVERIFIED,
+         default:  OVERALL_STATUS.PENDING,
          
        },
     fieldVerification: {
