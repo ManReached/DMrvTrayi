@@ -1,7 +1,7 @@
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS, } = require("../config/index");
 const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVerificationEligibility } = require("../utils/index");
 const NotificationService = require("./dataCollectorNotification-service");
-
+const FarmerRepository = require("../database/models/farmerDetails");
 class Service {
   async updateFieldVerification(req) {
     const { resource, fieldName, id, objectId } = req.query;

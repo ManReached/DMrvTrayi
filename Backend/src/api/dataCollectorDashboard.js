@@ -7,9 +7,9 @@ module.exports = (app) => {
 
   const service = new Service();
   
-  app.post("/plotStatistics", UserAuth, async (req, res, next) => {
+  app.post("/dcStatistics", UserAuth, async (req, res, next) => {
     try {
-      const data = await service.PlotStatistics(req);
+      const data = await service.getDataCollectorDashboardStatistics(req);
       return res.json(data);
     } catch (err) {
       next(err);
