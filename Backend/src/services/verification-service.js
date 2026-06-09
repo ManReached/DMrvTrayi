@@ -279,6 +279,65 @@ class Service {
       };
     }
   }
+
+  async overallresourceStatistics(req) {
+    const {resource} = req.query;
+    let Database;
+      try {
+        Database = require(`../database/models/${resource}`);
+      } catch (error) {
+        return {
+          status: false,
+          msg: "resource not found",
+        };
+      }
+      const query = req.query || {};
+      const totalCount = await Database.countDocuments(query);
+      const verifiedCount = await Database.countDocuments({ ...query,status: OVERALL_STATUS.VERIFIED });
+      const unverifiedCount = await Database.countDocuments({...query, status: OVERALL_STATUS.UNVERIFIED });
+      return {
+        status: true,
+        msg: "Resource statistics fetched successfully",
+        data: {
+          resource,
+          totalCount,
+          verifiedCount,
+          unverifiedCount,
+        },
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        status: false,
+        msg: "Failed to fetch resource statistics",
+        error: error.message,
+      };
+  }
+  
+  async farmerResourceStatistics(req) {
+    try{
+      const query = req.query || {};
+      const totalCount = await FarmerRepository.countDocuments(query);
+      const verifiedCount = await FarmerRepository.countDocuments({ ...query, status: OVERALL_STATUS.VERIFIED });
+      const unverifiedCount = await FarmerRepository.countDocuments({ ...query, status: OVERALL_STATUS.UNVERIFIED });
+      return {
+        status: true,
+        msg: "Farmer resource statistics fetched successfully",
+        data: {
+          totalCount,
+          verifiedCount,
+          unverifiedCount,
+        },
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        status: false,
+        msg: "Failed to fetch farmer resource statistics",
+        error: error.message,
+      };
+  }
+}
 }
 
 module.exports = Service;
