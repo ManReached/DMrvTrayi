@@ -496,27 +496,29 @@ class Service {
         },
       );
     } else {
-      // If clientId is not provided, iterate through resources in 'resource' object
-      for (const key of Object.keys(resource)) {
-        let Database;
-        try {
-          // Attempt to load the database model based on the resource key
-          Database = require(`../database/models/${key}`);
-        } catch (error) {
-          // Handle error if resource loading fails
-          return { status: false, msg: `Error loading ${key} resource`, error };
-        }
+         const keys = Object.keys(resource);
 
-        // Count total documents in the database model
-        const totalCount = await Database.find().countDocuments();
+       data = await Promise.all(
+        keys.map(async (key) => {
+       try {
+      const Database = require(`../database/models/${key}`);
 
-        // Push data for each resource type
-        data.push({
-          name: key,
-          label: resource[key],
-          active: totalCount,
-        });
-      }
+      return {
+        name: key,
+        label: resource[key],
+        active: await Database.countDocuments(),
+      };
+    } catch (error) {
+      console.error(`Error loading ${key}`, error);
+
+      return {
+        name: key,
+        label: resource[key],
+        active: 0,
+      };
+    }
+  })
+); 
     }
 
     // Return response based on whether data array has elements
