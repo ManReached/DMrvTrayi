@@ -1,6 +1,6 @@
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS, } = require("../config/index");
 const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVerificationEligibility } = require("../utils/index");
-const NotificationService = require("./datacollector_notification-service");
+const NotificationService = require("./datacollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
 
 class Service {

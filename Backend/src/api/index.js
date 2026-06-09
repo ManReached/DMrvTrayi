@@ -63,4 +63,5 @@ module.exports = {
     irrigationFieldObservations : require('./irrigationFieldobservations'),   
     verificationOfficer: require('./verificationOfficer'),
     verification: require('./verification'),
+    dataCollectorDashboard: require('./dataCollectorDashboard'),
 }
