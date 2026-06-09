@@ -4,7 +4,7 @@ module.exports = (allowedRoles = []) => {
     return async (req, res, next) => {
         
         const isAuthorized = await ValidateSignature(req);
-
+        console.log('Authorization result:', isAuthorized);
         if(!isAuthorized){
             return res.status(403).json({message: 'Not Authorized'})
         }
