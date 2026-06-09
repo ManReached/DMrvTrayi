@@ -352,7 +352,7 @@ module.exports.buildInitialFieldVerification = (modelName) => {
   const verification = {};
   for (const field of fields) {
     verification[field] = {
-      status: FIELD_STATUS.UNVERIFIED,
+      status: FIELD_STATUS.PENDING,
       verifiedById: "",
       verifiedByName: "",
       verifiedByRole: "",
@@ -360,6 +360,7 @@ module.exports.buildInitialFieldVerification = (modelName) => {
       comments: "",
     };
   }
+
   return verification;
 };
 
@@ -411,7 +412,7 @@ module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
   for (const key of Object.keys(newData)) {
     if (key === "operations" && Array.isArray(newData.operations)) {
       const oldOperations = getOldVal("operations") || [];
-      
+
       newData.operations.forEach((newOp) => {
         // Find corresponding old operation by objectId
         const oldOp = oldOperations.find(o => o.objectId === newOp.objectId);

@@ -22,7 +22,7 @@ class Service {
             const { dataCollectorId, isRead, id } = query;
             
             if (id) {
-                const data = await Repository.findOne({ id });
+                const data = await Repository.findOne({ id }).select('-_id -__v').lean();
                 return data 
                     ? { status: true, msg: "Fetched successfully", data }
                     : { status: false, msg: "Failed to fetch" };
@@ -32,7 +32,34 @@ class Service {
             if (dataCollectorId) filter.dataCollectorId = dataCollectorId;
             if (isRead !== undefined) filter.isRead = isRead === 'true' || isRead === true;
 
-            const data = await Repository.find(filter).sort({ createdAt: -1 });
+            const notifications = await Repository.find(filter).select('-_id -__v').sort({ createdAt: -1 }).lean();
+
+            const groupedData = {};
+            for (const notif of notifications) {
+                const farmerKey = notif.farmerId || notif.farmerName;
+                if (!groupedData[farmerKey]) {
+                    groupedData[farmerKey] = {
+                        dataCollectorId: notif.dataCollectorId,
+                        farmerId: notif.farmerId,
+                        farmerName: notif.farmerName,
+                        noOfUnverifiedFields: 0,
+                        unverifiedFields: [],
+                    };
+                }
+                
+                const { 
+                    dataCollectorId, 
+                    farmerId, 
+                    farmerName, 
+                    ...fieldData 
+                } = notif;
+                
+                groupedData[farmerKey].unverifiedFields.push(fieldData);
+                groupedData[farmerKey].noOfUnverifiedFields += 1;
+            }
+
+            const data = Object.values(groupedData);
+
             return { status: true, msg: "Fetched successfully", data };
         } catch (error) {
             return { status: false, msg: "Error fetching notifications", error: error.message };

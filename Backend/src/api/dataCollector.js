@@ -1,4 +1,5 @@
 const Service = require("../services/dataCollector-service");
+const NotificationService = require("../services/dataCollectorNotification-service");
 const UserAuth = require("./middlewares/auth");
 const { v4: uuidv4 } = require('uuid');
 
@@ -6,6 +7,7 @@ const { v4: uuidv4 } = require('uuid');
 module.exports = (app) => {
 
   const service = new Service();
+  const notificationService = new NotificationService();
 
   app.post("/dataCollector", UserAuth, async (req, res, next) => {
     try {
@@ -93,6 +95,35 @@ module.exports = (app) => {
     try {
       const { id } = req.user;
       const data = await service.Project(id);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get("/dataCollector/notifications", UserAuth, async (req, res, next) => {
+    try {
+      const data = await notificationService.Get(req.query);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.put("/dataCollector/notifications/read", UserAuth, async (req, res, next) => {
+    try {
+      const { id } = req.query;
+      const data = await notificationService.MarkAsRead(id);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.delete("/dataCollector/notifications", UserAuth, async (req, res, next) => {
+    try {
+      const { id } = req.query;
+      const data = await notificationService.HardDelete(id);
       return res.json(data);
     } catch (err) {
       next(err);

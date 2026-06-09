@@ -1,11 +1,10 @@
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS, } = require("../config/index");
 const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVerificationEligibility } = require("../utils/index");
-const NotificationService = require("./datacollectorNotification-service");
-const FarmerRepository = require("../database/models/farmerDetails");
+const NotificationService = require("./dataCollectorNotification-service");
 
 class Service {
   async updateFieldVerification(req) {
-    const { resource, fieldName, id ,objectId} = req.query;
+    const { resource, fieldName, id, objectId } = req.query;
     const { status, comments = "" } = req.body;
 
     try {
@@ -47,9 +46,9 @@ class Service {
           msg: `Cannot update field verification for a verified resource`,
         };
       }
-      if(objectId){
-        document = document.operations.find(op=> op.objectId === objectId);
-        if(!document){
+      if (objectId) {
+        document = document.operations.find(op => op.objectId === objectId);
+        if (!document) {
           return {
             status: false,
             msg: `Object with id ${objectId} not found in resource operations`,
@@ -107,7 +106,7 @@ class Service {
           let dcId = document.dcId || "";
 
           if (resource !== "farmerDetails") {
-            farmerId = document.farmerId || id; // Fallback if no farmerId
+            farmerId = document.farmerId || id;
             const FarmerModel = require("../database/models/farmerDetails");
             const farmer = await FarmerModel.findOne({ id: farmerId });
             if (farmer) {

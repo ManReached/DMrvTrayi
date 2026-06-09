@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
 const { fieldVerificationSchema } = require("./fieldVerification");
-const {buildInitialFieldVerification} = require("../../utils/index");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
-  OVERALL_STATUS,FIELD_STATUS,
+  OVERALL_STATUS, FIELD_STATUS,
 } = require("../../config/verificationFields");
 
 const objectSchema = new mongoose.Schema({
@@ -23,7 +23,7 @@ const objectSchema = new mongoose.Schema({
       type: Date,
       default: null
     },
-    wetDate:{
+    wetDate: {
       type: Date,
       default: null
     },
@@ -110,14 +110,14 @@ const objectSchema = new mongoose.Schema({
       min: 0,
       default: null
     },
-    
-     fieldVerification: {
+
+    fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "IrrigationFieldObservationOperations"
-      )
+      default: () =>
+        buildInitialFieldVerification(
+          "IrrigationFieldObservationOperations"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -130,86 +130,86 @@ const objectSchema = new mongoose.Schema({
 
 const schema = new mongoose.Schema(
 
-{
-  id: {
-    type: String,
-    required: true,
-    unique: true,
-    index:true
-  },
+  {
+    id: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true
+    },
 
-  addedByName: {
-    type: String,
-    default: ""
-  },
+    addedByName: {
+      type: String,
+      default: ""
+    },
 
-  addedById: {
-    type: String,
-    default: ""
-  },
+    addedById: {
+      type: String,
+      default: ""
+    },
 
-  updatedByName: {
-    type: String,
-    default: ""
-  },
+    updatedByName: {
+      type: String,
+      default: ""
+    },
 
-  updatedById: {
-    type: String,
-    default: ""
-  },
+    updatedById: {
+      type: String,
+      default: ""
+    },
 
-  seasonId: {
-    type: String,
-    required: true,
-    index:true
-  },
+    seasonId: {
+      type: String,
+      required: true,
+      index: true
+    },
 
-  plotId: {
-    type: String,
-    required: true,
-    index:true
-  },
+    plotId: {
+      type: String,
+      required: true,
+      index: true
+    },
 
-  farmerId: {
-    type: String,
-    required: true,
-    index:true
-  },
+    farmerId: {
+      type: String,
+      required: true,
+      index: true
+    },
 
-  operations: {
-    type: [objectSchema],
-    default: []
-  },
-   status: {
-        type: String,
-        enum: Object.values(OVERALL_STATUS),
-        default: OVERALL_STATUS.UNVERIFIED,
-      },
-   fieldVerification: {
+    operations: {
+      type: [objectSchema],
+      default: []
+    },
+    status: {
+      type: String,
+      enum: Object.values(OVERALL_STATUS),
+      default: OVERALL_STATUS.PENDING,
+    },
+    fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-       default: () =>
-      buildInitialFieldVerification(
-         "IrrigationFieldObservation"
-      )
+      default: () =>
+        buildInitialFieldVerification(
+          "IrrigationFieldObservation"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
       default: [],
     },
-},
-
-{
-  toJSON: {
-    transform(doc, ret) {
-
-      delete ret.__v;
-      delete ret._id;
-    },
   },
 
-  timestamps: true,
-});
+  {
+    toJSON: {
+      transform(doc, ret) {
+
+        delete ret.__v;
+        delete ret._id;
+      },
+    },
+
+    timestamps: true,
+  });
 
 
 
