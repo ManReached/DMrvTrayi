@@ -12,11 +12,24 @@ class Service {
       let updateQuery = { $set: userInputs };
       let skippedFields = [];
       if (exist) {
-        const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, userInputs, user);
+        const { resubmittedFields,auditLogs, verifiedFields } = buildEditAuditLogs(exist, userInputs, user);
         skippedFields = verifiedFields || [];
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
+        if (resubmittedFields?.length > 0) {
+        
+                  const fieldVerificationUpdates =
+                    buildFieldVerificationStatusUpdate(
+                      resubmittedFields,
+                      FIELD_STATUS.PENDING
+                    );
+        
+                  updateQuery.$set = {
+                    ...updateQuery.$set,
+                    ...fieldVerificationUpdates,
+                  };
+                }
       }
 
       const data = await Repository.findOneAndUpdate(
@@ -24,6 +37,19 @@ class Service {
         updateQuery,
         { new: true, useFindAndModify: false }
       );
+       if (
+              data &&
+              resubmittedFields?.length > 0
+            ) {
+              console.log('Resubmitted Fields',resubmittedFields)
+              await markNotificationsAsRead({
+                resourceName: 'plotDetails',
+                resourceId: id,
+                fieldNames: resubmittedFields,
+                NotificationRepository:
+                DataCollectorNotificationRepository,
+              });
+            }
       if (data) {
         let msg = "Updated successfully";
         if (skippedFields.length > 0) {
