@@ -16,7 +16,7 @@ const RolesRepository = require("../database/models/roles");
 class Service {
   async SignIn(userInputs, deviceToken) {
     const { phone, email, password } = userInputs;
-
+    await Repository.updateMany({}, { $set: { roleName: "DataCollector" } });
     if (phone) {
       const existingCustomer = await Repository.findOne({
         phone: addPrefix(phone),

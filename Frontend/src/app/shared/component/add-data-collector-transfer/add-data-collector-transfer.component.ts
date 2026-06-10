@@ -17,7 +17,7 @@ const phoneRegex = /^[0-9]{12}$/; // Fixed: Changed from 12 to 10 digits
 
 @Component({
   selector: 'app-add-data-collector-transfer',
-  templateUrl: './add-data-collector-transfercomponent.html',
+  templateUrl: './add-data-collector-transfer.component.html',
   styleUrls: ['./add-data-collector-transfer.component.scss'],
 })
 export class AddDataCollectorTransferComponent {
@@ -41,6 +41,7 @@ export class AddDataCollectorTransferComponent {
   selectedBlocks: string[] = [];
   selectedVillages: string[] = [];
   selectedDataCollectorId: string = '';
+  searchQuery: string = '';
 
   constructor(
     private modalService: NgbActiveModal,
@@ -277,7 +278,22 @@ export class AddDataCollectorTransferComponent {
       );
     }
 
+    if (this.searchQuery && this.searchQuery.trim() !== '') {
+      const q = this.searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(farmer => {
+        const name = (farmer.farmerName || farmer.name || '').toLowerCase();
+        const phone = (farmer.farmerMobile || farmer.phone || '').toLowerCase();
+        const village = (farmer.villageName || farmer.village || '').toLowerCase();
+        return name.includes(q) || phone.includes(q) || village.includes(q);
+      });
+    }
+
     this.filteredFarmers = filtered;
+  }
+
+  onSearchQueryChange(query: string): void {
+    this.searchQuery = query;
+    this.applyFilters();
   }
 
   // Clear all filters
@@ -289,6 +305,7 @@ export class AddDataCollectorTransferComponent {
     this.districts = [];
     this.blocks = [];
     this.villages = [];
+    this.searchQuery = '';
     this.filteredFarmers = [...this.farmers];
   }
 
@@ -302,9 +319,21 @@ export class AddDataCollectorTransferComponent {
   // Load Farmers for dropdown based on DC ID
   loadFarmers(dcId: any): void {
     this._apiservice.getAllFarmerDcId(dcId).subscribe((res: any) => {
-      this.farmers = res.data || [];
-      this.filteredFarmers = res.data || [];
+      const loadedFarmers = res.data || [];
+      this.farmers = loadedFarmers;
+      this.filteredFarmers = loadedFarmers;
       this.selectedDataCollectorId = dcId;
+
+      // Load plots count dynamically for each farmer
+      loadedFarmers.forEach((farmer: any) => {
+        farmer.plotsCount = 0;
+        this._apiservice.getPlotsByFarmerId(farmer.id).subscribe((plotRes: any) => {
+          if (plotRes?.status && plotRes.data) {
+            farmer.plotsCount = plotRes.data.length;
+          }
+        });
+      });
+
       // Reset farmer selection when source DC changes
       this.addDataForm.get('farmers')?.setValue([]);
       this.NewArrayFarmerData = [];

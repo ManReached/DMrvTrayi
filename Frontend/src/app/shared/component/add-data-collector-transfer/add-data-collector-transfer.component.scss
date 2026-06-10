@@ -1,265 +1,196 @@
+// Modal Sizing and Structure
+::ng-deep .modal-dialog {
+  max-width: 700px !important;
+  width: 95vw !important;
+  margin: 1.75rem auto;
+}
+
 ::ng-deep .modal-content {
-  border-radius: 6px;
-  padding: 25px 20px;
-  margin: 0 auto;
-  .form-control,
-  .form-select {
-    margin-bottom: 10px;
-    border-radius: 6px;
-    font-size: 17px;
-    padding: 18px 16px;
-    border: 1px solid #68553B;
-  }
-  .form-group {
-    label {
-      color: #68553B;
-      margin-bottom: 10px;
-      font-size: 20px;
-      font-weight: 400;
-    }
-  }
-  .btn-close {
-    width: 0px;
-    height: 0px;
-    padding: 12px;
-    color: #000;
-    border: 2px solid #000;
-    border-radius: 50px;
-    font-size: 10px !important;
-    &:focus {
-      box-shadow: none;
-    }
-  }
-}
-
-::ng-deep .dropdown-btn {
-  border: none !important;
-  padding: 0 !important;
-}
-
-::ng-deep .dropdown-multiselect__caret {
-  display: none !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle {
-  margin-left: 5px;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle-track {
-  width: calc(100% - var(--mdc-switch-handle-width, 25px)) !important;
-}
-
-::ng-deep .mdc-switch__handle::before,
-::ng-deep .mdc-switch__handle::after {
-  width: 75% !important;
-  height: 75% !important;
-  top: 2.5px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__icon,
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__icon {
-  display: none !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__handle::after,
-::ng-deep .mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__handle::after {
-  background: white !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::after {
-  background: green !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__shadow {
-  box-shadow: none !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::before {
-  background: green !important;
-  opacity: .45 !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
-  border-radius: 50px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
-  height: 24px !important;
-}
-
-::ng-deep .mat-mdc-slide-toggle .mdc-switch {
-  width: 45px !important;
-}
-
-
-.modal-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #68553B;
-}
-
-.modal-footer-1 {
-  .btn-cancel {
-    background-color: #dc3545;
-    padding: 20px 30px;
-    border-radius: 6px;
-    color: #fff;
-  }
-  .btn-submit {
-    background: #68553B;
-    padding: 20px 40px;
-    border-radius: 6px;
-    color: white;
-    &:disabled {
-      opacity: .75;
-    }
-  }
-}
-
-.text-overflow-s {
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-.d-contents {
-  display: contents;
-}
-
-.position--set {
-  position: absolute;
-  padding: 18px;
-  font-size: 18px;
-}
-
-::ng-deep .multiselect-dropdown .dropdown-btn .selected-item-container .selected-item {
-  border: 1px solid #68553B !important;
-  background: #68553B !important;
-  border-radius: 6px !important;
-  max-width: 170px !important;
-  margin-bottom: 10px !important;
-}
-
-::ng-deep .ng-select .ng-select-container {
-  border-radius: 6px;
-  border: 1px solid #68553b;
-  min-height: 63px;
-  font-size: 17px;
-}
-
-::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
-  top: 20px;
-}
-// Add this to your existing CSS file
-
-.filter-section {
-  background-color: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 8px;
+.premium-header {
+  padding: 24px 24px 16px 24px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1f5f9 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   
-  .form-label {
-    font-weight: 500;
-    color: #68553B;
-    margin-bottom: 10px;
+  .header-main-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: rgba(25, 135, 84, 0.08);
+    color: #198754;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  .sub-title {
+    font-size: 12px;
+    margin-top: 2px;
+    color: #64748b !important;
+  }
+  
+  .btn-close {
+    background-color: #f1f5f9;
+    padding: 8px;
+    border-radius: 50%;
+    opacity: 0.6;
+    transition: all 0.2s;
+    
+    &:hover {
+      opacity: 1;
+      background-color: #e2e8f0;
+    }
+  }
+}
+
+.premium-body {
+  padding: 24px;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+// Enterprise Card Style
+.info-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  padding: 24px;
+  
+  .card-header {
+    padding: 0 0 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 16px;
+  }
+
+  .card-body {
+    padding: 0;
+  }
+  
+  .header-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b !important;
+  }
+}
+
+// Stacked layouts
+.form-grid-row {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  margin-bottom: 0;
+  
+  label.form-label {
+    color: #475569;
+    margin-bottom: 8px;
     font-size: 14px;
+    font-weight: 600;
     display: block;
   }
+}
+
+// Modern Input Styling
+.form-control,
+.form-select {
+  height: 52px;
+  border-radius: 12px;
+  font-size: 15px;
+  padding: 12px 16px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #1e293b;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
   
-  .filter-options {
-    max-height: 200px;
-    overflow-y: auto;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    padding: 10px;
-    background-color: #fff;
-    
-    .form-check {
-      margin-bottom: 8px;
-      
-      .form-check-input {
-        border-color: #68553B;
-        
-        &:checked {
-          background-color: #68553B;
-          border-color: #68553B;
-        }
-        
-        &:focus {
-          box-shadow: 0 0 0 0.2rem rgba(104, 85, 59, 0.25);
-        }
-        
-        &:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-      }
-      
-      .form-check-label {
-        font-size: 13px;
-        color: #495057;
-        cursor: pointer;
-        
-        &:hover {
-          color: #68553B;
-        }
-      }
-    }
-    
-    .text-muted {
-      font-size: 12px;
-      font-style: italic;
-      padding: 5px 0;
-    }
+  &:focus {
+    border-color: #68553B;
+    box-shadow: 0 0 0 4px rgba(104, 85, 59, 0.15);
+    outline: none;
   }
   
-  .filter-summary {
-    background-color: #fff;
-    padding: 10px;
-    border-radius: 4px;
-    border: 1px solid #dee2e6;
-    
-    .badge {
-      font-size: 11px;
-      
-      &.bg-primary {
-        background-color: #68553B !important;
-      }
-      
-      &.bg-info {
-        background-color: #17a2b8 !important;
-      }
-      
-      &.bg-success {
-        background-color: #28a745 !important;
-      }
-      
-      &.bg-warning {
-        background-color: #ffc107 !important;
-        color: #212529 !important;
-      }
-    }
+  &[readonly] {
+    background-color: #f8fafc;
+    color: #64748b;
+    border-color: #e2e8f0;
+    cursor: default;
   }
 }
 
-.btn-outline-primary {
-  color: #68553B;
-  border-color: #68553B;
+// Input Group with Icon circle
+.input-group-custom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  
+  .icon-circle {
+    position: absolute;
+    left: 12px;
+    z-index: 4;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: rgba(25, 135, 84, 0.06);
+    color: #198754;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    
+    &.text-muted {
+      color: #64748b;
+      background-color: #f1f5f9;
+    }
+  }
+
+  .form-control,
+  .form-select {
+    padding-left: 52px !important;
+  }
+}
+
+// Farmer Toolbar Section
+.farmer-toolbar-compact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.show-filters-btn {
+  border-radius: 10px;
+  height: 42px;
+  border-color: #198754;
+  color: #198754;
   
   &:hover {
-    color: #fff;
-    background-color: #68553B;
-    border-color: #68553B;
-  }
-}
-
-.btn-outline-secondary {
-  color: #6c757d;
-  border-color: #6c757d;
-  
-  &:hover:not(:disabled) {
-    color: #fff;
-    background-color: #6c757d;
-    border-color: #6c757d;
+    background-color: #198754;
+    color: white;
   }
   
   &:disabled {
@@ -268,55 +199,233 @@
   }
 }
 
-// Farmer option styling
-::ng-deep .ng-option {
-  .text-muted {
+// Filter Panel Grid
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  
+  @media (max-width: 576px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filter-col {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.filter-header-sticky {
+  position: sticky;
+  top: 0;
+  background-color: #f8fafc;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  z-index: 2;
+  
+  .form-label {
+    margin-bottom: 0;
+    font-size: 13px;
+    color: #1e293b;
+    font-weight: 700;
+  }
+}
+
+.filter-options-box {
+  height: 200px;
+  overflow-y: auto;
+  padding: 12px;
+  
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 4px;
+    &:hover {
+      background: #cbd5e1;
+    }
+  }
+
+  .form-check {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-check-input {
+      width: 16px;
+      height: 16px;
+      margin-top: 0;
+      border-color: #cbd5e1;
+      cursor: pointer;
+      
+      &:checked {
+        background-color: #68553B;
+        border-color: #68553B;
+      }
+    }
+
+    .form-check-label {
+      font-size: 13px;
+      color: #334155;
+      margin-left: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+  }
+}
+
+// ng-select customization
+.custom-ng-select {
+  ::ng-deep .ng-select-container {
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    min-height: 52px;
+    font-size: 15px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+  }
+  
+  &.ng-select-opened ::ng-deep .ng-select-container {
+    border-color: #68553B;
+    box-shadow: 0 0 0 4px rgba(104, 85, 59, 0.15);
+  }
+
+  ::ng-deep .ng-value-container {
+    padding: 8px 12px;
+  }
+}
+
+.badge-brand {
+  background-color: rgba(104, 85, 59, 0.1) !important;
+  color: #68553B !important;
+}
+
+// Transfer Status Slide-Toggle
+.transfer-status-card {
+  .icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: rgba(25, 135, 84, 0.08);
+    color: #198754;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  
+  .status-label {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  
+  .help-text {
     font-size: 12px;
-    color: #6c757d !important;
   }
 }
 
-// Select button styling
-::ng-deep .selectbtn {
-  background: #68553B;
-  color: white;
-  border: none;
-  padding: 5px 10px;
-  margin: 2px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
+// Sticky Footer Buttons
+.sticky-footer {
+  position: sticky;
+  bottom: 0;
+  background-color: #ffffff;
+  border-top: 1px solid #f1f5f9;
+  padding: 16px 24px;
+  border-radius: 0 0 16px 16px;
+  z-index: 10;
+  margin: 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.02);
   
-  &:hover {
-    background: #5a4732;
+  .btn-cancel {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1 !important;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 10px;
+    color: #475569;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-size: 14px;
+    
+    &:hover {
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
   }
-}
-
-// Disabled state for ng-select
-::ng-deep .ng-select.ng-select-disabled {
-  opacity: 0.6;
   
-  .ng-select-container {
-    background-color: #e9ecef;
-    cursor: not-allowed;
+  .btn-submit {
+    background: #68553B;
+    height: 48px;
+    padding: 0 32px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(104, 85, 59, 0.15);
+    border: none;
+    
+    &:hover:not(:disabled) {
+      background: #5a4732;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(104, 85, 59, 0.25);
+    }
+    
+    &:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
   }
 }
 
-// Custom scrollbar for filter options
-.filter-options::-webkit-scrollbar {
-  width: 6px;
+// Slide-Toggle deep overrides
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle {
+  margin-left: 5px;
 }
-
-.filter-options::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch .mdc-switch__handle-track {
+  width: calc(100% - var(--mdc-switch-handle-width, 25px)) !important;
 }
-
-.filter-options::-webkit-scrollbar-thumb {
-  background: #68553B;
-  border-radius: 3px;
+::ng-deep .custom-toggle .mdc-switch__handle::before,
+::ng-deep .custom-toggle .mdc-switch__handle::after {
+  width: 75% !important;
+  height: 75% !important;
+  top: 2.5px !important;
 }
-
-.filter-options::-webkit-scrollbar-thumb:hover {
-  background: #5a4732;
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__icon,
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__icon {
+  display: none !important;
+}
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch.mdc-switch--unselected:enabled .mdc-switch__handle::after,
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch.mdc-switch--selected:enabled .mdc-switch__handle::after {
+  background: white !important;
+}
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::after {
+  background: #68553B !important;
+}
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__shadow {
+  box-shadow: none !important;
+}
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch:enabled .mdc-switch__track::before {
+  background: #68553B !important;
+  opacity: .45 !important;
+}
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch .mdc-switch__track {
+  border-radius: 50px !important;
+  height: 24px !important;
+}
+::ng-deep .custom-toggle.mat-mdc-slide-toggle .mdc-switch {
+  width: 45px !important;
 }

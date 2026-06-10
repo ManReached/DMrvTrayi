@@ -1,0 +1,71 @@
+<div class="fd-modal-overlay" *ngIf="historyService.modalOpen$ | async" (click)="historyService.closeHistory()">
+  <div class="fd-modal" (click)="$event.stopPropagation()">
+    <div class="fd-modal__header">
+      <div>
+        <h2 class="fd-modal__title">Comments History</h2>
+        <p class="fd-modal__subtitle">Audit trail for: <strong>{{ historyService.fieldLabel }}</strong></p>
+      </div>
+      <button class="fd-modal__close" (click)="historyService.closeHistory()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="fd-modal__body">
+      <div class="fd-modal__left">
+        <div class="fd-qs-card">
+          <h4>Quick summary</h4>
+          <div class="fd-qs-row"><span>Total events</span><span>{{ historyService.historyStats.total }}</span></div>
+        </div>
+        <div class="fd-legend-card">
+          <h4>Legend</h4>
+          <div class="fd-legend-item fd-legend-item--blue">
+            <span class="fd-legend-dot"></span> Status change <span class="fd-legend-count">{{ historyService.historyStats.statusChanges }}</span>
+          </div>
+          <div class="fd-legend-item fd-legend-item--green">
+            <span class="fd-legend-dot"></span> Data update <span class="fd-legend-count">{{ historyService.historyStats.dataUpdates }}</span>
+          </div>
+          <div class="fd-legend-item fd-legend-item--amber">
+            <span class="fd-legend-dot"></span> Edit requests <span class="fd-legend-count">{{ historyService.historyStats.editRequests }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="fd-modal__right">
+        <div class="fd-modal-timeline-header">
+          <i class="fa fa-clock-o"></i> Timeline of changes (most recent first)
+        </div>
+        <div class="fd-audit-empty" *ngIf="!historyService.historyLogs.length">
+          <i class="fa fa-list-alt"></i>
+          <p>No history available</p>
+        </div>
+        <div class="fd-modal-timeline" *ngIf="historyService.historyLogs.length">
+          <div class="fd-modal-event" *ngFor="let log of historyService.historyLogs">
+            <div class="fd-modal-event__dot" [ngClass]="log.action === 'STATUS_CHANGED' ? 'dot--blue' : 'dot--green'"></div>
+            <div class="fd-modal-event__card">
+              <div class="fd-modal-event__type">
+                <i class="fa" [ngClass]="log.action === 'STATUS_CHANGED' ? 'fa-refresh' : 'fa-pencil'"></i>
+                {{ log.action === 'STATUS_CHANGED' ? 'Status Changed' : 'Data Updated' }}
+              </div>
+              <div class="fd-modal-status-row" *ngIf="log.action === 'STATUS_CHANGED'">
+                <span class="fd-status-pill fd-status-pill--prev">{{ log.previousStatus || 'N/A' }}</span>
+                <i class="fa fa-arrow-right"></i>
+                <span class="fd-status-pill" [ngClass]="getStatusBadgeClass(log.newStatus)">{{ log.newStatus }}</span>
+              </div>
+              <div class="fd-modal-value-row" *ngIf="log.action === 'VALUE_CHANGED'">
+                <span class="fd-change-label">Before:</span> <span class="fd-change-value--old">{{ log.previousValue || '—' }}</span>
+                <i class="fa fa-arrow-right"></i>
+                <span class="fd-change-label">After:</span> <span class="fd-change-value--new">{{ log.newValue || '—' }}</span>
+              </div>
+              <div class="fd-modal-event__meta">
+                <i class="fa fa-clock-o"></i> {{ formatDateTime(log.updatedAt) }}
+                <span class="fd-meta-user">
+                  <span class="fd-meta-avatar">{{ (log.updatedByName || 'U').charAt(0).toUpperCase() }}</span>
+                  Updated by <strong>{{ log.updatedByName || '—' }}</strong>
+                </span>
+              </div>
+              <div class="fd-modal-comment" *ngIf="log.comments">
+                <i class="fa fa-comment"></i> {{ log.comments }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

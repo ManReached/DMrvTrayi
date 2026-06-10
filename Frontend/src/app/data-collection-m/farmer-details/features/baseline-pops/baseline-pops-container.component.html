@@ -1,0 +1,966 @@
+<!-- Case B1: Baseline — no baselineSeasonId at all -->
+<div class="fd-pop-no-season" *ngIf="!baselineSeasonLoading && !baselineSeasonId">
+  <div class="fd-pop-no-season__icon"><i class="fa fa-anchor"></i></div>
+  <h3>No Baseline Season Available</h3>
+  <p>No baseline season was found for this farmer's plots.</p>
+</div>
+
+<!-- Case B2: Baseline — loading season details -->
+<div class="fd-pop-loading" *ngIf="baselineSeasonLoading">
+  <div class="fd-pop-loading__spinner">
+    <i class="fa fa-spinner fa-spin"></i>
+  </div>
+  <p>Loading baseline season data...</p>
+</div>
+
+<!-- Case B3: Baseline — season API error -->
+<div class="fd-pop-error" *ngIf="!baselineSeasonLoading && baselineSeasonId && baselineSeasonError">
+  <div class="fd-pop-error__icon"><i class="fa fa-exclamation-circle"></i></div>
+  <h4>Unable to load Baseline POPs</h4>
+  <p>Could not load baseline season details. Please try again.</p>
+  <button class="btn-trayi btn-trayi--primary btn-trayi--sm" (click)="retry()">
+    <i class="fa fa-refresh"></i> Retry
+  </button>
+</div>
+
+<!-- Case B4: Baseline — season loaded but no POPs configured -->
+<div class="fd-pop-no-season"
+     *ngIf="!baselineSeasonLoading && !baselineSeasonError && baselineSeasonId && baselineSeasonLoaded && !baselinePopTabs.length">
+  <div class="fd-pop-no-season__icon"><i class="fa fa-inbox"></i></div>
+  <h3>No Baseline POPs Available</h3>
+  <p>The baseline season has no POP interventions configured.</p>
+</div>
+
+<!-- Season found — render baseline POP content -->
+<ng-container *ngIf="!baselineSeasonLoading && !baselineSeasonError && baselineSeasonId && baselinePopTabs.length">
+
+  <!-- Season Context Banner -->
+  <div class="fd-season-banner">
+    <div class="fd-season-banner__left">
+      <span class="fd-season-badge">
+        <i class="fa fa-calendar"></i>
+        Season: {{ season || 'Baseline Season' }}
+      </span>
+      <span class="fd-season-meta fd-baseline-mode-badge">
+        <i class="fa fa-anchor"></i> Baseline
+      </span>
+      <span class="fd-season-meta" *ngIf="crop">
+        Crop: {{ crop }}
+      </span>
+    </div>
+    <div class="fd-season-banner__right">
+      <span class="fd-pop-tab-label">
+        <i class="fa fa-list-ul"></i>
+        {{ camelToTitle(activeTab) }}
+      </span>
+    </div>
+  </div>
+
+  <!-- POP Loading State -->
+  <div class="fd-pop-loading" *ngIf="popLoading">
+    <div class="fd-pop-skeleton">
+      <div class="fd-pop-skeleton__meta">
+        <div class="sk sk-line sk-line--md"></div>
+        <div class="sk sk-line sk-line--sm"></div>
+      </div>
+      <div class="fd-pop-skeleton__grid">
+        <div class="sk sk-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP Error State -->
+  <div class="fd-pop-error" *ngIf="popError && !popLoading">
+    <div class="fd-pop-error__icon"><i class="fa fa-exclamation-circle"></i></div>
+    <h4>Failed to Load Data</h4>
+    <p>Could not load {{ camelToTitle(activeTab) }} data. Please try again.</p>
+    <button class="btn-trayi btn-trayi--primary btn-trayi--sm" (click)="retry()">
+      <i class="fa fa-refresh"></i> Retry
+    </button>
+  </div>
+
+  <!-- POP Empty State -->
+  <div class="fd-pop-empty" *ngIf="!popLoading && !popError && !activePopData">
+    <div class="fd-pop-empty__icon"><i class="fa fa-inbox"></i></div>
+    <h4>No Data Available</h4>
+    <p>No data has been submitted for <strong>{{ camelToTitle(activeTab) }}</strong> in this season.</p>
+  </div>
+
+  <!-- POP Data Renderer -->
+  <div class="fd-pop-content" *ngIf="!popLoading && !popError && activePopData">
+
+    <!-- Meta Row: Created / Updated / Status -->
+    <div class="fd-pop-meta-strip">
+      <div class="fd-pop-meta-card">
+        <div class="fd-pop-meta-icon fd-icon--blue"><i class="fa fa-calendar-o"></i></div>
+        <div class="fd-pop-meta-body">
+          <div class="fd-pop-meta-label">Created</div>
+          <div class="fd-pop-meta-value">{{ formatDate(activePopData?.createdAt) }}</div>
+        </div>
+      </div>
+      <div class="fd-pop-meta-card">
+        <div class="fd-pop-meta-icon fd-icon--green"><i class="fa fa-calendar-check-o"></i></div>
+        <div class="fd-pop-meta-body">
+          <div class="fd-pop-meta-label">Last Updated</div>
+          <div class="fd-pop-meta-value">{{ formatDate(activePopData?.updatedAt) }}</div>
+        </div>
+      </div>
+      <div class="fd-pop-meta-card">
+        <div class="fd-pop-meta-icon fd-icon--amber"><i class="fa fa-user"></i></div>
+        <div class="fd-pop-meta-body">
+          <div class="fd-pop-meta-label">Added By</div>
+          <div class="fd-pop-meta-value">{{ activePopData?.addedByName || '—' }}</div>
+        </div>
+      </div>
+      <div class="fd-pop-meta-card" *ngIf="isVerificationEnabled(activeTab)">
+        <div class="fd-pop-meta-icon fd-icon--purple"><i class="fa fa-shield"></i></div>
+        <div class="fd-pop-meta-body">
+          <div class="fd-pop-meta-label">Status</div>
+          <div class="fd-pop-meta-value">
+            <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(activePopData?.status)">
+              {{ statusLabel(activePopData?.status || 'UNVERIFIED') }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scalar Fields Section -->
+    <div class="fd-pop-section" *ngIf="![
+      'soilAmendmentsBaseline', 'fossilFuelsBaseline', 'harvestBaseline',
+      'landPreparationBaseline', 'irrigationBaseline', 'fertilizerDetailsBaseline',
+      'organicAmendmentsBaseline', 'postHarvestBaseline'
+    ].includes(getSubResourceName(activeTab)) && getPopScalarFields(activePopData).length">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-list-alt"></i> Field Values
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <app-field-card
+          *ngFor="let f of getPopScalarFields(activePopData)"
+          [label]="f.label"
+          [value]="f.value"
+          [fieldName]="f.key"
+          [resource]="getSubResourceName(activeTab)"
+          [recordId]="activePopData?.id || activePopData?._id"
+          [verificationStatus]="getFieldStatus(f.key)"
+          [showVerification]="isVerificationEnabled(activeTab)"
+          [activeTab]="activeTab"
+          [activePopData]="activePopData"
+        ></app-field-card>
+      </div>
+    </div>
+
+    <!-- Soil Amendments Custom Card Grid -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'soilAmendmentsBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-leaf"></i> Soil Amendments
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <!-- Calcitic Limestone Dolomite Card -->
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Calcitic Limestone Dolomite</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'soilAmendmentsBaseline'"
+                [fieldName]="'calciticLimestoneDolomite'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('calciticLimestoneDolomite')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value" style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+            <div><strong>Applied:</strong> {{ getDisplayValue(activePopData?.calciticLimestoneDolomite?.isApplied) }}</div>
+            <div><strong>Quantity:</strong> {{ activePopData?.calciticLimestoneDolomite?.quantityInKg }} KG</div>
+            <div><strong>Date:</strong> {{ formatDate(activePopData?.calciticLimestoneDolomite?.dateOfApplication) }}</div>
+          </div>
+        </div>
+
+        <!-- Biochar Card -->
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Biochar</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'soilAmendmentsBaseline'"
+                [fieldName]="'biochar'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('biochar')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value" style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+            <div><strong>Applied:</strong> {{ getDisplayValue(activePopData?.biochar?.isApplied) }}</div>
+            <div><strong>Quantity:</strong> {{ activePopData?.biochar?.quantityInKg }} KG</div>
+            <div><strong>Date:</strong> {{ formatDate(activePopData?.biochar?.dateOfApplication) }}</div>
+          </div>
+        </div>
+
+        <!-- Methanotrophs Card -->
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Methanotrophs</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'soilAmendmentsBaseline'"
+                [fieldName]="'methanotrophs'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('methanotrophs')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value" style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+            <div><strong>Applied:</strong> {{ getDisplayValue(activePopData?.methanotrophs?.isApplied) }}</div>
+            <div><strong>Quantity:</strong> {{ activePopData?.methanotrophs?.quantityInKg }} KG</div>
+            <div><strong>Date:</strong> {{ formatDate(activePopData?.methanotrophs?.dateOfApplication) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fossil Fuels Custom Card Grid -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'fossilFuelsBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-fire"></i> Fossil Fuels Details
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <!-- Field 1 -->
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Is Fossil Fuel Used For Machinery</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fossilFuelsBaseline'"
+                [fieldName]="'isFossilFuelUsedForMachinery'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('isFossilFuelUsedForMachinery')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.isFossilFuelUsedForMachinery) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Type Of Fuel</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fossilFuelsBaseline'"
+                [fieldName]="'typeOfFuel'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('typeOfFuel')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.typeOfFuel) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Kharif Season Quantity Per Acre Litres</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fossilFuelsBaseline'"
+                [fieldName]="'kharifSeasonQuantityPerAcreLitres'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('kharifSeasonQuantityPerAcreLitres')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.kharifSeasonQuantityPerAcreLitres) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Rabi Season Quantity Per Acre Litres</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fossilFuelsBaseline'"
+                [fieldName]="'rabiSeasonQuantityPerAcreLitres'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('rabiSeasonQuantityPerAcreLitres')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.rabiSeasonQuantityPerAcreLitres) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Is Referance Photo Available</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fossilFuelsBaseline'"
+                [fieldName]="'isReferancePhotoAvailable'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('isReferancePhotoAvailable')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.isReferancePhotoAvailable) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Harvest Custom Card Grid -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'harvestBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-cut"></i> Harvest Details
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Kharif Paddy Yield Per Acre Quintals</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'harvestBaseline'"
+                [fieldName]="'kharifPaddyYieldPerAcreQuintals'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('kharifPaddyYieldPerAcreQuintals')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.kharifPaddyYieldPerAcreQuintals) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Rabi Paddy Yield Per Acre Quintals</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'harvestBaseline'"
+                [fieldName]="'rabiPaddyYieldPerAcreQuintals'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('rabiPaddyYieldPerAcreQuintals')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.rabiPaddyYieldPerAcreQuintals) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Land Preparation Baseline -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'landPreparationBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-tractor"></i> Land Preparation
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Is Tillage Done In Last 3 Years</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'landPreparationBaseline'"
+                [fieldName]="'isTillageDoneInLast3Years'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('isTillageDoneInLast3Years')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.isTillageDoneInLast3Years) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Avg Tillage Depth in Kharif (cm)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'landPreparationBaseline'"
+                [fieldName]="'averageTillageDepthinKharifInCm'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('averageTillageDepthinKharifInCm')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.averageTillageDepthinKharifInCm) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Avg Tillage Depth in Rabi (cm)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'landPreparationBaseline'"
+                [fieldName]="'averageTillageDepthinRabiInCm'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('averageTillageDepthinRabiInCm')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.averageTillageDepthinRabiInCm) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Number of Tillage Operations</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'landPreparationBaseline'"
+                [fieldName]="'numberOfTillageOperations'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('numberOfTillageOperations')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.numberOfTillageOperations) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Irrigation Baseline -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'irrigationBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-tint"></i> Irrigation
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Is Irrigation Facilities Available</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'irrigationBaseline'"
+                [fieldName]="'isIrrigationFacilitiesAvailable'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('isIrrigationFacilitiesAvailable')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.isIrrigationFacilitiesAvailable) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Type Of Irrigation</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'irrigationBaseline'"
+                [fieldName]="'typeOfIrrigation'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('typeOfIrrigation')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.typeOfIrrigation) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Diameter Of Pump</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'irrigationBaseline'"
+                [fieldName]="'diameterOfPump'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('diameterOfPump')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.diameterOfPump) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Kharif Irrigation</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'irrigationBaseline'"
+                [fieldName]="'kharifIrrigation'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('kharifIrrigation')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value" style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+            <div><strong>Number of Days:</strong> {{ getDisplayValue(activePopData?.kharifIrrigation?.numberOfDays) }}</div>
+            <div><strong>Avg Time (Hours/Acre):</strong> {{ getDisplayValue(activePopData?.kharifIrrigation?.averageTimePerAcreInHours) }}</div>
+          </div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Rabi Irrigation</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'irrigationBaseline'"
+                [fieldName]="'rabiIrrigation'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('rabiIrrigation')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value" style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+            <div><strong>Number of Days:</strong> {{ getDisplayValue(activePopData?.rabiIrrigation?.numberOfDays) }}</div>
+            <div><strong>Avg Time (Hours/Acre):</strong> {{ getDisplayValue(activePopData?.rabiIrrigation?.averageTimePerAcreInHours) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fertilizer Details Baseline -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'fertilizerDetailsBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-flask"></i> Fertilizer Details
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Is Nitrogen Fertilizer Applied</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fertilizerDetailsBaseline'"
+                [fieldName]="'isNitrogenFertilizerApplied'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('isNitrogenFertilizerApplied')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.isNitrogenFertilizerApplied) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Type Of Fertilizer</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fertilizerDetailsBaseline'"
+                [fieldName]="'typeOfFertilizer'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('typeOfFertilizer')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.typeOfFertilizer) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Avg Quantity in Kharif (Kg)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fertilizerDetailsBaseline'"
+                [fieldName]="'avgQunatityInKharifInKg'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('avgQunatityInKharifInKg')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.avgQunatityInKharifInKg) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Avg Quantity in Rabi (Kg)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'fertilizerDetailsBaseline'"
+                [fieldName]="'avgQunatityInRabiInKg'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('avgQunatityInRabiInKg')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.avgQunatityInRabiInKg) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organic Amendments Baseline -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'organicAmendmentsBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-recycle"></i> Organic Amendments
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Is Organic Amendment Applied</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'organicAmendmentsBaseline'"
+                [fieldName]="'isOrganicAmendmentApplied'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('isOrganicAmendmentApplied')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.isOrganicAmendmentApplied) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Type Of Fertilizer</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'organicAmendmentsBaseline'"
+                [fieldName]="'typeOfFertilizer'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('typeOfFertilizer')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.typeOfFertilizer) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Avg Quantity in Kharif (Kg)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'organicAmendmentsBaseline'"
+                [fieldName]="'avgQunatityInKharifInKg'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('avgQunatityInKharifInKg')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.avgQunatityInKharifInKg) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Avg Quantity in Rabi (Kg)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'organicAmendmentsBaseline'"
+                [fieldName]="'avgQunatityInRabiInKg'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('avgQunatityInRabiInKg')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.avgQunatityInRabiInKg) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post Harvest Baseline -->
+    <div class="fd-pop-section" *ngIf="getSubResourceName(activeTab) === 'postHarvestBaseline' && activePopData">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-archive"></i> Post Harvest
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Kharif Crop Residue (Quintals/Acre)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'postHarvestBaseline'"
+                [fieldName]="'kharifCropResiduePerAcreQuintals'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('kharifCropResiduePerAcreQuintals')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.kharifCropResiduePerAcreQuintals) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Rabi Crop Residue (Quintals/Acre)</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'postHarvestBaseline'"
+                [fieldName]="'rabiCropResiduePerAcreQuintals'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('rabiCropResiduePerAcreQuintals')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.rabiCropResiduePerAcreQuintals) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Is Crop Residue Burnt</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'postHarvestBaseline'"
+                [fieldName]="'isCropResidueBurnt'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('isCropResidueBurnt')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.isCropResidueBurnt) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Burnt Percentage</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'postHarvestBaseline'"
+                [fieldName]="'burntPercentage'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('burntPercentage')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.burntPercentage) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Left Percentage</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'postHarvestBaseline'"
+                [fieldName]="'leftPercentage'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('leftPercentage')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.leftPercentage) }}</div>
+        </div>
+
+        <div class="fd-field-card">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label" style="font-weight: 600;">Final Use</span>
+            <div class="fd-field-actions" *ngIf="isVerificationEnabled(activeTab)">
+              <app-verification-status
+                [resource]="'postHarvestBaseline'"
+                [fieldName]="'finalUse'"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus('finalUse')"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-field-value">{{ getDisplayValue(activePopData?.finalUse) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Root Image Fields Section -->
+    <div class="fd-pop-section" *ngIf="getPopImageFields(activePopData).length">
+      <div class="fd-pop-section-header">
+        <i class="fa fa-picture-o"></i> Photo Evidence
+      </div>
+      <div class="fd-field-grid fd-field-grid--3">
+        <div class="fd-field-card fd-doc-card fd-doc-card--image" *ngFor="let img of getPopImageFields(activePopData)">
+          <div class="fd-field-card__header">
+            <span class="fd-field-label">{{ img.label }}</span>
+            <div class="fd-field-actions">
+              <app-verification-status
+                *ngIf="isVerificationEnabled(activeTab)"
+                [resource]="getSubResourceName(activeTab)"
+                [fieldName]="img.key"
+                [recordId]="activePopData?.id || activePopData?._id"
+                [verificationStatus]="getFieldStatus(img.key)"
+                [activeTab]="activeTab"
+                [activePopData]="activePopData"
+              ></app-verification-status>
+            </div>
+          </div>
+          <div class="fd-doc-body" *ngIf="img.value?.url; else noRootPhoto">
+            <div class="fd-doc-thumb" (click)="openImage(img.value.url)">
+              <img [src]="img.value.url" alt="{{ img.label }}">
+              <div class="fd-doc-overlay">
+                <i class="fa fa-search-plus"></i>
+              </div>
+            </div>
+            <div class="fd-map-meta-row mt-12">
+              <span class="fd-map-meta-label">File Name:</span>
+              <span class="fd-map-meta-value">{{ img.value.originalName || '—' }}</span>
+            </div>
+            <div class="fd-map-meta-row">
+              <span class="fd-map-meta-label">Captured Date:</span>
+              <span class="fd-map-meta-value">{{ formatDate(img.value.timeStamp) || '—' }}</span>
+            </div>
+            <div class="fd-doc-actions mt-12">
+              <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(img.value.url)">
+                <i class="fa fa-eye"></i> Preview
+              </button>
+            </div>
+          </div>
+          <ng-template #noRootPhoto>
+            <div class="fd-no-doc">
+              <i class="fa fa-picture-o"></i>
+              <span>No photo available</span>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Array / Sub-document Fields Section -->
+    <ng-container *ngFor="let arr of getPopArrayFields(activePopData)">
+      <div class="fd-pop-section fd-pop-section--array">
+        <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="fa fa-table"></i> {{ arr.label }}
+            <span class="fd-section-count">{{ arr.items.length }} record(s)</span>
+          </div>
+          <app-verification-status
+            *ngIf="isVerificationEnabled(activeTab)"
+            [resource]="getSubResourceName(activeTab)"
+            [fieldName]="arr.key"
+            [recordId]="activePopData?.id || activePopData?._id"
+            [verificationStatus]="getFieldStatus(arr.key)"
+            [activeTab]="activeTab"
+            [activePopData]="activePopData"
+          ></app-verification-status>
+        </div>
+        <!-- Sub-items rendered as individual cards -->
+        <div class="fd-pop-sub-grid">
+          <div class="fd-pop-sub-card" *ngFor="let item of arr.items; let i = index">
+            <div class="fd-pop-sub-card__header">
+              <span class="fd-pop-sub-index">#{{ i + 1 }}</span>
+              <span class="fd-pop-sub-title" *ngIf="item.operationName || item.recordName || item.machineType">
+                {{ item.operationName || item.recordName || item.machineType }}
+              </span>
+            </div>
+            <div class="fd-field-grid fd-field-grid--3">
+              <ng-container *ngFor="let sf of getSubItemFields(item)">
+                <!-- Text field card -->
+                <app-field-card
+                  *ngIf="sf.type !== 'image'"
+                  [label]="sf.label"
+                  [value]="sf.value"
+                  [fieldName]="sf.key"
+                  [resource]="getSubResourceName(activeTab)"
+                  [recordId]="activePopData?.id || activePopData?._id"
+                  [verificationStatus]="getFieldStatus(sf.key)"
+                  [showVerification]="isVerificationEnabled(activeTab)"
+                  [activeTab]="activeTab"
+                  [activePopData]="activePopData"
+                ></app-field-card>
+
+                <!-- Image field card -->
+                <div class="fd-field-card fd-doc-card fd-doc-card--image" *ngIf="sf.type === 'image'">
+                  <div class="fd-field-card__header">
+                    <span class="fd-field-label">{{ sf.label }}</span>
+                    <div class="fd-field-actions">
+                      <app-verification-status
+                        *ngIf="isVerificationEnabled(activeTab)"
+                        [resource]="getSubResourceName(activeTab)"
+                        [fieldName]="sf.key"
+                        [recordId]="activePopData?.id || activePopData?._id"
+                        [verificationStatus]="getFieldStatus(sf.key)"
+                        [activeTab]="activeTab"
+                        [activePopData]="activePopData"
+                      ></app-verification-status>
+                    </div>
+                  </div>
+                  
+                  <div class="fd-doc-body" *ngIf="getPhotoDetails(item, sf.key)?.url; else noSubPhoto">
+                    <div class="fd-doc-thumb" (click)="openImage(getPhotoDetails(item, sf.key).url)">
+                      <img [src]="getPhotoDetails(item, sf.key).url" alt="{{ sf.label }}">
+                      <div class="fd-doc-overlay">
+                        <i class="fa fa-search-plus"></i>
+                      </div>
+                    </div>
+                    <div class="fd-map-meta-row mt-12">
+                      <span class="fd-map-meta-label">File Name:</span>
+                      <span class="fd-map-meta-value">{{ getPhotoDetails(item, sf.key).originalName || '—' }}</span>
+                    </div>
+                    <div class="fd-map-meta-row">
+                      <span class="fd-map-meta-label">Captured Date:</span>
+                      <span class="fd-map-meta-value">{{ formatDate(getPhotoDetails(item, sf.key).timeStamp) || '—' }}</span>
+                    </div>
+                    <div class="fd-doc-actions mt-12">
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(getPhotoDetails(item, sf.key).url)">
+                        <i class="fa fa-eye"></i> Preview
+                      </button>
+                    </div>
+                  </div>
+                  <ng-template #noSubPhoto>
+                    <div class="fd-no-doc">
+                      <i class="fa fa-picture-o"></i>
+                      <span>No photo available</span>
+                    </div>
+                  </ng-template>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Audit Log Section -->
+    <div class="fd-section fd-pop-audit-section" *ngIf="isVerificationEnabled(activeTab) && activePopData?.auditLogs?.length">
+      <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+        <div class="fd-section-title">
+          <i class="fa fa-clock-o"></i> Audit History
+          <span class="fd-section-count">{{ activePopData.auditLogs.length }}</span>
+        </div>
+        <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+      </div>
+      <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+        <app-audit-log-modal
+          [logs]="activePopData.auditLogs || []"
+          [title]="'Audit Dashboard'"
+          [isModal]="false"
+        ></app-audit-log-modal>
+      </div>
+    </div>
+
+  </div>
+</ng-container>

@@ -285,28 +285,10 @@
 
     <!-- ── RIGHT COLUMN: MAP & SPATIAL CARD ── -->
     <div class="fd-col-right">
-      <div class="fd-section fd-section--no-collapse" id="fd-section-map">
-        <div class="fd-section-header-static">
-          <div class="fd-section-title"><i class="fa fa-globe"></i> Plot Boundary Boundary Map</div>
-          <button class="btn-trayi btn-trayi--ghost btn-trayi--xs" (click)="openGoogleMaps()" [disabled]="!plot.latitude">
-            <i class="fa fa-map-marker"></i> Open in Google Maps
-          </button>
-        </div>
-        <div class="fd-map-container-wrapper">
-          <div id="plot-details-map" class="fd-google-map-element"></div>
-        </div>
-        <div class="fd-map-meta">
-          <div class="fd-map-meta-row">
-            <span class="fd-map-meta-label">Center Coords:</span>
-            <span class="fd-map-meta-value" *ngIf="plot.latitude && plot.longitude">{{ plot.latitude }}, {{ plot.longitude }}</span>
-            <span class="fd-map-meta-value" *ngIf="!plot.latitude && !plot.longitude">—</span>
-          </div>
-          <div class="fd-map-meta-row">
-            <span class="fd-map-meta-label">Boundary vertices:</span>
-            <span class="fd-map-meta-value">{{ plot?.plotBoundries?.length || 0 }} points</span>
-          </div>
-        </div>
-      </div>
+      <app-plot-boundary-map
+        [plot]="plot"
+        (boundaryUpdated)="loadPlotAndFarmer(plot.id, plot.farmerId)"
+      ></app-plot-boundary-map>
     </div>
 
   </div>
@@ -327,184 +309,13 @@
     </div>
 
     <div class="fd-section-body" *ngIf="sections['audit']">
-      
-      <!-- 1. SUMMARY STATS PANEL -->
-      <div class="fd-audit-summary-panel">
-        <div class="fd-audit-stat-card border-left-blue">
-          <div class="fd-stat-value">{{ auditSummaryStats.total }}</div>
-          <div class="fd-stat-label">Total Events</div>
-        </div>
-        <div class="fd-audit-stat-card border-left-green">
-          <div class="fd-stat-value">{{ auditSummaryStats.verificationActions }}</div>
-          <div class="fd-stat-label">Verification Actions</div>
-        </div>
-        <div class="fd-audit-stat-card border-left-blue-light">
-          <div class="fd-stat-value">{{ auditSummaryStats.fieldUpdates }}</div>
-          <div class="fd-stat-label">Field Updates</div>
-        </div>
-        <div class="fd-audit-stat-card border-left-purple">
-          <div class="fd-stat-value">{{ auditSummaryStats.docUpdates }}</div>
-          <div class="fd-stat-label">Document Updates</div>
-        </div>
-      </div>
-
-      <!-- 2. SEARCH & QUICK FILTERS ROW -->
-      <div class="fd-audit-controls">
-        <div class="fd-audit-search-wrapper">
-          <i class="fa fa-search fd-search-icon"></i>
-          <input
-            type="text"
-            class="fd-audit-search-input"
-            [(ngModel)]="auditSearchQuery"
-            placeholder="Search audit by field name, updater, or comments..."
-          />
-          <button class="fd-search-clear" *ngIf="auditSearchQuery" (click)="auditSearchQuery = ''">
-            <i class="fa fa-times"></i>
-          </button>
-        </div>
-        
-        <div class="fd-quick-filters-scroll">
-          <button
-            *ngFor="let filter of quickFilters"
-            class="fd-quick-filter-btn"
-            [class.active]="auditQuickFilter === filter.key"
-            (click)="auditQuickFilter = filter.key">
-            {{ filter.label }}
-          </button>
-        </div>
-      </div>
-
-      <!-- 3. ACCORDIONS / GROUPED CHANGES LIST -->
-      <div class="fd-audit-accordion-list" *ngIf="groupedAuditLogs.length">
-        <div class="fd-audit-accordion-item" *ngFor="let group of groupedAuditLogs">
-          
-          <!-- Accordion Header -->
-          <div class="fd-accordion-header" (click)="toggleFieldAccordion(group.fieldName)" [class.expanded]="isFieldExpanded(group.fieldName)">
-            <div class="fd-accordion-header-left">
-              <i class="fa fa-angle-right fd-accordion-caret"></i>
-              <span class="fd-accordion-field-name">{{ group.label }}</span>
-              <span class="fd-accordion-category-badge" [ngClass]="'cat--' + group.category.toLowerCase()">
-                {{ group.category.replace('_', ' ') }}
-              </span>
-            </div>
-            <div class="fd-accordion-header-right">
-              <span class="fd-accordion-change-counter">
-                {{ group.changeCount }} {{ group.changeCount === 1 ? 'change' : 'changes' }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Accordion Body (Expanded Timeline) -->
-          <div class="fd-accordion-body" *ngIf="isFieldExpanded(group.fieldName)">
-            <div class="fd-timeline-compact">
-              <div class="fd-timeline-compact-item" *ngFor="let log of group.logs">
-                
-                <!-- Vertical line node -->
-                <div class="fd-timeline-compact-node">
-                  <div class="fd-timeline-compact-dot" [ngClass]="getEventBadgeClass(log)"></div>
-                </div>
-
-                <!-- Change details card on the right -->
-                <div class="fd-timeline-compact-content">
-                  
-                  <!-- Meta header with user info -->
-                  <div class="fd-compact-card-meta">
-                    <div class="fd-compact-meta-user">
-                      <span class="fd-compact-avatar">{{ getInitials(log.updatedByName) }}</span>
-                      <div class="fd-compact-user-info">
-                        <span class="fd-compact-username">{{ log.updatedByName || 'System User' }}</span>
-                        <span class="fd-compact-userrole" *ngIf="log.updatedByRole">
-                          <i class="fa fa-tag"></i> {{ log.updatedByRole }}
-                        </span>
-                      </div>
-                    </div>
-                    <div class="fd-compact-meta-date">
-                      <i class="fa fa-calendar"></i> {{ formatDateTime(log.updatedAt) }}
-                    </div>
-                  </div>
-
-                  <!-- Side by Side Values Comparison Grid -->
-                  <div class="fd-compact-comparison-grid">
-                    
-                    <!-- Value changed or verification status change -->
-                    <ng-container *ngIf="log.action === 'VALUE_CHANGED'; else statusComparison">
-                      
-                      <!-- Previous Value Column -->
-                      <div class="fd-comparison-column">
-                        <div class="fd-comparison-header">Previous Value</div>
-                        <div class="fd-comparison-body text-muted line-through">
-                          {{ getDisplayValue(log.previousValue) }}
-                        </div>
-                      </div>
-
-                      <!-- Arrow Divider (Desktop only) -->
-                      <div class="fd-comparison-arrow">
-                        <i class="fa fa-arrow-right"></i>
-                      </div>
-
-                      <!-- Current Value Column -->
-                      <div class="fd-comparison-column">
-                        <div class="fd-comparison-header">Current Value</div>
-                        <div class="fd-comparison-body text-primary font-bold">
-                          {{ getDisplayValue(log.newValue) }}
-                        </div>
-                      </div>
-
-                    </ng-container>
-
-                    <ng-template #statusComparison>
-                      <!-- Status comparison with badges -->
-                      <div class="fd-comparison-column">
-                        <div class="fd-comparison-header">Previous Verification</div>
-                        <div class="fd-comparison-body">
-                          <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.previousStatus || 'UNVERIFIED')">
-                            {{ statusLabel(log.previousStatus || 'UNVERIFIED') }}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div class="fd-comparison-arrow">
-                        <i class="fa fa-arrow-right"></i>
-                      </div>
-
-                      <div class="fd-comparison-column">
-                        <div class="fd-comparison-header">Current Verification</div>
-                        <div class="fd-comparison-body">
-                          <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.newStatus)">
-                            {{ statusLabel(log.newStatus) }}
-                          </span>
-                        </div>
-                      </div>
-                    </ng-template>
-
-                  </div>
-
-                  <!-- Document specifics badge if applicable -->
-                  <div class="fd-compact-doc-info" *ngIf="group.category === 'DOCUMENTS' && log.action === 'VALUE_CHANGED'">
-                    <i class="fa fa-file-image-o doc-icon-purple"></i>
-                    <span>New Document Uploaded</span>
-                  </div>
-
-                  <!-- Comments section -->
-                  <div class="fd-compact-card-comment" *ngIf="log.comments">
-                    <i class="fa fa-commenting-o comment-bubble-icon"></i>
-                    <span class="fd-comment-text">{{ log.comments }}</span>
-                  </div>
-
-                </div>
-
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- 4. EMPTY RESULTS STATE -->
-      <div class="fd-audit-empty" *ngIf="!groupedAuditLogs.length">
-        <i class="fa fa-search-plus"></i>
-        <p>No changes found matching the filters or search term</p>
-      </div>
+      <app-audit-log-modal
+        [logs]="plot?.auditLogs || []"
+        [title]="'Audit Dashboard'"
+        [isModal]="false"
+      ></app-audit-log-modal>
+    </div>
+  </div>
 
 </div><!-- END fd-page -->
 

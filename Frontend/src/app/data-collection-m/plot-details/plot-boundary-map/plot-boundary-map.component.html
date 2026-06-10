@@ -1,0 +1,132 @@
+<div class="fd-section fd-section--no-collapse" id="fd-section-map">
+  <div class="fd-section-header-static">
+    <div class="fd-section-title"><i class="fa fa-globe"></i> Plot Boundary Map</div>
+    <div class="fd-map-header-actions">
+      <!-- Read Mode Buttons -->
+      <ng-container *ngIf="!isEditMode">
+        <button class="btn-trayi btn-trayi--ghost btn-trayi--xs" (click)="openGoogleMaps()" [disabled]="!plot?.latitude">
+          <i class="fa fa-map-marker"></i> Open in Google Maps
+        </button>
+        <button class="btn-trayi btn-trayi--ghost btn-trayi--xs" (click)="openHistoryModal()">
+          <i class="fa fa-history"></i> History
+        </button>
+        <button class="btn-trayi btn-trayi--primary btn-trayi--xs" (click)="startEditing()">
+          <i class="fa fa-pencil"></i> Edit Boundary
+        </button>
+      </ng-container>
+
+      <!-- Edit Mode Buttons -->
+      <ng-container *ngIf="isEditMode">
+        <button class="btn-trayi btn-trayi--ghost btn-trayi--xs" (click)="cancelEditing()" [disabled]="savingBoundary">
+          Cancel
+        </button>
+        <button class="btn-trayi btn-trayi--primary btn-trayi--xs" (click)="saveBoundary()" [disabled]="savingBoundary">
+          <i class="fa" [ngClass]="savingBoundary ? 'fa-spinner fa-spin' : 'fa-save'"></i> Save Boundary
+        </button>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="fd-map-container-wrapper">
+    <div #mapContainer id="plot-details-map-editable" class="fd-boundary-map-container"></div>
+  </div>
+
+  <div class="fd-map-meta">
+    <div class="fd-map-meta-row">
+      <span class="fd-map-meta-label">Center Coords:</span>
+      <span class="fd-map-meta-value" *ngIf="plot?.latitude && plot?.longitude">{{ plot.latitude }}, {{ plot.longitude }}</span>
+      <span class="fd-map-meta-value" *ngIf="!plot?.latitude || !plot?.longitude">—</span>
+    </div>
+    <div class="fd-map-meta-row">
+      <span class="fd-map-meta-label">Boundary vertices:</span>
+      <span class="fd-map-meta-value">{{ editedPlotBoundaries.length || 0 }} points</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PLOT BOUNDARY HISTORY MODAL
+     ══════════════════════════════════════════════════════════ -->
+<div class="fd-modal-overlay" *ngIf="historyModalOpen" (click)="closeHistoryModal()">
+  <div class="fd-modal" (click)="$event.stopPropagation()">
+    <div class="fd-modal__header">
+      <div>
+        <h2 class="fd-modal__title">Plot Boundary History</h2>
+        <p class="fd-modal__subtitle">Audit trail of coordinate updates for Plot: <strong>{{ plot?.plotCode }}</strong></p>
+      </div>
+      <button class="fd-modal__close" (click)="closeHistoryModal()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="fd-modal__body">
+      <div class="fd-modal__left">
+        <div class="fd-qs-card">
+          <h4>Summary</h4>
+          <div class="fd-qs-row">
+            <span>Total updates</span>
+            <span>{{ historyLogs.length || 0 }}</span>
+          </div>
+        </div>
+        <div class="fd-legend-card">
+          <h4>Map Metadata</h4>
+          <div class="fd-legend-item fd-legend-item--green">
+            <span class="fd-legend-dot"></span> Current Count: <span class="fd-legend-count">{{ plot?.plotBoundries?.length || 0 }} points</span>
+          </div>
+        </div>
+      </div>
+      <div class="fd-modal__right">
+        <div class="fd-modal-timeline-header">
+          <i class="fa fa-clock-o"></i> Timeline of changes (most recent first)
+        </div>
+        <div class="fd-audit-empty" *ngIf="!historyLogs || historyLogs.length === 0">
+          <i class="fa fa-list-alt"></i>
+          <p>No boundary update logs found for this plot</p>
+        </div>
+        <div class="fd-modal-timeline" *ngIf="historyLogs && historyLogs.length > 0">
+          <div class="fd-modal-event" *ngFor="let log of historyLogs; let i = index">
+            <div class="fd-modal-event__dot dot--green"></div>
+            <div class="fd-modal-event__card">
+              <div class="fd-modal-event__type">
+                <i class="fa fa-pencil"></i> Coordinates Updated
+              </div>
+              <div class="fd-modal-value-row">
+                <span class="fd-change-label">Previous:</span>
+                <span class="fd-change-value--old">{{ log.previousValue?.length || 0 }} points</span>
+                <i class="fa fa-arrow-right"></i>
+                <span class="fd-change-label">New:</span>
+                <span class="fd-change-value--new font-bold">{{ log.newValue?.length || 0 }} points</span>
+              </div>
+              <div class="fd-modal-event__meta">
+                <i class="fa fa-clock-o"></i> {{ formatDateTime(log.updatedAt) }}
+                <span class="fd-meta-user">
+                  <span class="fd-meta-avatar">{{ (log.updatedByName || 'U').charAt(0).toUpperCase() }}</span>
+                  Updated by <strong>{{ log.updatedByName || '—' }}</strong>
+                </span>
+              </div>
+              <div class="fd-modal-comment" *ngIf="log.comments">
+                <i class="fa fa-comment"></i> {{ log.comments }}
+              </div>
+              
+              <!-- Expandable coordinates JSON -->
+              <div class="fd-history-json-wrapper">
+                <button class="btn-trayi btn-trayi--ghost btn-trayi--xs mt-2" (click)="toggleHistoryLogExpansion(i)">
+                  <i class="fa" [ngClass]="expandedHistoryLogs[i] ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                  {{ expandedHistoryLogs[i] ? 'Hide' : 'Show' }} JSON Details
+                </button>
+                
+                <div class="fd-history-json-content mt-2" *ngIf="expandedHistoryLogs[i]">
+                  <div class="fd-json-col">
+                    <span class="fd-json-col-label">Previous Value JSON</span>
+                    <pre><code [innerHTML]="syntaxHighlight(log.previousValue)"></code></pre>
+                  </div>
+                  <div class="fd-json-col">
+                    <span class="fd-json-col-label">New Value JSON</span>
+                    <pre><code [innerHTML]="syntaxHighlight(log.newValue)"></code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

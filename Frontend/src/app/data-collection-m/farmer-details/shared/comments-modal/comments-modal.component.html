@@ -1,0 +1,24 @@
+<div class="fd-modal-overlay" *ngIf="verificationService.modalOpen$ | async" (click)="verificationService.closeCommentsModal()">
+  <div class="fd-modal fd-modal--sm" (click)="$event.stopPropagation()">
+    <div class="fd-modal__header">
+      <div>
+        <h2 class="fd-modal__title">{{ verificationService.actionLabel }}</h2>
+        <p class="fd-modal__subtitle">Field: <strong>{{ verificationService.fieldName }}</strong></p>
+      </div>
+      <button class="fd-modal__close" (click)="verificationService.closeCommentsModal()"><i class="fa fa-times"></i></button>
+    </div>
+    <div class="fd-modal__body fd-modal__body--column">
+      <div class="fd-comment-form">
+        <label class="fd-comment-label">Add Comment (optional)</label>
+        <textarea class="fd-comment-textarea" rows="4" [(ngModel)]="verificationService.commentsText"
+                  placeholder="Add any notes or reason for this action..."></textarea>
+      </div>
+      <div class="fd-modal-footer-actions">
+        <button class="btn-trayi btn-trayi--ghost" (click)="verificationService.closeCommentsModal()">Cancel</button>
+        <button class="btn-trayi btn-trayi--primary" (click)="verificationService.confirmVerification()">
+          <i class="fa fa-check"></i> Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="fd-field-card">
+  <div class="fd-field-card__header">
+    <span class="fd-field-label">{{ label }}</span>
+    <div class="fd-field-actions" *ngIf="showVerification && resource && recordId">
+      <app-verification-status
+        [resource]="resource"
+        [fieldName]="fieldName"
+        [recordId]="recordId"
+        [verificationStatus]="verificationStatus"
+        [customLogs]="customLogs"
+        [activeTab]="activeTab"
+        [activePopData]="activePopData"
+      ></app-verification-status>
+    </div>
+  </div>
+  <div class="fd-field-value">{{ value }}</div>
+</div>
