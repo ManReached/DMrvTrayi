@@ -122,6 +122,7 @@ class Service {
           return { status: false, msg: "Failed to update" };
         }
       }
+    }else{
       const {
         farmerMobile,
         stateName,
