@@ -6,7 +6,8 @@ const {
   GenerateSignature,
   removeDuplicateObjects,
   buildEditAuditLogs,
-  buildFieldVerificationPendingUpdate
+  buildFieldVerificationStatusUpdate,
+  markNotificationsAsRead
 } = require("../utils");
 const sendSMS = require("../utils/functions/sms");
 const generateFarmerCode = require("../utils/functions/generateFarmerCode");
@@ -69,17 +70,22 @@ class Service {
       if (existingFarmer) {
         const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingFarmer, userInputs, user);
         skippedFields = verifiedFields || [];
-
+        console.log(resubmittedFields);
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
+        if (resubmittedFields?.length > 0) {
 
-        if (resubmittedFields && resubmittedFields.length > 0) {
-          const fieldVerificationUpdates = buildFieldVerificationPendingUpdate(
-            resubmittedFields,
-            FIELD_STATUS.PENDING
-          );
-          updateQuery.$set = { ...updateQuery.$set, ...fieldVerificationUpdates };
+          const fieldVerificationUpdates =
+            buildFieldVerificationStatusUpdate(
+              resubmittedFields,
+              FIELD_STATUS.PENDING
+            );
+
+          updateQuery.$set = {
+            ...updateQuery.$set,
+            ...fieldVerificationUpdates,
+          };
         }
 
         const data = await Repository.findOneAndUpdate(
@@ -88,18 +94,19 @@ class Service {
           { new: true, useFindAndModify: false }
         );
 
-        if (resubmittedFields?.length > 0) {
-          await DataCollectorNotificationRepository.updateMany(
-            {
-              resourceId: id,
-              resourceName: RESOURCES_DATA.FARMER_DETAILS,
-              fieldName: { $in: resubmittedFields },
-              fieldStatus: FIELD_STATUS.UNVERIFIED,
-              isRead: false
-            },
-            { $set: { isRead: true } }
-          );
-        }
+       if (
+        data &&
+        resubmittedFields?.length > 0
+      ) {
+        console.log('Resubmitted Fields',resubmittedFields)
+        await markNotificationsAsRead({
+          resourceName: 'farmerDetails',
+          resourceId: id,
+          fieldNames: resubmittedFields,
+          NotificationRepository:
+            DataCollectorNotificationRepository,
+        });
+      }
 
         if (data) {
           // Convert data to plain object and modify aadhaarPhoto

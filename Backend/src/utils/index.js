@@ -609,9 +609,9 @@ module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
 };
 
 
-module.exports.buildFieldVerificationPendingUpdate = (
+module.exports.buildFieldVerificationStatusUpdate = (
   fieldNames = [],
-  status,
+  status
 ) => {
   const updates = {};
 
@@ -642,6 +642,33 @@ module.exports.buildFieldVerificationPendingUpdate = (
   }
 
   return updates;
+};
+
+module.exports.markNotificationsAsRead = async ({
+  resourceName,
+  resourceId,
+  fieldNames = [],
+  NotificationRepository,
+}) => {
+
+  if (!fieldNames.length) {
+    return;
+  }
+  console.log('fieldNames',fieldNames)
+  await NotificationRepository.updateMany(
+    {
+      resourceId,
+      resourceName,
+      fieldName: { $in: fieldNames },
+      fieldStatus: FIELD_STATUS.UNVERIFIED,
+      isRead: false,
+    },
+    {
+      $set: {
+        isRead: true,
+      },
+    }
+  );
 };
 
 module.exports.removeFieldsFromObject = (
