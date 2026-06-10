@@ -3,7 +3,9 @@ const Repository = require("../database/models/farmOperations");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
 const { v4: uuidv4 } = require('uuid');
-const { buildEditAuditLogs } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { FIELD_STATUS } = require('../config/verificationFields');
+const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
 class Service {
 
@@ -43,12 +45,30 @@ class Service {
                     const resolvedObjectId = userInputs.objectId;
                     // Wrap incoming changes as a fake top-level doc for buildEditAuditLogs
                     const fakeNewData = { operations: [{ objectId: resolvedObjectId, operationName: userInputs.operationName, operationItems: userInputs.operationItems || {} }] };
-                    const { verifiedFields } = buildEditAuditLogs(existingDoc, fakeNewData, user);
+                    const { verifiedFields, resubmittedFields } = buildEditAuditLogs(existingDoc, fakeNewData, user);
                     const updatedItems = fakeNewData.operations[0].operationItems;
                     userInputs.operationItems = updatedItems;
 
                     if (verifiedFields.length > 0) {
                         userInputs._skippedFields = verifiedFields;
+                    }
+
+                    if (resubmittedFields.length > 0) {
+                        userInputs._resubmittedFields = resubmittedFields;
+                        if (!userInputs.operationItems.fieldVerification) {
+                            userInputs.operationItems.fieldVerification = {};
+                        }
+                        for (const resub of resubmittedFields) {
+                            if (!userInputs.operationItems.fieldVerification[resub.fieldName]) {
+                                userInputs.operationItems.fieldVerification[resub.fieldName] = {};
+                            }
+                            userInputs.operationItems.fieldVerification[resub.fieldName].status = FIELD_STATUS.PENDING;
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedById = '';
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedByName = '';
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedByRole = '';
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedAt = null;
+                            userInputs.operationItems.fieldVerification[resub.fieldName].comments = '';
+                        }
                     }
                 }
 
@@ -58,6 +78,14 @@ class Service {
                     { new: true, useFindAndModify: false }
                 );
                 if (data) {
+                    if (userInputs._resubmittedFields?.length > 0) {
+                        await markNotificationsAsRead({
+                            resourceName: 'farmOperations',
+                            resourceId: id,
+                            fieldNames: userInputs._resubmittedFields.map(f => f.fieldName),
+                            NotificationRepository: DataCollectorNotificationRepository,
+                        });
+                    }
                     results = { status: true, msg: 'Objected Updated successfully', data, skippedFields: userInputs._skippedFields };
                 } else {
                     results = { status: false, msg: 'Failed to update' };

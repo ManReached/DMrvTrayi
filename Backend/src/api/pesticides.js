@@ -22,7 +22,7 @@ module.exports = (app) => {
                 inputs.addedByName = fullName;
                 inputs.addedById = _id;
             }
-            const data = await service.Create(inputs, id, newItem, objectId);
+            const data = await service.Create(inputs, id, newItem, objectId, req.user);
             return res.json(data);
         } catch (error) {
             if (error.code === 11000 && error.keyPattern) {

@@ -1,20 +1,61 @@
 const Repository = require("../database/models/cleanRiseApplications");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
-const { removeDuplicateObjects } = require('../utils');
+const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { FIELD_STATUS } = require('../config/verificationFields');
+const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 class Service {
 
-    async Create(userInputs, id) {
+    async Create(userInputs, id, user) {
         if (id) {
-            const data = await Repository.findOneAndUpdate({ id }, { $set: userInputs }, { new: true, useFindAndModify: false });
+            let updateQuery = { $set: userInputs };
+            let skippedFields = [];
+            const exist = await Repository.findOne({ id });
+            let resubmittedFields = [];
+
+            if (exist) {
+                const result = buildEditAuditLogs(exist, userInputs, user);
+                const auditLogs = result.auditLogs;
+                skippedFields = result.verifiedFields || [];
+                resubmittedFields = result.resubmittedFields || [];
+
+                if (auditLogs.length > 0) {
+                    updateQuery.$push = { auditLogs: { $each: auditLogs } };
+                }
+
+                if (resubmittedFields.length > 0) {
+                    const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
+                        resubmittedFields,
+                        FIELD_STATUS.PENDING
+                    );
+                    updateQuery.$set = {
+                        ...updateQuery.$set,
+                        ...fieldVerificationUpdates,
+                    };
+                }
+            }
+
+            const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
             if (data) {
+                if (resubmittedFields.length > 0) {
+                    await markNotificationsAsRead({
+                        resourceName: 'cleanRiseApplications',
+                        resourceId: id,
+                        fieldNames: resubmittedFields,
+                        NotificationRepository: DataCollectorNotificationRepository,
+                    });
+                }
                 if (data.dateOfApplication) {
                     const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.cleanRiseApplications)
                     if (!status) {
                         return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
                     }
                 }
-                return { status: true, msg: 'Updated successfully', data };
+                let msg = 'Updated successfully';
+                if (skippedFields.length > 0) {
+                    msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+                }
+                return { status: true, msg, data };
             } else {
                 return { status: false, msg: 'Failed to Update' };
             }
