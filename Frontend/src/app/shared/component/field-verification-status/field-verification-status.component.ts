@@ -11,6 +11,7 @@ export class FieldVerificationStatusComponent {
   @Input() resource!: string;
   @Input() fieldName!: string;
   @Input() recordId!: string;
+  @Input() objectId?: string;
   @Input() verificationStatus: string = 'UNVERIFIED';
 
   @Output() statusChanged = new EventEmitter<any>();
@@ -31,6 +32,7 @@ export class FieldVerificationStatusComponent {
       resource: this.resource,
       fieldName: this.fieldName,
       recordId: this.recordId,
+      objectId: this.objectId,
       verificationStatus: this.verificationStatus
     });
 
@@ -48,7 +50,7 @@ export class FieldVerificationStatusComponent {
     }
 
     this.loading = true;
-    this.apiService.verifyFieldDynamic(this.resource, this.fieldName, this.recordId, payload).subscribe({
+    this.apiService.verifyFieldDynamic(this.resource, this.fieldName, this.recordId, payload, this.objectId).subscribe({
       next: (res: any) => {
         this.loading = false;
         if (res?.status) {

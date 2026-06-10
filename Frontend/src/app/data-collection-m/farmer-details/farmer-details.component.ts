@@ -1,8 +1,12 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ViewChild, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
+import { Subscription } from 'rxjs';
+import { FarmerDetailsService } from './services/farmer-details.service';
+import { VerificationService } from './services/verification.service';
+import { HistoryService } from './services/history.service';
 
 // ─── POP Constants ────────────────────────────────────────────────────────────
 
@@ -56,6 +60,30 @@ export const POP_ICON_MAP: Record<string, string> = {
   irrigationFieldObservation: 'fa-eye',
 };
 
+// ─── Baseline POP Constants ───────────────────────────────────────────────────
+
+export const BASELINE_POP_LABEL_MAP: Record<string, string> = {
+  landPreparationBaseline:   'Land Preparation',
+  irrigationBaseline:        'Irrigation',
+  fertilizerDetailsBaseline: 'Fertilizer Details',
+  organicAmendmentsBaseline: 'Organic Amendments',
+  soilAmendmentsBaseline:    'Soil Amendments',
+  fossilFuelsBaseline:       'Fossil Fuels',
+  harvestBaseline:           'Harvest',
+  postHarvestBaseline:       'Post Harvest',
+};
+
+export const BASELINE_POP_ICON_MAP: Record<string, string> = {
+  landPreparationBaseline:   'fa-tractor',
+  irrigationBaseline:        'fa-tint',
+  fertilizerDetailsBaseline: 'fa-flask',
+  organicAmendmentsBaseline: 'fa-recycle',
+  soilAmendmentsBaseline:    'fa-leaf',
+  fossilFuelsBaseline:       'fa-fire',
+  harvestBaseline:           'fa-cut',
+  postHarvestBaseline:       'fa-archive',
+};
+
 /** Fields that should NOT be rendered as user-facing field cards */
 const EXCLUDED_POP_FIELDS = new Set([
   '_id', '__v', 'id', 'seasonId', 'plotId', 'farmerId',
@@ -66,6 +94,7 @@ const EXCLUDED_POP_FIELDS = new Set([
 // ─── Interfaces ───────────────────────────────────────────────────────────────
 
 export type TabKey = 'farmers' | 'farm' | string;
+export type PopType = 'seasonal' | 'baseline';
 
 export interface FixedTab {
   key: 'farmers' | 'farm';
@@ -89,8 +118,11 @@ export type VerificationStatus =
   selector: 'app-farmer-details',
   templateUrl: './farmer-details.component.html',
   styleUrls: ['./farmer-details.component.scss'],
+  encapsulation: ViewEncapsulation.None,
 })
-export class FarmerDetailsComponent implements OnInit {
+export class FarmerDetailsComponent implements OnInit, OnDestroy {
+
+  @ViewChild('auditAccordion') auditAccordion!: TemplateRef<any>;
 
   /* ─── Data ─────────────────────────────────── */
   farmer: any = null;
@@ -105,6 +137,24 @@ export class FarmerDetailsComponent implements OnInit {
   seasonData: any = null;
   seasonLoading = false;
   seasonError = false;
+
+  /* ─── POP Type Toggle ─────────────────────────── */
+  popType: PopType = 'seasonal';
+
+  /* ─── Baseline Season ─────────────────────────── */
+  baselineSeasonId: string | null = null;
+  baselineSeasonData: any = null;
+  baselineSeasonLoading = false;
+  baselineSeasonError = false;
+  baselineSeasonLoaded = false;
+
+  /* ─── Baseline POP Tabs ─────────────────────────── */
+  baselinePopTabs: PopTab[] = [];
+
+  /* ─── Baseline POP Cache ─────────────────────────── */
+  baselinePopDataCache  = new Map<string, any>();
+  baselinePopLoadingMap = new Map<string, boolean>();
+  baselinePopErrorMap   = new Map<string, boolean>();
 
   /* ─── Fixed Tabs ────────────────────────────── */
   fixedTabs: FixedTab[] = [
@@ -156,6 +206,7 @@ export class FarmerDetailsComponent implements OnInit {
     { key: 'LOCATION',      label: 'Location' },
     { key: 'BANK_DETAILS',  label: 'Bank Details' },
     { key: 'FARMER_DETAILS',label: 'Farmer Details' },
+    { key: 'POP_FIELDS',    label: 'POP Fields' },
   ];
 
   fieldMeta: { [key: string]: { label: string; category: string } } = {
@@ -248,12 +299,17 @@ export class FarmerDetailsComponent implements OnInit {
     { key: 'seasonName',                    label: 'Season Name'              },
   ];
 
+  private verificationSub!: Subscription;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private apiService: ApiService,
     private toastr: ToastrService,
-    private imageViewer: ImageViewerService
+    private imageViewer: ImageViewerService,
+    private farmerDetailsService: FarmerDetailsService,
+    private verificationService: VerificationService,
+    private historyService: HistoryService
   ) {}
 
   ngOnInit(): void {
@@ -265,6 +321,21 @@ export class FarmerDetailsComponent implements OnInit {
       return;
     }
     this.loadFarmer(id);
+
+    // Subscribe to global verification status changes (e.g. from app-verification-status or comments modal)
+    this.verificationSub = this.verificationService.statusChanged$.subscribe(({ resource, fieldName, entityId, data }) => {
+      if (resource === 'farmerDetails') {
+        this.farmer = Array.isArray(data) ? data[0] : data;
+      } else {
+        this.reloadActivePop();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.verificationSub) {
+      this.verificationSub.unsubscribe();
+    }
   }
 
   /* ════════════════════════════════════════════════
@@ -273,7 +344,7 @@ export class FarmerDetailsComponent implements OnInit {
   loadFarmer(id: string): void {
     this.loading = true;
     this.error = false;
-    this.apiService.getFarmerById(id).subscribe({
+    this.farmerDetailsService.getFarmerById(id).subscribe({
       next: (res: any) => {
         if (res?.status && res.data) {
           this.farmer = Array.isArray(res.data) ? res.data[0] : res.data;
@@ -297,15 +368,20 @@ export class FarmerDetailsComponent implements OnInit {
   ════════════════════════════════════════════════ */
   loadPlots(farmerId: string): void {
     this.plotsLoading = true;
-    this.apiService.getPlotsByFarmerId(farmerId).subscribe({
+    this.farmerDetailsService.getPlotsByFarmerId(farmerId).subscribe({
       next: (res: any) => {
         if (res?.status && res.data) {
           this.plots = res.data;
           // Find the first plot that has an active dynamic season
-          const plotWithSeason = this.plots.find(p => p.dynamicSeasonId);
+          const plotWithSeason = this.plots.find((p: any) => p.dynamicSeasonId);
           if (plotWithSeason?.dynamicSeasonId) {
             this.dynamicSeasonId = plotWithSeason.dynamicSeasonId;
             this.loadSeasonAndBuildTabs(this.dynamicSeasonId!);
+          }
+          // Find the first plot that has a baseline season
+          const plotWithBaseline = this.plots.find((p: any) => p.baselineSeasonId);
+          if (plotWithBaseline?.baselineSeasonId) {
+            this.baselineSeasonId = plotWithBaseline.baselineSeasonId;
           }
         }
         this.plotsLoading = false;
@@ -317,7 +393,7 @@ export class FarmerDetailsComponent implements OnInit {
   loadSeasonAndBuildTabs(seasonId: string): void {
     this.seasonLoading = true;
     this.seasonError = false;
-    this.apiService.getSeasonDetailsById(seasonId).subscribe({
+    this.farmerDetailsService.getSeasonDetailsById(seasonId).subscribe({
       next: (res: any) => {
         if (res?.status && res.data) {
           // The API returns an array even for single ID queries
@@ -368,7 +444,7 @@ export class FarmerDetailsComponent implements OnInit {
     this.popLoadingMap.set(popName, true);
     this.activePopData = null;
 
-    this.apiService.getPopData(popName, this.dynamicSeasonId).subscribe({
+    this.farmerDetailsService.getPopData(popName, this.dynamicSeasonId).subscribe({
       next: (res: any) => {
         // POP APIs return { status, data: [...] } or { status, data: {...} }
         let data: any = null;
@@ -388,10 +464,16 @@ export class FarmerDetailsComponent implements OnInit {
   }
 
   retryPop(popName: string): void {
-    // Clear cache entry so we re-fetch
-    this.popDataCache.delete(popName);
-    this.popErrorMap.set(popName, false);
-    this.loadPopDataIfNeeded(popName);
+    if (this.popType === 'baseline') {
+      this.baselinePopDataCache.delete(popName);
+      this.baselinePopErrorMap.set(popName, false);
+      this.loadBaselinePopDataIfNeeded(popName);
+    } else {
+      // Clear cache entry so we re-fetch
+      this.popDataCache.delete(popName);
+      this.popErrorMap.set(popName, false);
+      this.loadPopDataIfNeeded(popName);
+    }
   }
 
   /* ════════════════════════════════════════════════
@@ -406,6 +488,34 @@ export class FarmerDetailsComponent implements OnInit {
     }
   }
 
+  setBaselineTab(key: string): void {
+    this.activeTab = key;
+    this.openMenuField = null;
+    this.loadBaselinePopDataIfNeeded(key);
+  }
+
+  /** Switch between Seasonal and Baseline POP modes */
+  switchPopType(type: 'seasonal' | 'baseline'): void {
+    if (this.popType === type) return;
+    this.popType = type;
+    this.activePopData = null;
+
+    if (type === 'seasonal') {
+      // Restore seasonal mode — select first seasonal tab if available
+      if (this.popTabs.length) {
+        this.setTab(this.popTabs[0].key);
+      }
+    } else {
+      // Baseline mode
+      if (!this.baselineSeasonId) return;
+      if (!this.baselineSeasonLoaded) {
+        this.loadBaselineSeasonAndBuildTabs();
+      } else if (this.baselinePopTabs.length) {
+        this.setBaselineTab(this.baselinePopTabs[0].key);
+      }
+    }
+  }
+
   isPopTab(key: TabKey): boolean {
     return key !== 'farmers' && key !== 'farm';
   }
@@ -413,15 +523,30 @@ export class FarmerDetailsComponent implements OnInit {
   getActiveTabLabel(): string {
     const fixed = this.fixedTabs.find(t => t.key === this.activeTab);
     if (fixed) return fixed.label;
+    if (this.popType === 'baseline') {
+      const bPop = this.baselinePopTabs.find(t => t.key === this.activeTab);
+      return bPop ? bPop.label : '';
+    }
     const pop = this.popTabs.find(t => t.key === this.activeTab);
     return pop ? pop.label : '';
   }
 
+  /** Returns tabs for whichever POP mode is active */
+  get activePopTabs(): PopTab[] {
+    return this.popType === 'baseline' ? this.baselinePopTabs : this.popTabs;
+  }
+
   isPopLoading(): boolean {
+    if (this.popType === 'baseline') {
+      return !!this.baselinePopLoadingMap.get(this.getSubResourceName(this.activeTab));
+    }
     return !!this.popLoadingMap.get(this.activeTab as string);
   }
 
   isPopError(): boolean {
+    if (this.popType === 'baseline') {
+      return !!this.baselinePopErrorMap.get(this.getSubResourceName(this.activeTab));
+    }
     return !!this.popErrorMap.get(this.activeTab as string);
   }
 
@@ -523,23 +648,141 @@ export class FarmerDetailsComponent implements OnInit {
   ════════════════════════════════════════════════ */
   reloadActivePop(): void {
     if (this.activeTab && this.activeTab !== 'farmers' && this.activeTab !== 'farm') {
-      this.popDataCache.delete(this.activeTab);
-      this.loadPopDataIfNeeded(this.activeTab);
+      if (this.popType === 'baseline') {
+        this.baselinePopDataCache.delete(this.activeTab);
+        this.loadBaselinePopDataIfNeeded(this.activeTab);
+      } else {
+        this.popDataCache.delete(this.activeTab);
+        this.loadPopDataIfNeeded(this.activeTab);
+      }
     }
   }
 
+  /* ════════════════════════════════════════════════
+     BASELINE SEASON & POP LOADING
+  ════════════════════════════════════════════════ */
+  loadBaselineSeasonAndBuildTabs(): void {
+    this.baselineSeasonLoading = true;
+    this.baselineSeasonError = false;
+    this.farmerDetailsService.getSeasonDetailsById(this.baselineSeasonId!).subscribe({
+      next: (res: any) => {
+        this.baselineSeasonLoaded = true;
+        if (res?.status && res.data) {
+          const seasonDoc = Array.isArray(res.data) ? res.data[0] : res.data;
+          this.baselineSeasonData = seasonDoc;
+          this.buildBaselinePopTabs(seasonDoc);
+          // Auto-select the first Baseline POP tab
+          if (this.baselinePopTabs.length) {
+            this.setBaselineTab(this.baselinePopTabs[0].key);
+          }
+        }
+        this.baselineSeasonLoading = false;
+      },
+      error: () => {
+        this.baselineSeasonLoaded = true;
+        this.baselineSeasonError = true;
+        this.baselineSeasonLoading = false;
+      },
+    });
+  }
+
+  buildBaselinePopTabs(seasonDoc: any): void {
+    const popArray: any[] = seasonDoc?.interventionDetails?.pop || [];
+    this.baselinePopTabs = popArray
+      .sort((a: any, b: any) => parseInt(a.sno || '0') - parseInt(b.sno || '0'))
+      .map((p: any) => ({
+        key:   p.popName,
+        label: BASELINE_POP_LABEL_MAP[p.popName] || this.camelToTitle(p.popName),
+        icon:  BASELINE_POP_ICON_MAP[p.popName]  || 'fa-file-text-o',
+        sno:   parseInt(p.sno || '0'),
+      }));
+  }
+
+  loadBaselinePopDataIfNeeded(popName: string): void {
+    const mappedPopName = this.getSubResourceName(popName);
+
+    // Return cached data immediately
+    if (this.baselinePopDataCache.has(mappedPopName)) {
+      this.activePopData = this.baselinePopDataCache.get(mappedPopName);
+      return;
+    }
+
+    const seasonId = this.baselineSeasonData?.id || this.baselineSeasonData?._id;
+    if (!seasonId) {
+      this.activePopData = null;
+      return;
+    }
+
+    this.baselinePopErrorMap.set(mappedPopName, false);
+    this.baselinePopLoadingMap.set(mappedPopName, true);
+    this.activePopData = null;
+
+    this.farmerDetailsService.getBaselinePopData(mappedPopName, seasonId).subscribe({
+      next: (res: any) => {
+        let data: any = null;
+        if (res?.status && res.data) {
+          data = Array.isArray(res.data) ? res.data[0] : res.data;
+        }
+        this.baselinePopDataCache.set(mappedPopName, data);
+        this.activePopData = data;
+        this.baselinePopLoadingMap.set(mappedPopName, false);
+      },
+      error: () => {
+        this.baselinePopErrorMap.set(mappedPopName, true);
+        this.baselinePopLoadingMap.set(mappedPopName, false);
+        this.activePopData = null;
+      },
+    });
+  }
+
   getSubResourceName(tab: string): string {
+    // Resource names MUST exactly match database model filenames in Backend/src/database/models/
+    if (this.popType === 'baseline') {
+      const baselineMap: Record<string, string> = {
+        landPreparation:            'landPreparationBaseline',
+        irrigation:                 'irrigationBaseline',
+        fertilizerDetails:          'fertilizerDetailsBaseline',
+        organicAmendments:          'organicAmendmentsBaseline',
+        soilAmendments:             'soilAmendmentsBaseline',
+        fossilFuels:                'fossilFuelsBaseline',
+        harvest:                    'harvestBaseline',
+        postHarvest:                'postHarvestBaseline',
+      };
+      if (baselineMap[tab]) {
+        console.log('[DEBUG] getSubResourceName | tab:', tab, '| resource:', baselineMap[tab]);
+        return baselineMap[tab];
+      }
+      if (tab.endsWith('Baseline')) return tab;
+    }
+
     const map: Record<string, string> = {
-      farmOperations: 'FarmInnerOperations',
-      irrigation: 'IrrigationOperations',
-      waterManagement: 'waterManagement',
-      fertilizerApplications: 'fertilizerApplicationsOperations',
-      pesticides: 'pesticides',
-      cropProtection: 'cropProtection',
-      nitrogenFertilizers: 'nitrogenFertilizersOperations',
-      irrigationFieldObservation: 'irrigationFieldObservation'
+      // Seasonal POPs
+      farmOperations:             'farmOperations',
+      seedDetails:                'seedDetails',
+      transplanting:              'transplanting',
+      sowing:                     'sowing',
+      irrigation:                 'irrigation',
+      waterManagement:            'waterManagement',
+      fertilizerApplications:     'fertilizerApplications',
+      weeding:                    'weeding',
+      pesticides:                 'pesticides',
+      cropProtection:             'cropProtection',
+      cropAttributes:             'cropAttributes',
+      harvesting:                 'harvesting',
+      threshing:                  'threshing',
+      organicInputs:              'organicInputs',
+      fossilFuels:                'fossilFuels',
+      cleanRiseApplications:      'cleanRiseApplications',
+      postHarvest:                'postHarvest',
+      nitrogenFertilizers:        'nitrogenFertilizers',
+      drying:                     'drying',
+      storage:                    'storage',
+      amendments:                 'amendments',
+      irrigationFieldObservation: 'irrigationFieldObservation',
     };
-    return map[tab] || tab;
+    const resource = map[tab] || tab;
+    console.log('[DEBUG] getSubResourceName | tab:', tab, '| resource:', resource);
+    return resource;
   }
 
   getSubItemFieldStatus(fieldName: string, item: any): string {
@@ -555,125 +798,43 @@ export class FarmerDetailsComponent implements OnInit {
 
   /* ─── View History Drawer ────────────────────── */
   openHistory(fieldKey: string, fieldLabel: string, entityId?: string, customLogs?: any[]): void {
-    this.openMenuField = null;
-    this.historyField = fieldKey;
-    this.historyFieldLabel = fieldLabel;
-    this.historyEntityId = entityId;
-    
-    if (customLogs) {
-      this.historyLogs = [...customLogs]
-        .filter((l: any) => l.fieldName === fieldKey)
-        .sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-      this.historyModalOpen = true;
+    let resource: string;
+    if (this.activeTab === 'farmers') {
+      resource = 'farmerDetails';
     } else {
-      // If we have an entityId, use sub-resource name
-      const resource = entityId 
-        ? this.getSubResourceName(this.activeTab) 
-        : (this.activeTab === 'farmers' ? 'farmerDetails' : this.activeTab);
-      const id = entityId || this.activePopData?.id || this.activePopData?._id;
-
-      if (resource && id && resource !== 'farmers' && resource !== 'farm') {
-        this.apiService.getVerificationStatus(resource, id).subscribe({
-          next: (res: any) => {
-            if (res?.status && res.data) {
-              const fieldData = res.data.fields?.find((f: any) => f.fieldName === fieldKey);
-              this.historyLogs = fieldData?.audits || [];
-            } else {
-              this.historyLogs = [];
-            }
-            this.historyModalOpen = true;
-          },
-          error: () => {
-            this.historyLogs = [];
-            this.historyModalOpen = true;
-          }
-        });
-      } else {
-        const source = this.activeTab === 'farmers' ? this.farmer : this.activePopData;
-        if (!source?.auditLogs) {
-          this.historyLogs = [];
-        } else {
-          this.historyLogs = [...source.auditLogs]
-            .filter((l: any) => l.fieldName === fieldKey)
-            .sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-        }
-        this.historyModalOpen = true;
-      }
+      resource = this.getSubResourceName(this.activeTab);
     }
+    // Always pass activePopData?.id as entity ID for POP tabs
+    const effectiveEntityId = entityId || (this.activeTab !== 'farmers' && this.activeTab !== 'farm' ? this.activePopData?.id : undefined);
+    console.log('[DEBUG] openHistory | tab:', this.activeTab, '| resource:', resource, '| fieldKey:', fieldKey, '| entityId:', effectiveEntityId, '| customLogs:', customLogs?.length);
+    this.historyService.openHistory(fieldKey, fieldLabel, effectiveEntityId, customLogs, resource);
   }
 
-  closeHistory(): void { this.historyModalOpen = false; }
+  closeHistory(): void {
+    this.historyService.closeHistory();
+  }
 
   get historyStats() {
-    const total = this.historyLogs.length;
-    const statusChanges = this.historyLogs.filter(l => l.action === 'STATUS_CHANGED').length;
-    const dataUpdates   = this.historyLogs.filter(l => l.action === 'VALUE_CHANGED').length;
-    const editRequests  = this.historyLogs.filter(l => l.action === 'EDIT_REQUESTED').length;
-    return { total, statusChanges, dataUpdates, editRequests };
+    return this.historyService.historyStats;
   }
 
   /* ════════════════════════════════════════════════
      VERIFICATION ACTION (3-dot)
   ════════════════════════════════════════════════ */
   openCommentModal(fieldKey: string, status: string, entityId?: string): void {
-    this.openMenuField = null;
-    this.commentModalField = fieldKey;
-    this.commentModalStatus = status;
-    this.commentModalAction = this.statusLabel(status);
-    this.commentText = '';
-    this.commentEntityId = entityId;
-    this.commentModalOpen = true;
+    let resource: string;
+    if (this.activeTab === 'farmers') {
+      resource = 'farmerDetails';
+    } else {
+      resource = this.getSubResourceName(this.activeTab);
+    }
+    const effectiveEntityId = entityId || (this.activeTab !== 'farmers' && this.activeTab !== 'farm' ? this.activePopData?.id : this.farmer?.id);
+    console.log('[DEBUG] openCommentModal | tab:', this.activeTab, '| resource:', resource, '| fieldKey:', fieldKey, '| entityId:', effectiveEntityId, '| status:', status);
+    this.verificationService.openCommentsModal(fieldKey, status, effectiveEntityId || this.farmer?.id, resource);
   }
 
-  closeCommentModal(): void { this.commentModalOpen = false; }
-
-  confirmVerification(): void {
-    const payload = {
-      status: this.commentModalStatus,
-      comments: this.commentText,
-    };
-
-    let resourceName = 'farmerDetails';
-    let entityId = this.commentEntityId || this.farmer?.id;
-
-    if (this.activeTab === 'farm') {
-      // For plot list page, we typically wouldn't verify fields globally without selecting a plot.
-      // Assuming plot verification is handled in plot-details, or handled specifically if extended.
-      // But just in case:
-      resourceName = 'plotDetails';
-    } else if (this.activeTab !== 'farmers' && this.activeTab !== 'farm') {
-      // If we have a commentEntityId, use sub-resource name
-      resourceName = this.commentEntityId 
-        ? this.getSubResourceName(this.activeTab) 
-        : this.activeTab;
-      entityId = this.commentEntityId || this.activePopData?.id || this.activePopData?._id;
-    }
-
-    if (!entityId) return;
-
-    this.apiService.verifyFieldDynamic(resourceName, this.commentModalField, entityId, payload).subscribe({
-      next: (res: any) => {
-        if (res?.status) {
-          // Update the local data structure to reflect the change immediately
-          if (this.activeTab === 'farmers') {
-             if (Array.isArray(res.data)) this.farmer = res.data[0];
-             else if (res.data) this.farmer = res.data;
-          } else if (this.activeTab !== 'farm') {
-             if (Array.isArray(res.data)) this.activePopData = res.data[0];
-             else if (res.data) this.activePopData = res.data;
-          }
-          this.toastr.success(`${this.commentModalField} marked as ${this.statusLabel(this.commentModalStatus)}`);
-        } else {
-          this.toastr.error(res?.msg || 'Verification failed');
-        }
-        this.commentModalOpen = false;
-      },
-      error: (err) => {
-        const msg = err?.error?.message || 'You do not have permission to verify fields';
-        this.toastr.error(msg);
-        this.commentModalOpen = false;
-      },
-    });
+  closeCommentModal(): void {
+    this.verificationService.closeCommentsModal();
   }
 
   /* ════════════════════════════════════════════════
@@ -686,22 +847,7 @@ export class FarmerDetailsComponent implements OnInit {
   }
 
   getFieldStatus(key: string, operationItems?: any): VerificationStatus {
-    if (operationItems && operationItems.fieldVerification) {
-      const fv = operationItems.fieldVerification;
-      const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'UNVERIFIED';
-    }
-
-    if (this.activeTab === 'farmers') {
-      const fv = this.getFieldVerification(key);
-      return fv?.status || 'UNVERIFIED';
-    } else if (this.activeTab !== 'farm') {
-      if (!this.activePopData?.fieldVerification) return 'UNVERIFIED';
-      const fv = this.activePopData.fieldVerification;
-      const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'UNVERIFIED';
-    }
-    return 'UNVERIFIED';
+    return this.verificationService.getFieldStatus(key, this.activeTab, this.activePopData, this.farmer, operationItems) as VerificationStatus;
   }
 
   getStatusBadgeClass(status: string): string {
@@ -731,6 +877,16 @@ export class FarmerDetailsComponent implements OnInit {
     return this.getFieldStatus(key) === 'VERIFIED';
   }
 
+  isVerificationEnabled(tabKey: string): boolean {
+    // All Seasonal POPs support verification
+    if (this.popType === 'seasonal') return true;
+    
+    // All Baseline POPs support verification
+    if (this.popType === 'baseline') return true;
+    
+    return false;
+  }
+
   /* ════════════════════════════════════════════════
      OVERALL STATUS
   ════════════════════════════════════════════════ */
@@ -746,7 +902,7 @@ export class FarmerDetailsComponent implements OnInit {
   }
 
   getFieldCategory(fieldName: string): string {
-    return this.fieldMeta[fieldName]?.category || 'FARMER_DETAILS';
+    return this.fieldMeta[fieldName]?.category || 'POP_FIELDS';
   }
 
   get auditSummaryStats() {
@@ -792,12 +948,12 @@ export class FarmerDetailsComponent implements OnInit {
 
   /** Grouped audit logs for FARMER tab */
   get groupedAuditLogs(): any[] {
-    return this.buildGroupedLogs(this.farmer?.auditLogs || []);
+    return this.farmer?.auditLogs || [];
   }
 
   /** Grouped audit logs for active POP tab */
   get groupedPopAuditLogs(): any[] {
-    return this.buildGroupedLogs(this.activePopData?.auditLogs || []);
+    return this.activePopData?.auditLogs || [];
   }
 
   getOpAuditSummaryStats(logs: any[]) {

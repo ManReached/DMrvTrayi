@@ -4,6 +4,9 @@ import { DataCollectionMRoutingModule } from './data-collection-m-routing.module
 import { DataCollectionComponent } from './data-collection/data-collection.component';
 import { FarmerDetailsComponent } from './farmer-details/farmer-details.component';
 import { PlotDetailsComponent } from './plot-details/plot-details.component';
+import { PlotBoundaryMapComponent } from './plot-details/plot-boundary-map/plot-boundary-map.component';
+import { PlotBoundaryPreviewComponent } from './farmer-details/plot-boundary-preview/plot-boundary-preview.component';
+import { FarmerPlotOverviewMapComponent } from './farmer-details/farmer-plot-overview-map/farmer-plot-overview-map.component';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTableModule } from '@angular/material/table';
@@ -13,12 +16,30 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatCardModule } from '@angular/material/card';
 import { MatSortModule } from '@angular/material/sort';
 
+// New Refactored Components
+import { CommentsModalComponent } from './farmer-details/shared/comments-modal/comments-modal.component';
+import { HistoryModalComponent } from './farmer-details/shared/history-modal/history-modal.component';
+import { VerificationStatusComponent } from './farmer-details/shared/verification-status/verification-status.component';
+import { FieldCardComponent } from './farmer-details/shared/field-card/field-card.component';
+import { AuditLogModalComponent } from './farmer-details/shared/audit-log-modal/audit-log-modal.component';
+import { BaselinePopsContainerComponent } from './farmer-details/features/baseline-pops/baseline-pops-container.component';
+import { BoundaryComparisonComponent } from './farmer-details/shared/boundary-comparison/boundary-comparison.component';
 
 @NgModule({
   declarations: [
     DataCollectionComponent,
     FarmerDetailsComponent,
-    PlotDetailsComponent
+    PlotDetailsComponent,
+    PlotBoundaryMapComponent,
+    PlotBoundaryPreviewComponent,
+    FarmerPlotOverviewMapComponent,
+    CommentsModalComponent,
+    HistoryModalComponent,
+    VerificationStatusComponent,
+    FieldCardComponent,
+    AuditLogModalComponent,
+    BaselinePopsContainerComponent,
+    BoundaryComparisonComponent
   ],
   imports: [
     CommonModule,
@@ -34,3 +55,4 @@ import { MatSortModule } from '@angular/material/sort';
   ]
 })
 export class DataCollectionMModule { }
+

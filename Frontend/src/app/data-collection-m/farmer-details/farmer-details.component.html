@@ -123,23 +123,43 @@
         {{ tab.label }}
       </button>
 
-      <!-- POP Divider (only when POPs are available) -->
-      <div class="fd-tab-divider" *ngIf="popTabs.length">
-        <span>Season POPs</span>
+      <!-- ── POP Type Toggle (shown when either season type is available) ── -->
+      <div class="fd-pop-type-toggle" *ngIf="popTabs.length || baselineSeasonId">
+        <button
+          class="fd-pop-toggle-btn"
+          [class.fd-pop-toggle-btn--active]="popType === 'seasonal'"
+          (click)="switchPopType('seasonal')"
+          id="toggle-seasonal-pops">
+          <i class="fa fa-sun-o"></i> Seasonal POPs
+        </button>
+        <button
+          class="fd-pop-toggle-btn"
+          [class.fd-pop-toggle-btn--active]="popType === 'baseline'"
+          (click)="switchPopType('baseline')"
+          id="toggle-baseline-pops">
+          <i class="fa fa-anchor"></i> Baseline POPs
+        </button>
       </div>
 
-      <!-- Season Loading Indicator in Tab Bar -->
-      <div class="fd-tab-season-loading" *ngIf="seasonLoading && !popTabs.length">
+      <!-- Seasonal Season Loading Indicator in Tab Bar -->
+      <div class="fd-tab-season-loading" *ngIf="seasonLoading && !popTabs.length && popType === 'seasonal'">
         <i class="fa fa-spinner fa-spin"></i>
-        <span>Loading POPs...</span>
+        <span>Loading Season POPs...</span>
       </div>
 
-      <!-- Dynamic POP Tabs -->
+      <!-- Baseline Season Loading Indicator in Tab Bar -->
+      <div class="fd-tab-season-loading" *ngIf="baselineSeasonLoading && !baselinePopTabs.length && popType === 'baseline'">
+        <i class="fa fa-spinner fa-spin"></i>
+        <span>Loading Baseline POPs...</span>
+      </div>
+
+      <!-- Dynamic POP Tabs — driven by active toggle -->
       <button
-        *ngFor="let tab of popTabs"
+        *ngFor="let tab of activePopTabs"
         class="fd-tab-btn fd-tab-btn--pop"
         [class.fd-tab-btn--active]="activeTab === tab.key"
-        (click)="setTab(tab.key)"
+        [class.fd-tab-btn--baseline]="popType === 'baseline'"
+        (click)="popType === 'baseline' ? setBaselineTab(tab.key) : setTab(tab.key)"
         [id]="'tab-pop-' + tab.key">
         <i class="fa" [ngClass]="tab.icon"></i>
         {{ tab.label }}
@@ -165,22 +185,15 @@
         <div class="fd-section-body" *ngIf="sections['address']">
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of addressFields">
-              <div class="fd-field-card" *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''">
-                <div class="fd-field-card__header">
-                  <span class="fd-field-label">{{ f.label }}</span>
-                  <div class="fd-field-actions">
-                    <app-field-verification-status
-                      [resource]="'farmerDetails'"
-                      [fieldName]="f.key"
-                      [recordId]="farmer.id"
-                      [verificationStatus]="getFieldStatus(f.key)"
-                      (statusChanged)="farmer = $event"
-                      (viewHistory)="openHistory(f.key, f.label)"
-                    ></app-field-verification-status>
-                  </div>
-                </div>
-                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
-              </div>
+              <app-field-card
+                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''"
+                [label]="f.label"
+                [value]="getFieldValue(f.key)"
+                [fieldName]="f.key"
+                [resource]="'farmerDetails'"
+                [recordId]="farmer.id"
+                [verificationStatus]="getFieldStatus(f.key)"
+              ></app-field-card>
             </ng-container>
           </div>
         </div>
@@ -195,22 +208,14 @@
         <div class="fd-section-body" *ngIf="sections['primary']">
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of primaryFields">
-              <div class="fd-field-card">
-                <div class="fd-field-card__header">
-                  <span class="fd-field-label">{{ f.label }}</span>
-                  <div class="fd-field-actions">
-                    <app-field-verification-status
-                      [resource]="'farmerDetails'"
-                      [fieldName]="f.key"
-                      [recordId]="farmer.id"
-                      [verificationStatus]="getFieldStatus(f.key)"
-                      (statusChanged)="farmer = $event"
-                      (viewHistory)="openHistory(f.key, f.label)"
-                    ></app-field-verification-status>
-                  </div>
-                </div>
-                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
-              </div>
+              <app-field-card
+                [label]="f.label"
+                [value]="getFieldValue(f.key)"
+                [fieldName]="f.key"
+                [resource]="'farmerDetails'"
+                [recordId]="farmer.id"
+                [verificationStatus]="getFieldStatus(f.key)"
+              ></app-field-card>
             </ng-container>
           </div>
         </div>
@@ -224,22 +229,14 @@
         </div>
         <div class="fd-section-body" *ngIf="sections['identity']">
           <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
-            <div class="fd-field-card">
-              <div class="fd-field-card__header">
-                <span class="fd-field-label">Aadhaar Number</span>
-                <div class="fd-field-actions">
-                  <app-field-verification-status
-                    [resource]="'farmerDetails'"
-                    [fieldName]="'aadhaarNumber'"
-                    [recordId]="farmer.id"
-                    [verificationStatus]="getFieldStatus('aadhaarNumber')"
-                    (statusChanged)="farmer = $event"
-                    (viewHistory)="openHistory('aadhaarNumber', 'Aadhaar Number')"
-                  ></app-field-verification-status>
-                </div>
-              </div>
-              <div class="fd-field-value">{{ farmer?.aadhaarNumber ? '****-****-' + (farmer.aadhaarNumber+'').slice(-4) : '—' }}</div>
-            </div>
+            <app-field-card
+              [label]="'Aadhaar Number'"
+              [value]="farmer?.aadhaarNumber ? '****-****-' + (farmer.aadhaarNumber+'').slice(-4) : '—'"
+              [fieldName]="'aadhaarNumber'"
+              [resource]="'farmerDetails'"
+              [recordId]="farmer.id"
+              [verificationStatus]="getFieldStatus('aadhaarNumber')"
+            ></app-field-card>
           </div>
 
           <div class="fd-doc-row">
@@ -248,14 +245,12 @@
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Front</span>
                 <div class="fd-field-actions">
-                  <app-field-verification-status
+                  <app-verification-status
                     [resource]="'farmerDetails'"
                     [fieldName]="'aadhaarPhotoFront'"
                     [recordId]="farmer.id"
                     [verificationStatus]="getFieldStatus('aadhaarPhotoFront')"
-                    (statusChanged)="farmer = $event"
-                    (viewHistory)="openHistory('aadhaarPhotoFront', 'Aadhaar Front')"
-                  ></app-field-verification-status>
+                  ></app-verification-status>
                 </div>
               </div>
               <div class="fd-doc-body">
@@ -281,14 +276,12 @@
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Back</span>
                 <div class="fd-field-actions">
-                  <app-field-verification-status
+                  <app-verification-status
                     [resource]="'farmerDetails'"
                     [fieldName]="'aadhaarPhotoBack'"
                     [recordId]="farmer.id"
                     [verificationStatus]="getFieldStatus('aadhaarPhotoBack')"
-                    (statusChanged)="farmer = $event"
-                    (viewHistory)="openHistory('aadhaarPhotoBack', 'Aadhaar Back')"
-                  ></app-field-verification-status>
+                  ></app-verification-status>
                 </div>
               </div>
               <div class="fd-doc-body">
@@ -312,14 +305,12 @@
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-book"></i> Bank Passbook</span>
                 <div class="fd-field-actions">
-                  <app-field-verification-status
+                  <app-verification-status
                     [resource]="'farmerDetails'"
                     [fieldName]="'bankPassbookPhoto'"
                     [recordId]="farmer.id"
                     [verificationStatus]="getFieldStatus('bankPassbookPhoto')"
-                    (statusChanged)="farmer = $event"
-                    (viewHistory)="openHistory('bankPassbookPhoto', 'Bank Passbook')"
-                  ></app-field-verification-status>
+                  ></app-verification-status>
                 </div>
               </div>
               <div class="fd-doc-body">
@@ -350,22 +341,14 @@
         <div class="fd-section-body" *ngIf="sections['bank']">
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of bankFields">
-              <div class="fd-field-card">
-                <div class="fd-field-card__header">
-                  <span class="fd-field-label">{{ f.label }}</span>
-                  <div class="fd-field-actions">
-                    <app-field-verification-status
-                      [resource]="'farmerDetails'"
-                      [fieldName]="f.key"
-                      [recordId]="farmer.id"
-                      [verificationStatus]="getFieldStatus(f.key)"
-                      (statusChanged)="farmer = $event"
-                      (viewHistory)="openHistory(f.key, f.label)"
-                    ></app-field-verification-status>
-                  </div>
-                </div>
-                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
-              </div>
+              <app-field-card
+                [label]="f.label"
+                [value]="getFieldValue(f.key)"
+                [fieldName]="f.key"
+                [resource]="'farmerDetails'"
+                [recordId]="farmer.id"
+                [verificationStatus]="getFieldStatus(f.key)"
+              ></app-field-card>
             </ng-container>
           </div>
         </div>
@@ -411,44 +394,11 @@
         </div>
 
         <div class="fd-section-body" *ngIf="sections['audit']">
-          <div class="fd-audit-summary-panel">
-            <div class="fd-audit-stat-card border-left-blue">
-              <div class="fd-stat-value">{{ auditSummaryStats.total }}</div>
-              <div class="fd-stat-label">Total Events</div>
-            </div>
-            <div class="fd-audit-stat-card border-left-green">
-              <div class="fd-stat-value">{{ auditSummaryStats.verificationActions }}</div>
-              <div class="fd-stat-label">Verification Actions</div>
-            </div>
-            <div class="fd-audit-stat-card border-left-blue-light">
-              <div class="fd-stat-value">{{ auditSummaryStats.fieldUpdates }}</div>
-              <div class="fd-stat-label">Field Updates</div>
-            </div>
-            <div class="fd-audit-stat-card border-left-purple">
-              <div class="fd-stat-value">{{ auditSummaryStats.docUpdates }}</div>
-              <div class="fd-stat-label">Document Updates</div>
-            </div>
-          </div>
-
-          <div class="fd-audit-controls">
-            <div class="fd-audit-search-wrapper">
-              <i class="fa fa-search fd-search-icon"></i>
-              <input type="text" class="fd-audit-search-input" [(ngModel)]="auditSearchQuery"
-                     placeholder="Search audit by field name, updater, or comments..." />
-              <button class="fd-search-clear" *ngIf="auditSearchQuery" (click)="auditSearchQuery = ''">
-                <i class="fa fa-times"></i>
-              </button>
-            </div>
-            <div class="fd-quick-filters-scroll">
-              <button *ngFor="let filter of quickFilters" class="fd-quick-filter-btn"
-                      [class.active]="auditQuickFilter === filter.key"
-                      (click)="auditQuickFilter = filter.key">
-                {{ filter.label }}
-              </button>
-            </div>
-          </div>
-
-          <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedAuditLogs }"></ng-container>
+          <app-audit-log-modal
+            [logs]="farmer?.auditLogs || []"
+            [title]="'Audit Dashboard'"
+            [isModal]="false"
+          ></app-audit-log-modal>
         </div>
       </div>
 
@@ -521,30 +471,68 @@
           </div>
         </div>
       </div>
+
+      <!-- ── PLOT BOUNDARY OVERVIEW SECTION ── -->
+      <div class="fd-section fd-section--no-collapse" style="margin-top: 24px;" *ngIf="plotsLoading">
+        <div class="fd-section-header-static">
+          <div class="fd-section-title"><i class="fa fa-globe"></i> Plot Boundary Overview</div>
+        </div>
+        <div class="fd-section-body">
+          <div class="fd-plot-loading">
+            <div class="sk sk-line" *ngFor="let i of [1,2,3]"></div>
+          </div>
+        </div>
+      </div>
+
+      <app-farmer-plot-overview-map
+        *ngIf="!plotsLoading"
+        [plots]="plots"
+      ></app-farmer-plot-overview-map>
     </ng-container>
 
-    <!-- ╔══════════════════════════════════════════════╗
+    <!-- ╔════════════════════════════════════════════╗
          ║  DYNAMIC POP TABS                           ║
-         ╚══════════════════════════════════════════════╝ -->
+         ╚════════════════════════════════════════════╝ -->
     <ng-container *ngIf="isPopTab(activeTab)">
 
-      <!-- Case 1: No season found for this farmer -->
-      <div class="fd-pop-no-season" *ngIf="!seasonLoading && !dynamicSeasonId">
-        <div class="fd-pop-no-season__icon"><i class="fa fa-calendar-times-o"></i></div>
-        <h3>No Active Season</h3>
-        <p>No active dynamic season was found for this farmer's plots. POP data requires an ongoing season.</p>
-      </div>
+      <!-- BASELINE POPs -->
+      <app-baseline-pops-container
+        *ngIf="popType === 'baseline'"
+        [activePopData]="activePopData"
+        [activeTab]="activeTab"
+        [season]="baselineSeasonData?.seasonName"
+        [crop]="baselineSeasonData?.cropName"
+        [recordId]="activePopData?.id || activePopData?._id"
+        [baselineSeasonLoading]="baselineSeasonLoading"
+        [baselineSeasonId]="baselineSeasonId"
+        [baselineSeasonError]="baselineSeasonError"
+        [baselineSeasonLoaded]="baselineSeasonLoaded"
+        [baselinePopTabs]="baselinePopTabs"
+        [popLoading]="isPopLoading()"
+        [popError]="isPopError()"
+        (refreshRequested)="reloadActivePop()"
+      ></app-baseline-pops-container>
 
-      <!-- Case 2: Season is loading -->
-      <div class="fd-pop-loading" *ngIf="seasonLoading">
-        <div class="fd-pop-loading__spinner">
-          <i class="fa fa-spinner fa-spin"></i>
+      <!-- SEASONAL POPs -->
+      <ng-container *ngIf="popType === 'seasonal'">
+
+        <!-- Case S1: Seasonal — no dynamic season found -->
+        <div class="fd-pop-no-season" *ngIf="!seasonLoading && !dynamicSeasonId">
+          <div class="fd-pop-no-season__icon"><i class="fa fa-calendar-times-o"></i></div>
+          <h3>No Active Season</h3>
+          <p>No active dynamic season was found for this farmer's plots. POP data requires an ongoing season.</p>
         </div>
-        <p>Loading season data...</p>
-      </div>
 
-      <!-- Case 3: Season found — render POP content -->
-      <ng-container *ngIf="!seasonLoading && dynamicSeasonId">
+        <!-- Case S2: Seasonal — season is loading -->
+        <div class="fd-pop-loading" *ngIf="seasonLoading">
+          <div class="fd-pop-loading__spinner">
+            <i class="fa fa-spinner fa-spin"></i>
+          </div>
+          <p>Loading season data...</p>
+        </div>
+
+        <!-- Season found — render seasonal POP content -->
+        <ng-container *ngIf="!seasonLoading && dynamicSeasonId">
 
         <!-- ── Season Context Banner ── -->
         <div class="fd-season-banner">
@@ -624,7 +612,7 @@
                 <div class="fd-pop-meta-value">{{ activePopData?.addedByName || '—' }}</div>
               </div>
             </div>
-            <div class="fd-pop-meta-card">
+            <div class="fd-pop-meta-card" *ngIf="isVerificationEnabled(activeTab)">
               <div class="fd-pop-meta-icon fd-icon--purple"><i class="fa fa-shield"></i></div>
               <div class="fd-pop-meta-body">
                 <div class="fd-pop-meta-label">Status</div>
@@ -640,7 +628,7 @@
           <!-- =========================================================
                GENERIC POP RENDERER (For all POPs except Farm Operations & Seed Details)
                ========================================================= -->
-          <ng-container *ngIf="activeTab !== 'farmOperations' && activeTab !== 'seedDetails' && activeTab !== 'sowing' && activeTab !== 'transplanting' && activeTab !== 'weeding' && activeTab !== 'fertilizerApplications' && activeTab !== 'nitrogenFertilizers' && activeTab !== 'organicInputs' && activeTab !== 'amendments' && activeTab !== 'irrigation' && activeTab !== 'waterManagement'">
+          <ng-container *ngIf="activeTab !== 'farmOperations' && activeTab !== 'seedDetails' && activeTab !== 'sowing' && activeTab !== 'transplanting' && activeTab !== 'weeding' && activeTab !== 'fertilizerApplications' && activeTab !== 'nitrogenFertilizers' && activeTab !== 'organicInputs' && activeTab !== 'amendments' && activeTab !== 'irrigation' && activeTab !== 'waterManagement' && activeTab !== 'irrigationFieldObservation' && activeTab !== 'cropProtection' && activeTab !== 'pesticides' && activeTab !== 'cleanRiseApplications' && activeTab !== 'cropAttributes' && activeTab !== 'harvesting' && activeTab !== 'threshing' && activeTab !== 'drying' && activeTab !== 'storage' && activeTab !== 'postHarvest' && activeTab !== 'fossilFuels'">
             <!-- Scalar Fields Section -->
             <div class="fd-pop-section" *ngIf="getPopScalarFields(activePopData).length">
               <div class="fd-pop-section-header">
@@ -652,6 +640,7 @@
                     <span class="fd-field-label">{{ f.label }}</span>
                     <div class="fd-field-actions">
                       <app-field-verification-status
+                        *ngIf="isVerificationEnabled(activeTab)"
                         [resource]="getSubResourceName(activeTab)"
                         [fieldName]="f.key"
                         [recordId]="activePopData?.id"
@@ -677,6 +666,7 @@
                     <span class="fd-field-label">{{ img.label }}</span>
                     <div class="fd-field-actions">
                       <app-field-verification-status
+                        *ngIf="isVerificationEnabled(activeTab)"
                         [resource]="getSubResourceName(activeTab)"
                         [fieldName]="img.key"
                         [recordId]="activePopData?.id"
@@ -726,6 +716,7 @@
                     <span class="fd-section-count">{{ arr.items.length }} record(s)</span>
                   </div>
                   <app-field-verification-status
+                    *ngIf="isVerificationEnabled(activeTab)"
                     [resource]="getSubResourceName(activeTab)"
                     [fieldName]="arr.key"
                     [recordId]="activePopData?.id"
@@ -751,6 +742,7 @@
                             <span class="fd-field-label">{{ sf.label }}</span>
                             <div class="fd-field-actions">
                               <app-field-verification-status
+                               *ngIf="isVerificationEnabled(activeTab)"
                                [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="sf.key"
                                 [recordId]="activePopData?.id"
@@ -769,6 +761,7 @@
                             <span class="fd-field-label">{{ sf.label }}</span>
                             <div class="fd-field-actions">
                               <app-field-verification-status
+                                *ngIf="isVerificationEnabled(activeTab)"
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="sf.key"
                                 [recordId]="activePopData?.id"
@@ -815,15 +808,15 @@
             </ng-container>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit'] = !sections['popAudit']">
+            <div class="fd-section fd-pop-audit-section" *ngIf="isVerificationEnabled(activeTab) && activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
                 <div class="fd-section-title">
                   <i class="fa fa-clock-o"></i> Audit History
                   <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
                 </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit']"></i>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
               </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit']">
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
                 <!-- Summary Stats -->
                 <div class="fd-audit-summary-panel">
                   <div class="fd-audit-stat-card border-left-blue">
@@ -839,7 +832,25 @@
                     <div class="fd-stat-label">Field Updates</div>
                   </div>
                 </div>
-                <!-- Grouped Logs -->
+                <!-- POP-specific Audit Controls (isolated from farmer tab filters) -->
+                <div class="fd-audit-controls">
+                  <div class="fd-audit-search-wrapper">
+                    <i class="fa fa-search fd-search-icon"></i>
+                    <input type="text" class="fd-audit-search-input" [(ngModel)]="auditSearchQuery"
+                           placeholder="Search by field name, user, or comments..." />
+                    <button class="fd-search-clear" *ngIf="auditSearchQuery" (click)="auditSearchQuery = ''">
+                      <i class="fa fa-times"></i>
+                    </button>
+                  </div>
+                  <div class="fd-quick-filters-scroll">
+                    <button *ngFor="let filter of quickFilters" class="fd-quick-filter-btn"
+                            [class.active]="auditQuickFilter === filter.key"
+                            (click)="auditQuickFilter = filter.key">
+                      {{ filter.label }}
+                    </button>
+                  </div>
+                </div>
+                                <!-- Grouped Logs -->
                 <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
               </div>
             </div>
@@ -871,10 +882,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'dateOfOperation'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('dateOfOperation', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('dateOfOperation', 'Date Of Operation', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('dateOfOperation', 'Date Of Operation', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -888,10 +900,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'depthOfTillage'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('depthOfTillage', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('depthOfTillage', 'Depth Of Tillage', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('depthOfTillage', 'Depth Of Tillage', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -905,10 +918,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'modeOfPloughing'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('modeOfPloughing', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('modeOfPloughing', 'Mode Of Ploughing', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('modeOfPloughing', 'Mode Of Ploughing', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -922,10 +936,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'haveYouDoneInLast3Years'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('haveYouDoneInLast3Years', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('haveYouDoneInLast3Years', 'Practiced In Last 3 Years', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('haveYouDoneInLast3Years', 'Practiced In Last 3 Years', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -939,10 +954,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'isReferancePhotoAvailable'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('isReferancePhotoAvailable', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('isReferancePhotoAvailable', 'Reference Photo Available', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('isReferancePhotoAvailable', 'Reference Photo Available', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -961,10 +977,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'isMachine'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('isMachine', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('isMachine', 'Machine Used', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('isMachine', 'Machine Used', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -978,10 +995,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'machineType'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('machineType', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('machineType', 'Machine Type', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('machineType', 'Machine Type', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -995,10 +1013,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'isMachineHired'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('isMachineHired', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('isMachineHired', 'Machine Hired', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('isMachineHired', 'Machine Hired', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1012,10 +1031,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'machineRentPerAcre'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('machineRentPerAcre', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('machineRentPerAcre', 'Machine Rent Per Acre', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('machineRentPerAcre', 'Machine Rent Per Acre', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1029,10 +1049,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'brandOfMachine'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('brandOfMachine', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('brandOfMachine', 'Brand Of Machine', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('brandOfMachine', 'Brand Of Machine', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1050,10 +1071,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'isLabour'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('isLabour', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('isLabour', 'Labour Used', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('isLabour', 'Labour Used', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1067,10 +1089,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'hiredMaleLabours'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('hiredMaleLabours', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('hiredMaleLabours', 'Hired Male Labours', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('hiredMaleLabours', 'Hired Male Labours', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1084,10 +1107,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'hiredFemaleLabours'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('hiredFemaleLabours', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('hiredFemaleLabours', 'Hired Female Labours', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('hiredFemaleLabours', 'Hired Female Labours', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1101,10 +1125,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'wagesPerDayPerMale'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('wagesPerDayPerMale', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('wagesPerDayPerMale', 'Male Wage Per Day', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('wagesPerDayPerMale', 'Male Wage Per Day', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1118,10 +1143,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'wagesPerDayPerFemale'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('wagesPerDayPerFemale', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('wagesPerDayPerFemale', 'Female Wage Per Day', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('wagesPerDayPerFemale', 'Female Wage Per Day', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1135,10 +1161,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'domesticMaleLabours'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('domesticMaleLabours', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('domesticMaleLabours', 'Domestic Male Labours', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('domesticMaleLabours', 'Domestic Male Labours', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1152,10 +1179,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'domesticFemaleLabours'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('domesticFemaleLabours', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('domesticFemaleLabours', 'Domestic Female Labours', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('domesticFemaleLabours', 'Domestic Female Labours', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1169,10 +1197,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'contractual'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('contractual', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('contractual', 'Contractual', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('contractual', 'Contractual', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -1192,10 +1221,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'costPerAcre'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('costPerAcre', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('costPerAcre', 'Total Cost Per Acre', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('costPerAcre', 'Total Cost Per Acre', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                   </div>
@@ -1211,10 +1241,11 @@
                         <app-field-verification-status
                           [resource]="'farmOperations'"
                           [fieldName]="'referancePhoto'"
-                          [recordId]="op._id"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getFieldStatus('referancePhoto', op.operationItems)"
                           (statusChanged)="reloadActivePop()"
-                          (viewHistory)="openHistory('referancePhoto', 'Reference Photo', op._id, op.operationItems?.auditLogs)"
+                          (viewHistory)="openHistory('referancePhoto', 'Reference Photo', op.objectId, op.operationItems?.auditLogs)"
                         ></app-field-verification-status>
                       </div>
                     </div>
@@ -3203,7 +3234,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'dateOfApplication'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('dateOfApplication', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('dateOfApplication', 'Date of Application', op.objectId, op.operationItems?.auditLogs)"
@@ -3220,7 +3252,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'isLabour'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('isLabour', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('isLabour', 'Is Labour', op.objectId, op.operationItems?.auditLogs)"
@@ -3241,7 +3274,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'hiredMaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('hiredMaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('hiredMaleLabours', 'Hired Male Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -3258,7 +3292,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'hiredFemaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('hiredFemaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('hiredFemaleLabours', 'Hired Female Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -3275,7 +3310,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'wagesPerDayPerMale'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('wagesPerDayPerMale', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('wagesPerDayPerMale', 'Male Wage Per Day', op.objectId, op.operationItems?.auditLogs)"
@@ -3292,7 +3328,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'wagesPerDayPerFemale'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('wagesPerDayPerFemale', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('wagesPerDayPerFemale', 'Female Wage Per Day', op.objectId, op.operationItems?.auditLogs)"
@@ -3309,7 +3346,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'domesticMaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('domesticMaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('domesticMaleLabours', 'Domestic Male Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -3326,7 +3364,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'domesticFemaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('domesticFemaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('domesticFemaleLabours', 'Domestic Female Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -3343,7 +3382,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'contractual'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('contractual', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('contractual', 'Contractual', op.objectId, op.operationItems?.auditLogs)"
@@ -3366,7 +3406,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'costPerAcre'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('costPerAcre', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('costPerAcre', 'Total Cost Per Acre', op.objectId, op.operationItems?.auditLogs)"
@@ -3385,7 +3426,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'referancePhoto'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('referancePhoto', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('referancePhoto', 'Reference Photo', op.objectId, op.operationItems?.auditLogs)"
@@ -3450,7 +3492,7 @@
                       </div>
                     </div>
                     <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: buildGroupedLogs(op.operationItems?.auditLogs || []) }"></ng-container>
+                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: op.operationItems?.auditLogs || [] }"></ng-container>
                   </div>
                 </div>
               </div>
@@ -3480,7 +3522,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'dateOfApplication'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('dateOfApplication', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('dateOfApplication', 'Date of Application', op.objectId, op.operationItems?.auditLogs)"
@@ -3497,7 +3540,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'nameOfTheFertilizer'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('nameOfTheFertilizer', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('nameOfTheFertilizer', 'Name of the Fertilizer', op.objectId, op.operationItems?.auditLogs)"
@@ -3514,7 +3558,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'quantityPerAcre'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('quantityPerAcre', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('quantityPerAcre', 'Quantity Per Acre', op.objectId, op.operationItems?.auditLogs)"
@@ -3535,7 +3580,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'referancePhoto'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('referancePhoto', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('referancePhoto', 'Reference Photo', op.objectId, op.operationItems?.auditLogs)"
@@ -3600,7 +3646,7 @@
                       </div>
                     </div>
                     <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: buildGroupedLogs(op.operationItems?.auditLogs || []) }"></ng-container>
+                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: op.operationItems?.auditLogs || [] }"></ng-container>
                   </div>
                 </div>
               </div>
@@ -3798,7 +3844,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'dateOfOperation'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('dateOfOperation', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('dateOfOperation', 'Date of Operation', op.objectId, op.operationItems?.auditLogs)"
@@ -3815,7 +3862,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'totalNoOfIrrigationGiven'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('totalNoOfIrrigationGiven', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('totalNoOfIrrigationGiven', 'Total No of Irrigation Given', op.objectId, op.operationItems?.auditLogs)"
@@ -3832,7 +3880,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'howManyHoursForIrrigation'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('howManyHoursForIrrigation', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('howManyHoursForIrrigation', 'How Many Hours for Irrigation', op.objectId, op.operationItems?.auditLogs)"
@@ -3849,7 +3898,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'averageIrrigationHours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('averageIrrigationHours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('averageIrrigationHours', 'Average Irrigation Hours', op.objectId, op.operationItems?.auditLogs)"
@@ -3866,7 +3916,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'isMachineHired'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('isMachineHired', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('isMachineHired', 'Is Machine Hired', op.objectId, op.operationItems?.auditLogs)"
@@ -3883,7 +3934,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'machineRentPerAcre'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('machineRentPerAcre', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('machineRentPerAcre', 'Machine Rent Per Acre', op.objectId, op.operationItems?.auditLogs)"
@@ -3904,7 +3956,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'isLabour'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('isLabour', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('isLabour', 'Is Labour', op.objectId, op.operationItems?.auditLogs)"
@@ -3921,7 +3974,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'noOFLaboursForIrrigation'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('noOFLaboursForIrrigation', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('noOFLaboursForIrrigation', 'No of Labours for Irrigation', op.objectId, op.operationItems?.auditLogs)"
@@ -3938,7 +3992,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'hiredMaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('hiredMaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('hiredMaleLabours', 'Hired Male Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -3955,7 +4010,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'hiredFemaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('hiredFemaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('hiredFemaleLabours', 'Hired Female Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -3972,7 +4028,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'wagesPerDayPerMale'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('wagesPerDayPerMale', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('wagesPerDayPerMale', 'Male Wage Per Day', op.objectId, op.operationItems?.auditLogs)"
@@ -3989,7 +4046,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'wagesPerDayPerFemale'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('wagesPerDayPerFemale', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('wagesPerDayPerFemale', 'Female Wage Per Day', op.objectId, op.operationItems?.auditLogs)"
@@ -4006,7 +4064,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'domesticMaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('domesticMaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('domesticMaleLabours', 'Domestic Male Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -4023,7 +4082,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'domesticFemaleLabours'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('domesticFemaleLabours', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('domesticFemaleLabours', 'Domestic Female Labours', op.objectId, op.operationItems?.auditLogs)"
@@ -4040,7 +4100,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'contractual'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('contractual', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('contractual', 'Contractual', op.objectId, op.operationItems?.auditLogs)"
@@ -4061,7 +4122,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'unitCostPerAcre'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('unitCostPerAcre', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('unitCostPerAcre', 'Unit Cost Per Acre', op.objectId, op.operationItems?.auditLogs)"
@@ -4078,7 +4140,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'fuelCostPerAcre'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('fuelCostPerAcre', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('fuelCostPerAcre', 'Fuel Cost Per Acre', op.objectId, op.operationItems?.auditLogs)"
@@ -4095,7 +4158,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'costPerAcre'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('costPerAcre', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('costPerAcre', 'Cost Per Acre', op.objectId, op.operationItems?.auditLogs)"
@@ -4116,7 +4180,8 @@
                         <app-field-verification-status
                           [resource]="getSubResourceName(activeTab)"
                           [fieldName]="'referancePhoto'"
-                          [recordId]="op.objectId"
+                          [recordId]="activePopData?.id"
+                          [objectId]="op.objectId"
                           [verificationStatus]="getSubItemFieldStatus('referancePhoto', op)"
                           (statusChanged)="reloadActivePop()"
                           (viewHistory)="openHistory('referancePhoto', 'Reference Photo', op.objectId, op.operationItems?.auditLogs)"
@@ -4181,13 +4246,1296 @@
                       </div>
                     </div>
                     <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: buildGroupedLogs(op.operationItems?.auditLogs || []) }"></ng-container>
+                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: op.operationItems?.auditLogs || [] }"></ng-container>
                   </div>
                 </div>
               </div>
             </div>
           </ng-container>
           <!-- END CUSTOM IRRIGATION RENDERER -->
+
+          <!-- =========================================================
+               CUSTOM CLEAN RISE APPLICATIONS RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'cleanRiseApplications'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-leaf"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <!-- Name Of The Fertilizer -->
+                <div class="fd-field-card">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Name Of The Fertilizer</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'cleanRiseApplications'" [fieldName]="'nameOfTheFertilizer'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('nameOfTheFertilizer')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('nameOfTheFertilizer', 'Name Of The Fertilizer')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-field-value">{{ activePopData?.nameOfTheFertilizer || '—' }}</div>
+                </div>
+
+                <!-- Cost Of The Fertilizer -->
+                <div class="fd-field-card">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Cost Of The Fertilizer</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'cleanRiseApplications'" [fieldName]="'costOfTheFertilizer'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('costOfTheFertilizer')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('costOfTheFertilizer', 'Cost Of The Fertilizer')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-field-value">{{ activePopData?.costOfTheFertilizer || '—' }}</div>
+                </div>
+
+                <!-- Quantity Per Acre -->
+                <div class="fd-field-card">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Quantity Per Acre</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'cleanRiseApplications'" [fieldName]="'quantityPerAcre'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('quantityPerAcre')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('quantityPerAcre', 'Quantity Per Acre')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-field-value">{{ activePopData?.quantityPerAcre || '—' }}</div>
+                </div>
+
+                <!-- Date Of Application -->
+                <div class="fd-field-card">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Date Of Application</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'cleanRiseApplications'" [fieldName]="'dateOfApplication'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('dateOfApplication')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('dateOfApplication', 'Date Of Application')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-field-value">{{ activePopData?.dateOfApplication || '—' }}</div>
+                </div>
+
+                <!-- Unit -->
+                <div class="fd-field-card">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Unit</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'cleanRiseApplications'" [fieldName]="'unit'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('unit')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('unit', 'Unit')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-field-value">{{ activePopData?.unit || '—' }}</div>
+                </div>
+
+                <!-- Is Referance Photo Available -->
+                <div class="fd-field-card">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Is Referance Photo Available</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'cleanRiseApplications'" [fieldName]="'isReferancePhotoAvailable'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('isReferancePhotoAvailable')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('isReferancePhotoAvailable', 'Is Referance Photo Available')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-field-value">{{ activePopData?.isReferancePhotoAvailable === true ? 'Yes' : (activePopData?.isReferancePhotoAvailable === false ? 'No' : '—') }}</div>
+                </div>
+
+                <!-- Referance Photo -->
+                <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Referance Photo</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'cleanRiseApplications'" [fieldName]="'referancePhoto'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('referancePhoto')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('referancePhoto', 'Referance Photo')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-doc-body" *ngIf="activePopData?.referancePhoto?.url; else noCleanRiseApplicationsPhoto">
+                    <div class="fd-doc-thumb" (click)="openImage(activePopData.referancePhoto.url)">
+                      <img [src]="activePopData.referancePhoto.url" alt="Referance Photo">
+                      <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                    </div>
+                    <div class="fd-doc-actions mt-12">
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(activePopData.referancePhoto.url)"><i class="fa fa-eye"></i> Preview</button>
+                    </div>
+                  </div>
+                  <ng-template #noCleanRiseApplicationsPhoto>
+                    <div class="fd-no-doc"><i class="fa fa-picture-o"></i><span>No photo</span></div>
+                  </ng-template>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM CROP ATTRIBUTES RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'cropAttributes'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-bar-chart"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <ng-container *ngFor="let field of [
+                    {key: 'sowingDepthInCms', label: 'Sowing Depth In Cms'},
+                    {key: 'cropDensityRowToRowInCms', label: 'Crop Density Row To Row In Cms'},
+                    {key: 'cropDensityPlantToPlantInCms', label: 'Crop Density Plant To Plant In Cms'},
+                    {key: 'daysTo50PercentFlowering', label: 'Days To 50 Percent Flowering'},
+                    {key: 'numberOfTillersOrHill', label: 'Number Of Tillers Or Hill'},
+                    {key: 'numberOfPaniclesOrHill', label: 'Number Of Panicles Or Hill'},
+                    {key: 'numberOfPodsOrPlant', label: 'Number Of Pods Or Plant'},
+                    {key: 'numberOfCobsOrPlant', label: 'Number Of Cobs Or Plant'},
+                    {key: 'cobLength', label: 'Cob Length'},
+                    {key: 'numberOfFilledGrainsPerPanicle', label: 'Number Of Filled Grains Per Panicle'},
+                    {key: 'plantHeightAfter30DaysInCms', label: 'Plant Height After 30 Days In Cms'},
+                    {key: 'plantHeightAfter60DaysInCms', label: 'Plant Height After 60 Days In Cms'},
+                    {key: 'plantHeightAfter90DaysInCms', label: 'Plant Height After 90 Days In Cms'},
+                    {key: 'floweringOrAnthesisDateGreaterThen50Field', label: 'Flowering Or Anthesis Date Greater Then 50 Field'},
+                    {key: 'tillerOrLeavesNumbersAt60Days', label: 'Tiller Or Leaves Numbers At 60 Days'},
+                    {key: 'aboveGroundBioMass3SquareMeterPerArea', label: 'Above Ground Bio Mass 3 Square Meter Per Area'},
+                    {key: 'grainYieldIn3SqmPerArea', label: 'Grain Yield In 3 Sqm Per Area'},
+                    {key: 'yieldPerAcreInQuintals', label: 'Yield Per Acre In Quintals'}
+                  ]">
+                  <div class="fd-field-card">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ field.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'cropAttributes'" [fieldName]="field.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(field.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(field.key, field.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-field-value">{{ activePopData?.[field.key] || '—' }}</div>
+                  </div>
+                </ng-container>
+
+                <ng-container *ngFor="let photoField of [
+                    {key: 'plantHeightAfter30DaysInCmsPhoto', label: 'Plant Height After 30 Days In Cms Photo'},
+                    {key: 'plantHeightAfter60DaysInCmsPhoto', label: 'Plant Height After 60 Days In Cms Photo'},
+                    {key: 'plantHeightAfter90DaysInCmsPhoto', label: 'Plant Height After 90 Days In Cms Photo'},
+                    {key: 'floweringOrAnthesisDateGreaterThen50FieldPhoto', label: 'Flowering Or Anthesis Date Greater Then 50 Field Photo'}
+                  ]">
+                  <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ photoField.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'cropAttributes'" [fieldName]="photoField.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(photoField.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(photoField.key, photoField.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-doc-body" *ngIf="activePopData?.[photoField.key]?.url; else noCropAttrPhoto">
+                      <div class="fd-doc-thumb" (click)="openImage(activePopData[photoField.key].url)">
+                        <img [src]="activePopData[photoField.key].url" [alt]="photoField.label">
+                        <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                      </div>
+                      <div class="fd-doc-actions mt-12">
+                        <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(activePopData[photoField.key].url)"><i class="fa fa-eye"></i> Preview</button>
+                      </div>
+                    </div>
+                    <ng-template #noCropAttrPhoto>
+                      <div class="fd-no-doc"><i class="fa fa-picture-o"></i><span>No photo</span></div>
+                    </ng-template>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM HARVESTING RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'harvesting'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-scissors"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <ng-container *ngFor="let field of [
+                    {key: 'dateOfOperation', label: 'Date Of Operation'},
+                    {key: 'residueManagement', label: 'Residue Management'},
+                    {key: 'isMachine', label: 'Is Machine'},
+                    {key: 'machineType', label: 'Machine Type'},
+                    {key: 'machineTypeId', label: 'Machine Type Id'},
+                    {key: 'brandOfMachineId', label: 'Brand Of Machine Id'},
+                    {key: 'isMachineHired', label: 'Is Machine Hired'},
+                    {key: 'machineRentPerAcre', label: 'Machine Rent Per Acre'},
+                    {key: 'brandOfMachine', label: 'Brand Of Machine'},
+                    {key: 'isLabour', label: 'Is Labour'},
+                    {key: 'hiredMaleLabours', label: 'Hired Male Labours'},
+                    {key: 'hiredFemaleLabours', label: 'Hired Female Labours'},
+                    {key: 'wagesPerDayPerMale', label: 'Wages Per Day Per Male'},
+                    {key: 'wagesPerDayPerFemale', label: 'Wages Per Day Per Female'},
+                    {key: 'domesticMaleLabours', label: 'Domestic Male Labours'},
+                    {key: 'domesticFemaleLabours', label: 'Domestic Female Labours'},
+                    {key: 'contractual', label: 'Contractual'},
+                    {key: 'costPerAcre', label: 'Cost Per Acre'},
+                    {key: 'isReferancePhotoAvailable', label: 'Is Referance Photo Available'}
+                  ]">
+                  <div class="fd-field-card">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ field.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'harvesting'" [fieldName]="field.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(field.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(field.key, field.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-field-value">{{ field.key.startsWith('is') || field.key === 'contractual' ? (activePopData?.[field.key] === true ? 'Yes' : (activePopData?.[field.key] === false ? 'No' : '—')) : (activePopData?.[field.key] || '—') }}</div>
+                  </div>
+                </ng-container>
+
+                <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Referance Photo</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'harvesting'" [fieldName]="'referancePhoto'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('referancePhoto')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('referancePhoto', 'Referance Photo')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-doc-body" *ngIf="activePopData?.referancePhoto?.url; else noHarvestPhoto">
+                    <div class="fd-doc-thumb" (click)="openImage(activePopData.referancePhoto.url)">
+                      <img [src]="activePopData.referancePhoto.url" alt="Referance Photo">
+                      <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                    </div>
+                    <div class="fd-doc-actions mt-12">
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(activePopData.referancePhoto.url)"><i class="fa fa-eye"></i> Preview</button>
+                    </div>
+                  </div>
+                  <ng-template #noHarvestPhoto>
+                    <div class="fd-no-doc"><i class="fa fa-picture-o"></i><span>No photo</span></div>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM THRESHING RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'threshing'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-cogs"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <ng-container *ngFor="let field of [
+                    {key: 'isThreshing', label: 'Is Threshing'},
+                    {key: 'dateOfOperation', label: 'Date Of Operation'},
+                    {key: 'isMachine', label: 'Is Machine'},
+                    {key: 'machineType', label: 'Machine Type'},
+                    {key: 'isMachineHired', label: 'Is Machine Hired'},
+                    {key: 'machineRentPerAcre', label: 'Machine Rent Per Acre'},
+                    {key: 'brandOfMachine', label: 'Brand Of Machine'},
+                    {key: 'brandOfMachineId', label: 'Brand Of Machine Id'},
+                    {key: 'machineTypeId', label: 'Machine Type Id'},
+                    {key: 'isLabour', label: 'Is Labour'},
+                    {key: 'hiredMaleLabours', label: 'Hired Male Labours'},
+                    {key: 'hiredFemaleLabours', label: 'Hired Female Labours'},
+                    {key: 'wagesPerDayPerMale', label: 'Wages Per Day Per Male'},
+                    {key: 'wagesPerDayPerFemale', label: 'Wages Per Day Per Female'},
+                    {key: 'domesticMaleLabours', label: 'Domestic Male Labours'},
+                    {key: 'domesticFemaleLabours', label: 'Domestic Female Labours'},
+                    {key: 'contractual', label: 'Contractual'},
+                    {key: 'costPerAcre', label: 'Cost Per Acre'},
+                    {key: 'isReferancePhotoAvailable', label: 'Is Referance Photo Available'}
+                  ]">
+                  <div class="fd-field-card">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ field.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'threshing'" [fieldName]="field.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(field.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(field.key, field.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-field-value">{{ field.key.startsWith('is') || field.key === 'contractual' ? (activePopData?.[field.key] === true ? 'Yes' : (activePopData?.[field.key] === false ? 'No' : '—')) : (activePopData?.[field.key] || '—') }}</div>
+                  </div>
+                </ng-container>
+
+                <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Referance Photo</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'threshing'" [fieldName]="'referancePhoto'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('referancePhoto')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('referancePhoto', 'Referance Photo')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-doc-body" *ngIf="activePopData?.referancePhoto?.url; else noThreshPhoto">
+                    <div class="fd-doc-thumb" (click)="openImage(activePopData.referancePhoto.url)">
+                      <img [src]="activePopData.referancePhoto.url" alt="Referance Photo">
+                      <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                    </div>
+                    <div class="fd-doc-actions mt-12">
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(activePopData.referancePhoto.url)"><i class="fa fa-eye"></i> Preview</button>
+                    </div>
+                  </div>
+                  <ng-template #noThreshPhoto>
+                    <div class="fd-no-doc"><i class="fa fa-picture-o"></i><span>No photo</span></div>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM DRYING RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'drying'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-sun-o"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <ng-container *ngFor="let field of [
+                    {key: 'isDrying', label: 'Is Drying'},
+                    {key: 'dateOfOperation', label: 'Date Of Operation'},
+                    {key: 'isMachine', label: 'Is Machine'},
+                    {key: 'machineType', label: 'Machine Type'},
+                    {key: 'machineTypeId', label: 'Machine Type Id'},
+                    {key: 'isMachineHired', label: 'Is Machine Hired'},
+                    {key: 'machineRentPerAcre', label: 'Machine Rent Per Acre'},
+                    {key: 'brandOfMachine', label: 'Brand Of Machine'},
+                    {key: 'brandOfMachineId', label: 'Brand Of Machine Id'},
+                    {key: 'isLabour', label: 'Is Labour'},
+                    {key: 'hiredMaleLabours', label: 'Hired Male Labours'},
+                    {key: 'hiredFemaleLabours', label: 'Hired Female Labours'},
+                    {key: 'wagesPerDayPerMale', label: 'Wages Per Day Per Male'},
+                    {key: 'wagesPerDayPerFemale', label: 'Wages Per Day Per Female'},
+                    {key: 'domesticMaleLabours', label: 'Domestic Male Labours'},
+                    {key: 'domesticFemaleLabours', label: 'Domestic Female Labours'},
+                    {key: 'contractual', label: 'Contractual'},
+                    {key: 'costPerAcre', label: 'Cost Per Acre'},
+                    {key: 'isReferancePhotoAvailable', label: 'Is Referance Photo Available'}
+                  ]">
+                  <div class="fd-field-card">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ field.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'drying'" [fieldName]="field.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(field.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(field.key, field.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-field-value">{{ field.key.startsWith('is') || field.key === 'contractual' ? (activePopData?.[field.key] === true ? 'Yes' : (activePopData?.[field.key] === false ? 'No' : '—')) : (activePopData?.[field.key] || '—') }}</div>
+                  </div>
+                </ng-container>
+
+                <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Referance Photo</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'drying'" [fieldName]="'referancePhoto'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('referancePhoto')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('referancePhoto', 'Referance Photo')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-doc-body" *ngIf="activePopData?.referancePhoto?.url; else noDryingPhoto">
+                    <div class="fd-doc-thumb" (click)="openImage(activePopData.referancePhoto.url)">
+                      <img [src]="activePopData.referancePhoto.url" alt="Referance Photo">
+                      <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                    </div>
+                    <div class="fd-doc-actions mt-12">
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(activePopData.referancePhoto.url)"><i class="fa fa-eye"></i> Preview</button>
+                    </div>
+                  </div>
+                  <ng-template #noDryingPhoto>
+                    <div class="fd-no-doc"><i class="fa fa-picture-o"></i><span>No photo</span></div>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM STORAGE RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'storage'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-archive"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <ng-container *ngFor="let field of [
+                    {key: 'isStorage', label: 'Is Storage'},
+                    {key: 'dateOfOperation', label: 'Date Of Operation'},
+                    {key: 'materialUsed', label: 'Material Used'},
+                    {key: 'totalAmountForPurchasingTheMaterialPerAcre', label: 'Total Amount For Purchasing The Material Per Acre'},
+                    {key: 'transportationCostForUsingVehicle', label: 'Transportation Cost For Using Vehicle'},
+                    {key: 'doYouUseAnyChemicalTreatmentForTheStoragePurpose', label: 'Do You Use Any Chemical Treatment For The Storage Purpose'},
+                    {key: 'transportationCostFromHarvestToStorage', label: 'Transportation Cost From Harvest To Storage'},
+                    {key: 'netEconomicYieldAfterDrying', label: 'Net Economic Yield After Drying'},
+                    {key: 'sellingPriceOfQuintal', label: 'Selling Price Of Quintal'},
+                    {key: 'isLabour', label: 'Is Labour'},
+                    {key: 'hiredMaleLabours', label: 'Hired Male Labours'},
+                    {key: 'hiredFemaleLabours', label: 'Hired Female Labours'},
+                    {key: 'wagesPerDayPerMale', label: 'Wages Per Day Per Male'},
+                    {key: 'wagesPerDayPerFemale', label: 'Wages Per Day Per Female'},
+                    {key: 'packingCostPerAcre', label: 'Packing Cost Per Acre'},
+                    {key: 'domesticMaleLabours', label: 'Domestic Male Labours'},
+                    {key: 'domesticFemaleLabours', label: 'Domestic Female Labours'},
+                    {key: 'contractual', label: 'Contractual'},
+                    {key: 'costPerAcre', label: 'Cost Per Acre'},
+                    {key: 'isReferancePhotoAvailable', label: 'Is Referance Photo Available'}
+                  ]">
+                  <div class="fd-field-card">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ field.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'storage'" [fieldName]="field.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(field.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(field.key, field.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-field-value">{{ field.key.startsWith('is') || field.key.startsWith('doYou') || field.key === 'contractual' ? (activePopData?.[field.key] === true ? 'Yes' : (activePopData?.[field.key] === false ? 'No' : '—')) : (activePopData?.[field.key] || '—') }}</div>
+                  </div>
+                </ng-container>
+
+                <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Referance Photo</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'storage'" [fieldName]="'referancePhoto'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('referancePhoto')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('referancePhoto', 'Referance Photo')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-doc-body" *ngIf="activePopData?.referancePhoto?.url; else noStoragePhoto">
+                    <div class="fd-doc-thumb" (click)="openImage(activePopData.referancePhoto.url)">
+                      <img [src]="activePopData.referancePhoto.url" alt="Referance Photo">
+                      <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                    </div>
+                    <div class="fd-doc-actions mt-12">
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(activePopData.referancePhoto.url)"><i class="fa fa-eye"></i> Preview</button>
+                    </div>
+                  </div>
+                  <ng-template #noStoragePhoto>
+                    <div class="fd-no-doc"><i class="fa fa-picture-o"></i><span>No photo</span></div>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM POST HARVEST RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'postHarvest'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-shopping-basket"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <ng-container *ngFor="let field of [
+                    {key: 'dateOfHarvest', label: 'Date Of Harvest'},
+                    {key: 'riceYieldInQuintals', label: 'Rice Yield In Quintals'},
+                    {key: 'riceHarvestInQuintals', label: 'Rice Harvest In Quintals'},
+                    {key: 'burningBiomassResidue', label: 'Burning Biomass Residue'},
+                    {key: 'biomassResidueUsedFor', label: 'Biomass Residue Used For'}
+                  ]">
+                  <div class="fd-field-card">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ field.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'postHarvest'" [fieldName]="field.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(field.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(field.key, field.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-field-value">{{ field.key.startsWith('burning') ? (activePopData?.[field.key] === true ? 'Yes' : (activePopData?.[field.key] === false ? 'No' : '—')) : (activePopData?.[field.key] || '—') }}</div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM FOSSIL FUELS RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'fossilFuels'">
+            <div class="fd-pop-section">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-fire"></i> Details
+                </div>
+              </div>
+
+              <div class="fd-field-grid fd-field-grid--3">
+                <ng-container *ngFor="let field of [
+                    {key: 'nameOfTheFossilFuel', label: 'Name Of The Fossil Fuel'},
+                    {key: 'quantityPerSeasonInLitres', label: 'Quantity Per Season In Litres'},
+                    {key: 'isReferancePhotoAvailable', label: 'Is Referance Photo Available'}
+                  ]">
+                  <div class="fd-field-card">
+                    <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="fd-field-label">{{ field.label }}</span>
+                      <div class="fd-field-actions">
+                        <app-field-verification-status [resource]="'fossilFuels'" [fieldName]="field.key" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus(field.key)" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory(field.key, field.label)"></app-field-verification-status>
+                      </div>
+                    </div>
+                    <div class="fd-field-value">{{ field.key.startsWith('is') ? (activePopData?.[field.key] === true ? 'Yes' : (activePopData?.[field.key] === false ? 'No' : '—')) : (activePopData?.[field.key] || '—') }}</div>
+                  </div>
+                </ng-container>
+
+                <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                  <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="fd-field-label">Referance Photo</span>
+                    <div class="fd-field-actions">
+                      <app-field-verification-status [resource]="'fossilFuels'" [fieldName]="'referancePhoto'" [recordId]="activePopData?.id" [verificationStatus]="getFieldStatus('referancePhoto')" (statusChanged)="reloadActivePop()" (viewHistory)="openHistory('referancePhoto', 'Referance Photo')"></app-field-verification-status>
+                    </div>
+                  </div>
+                  <div class="fd-doc-body" *ngIf="activePopData?.referancePhoto?.url; else noFossilFuelPhoto">
+                    <div class="fd-doc-thumb" (click)="openImage(activePopData.referancePhoto.url)">
+                      <img [src]="activePopData.referancePhoto.url" alt="Referance Photo">
+                      <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                    </div>
+                    <div class="fd-doc-actions mt-12">
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(activePopData.referancePhoto.url)"><i class="fa fa-eye"></i> Preview</button>
+                    </div>
+                  </div>
+                  <ng-template #noFossilFuelPhoto>
+                    <div class="fd-no-doc"><i class="fa fa-picture-o"></i><span>No photo</span></div>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
+                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
+                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM CROP PROTECTION RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'cropProtection'">
+            <div class="fd-pop-section fd-pop-section--array">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-shield"></i> Operations
+                  <span class="fd-section-count">{{ activePopData?.operations?.length || 0 }} record(s)</span>
+                </div>
+                <app-field-verification-status
+                  [resource]="'cropProtection'"
+                  [fieldName]="'operations'"
+                  [recordId]="activePopData?.id"
+                  [verificationStatus]="getFieldStatus('operations')"
+                  (statusChanged)="reloadActivePop()"
+                  (viewHistory)="openHistory('operations', 'Operations')"
+                ></app-field-verification-status>
+              </div>
+
+              <div class="fd-pop-sub-grid">
+                <div class="fd-pop-sub-card" *ngFor="let op of activePopData?.operations; let i = index">
+                  <div class="fd-pop-sub-card__header">
+                    <span class="fd-pop-sub-index">#{{ i + 1 }}</span>
+                    <span class="fd-pop-sub-title">{{ op.operationName || 'Unknown Operation' }}</span>
+                  </div>
+
+                  <div class="fd-field-grid fd-field-grid--3">
+                    
+                    <!-- Reference Photo -->
+                    <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Reference Photo</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'cropProtection'"
+                            [fieldName]="'referancePhoto'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('referancePhoto')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('referancePhoto', 'Reference Photo')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-doc-body" *ngIf="op.operationItems?.referancePhoto?.url; else noCropProtectionPhoto">
+                        <div class="fd-doc-thumb" (click)="openImage(op.operationItems.referancePhoto.url)">
+                          <img [src]="op.operationItems.referancePhoto.url" alt="Reference Photo">
+                          <div class="fd-doc-overlay">
+                            <i class="fa fa-search-plus"></i>
+                          </div>
+                        </div>
+                        <div class="fd-map-meta-row mt-12">
+                          <span class="fd-map-meta-label">File Name:</span>
+                          <span class="fd-map-meta-value">{{ op.operationItems.referancePhoto.originalName || '—' }}</span>
+                        </div>
+                        <div class="fd-map-meta-row">
+                          <span class="fd-map-meta-label">Captured Date:</span>
+                          <span class="fd-map-meta-value">{{ formatDate(op.operationItems.referancePhoto.timeStamp) || '—' }}</span>
+                        </div>
+                        <div class="fd-doc-actions mt-12">
+                          <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(op.operationItems.referancePhoto.url)">
+                            <i class="fa fa-eye"></i> Preview
+                          </button>
+                        </div>
+                      </div>
+                      <ng-template #noCropProtectionPhoto>
+                        <div class="fd-no-doc">
+                          <i class="fa fa-picture-o"></i>
+                          <span>No photo available</span>
+                        </div>
+                      </ng-template>
+                    </div>
+
+                    <!-- Date Of Operation -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Date Of Operation</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'cropProtection'"
+                            [fieldName]="'dateOfOperation'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('dateOfOperation')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('dateOfOperation', 'Date Of Operation')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.dateOfOperation || '—' }}</div>
+                    </div>
+
+                    <!-- Crop Protection Type -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Crop Protection Type</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'cropProtection'"
+                            [fieldName]="'cropProtectionType'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('cropProtectionType')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('cropProtectionType', 'Crop Protection Type')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.cropProtectionType || '—' }}</div>
+                    </div>
+
+                    <!-- Crop Protection Method -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Crop Protection Method</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'cropProtection'"
+                            [fieldName]="'cropProtectionMethod'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('cropProtectionMethod')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('cropProtectionMethod', 'Crop Protection Method')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.cropProtectionMethod || '—' }}</div>
+                    </div>
+
+                    <!-- Cost Per Acre -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Cost Per Acre</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'cropProtection'"
+                            [fieldName]="'costPerAcre'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('costPerAcre')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('costPerAcre', 'Cost Per Acre')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.costPerAcre || '—' }}</div>
+                    </div>
+
+                    <!-- Is Referance Photo Available -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Is Referance Photo Available</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'cropProtection'"
+                            [fieldName]="'isReferancePhotoAvailable'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('isReferancePhotoAvailable')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('isReferancePhotoAvailable', 'Is Referance Photo Available')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.isReferancePhotoAvailable === true ? 'Yes' : (op.operationItems?.isReferancePhotoAvailable === false ? 'No' : '—') }}</div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
+                    <div class="fd-stat-label">Total Events</div>
+                  </div>
+                  <div class="fd-audit-stat-card border-left-green">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
+                    <div class="fd-stat-label">Verification Actions</div>
+                  </div>
+                  <div class="fd-audit-stat-card border-left-blue-light">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
+                    <div class="fd-stat-label">Field Updates</div>
+                  </div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM PESTICIDES RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'pesticides'">
+            <div class="fd-pop-section fd-pop-section--array">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-bug"></i> Operations
+                  <span class="fd-section-count">{{ activePopData?.operations?.length || 0 }} record(s)</span>
+                </div>
+                <app-field-verification-status
+                  [resource]="'pesticides'"
+                  [fieldName]="'operations'"
+                  [recordId]="activePopData?.id"
+                  [verificationStatus]="getFieldStatus('operations')"
+                  (statusChanged)="reloadActivePop()"
+                  (viewHistory)="openHistory('operations', 'Operations')"
+                ></app-field-verification-status>
+              </div>
+
+              <div class="fd-pop-sub-grid">
+                <div class="fd-pop-sub-card" *ngFor="let op of activePopData?.operations; let i = index">
+                  <div class="fd-pop-sub-card__header">
+                    <span class="fd-pop-sub-index">#{{ i + 1 }}</span>
+                    <span class="fd-pop-sub-title">{{ op.operationName || 'Unknown Operation' }}</span>
+                  </div>
+
+                  <div class="fd-field-grid fd-field-grid--3">
+                    
+                    <!-- Reference Photo -->
+                    <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Reference Photo</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'referancePhoto'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('referancePhoto')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('referancePhoto', 'Reference Photo')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-doc-body" *ngIf="op.operationItems?.referancePhoto?.url; else noPesticidesPhoto">
+                        <div class="fd-doc-thumb" (click)="openImage(op.operationItems.referancePhoto.url)">
+                          <img [src]="op.operationItems.referancePhoto.url" alt="Reference Photo">
+                          <div class="fd-doc-overlay">
+                            <i class="fa fa-search-plus"></i>
+                          </div>
+                        </div>
+                        <div class="fd-map-meta-row mt-12">
+                          <span class="fd-map-meta-label">File Name:</span>
+                          <span class="fd-map-meta-value">{{ op.operationItems.referancePhoto.originalName || '—' }}</span>
+                        </div>
+                        <div class="fd-map-meta-row">
+                          <span class="fd-map-meta-label">Captured Date:</span>
+                          <span class="fd-map-meta-value">{{ formatDate(op.operationItems.referancePhoto.timeStamp) || '—' }}</span>
+                        </div>
+                        <div class="fd-doc-actions mt-12">
+                          <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(op.operationItems.referancePhoto.url)">
+                            <i class="fa fa-eye"></i> Preview
+                          </button>
+                        </div>
+                      </div>
+                      <ng-template #noPesticidesPhoto>
+                        <div class="fd-no-doc">
+                          <i class="fa fa-picture-o"></i>
+                          <span>No photo available</span>
+                        </div>
+                      </ng-template>
+                    </div>
+
+                    <!-- Date Of Operation -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Date Of Operation</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'dateOfOperation'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('dateOfOperation')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('dateOfOperation', 'Date Of Operation')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.dateOfOperation || '—' }}</div>
+                    </div>
+
+                    <!-- Pesticide Name -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Pesticide Name</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'pesticideName'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('pesticideName')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('pesticideName', 'Pesticide Name')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.pesticideName || '—' }}</div>
+                    </div>
+
+                    <!-- Active Ingredient -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Active Ingredient</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'activeIngredient'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('activeIngredient')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('activeIngredient', 'Active Ingredient')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.activeIngredient || '—' }}</div>
+                    </div>
+
+                    <!-- Quantity Applied -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Quantity Applied</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'quantityApplied'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('quantityApplied')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('quantityApplied', 'Quantity Applied')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.quantityApplied || '—' }}</div>
+                    </div>
+
+                    <!-- Application Method -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Application Method</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'applicationMethod'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('applicationMethod')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('applicationMethod', 'Application Method')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.applicationMethod || '—' }}</div>
+                    </div>
+
+                    <!-- Cost Per Acre -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Cost Per Acre</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'costPerAcre'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('costPerAcre')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('costPerAcre', 'Cost Per Acre')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.costPerAcre || '—' }}</div>
+                    </div>
+
+                    <!-- Is Referance Photo Available -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Is Referance Photo Available</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'pesticides'"
+                            [fieldName]="'isReferancePhotoAvailable'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('isReferancePhotoAvailable')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('isReferancePhotoAvailable', 'Is Referance Photo Available')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.isReferancePhotoAvailable === true ? 'Yes' : (op.operationItems?.isReferancePhotoAvailable === false ? 'No' : '—') }}</div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
+                    <div class="fd-stat-label">Total Events</div>
+                  </div>
+                  <div class="fd-audit-stat-card border-left-green">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
+                    <div class="fd-stat-label">Verification Actions</div>
+                  </div>
+                  <div class="fd-audit-stat-card border-left-blue-light">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
+                    <div class="fd-stat-label">Field Updates</div>
+                  </div>
+                </div>
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- =========================================================
+               CUSTOM IRRIGATION FIELD OBSERVATION RENDERER
+               ========================================================= -->
+          <ng-container *ngIf="activeTab === 'irrigationFieldObservation'">
+            <!-- Operations Section Header -->
+            <div class="fd-pop-section fd-pop-section--array">
+              <div class="fd-pop-section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa fa-tint"></i> Operations
+                  <span class="fd-section-count">{{ activePopData?.operations?.length || 0 }} record(s)</span>
+                </div>
+                <app-field-verification-status
+                  [resource]="'irrigationFieldObservation'"
+                  [fieldName]="'operations'"
+                  [recordId]="activePopData?.id"
+                  [verificationStatus]="getFieldStatus('operations')"
+                  (statusChanged)="reloadActivePop()"
+                  (viewHistory)="openHistory('operations', 'Operations')"
+                ></app-field-verification-status>
+              </div>
+
+              <!-- Loop through operations -->
+              <div class="fd-pop-sub-grid">
+                <div class="fd-pop-sub-card" *ngFor="let op of activePopData?.operations; let i = index">
+                  <div class="fd-pop-sub-card__header">
+                    <span class="fd-pop-sub-index">#{{ i + 1 }}</span>
+                    <span class="fd-pop-sub-title">{{ op.operationName || 'Unknown Operation' }}</span>
+                  </div>
+
+                  <div class="fd-field-grid fd-field-grid--3">
+                    
+                    <!-- Reference Photo -->
+                    <div class="fd-field-card fd-doc-card fd-doc-card--image">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Reference Photo</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'irrigationFieldObservation'"
+                            [fieldName]="'referancePhoto'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('referancePhoto')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('referancePhoto', 'Reference Photo')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-doc-body" *ngIf="op.operationItems?.referancePhoto?.url; else noIrrigationFieldPhoto">
+                        <div class="fd-doc-thumb" (click)="openImage(op.operationItems.referancePhoto.url)">
+                          <img [src]="op.operationItems.referancePhoto.url" alt="Reference Photo">
+                          <div class="fd-doc-overlay">
+                            <i class="fa fa-search-plus"></i>
+                          </div>
+                        </div>
+                        <div class="fd-map-meta-row mt-12">
+                          <span class="fd-map-meta-label">File Name:</span>
+                          <span class="fd-map-meta-value">{{ op.operationItems.referancePhoto.originalName || '—' }}</span>
+                        </div>
+                        <div class="fd-map-meta-row">
+                          <span class="fd-map-meta-label">Captured Date:</span>
+                          <span class="fd-map-meta-value">{{ formatDate(op.operationItems.referancePhoto.timeStamp) || '—' }}</span>
+                        </div>
+                        <div class="fd-doc-actions mt-12">
+                          <button class="btn-trayi btn-trayi--ghost btn-trayi--sm w-100" (click)="openImage(op.operationItems.referancePhoto.url)">
+                            <i class="fa fa-eye"></i> Preview
+                          </button>
+                        </div>
+                      </div>
+                      <ng-template #noIrrigationFieldPhoto>
+                        <div class="fd-no-doc">
+                          <i class="fa fa-picture-o"></i>
+                          <span>No photo available</span>
+                        </div>
+                      </ng-template>
+                    </div>
+
+                    <!-- Date Of Operation -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Date Of Operation</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'irrigationFieldObservation'"
+                            [fieldName]="'dateOfOperation'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('dateOfOperation')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('dateOfOperation', 'Date Of Operation')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.dateOfOperation || '—' }}</div>
+                    </div>
+
+                    <!-- Is Referance Photo Available -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Is Referance Photo Available</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'irrigationFieldObservation'"
+                            [fieldName]="'isReferancePhotoAvailable'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('isReferancePhotoAvailable')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('isReferancePhotoAvailable', 'Is Referance Photo Available')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationItems?.isReferancePhotoAvailable === true ? 'Yes' : (op.operationItems?.isReferancePhotoAvailable === false ? 'No' : '—') }}</div>
+                    </div>
+
+                    <!-- Operation Name -->
+                    <div class="fd-field-card">
+                      <div class="fd-field-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="fd-field-label">Operation Name</span>
+                        <div class="fd-field-actions">
+                          <app-field-verification-status
+                            [resource]="'irrigationFieldObservation'"
+                            [fieldName]="'operationName'"
+                            [recordId]="activePopData?.id"
+                            [verificationStatus]="getFieldStatus('operationName')"
+                            (statusChanged)="reloadActivePop()"
+                            (viewHistory)="openHistory('operationName', 'Operation Name')"
+                          ></app-field-verification-status>
+                        </div>
+                      </div>
+                      <div class="fd-field-value">{{ op.operationName || '—' }}</div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- POP Audit History Section -->
+            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
+                <div class="fd-section-title">
+                  <i class="fa fa-clock-o"></i> Audit History
+                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
+                </div>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
+              </div>
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
+                <!-- Summary Stats -->
+                <div class="fd-audit-summary-panel">
+                  <div class="fd-audit-stat-card border-left-blue">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
+                    <div class="fd-stat-label">Total Events</div>
+                  </div>
+                  <div class="fd-audit-stat-card border-left-green">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
+                    <div class="fd-stat-label">Verification Actions</div>
+                  </div>
+                  <div class="fd-audit-stat-card border-left-blue-light">
+                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
+                    <div class="fd-stat-label">Field Updates</div>
+                  </div>
+                </div>
+                <!-- Grouped Logs -->
+                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
+              </div>
+            </div>
+          </ng-container>
 
           <!-- =========================================================
                CUSTOM WATER MANAGEMENT RENDERER
@@ -4229,9 +5577,10 @@
                             [resource]="'waterManagement'"
                             [fieldName]="'referancePhoto'"
                             [recordId]="activePopData?.id"
-                            [verificationStatus]="getFieldStatus('referancePhoto')"
+                            [objectId]="op.objectId"
+                            [verificationStatus]="getSubItemFieldStatus('referancePhoto', op)"
                             (statusChanged)="reloadActivePop()"
-                            (viewHistory)="openHistory('referancePhoto', 'Reference Photo')"
+                            (viewHistory)="openHistory('referancePhoto', 'Reference Photo', op.objectId, op.operationItems?.auditLogs)"
                           ></app-field-verification-status>
                         </div>
                       </div>
@@ -4273,9 +5622,10 @@
                             [resource]="'waterManagement'"
                             [fieldName]="'dateOfOperation'"
                             [recordId]="activePopData?.id"
-                            [verificationStatus]="getFieldStatus('dateOfOperation')"
+                            [objectId]="op.objectId"
+                            [verificationStatus]="getSubItemFieldStatus('dateOfOperation', op)"
                             (statusChanged)="reloadActivePop()"
-                            (viewHistory)="openHistory('dateOfOperation', 'Date Of Operation')"
+                            (viewHistory)="openHistory('dateOfOperation', 'Date Of Operation', op.objectId, op.operationItems?.auditLogs)"
                           ></app-field-verification-status>
                         </div>
                       </div>
@@ -4291,9 +5641,10 @@
                             [resource]="'waterManagement'"
                             [fieldName]="'isReferancePhotoAvailable'"
                             [recordId]="activePopData?.id"
-                            [verificationStatus]="getFieldStatus('isReferancePhotoAvailable')"
+                            [objectId]="op.objectId"
+                            [verificationStatus]="getSubItemFieldStatus('isReferancePhotoAvailable', op)"
                             (statusChanged)="reloadActivePop()"
-                            (viewHistory)="openHistory('isReferancePhotoAvailable', 'Is Referance Photo Available')"
+                            (viewHistory)="openHistory('isReferancePhotoAvailable', 'Is Referance Photo Available', op.objectId, op.operationItems?.auditLogs)"
                           ></app-field-verification-status>
                         </div>
                       </div>
@@ -4309,9 +5660,10 @@
                             [resource]="'waterManagement'"
                             [fieldName]="'operationName'"
                             [recordId]="activePopData?.id"
-                            [verificationStatus]="getFieldStatus('operationName')"
+                            [objectId]="op.objectId"
+                            [verificationStatus]="getSubItemFieldStatus('operationName', op)"
                             (statusChanged)="reloadActivePop()"
-                            (viewHistory)="openHistory('operationName', 'Operation Name')"
+                            (viewHistory)="openHistory('operationName', 'Operation Name', op.objectId, op.operationItems?.auditLogs)"
                           ></app-field-verification-status>
                         </div>
                       </div>
@@ -4325,14 +5677,14 @@
 
             <!-- POP Audit History Section -->
             <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit'] = !sections['popAudit']">
+              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
                 <div class="fd-section-title">
                   <i class="fa fa-clock-o"></i> Audit History
                   <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
                 </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit']"></i>
+                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
               </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit']">
+              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
                 <!-- Summary Stats -->
                 <div class="fd-audit-summary-panel">
                   <div class="fd-audit-stat-card border-left-blue">
@@ -4357,207 +5709,23 @@
 
 
         </div>
-        <!-- END POP Data Renderer -->
-
       </ng-container>
     </ng-container>
-    <!-- END DYNAMIC POP TABS -->
+  </ng-container>
+  <!-- END DYNAMIC POP TABS -->
 
   </div><!-- END fd-tab-content -->
 </div><!-- END fd-page -->
 
 
-<!-- ══════════════════════════════════════════════════════════
-     REUSABLE AUDIT ACCORDION TEMPLATE
-══════════════════════════════════════════════════════════ -->
+<!-- Service-driven Reusable Modals -->
+<app-history-modal></app-history-modal>
+<app-comments-modal></app-comments-modal>
+
+<!-- Reusable Audit Accordion Template Delegate -->
 <ng-template #auditAccordion let-logs="logs">
-  <div class="fd-audit-accordion-list" *ngIf="logs.length">
-    <div class="fd-audit-accordion-item" *ngFor="let group of logs">
-      <div class="fd-accordion-header" (click)="toggleFieldAccordion(group.fieldName)"
-           [class.expanded]="isFieldExpanded(group.fieldName)">
-        <div class="fd-accordion-header-left">
-          <i class="fa fa-angle-right fd-accordion-caret"></i>
-          <span class="fd-accordion-field-name">{{ group.label }}</span>
-          <span class="fd-accordion-category-badge" [ngClass]="'cat--' + group.category.toLowerCase()">
-            {{ group.category.replace('_', ' ') }}
-          </span>
-        </div>
-        <div class="fd-accordion-header-right">
-          <span class="fd-accordion-change-counter">
-            {{ group.changeCount }} {{ group.changeCount === 1 ? 'change' : 'changes' }}
-          </span>
-        </div>
-      </div>
-      <div class="fd-accordion-body" *ngIf="isFieldExpanded(group.fieldName)">
-        <div class="fd-timeline-compact">
-          <div class="fd-timeline-compact-item" *ngFor="let log of group.logs">
-            <div class="fd-timeline-compact-node">
-              <div class="fd-timeline-compact-dot" [ngClass]="getEventBadgeClass(log)"></div>
-            </div>
-            <div class="fd-timeline-compact-content">
-              <div class="fd-compact-card-meta">
-                <div class="fd-compact-meta-user">
-                  <span class="fd-compact-avatar">{{ getInitials(log.updatedByName) }}</span>
-                  <div class="fd-compact-user-info">
-                    <span class="fd-compact-username">{{ log.updatedByName || 'System User' }}</span>
-                    <span class="fd-compact-userrole" *ngIf="log.updatedByRole">
-                      <i class="fa fa-tag"></i> {{ log.updatedByRole }}
-                    </span>
-                  </div>
-                </div>
-                <div class="fd-compact-meta-date">
-                  <i class="fa fa-calendar"></i> {{ formatDateTime(log.updatedAt) }}
-                </div>
-              </div>
-              <div class="fd-compact-comparison-grid">
-                <ng-container *ngIf="log.action === 'VALUE_CHANGED'; else statusComp">
-                  <div class="fd-comparison-column">
-                    <div class="fd-comparison-header">Previous Value</div>
-                    <div class="fd-comparison-body text-muted line-through">{{ getDisplayValue(log.previousValue) }}</div>
-                  </div>
-                  <div class="fd-comparison-arrow"><i class="fa fa-arrow-right"></i></div>
-                  <div class="fd-comparison-column">
-                    <div class="fd-comparison-header">Current Value</div>
-                    <div class="fd-comparison-body text-primary font-bold">{{ getDisplayValue(log.newValue) }}</div>
-                  </div>
-                </ng-container>
-                <ng-template #statusComp>
-                  <div class="fd-comparison-column">
-                    <div class="fd-comparison-header">Previous Verification</div>
-                    <div class="fd-comparison-body">
-                      <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.previousStatus || 'UNVERIFIED')">
-                        {{ statusLabel(log.previousStatus || 'UNVERIFIED') }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="fd-comparison-arrow"><i class="fa fa-arrow-right"></i></div>
-                  <div class="fd-comparison-column">
-                    <div class="fd-comparison-header">Current Verification</div>
-                    <div class="fd-comparison-body">
-                      <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.newStatus)">
-                        {{ statusLabel(log.newStatus) }}
-                      </span>
-                    </div>
-                  </div>
-                </ng-template>
-              </div>
-              <div class="fd-compact-card-comment" *ngIf="log.comments">
-                <i class="fa fa-commenting-o comment-bubble-icon"></i>
-                <span class="fd-comment-text">{{ log.comments }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="fd-audit-empty" *ngIf="!logs.length">
-    <i class="fa fa-search-plus"></i>
-    <p>No changes found matching the filters or search term</p>
-  </div>
+  <app-audit-log-modal
+    [logs]="logs"
+    [isModal]="true"
+  ></app-audit-log-modal>
 </ng-template>
-
-
-<!-- ══════════════════════════════════════════════════════════
-     HISTORY MODAL
-══════════════════════════════════════════════════════════ -->
-<div class="fd-modal-overlay" *ngIf="historyModalOpen" (click)="closeHistory()">
-  <div class="fd-modal" (click)="$event.stopPropagation()">
-    <div class="fd-modal__header">
-      <div>
-        <h2 class="fd-modal__title">Comments History</h2>
-        <p class="fd-modal__subtitle">Audit trail for: <strong>{{ historyFieldLabel }}</strong></p>
-      </div>
-      <button class="fd-modal__close" (click)="closeHistory()"><i class="fa fa-times"></i></button>
-    </div>
-    <div class="fd-modal__body">
-      <div class="fd-modal__left">
-        <div class="fd-qs-card">
-          <h4>Quick summary</h4>
-          <div class="fd-qs-row"><span>Total events</span><span>{{ historyStats.total }}</span></div>
-        </div>
-        <div class="fd-legend-card">
-          <h4>Legend</h4>
-          <div class="fd-legend-item fd-legend-item--blue">
-            <span class="fd-legend-dot"></span> Status change <span class="fd-legend-count">{{ historyStats.statusChanges }}</span>
-          </div>
-          <div class="fd-legend-item fd-legend-item--green">
-            <span class="fd-legend-dot"></span> Data update <span class="fd-legend-count">{{ historyStats.dataUpdates }}</span>
-          </div>
-          <div class="fd-legend-item fd-legend-item--amber">
-            <span class="fd-legend-dot"></span> Edit requests <span class="fd-legend-count">{{ historyStats.editRequests }}</span>
-          </div>
-        </div>
-      </div>
-      <div class="fd-modal__right">
-        <div class="fd-modal-timeline-header">
-          <i class="fa fa-clock-o"></i> Timeline of changes (most recent first)
-        </div>
-        <div class="fd-audit-empty" *ngIf="!historyLogs.length">
-          <i class="fa fa-list-alt"></i>
-          <p>No history for this field</p>
-        </div>
-        <div class="fd-modal-timeline" *ngIf="historyLogs.length">
-          <div class="fd-modal-event" *ngFor="let log of historyLogs">
-            <div class="fd-modal-event__dot" [ngClass]="log.action === 'STATUS_CHANGED' ? 'dot--blue' : 'dot--green'"></div>
-            <div class="fd-modal-event__card">
-              <div class="fd-modal-event__type">
-                <i class="fa" [ngClass]="log.action === 'STATUS_CHANGED' ? 'fa-refresh' : 'fa-pencil'"></i>
-                {{ log.action === 'STATUS_CHANGED' ? 'Status Changed' : 'Data Updated' }}
-              </div>
-              <div class="fd-modal-status-row" *ngIf="log.action === 'STATUS_CHANGED'">
-                <span class="fd-status-pill fd-status-pill--prev">{{ log.previousStatus || 'N/A' }}</span>
-                <i class="fa fa-arrow-right"></i>
-                <span class="fd-status-pill" [ngClass]="getStatusBadgeClass(log.newStatus)">{{ log.newStatus }}</span>
-              </div>
-              <div class="fd-modal-value-row" *ngIf="log.action === 'VALUE_CHANGED'">
-                <span class="fd-change-label">Before:</span> <span class="fd-change-value--old">{{ log.previousValue || '—' }}</span>
-                <i class="fa fa-arrow-right"></i>
-                <span class="fd-change-label">After:</span> <span class="fd-change-value--new">{{ log.newValue || '—' }}</span>
-              </div>
-              <div class="fd-modal-event__meta">
-                <i class="fa fa-clock-o"></i> {{ formatDateTime(log.updatedAt) }}
-                <span class="fd-meta-user">
-                  <span class="fd-meta-avatar">{{ (log.updatedByName || 'U').charAt(0).toUpperCase() }}</span>
-                  Updated by <strong>{{ log.updatedByName || '—' }}</strong>
-                </span>
-              </div>
-              <div class="fd-modal-comment" *ngIf="log.comments">
-                <i class="fa fa-comment"></i> {{ log.comments }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════════════════════════════
-     COMMENT / VERIFICATION MODAL
-══════════════════════════════════════════════════════════ -->
-<div class="fd-modal-overlay" *ngIf="commentModalOpen" (click)="closeCommentModal()">
-  <div class="fd-modal fd-modal--sm" (click)="$event.stopPropagation()">
-    <div class="fd-modal__header">
-      <div>
-        <h2 class="fd-modal__title">{{ commentModalAction }}</h2>
-        <p class="fd-modal__subtitle">Field: <strong>{{ commentModalField }}</strong></p>
-      </div>
-      <button class="fd-modal__close" (click)="closeCommentModal()"><i class="fa fa-times"></i></button>
-    </div>
-    <div class="fd-modal__body fd-modal__body--column">
-      <div class="fd-comment-form">
-        <label class="fd-comment-label">Add Comment (optional)</label>
-        <textarea class="fd-comment-textarea" rows="4" [(ngModel)]="commentText"
-                  placeholder="Add any notes or reason for this action..."></textarea>
-      </div>
-      <div class="fd-modal-footer-actions">
-        <button class="btn-trayi btn-trayi--ghost" (click)="closeCommentModal()">Cancel</button>
-        <button class="btn-trayi btn-trayi--primary" (click)="confirmVerification()">
-          <i class="fa fa-check"></i> Confirm
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
