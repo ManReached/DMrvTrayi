@@ -3,164 +3,192 @@ const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVer
 const NotificationService = require("./dataCollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
 class Service {
-  async updateFieldVerification(req) {
-    const { resource, fieldName, id, objectId } = req.query;
-    const { status, comments = "" } = req.body;
+async updateFieldVerification(req) {
+  const { resource, fieldName, id, objectId } = req.query;
+  const { status, comments = "" } = req.body;
 
-    try {
-      if (!isValidFieldVerificationKey(fieldName)) {
-        return {
-          status: false,
-          msg: "Invalid field name",
-        };
-      }
-      if (!Object.values(FIELD_STATUS).includes(status)) {
-        return {
-          status: false,
-          msg: "Invalid status value",
-        };
-      }
-
-      let Database;
-
-      try {
-        Database = require(`../database/models/${resource}`);
-      } catch (error) {
-        return {
-          status: false,
-          msg: "resource not found",
-          error: error.message,
-        };
-      }
-
-      let document = await Database.findOne({ id });
-      if (!document) {
-        return {
-          status: false,
-          msg: `${resource} not found`,
-        };
-      }
-      if (document.status === OVERALL_STATUS.VERIFIED) {
-        return {
-          status: false,
-          msg: `Cannot update field verification for a verified resource`,
-        };
-      }
-      if (objectId) {
-        document = document.operations.find(op => op.objectId === objectId);
-        if (!document) {
-          return {
-            status: false,
-            msg: `Object with id ${objectId} not found in resource operations`,
-          };
-        }
-      }
-      const verificationUpdate = buildVerificationUpdate(
-        {
-          resource: document,
-          fieldName,
-          status,
-          comments,
-        },
-        req.user,
-      );
-
-      let query = { id };
-      let update = {};
-
-      if (objectId) {
-        query["operations.objectId"] = objectId;
-
-        update = {
-          $set: {
-            [`operations.$.operationItems.fieldVerification.${fieldName}`]:
-              verificationUpdate.verification,
-          },
-          $push: {
-            "operations.$.operationItems.auditLogs":
-              verificationUpdate.auditLog,
-          },
-        };
-      } else {
-        update = {
-          $set: {
-            [verificationUpdate.setPath]:
-              verificationUpdate.verification,
-          },
-          $push: {
-            auditLogs: verificationUpdate.auditLog,
-          },
-        };
-      }
-
-      const updatedDocument = await Database.findOneAndUpdate(
-        query,
-        update,
-        { new: true }
-      );
-
-      if (status === FIELD_STATUS.UNVERIFIED) {
-        try {
-          let farmerId = document.id;
-          let farmerName = document.farmerName || "";
-          let dcId = document.dcId || "";
-
-          if (resource !== "farmerDetails") {
-            farmerId = document.farmerId || id;
-            const FarmerModel = require("../database/models/farmerDetails");
-            const farmer = await FarmerModel.findOne({ id: farmerId });
-            if (farmer) {
-              farmerName = farmer.farmerName;
-              dcId = farmer.dcId;
-            }
-          }
-
-          if (dcId) {
-            let fieldValue;
-
-            if (objectId) {
-              const operation =
-                updatedDocument.operations.find(
-                  op => op.objectId === objectId
-                );
-
-              fieldValue =
-                operation?.operationItems?.[fieldName];
-            } else {
-              fieldValue = updatedDocument[fieldName];
-            }
-            const notificationService = new NotificationService();
-            await notificationService.Create({
-              dataCollectorId: dcId,
-              farmerId: farmerId,
-              farmerName: farmerName || "Unknown",
-              fieldName: fieldName,
-              fieldValue: fieldValue,
-              operationId: objectId || null,
-              fieldStatus: FIELD_STATUS.UNVERIFIED,
-              resourceId: id,
-              resourceName: resource,
-            });
-          }
-        } catch (error) {
-          console.error("Error creating notification for unverified field:", error);
-        }
-      }
-
-      return {
-        status: true,
-        msg: "Field verification updated successfully",
-        data: updatedDocument,
-      };
-    } catch (error) {
-      console.error(error);
+  try {
+    if (!isValidFieldVerificationKey(fieldName)) {
       return {
         status: false,
-        msg: "Failed to update field verification",
+        msg: "Invalid field name",
+      };
+    }
+
+    if (!Object.values(FIELD_STATUS).includes(status)) {
+      return {
+        status: false,
+        msg: "Invalid status value",
+      };
+    }
+
+    let Database;
+
+    try {
+      Database = require(`../database/models/${resource}`);
+    } catch (error) {
+      return {
+        status: false,
+        msg: "resource not found",
         error: error.message,
       };
     }
+
+    const rootDocument = await Database.findOne({ id });
+
+    if (!rootDocument) {
+      return {
+        status: false,
+        msg: `${resource} not found`,
+      };
+    }
+
+    if (rootDocument.status === OVERALL_STATUS.VERIFIED) {
+      return {
+        status: false,
+        msg: "Cannot update field verification for a verified resource",
+      };
+    }
+
+    let document = rootDocument;
+
+    if (objectId) {
+      document = rootDocument.operations.find(
+        (op) => op.objectId === objectId
+      );
+
+      if (!document) {
+        return {
+          status: false,
+          msg: `Object with id ${objectId} not found in resource operations`,
+        };
+      }
+    }
+
+    const verificationUpdate = buildVerificationUpdate(
+      {
+        resource: document,
+        fieldName,
+        status,
+        comments,
+      },
+      req.user
+    );
+
+    let query = { id };
+    let update = {};
+
+    if (objectId) {
+      query["operations.objectId"] = objectId;
+
+      update = {
+        $set: {
+          [`operations.$.operationItems.fieldVerification.${fieldName}`]:
+            verificationUpdate.verification,
+        },
+        $push: {
+          "operations.$.operationItems.auditLogs":
+            verificationUpdate.auditLog,
+        },
+      };
+    } else {
+      update = {
+        $set: {
+          [verificationUpdate.setPath]:
+            verificationUpdate.verification,
+        },
+        $push: {
+          auditLogs: verificationUpdate.auditLog,
+        },
+      };
+    }
+
+    const updatedDocument = await Database.findOneAndUpdate(
+      query,
+      update,
+      { new: true }
+    );
+
+    if (status === FIELD_STATUS.UNVERIFIED) {
+      try {
+        let farmerId;
+        let farmerName = "";
+        let dcId = "";
+
+        if (resource === "farmerDetails") {
+          farmerId = rootDocument.id;
+          farmerName = rootDocument.farmerName || "";
+          dcId = rootDocument.dcId || "";
+        } else {
+          farmerId = rootDocument.farmerId;
+
+          const FarmerModel = require(
+            "../database/models/farmerDetails"
+          );
+
+          const farmer = await FarmerModel.findOne({
+            id: farmerId,
+          });
+
+          if (farmer) {
+            farmerName = farmer.farmerName || "";
+            dcId = farmer.dcId || "";
+          }
+        }
+
+        if (dcId) {
+          let fieldValue;
+
+          if (objectId) {
+            const operation = updatedDocument.operations.find(
+              (op) => op.objectId === objectId
+            );
+
+            fieldValue =
+              operation?.operationItems?.[fieldName];
+          } else {
+            fieldValue = updatedDocument[fieldName];
+          }
+
+          const notificationService =
+            new NotificationService();
+
+          await notificationService.Create({
+            dataCollectorId: dcId,
+            farmerId,
+            farmerName: farmerName || "Unknown",
+            fieldName,
+            fieldValue:
+              fieldValue?.toString?.() ?? "",
+            operationId: objectId || null,
+            fieldStatus: FIELD_STATUS.UNVERIFIED,
+            resourceId: id,
+            resourceName: resource,
+          });
+        }
+      } catch (error) {
+        console.error(
+          "Error creating notification for unverified field:",
+          error
+        );
+      }
+    }
+
+    return {
+      status: true,
+      msg: "Field verification updated successfully",
+      data: updatedDocument,
+    };
+  } catch (error) {
+    console.error(error);
+
+    return {
+      status: false,
+      msg: "Failed to update field verification",
+      error: error.message,
+    };
   }
+}
 
   async updateResourceVerificationStatus(req) {
     const { resource, id } = req.query;
