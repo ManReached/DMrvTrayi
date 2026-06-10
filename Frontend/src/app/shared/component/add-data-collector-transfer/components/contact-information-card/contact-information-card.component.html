@@ -1,0 +1,68 @@
+<div [formGroup]="parentForm" class="info-card mb-4 contact-card">
+  <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-0">
+    <h6 class="mb-0 d-flex align-items-center fw-bold text-dark header-title">
+      <i class="fas fa-phone-alt me-2 text-success"></i> Contact Information
+    </h6>
+  </div>
+  <div class="card-body p-4 d-flex flex-column gap-4">
+    <!-- Source Contact Number -->
+    <div class="form-group" [ngClass]="{'has-error': !parentForm.controls['dc_transfer_from_phone_number'].valid && parentForm.controls['dc_transfer_from_phone_number'].touched}">
+      <label class="form-label text-muted fw-bold">Source Contact Number</label>
+      <div class="input-group-custom">
+        <span class="icon-circle bg-success-light text-success me-2">
+          <i class="fas fa-phone-alt text-muted"></i>
+        </span>
+        <input class="form-control ps-5" type="text" readonly formControlName="dc_transfer_from_phone_number" placeholder="Source Phone" />
+      </div>
+      <div *ngIf="parentForm.controls['dc_transfer_from_phone_number'].touched && parentForm.controls['dc_transfer_from_phone_number'].errors" class="text-danger mt-1">
+        <small *ngIf="parentForm.controls['dc_transfer_from_phone_number'].errors['required']">Required</small>
+        <small *ngIf="parentForm.controls['dc_transfer_from_phone_number'].errors['pattern']">Invalid</small>
+      </div>
+    </div>
+
+    <!-- Target Contact Number -->
+    <div class="form-group" [ngClass]="{'has-error': !parentForm.controls['dc_transfer_to_phone_number'].valid && parentForm.controls['dc_transfer_to_phone_number'].touched}">
+      <label class="form-label text-muted fw-bold">Target Contact Number</label>
+      <div class="input-group-custom">
+        <span class="icon-circle bg-success-light text-success me-2">
+          <i class="fas fa-phone-alt text-muted"></i>
+        </span>
+        <input class="form-control ps-5" type="text" readonly formControlName="dc_transfer_to_phone_number" placeholder="Target Phone" />
+      </div>
+      <div *ngIf="parentForm.controls['dc_transfer_to_phone_number'].touched && parentForm.controls['dc_transfer_to_phone_number'].errors" class="text-danger mt-1">
+        <small *ngIf="parentForm.controls['dc_transfer_to_phone_number'].errors['required']">Required</small>
+        <small *ngIf="parentForm.controls['dc_transfer_to_phone_number'].errors['pattern']">Invalid</small>
+      </div>
+    </div>
+
+    <!-- Source Email -->
+    <div class="form-group" [ngClass]="{'has-error': !parentForm.controls['dc_transfer_from_email'].valid && parentForm.controls['dc_transfer_from_email'].touched}">
+      <label class="form-label text-muted fw-bold">Source Email</label>
+      <div class="input-group-custom">
+        <span class="icon-circle bg-success-light text-success me-2">
+          <i class="fas fa-envelope text-muted"></i>
+        </span>
+        <input readonly class="form-control ps-5" formControlName="dc_transfer_from_email" placeholder="Source Email" />
+      </div>
+      <div *ngIf="parentForm.controls['dc_transfer_from_email'].touched && parentForm.controls['dc_transfer_from_email'].errors" class="text-danger mt-1">
+        <small *ngIf="parentForm.controls['dc_transfer_from_email'].errors['required']">Required</small>
+        <small *ngIf="parentForm.controls['dc_transfer_from_email'].errors['pattern']">Invalid</small>
+      </div>
+    </div>
+
+    <!-- Target Email -->
+    <div class="form-group" [ngClass]="{'has-error': !parentForm.controls['dc_transfer_to_email'].valid && parentForm.controls['dc_transfer_to_email'].touched}">
+      <label class="form-label text-muted fw-bold">Target Email</label>
+      <div class="input-group-custom">
+        <span class="icon-circle bg-success-light text-success me-2">
+          <i class="fas fa-envelope text-muted"></i>
+        </span>
+        <input readonly class="form-control ps-5" formControlName="dc_transfer_to_email" placeholder="Target Email" />
+      </div>
+      <div *ngIf="parentForm.controls['dc_transfer_to_email'].touched && parentForm.controls['dc_transfer_to_email'].errors" class="text-danger mt-1">
+        <small *ngIf="parentForm.controls['dc_transfer_to_email'].errors['required']">Required</small>
+        <small *ngIf="parentForm.controls['dc_transfer_to_email'].errors['pattern']">Invalid</small>
+      </div>
+    </div>
+  </div>
+</div>

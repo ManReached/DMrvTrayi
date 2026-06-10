@@ -50,6 +50,12 @@ import { AddSeedTreatmentComponent } from './component/add-seedtreatment/add-see
 import { AddSeedTreatmentNameComponent } from './component/add-seedname/add-seedname.component';
 import { AddChemicalNameComponent } from './component/add-chemicalname/add-chemicalname.component';
 import { AddDataCollectorTransferComponent } from './component/add-data-collector-transfer/add-data-collector-transfer.component';
+import { CollectorSelectionCardComponent } from './component/add-data-collector-transfer/components/collector-selection-card/collector-selection-card.component';
+import { ContactInformationCardComponent } from './component/add-data-collector-transfer/components/contact-information-card/contact-information-card.component';
+import { FarmerSelectionCardComponent } from './component/add-data-collector-transfer/components/farmer-selection-card/farmer-selection-card.component';
+import { FilterPanelComponent } from './component/add-data-collector-transfer/components/filter-panel/filter-panel.component';
+import { FarmerTableComponent } from './component/add-data-collector-transfer/components/farmer-table/farmer-table.component';
+import { TransferStatusCardComponent } from './component/add-data-collector-transfer/components/transfer-status-card/transfer-status-card.component';
 import { FilterToolbarComponent } from './component/filter-system/filter-toolbar/filter-toolbar.component';
 import { AdvancedFilterPanelComponent } from './component/filter-system/advanced-filter-panel/advanced-filter-panel.component';
 import { FilterChipsComponent } from './component/filter-system/filter-chips/filter-chips.component';
@@ -70,6 +76,12 @@ import { FieldVerificationStatusComponent } from './component/field-verification
     AddProjectComponent,
     AddDataCollectorComponent,
     AddDataCollectorTransferComponent,
+    CollectorSelectionCardComponent,
+    ContactInformationCardComponent,
+    FarmerSelectionCardComponent,
+    FilterPanelComponent,
+    FarmerTableComponent,
+    TransferStatusCardComponent,
     AddCategoryComponent,
     AddStateComponent,
     AddMachineBrandComponent,

@@ -1,0 +1,34 @@
+<div class="fd-section fd-section--no-collapse" style="margin-top: 24px;">
+  <div class="fd-section-header-static">
+    <div class="fd-section-title"><i class="fa fa-globe"></i> Plot Boundary Overview</div>
+  </div>
+  
+  <div class="fd-section-body">
+    <div class="fd-map-container-wrapper" *ngIf="hasBoundaries; else emptyState">
+      <!-- One Google Map Instance -->
+      <div #mapContainer class="fd-boundary-overview-map-container"></div>
+      
+      <!-- Floating Legend (Top Right) -->
+      <div class="fd-map-legend-floating">
+        <div class="legend-header">Farm Plots</div>
+        <div class="legend-body">
+          <div class="legend-item" *ngFor="let item of legendItems">
+            <span class="legend-dot" [style.background-color]="item.color"></span>
+            <span class="legend-text">{{ item.label }}</span>
+          </div>
+        </div>
+        <div class="legend-footer">
+          <span>Total Plots: {{ legendItems.length }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Empty State -->
+    <ng-template #emptyState>
+      <div class="fd-plot-overview-empty-state">
+        <i class="fa fa-map-o"></i>
+        <p>No Plot Boundaries Available</p>
+      </div>
+    </ng-template>
+  </div>
+</div>

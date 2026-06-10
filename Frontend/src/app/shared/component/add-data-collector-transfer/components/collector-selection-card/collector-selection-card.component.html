@@ -1,0 +1,37 @@
+<div [formGroup]="parentForm" class="info-card mb-4 selection-card">
+  <div class="card-body p-4 d-flex flex-column gap-4">
+    <!-- Source Data Collector -->
+    <div class="form-group" [ngClass]="{'has-error': !parentForm.controls['dc_transfer_from_id'].valid && parentForm.controls['dc_transfer_from_id'].touched}">
+      <label class="form-label fw-bold text-muted mb-2">Source Data Collector <span class="text-danger">*</span></label>
+      <div class="input-group-custom select-wrapper">
+        <span class="icon-circle bg-success-light text-success me-2">
+          <i class="fas fa-user"></i>
+        </span>
+        <select class="form-select text-capitalize ps-5" formControlName="dc_transfer_from_id" (change)="onSourceChange($event)">
+          <option value="" hidden>Select Source Data Collector</option>
+          <option class="text-capitalize" *ngFor="let collector of dataCollectors" [value]="collector.id + ',' + collector.fullName">{{collector.fullName}}</option>
+        </select>
+      </div>
+      <div *ngIf="parentForm.controls['dc_transfer_from_id'].touched && parentForm.controls['dc_transfer_from_id'].errors" class="text-danger mt-1">
+        <small *ngIf="parentForm.controls['dc_transfer_from_id'].errors['required']">Source Data Collector is required</small>
+      </div>
+    </div>
+
+    <!-- Target Data Collector -->
+    <div class="form-group" [ngClass]="{'has-error': !parentForm.controls['dc_transfer_to_id'].valid && parentForm.controls['dc_transfer_to_id'].touched}">
+      <label class="form-label fw-bold text-muted mb-2">Target Data Collector <span class="text-danger">*</span></label>
+      <div class="input-group-custom select-wrapper">
+        <span class="icon-circle bg-success-light text-success me-2">
+          <i class="fas fa-user"></i>
+        </span>
+        <select class="form-select text-capitalize ps-5" formControlName="dc_transfer_to_id" (change)="onTargetChange($event)">
+          <option value="" hidden>Select Target Data Collector</option>
+          <option class="text-capitalize" *ngFor="let collector of dataCollectors" [value]="collector.id + ',' + collector.fullName">{{collector.fullName}}</option>
+        </select>
+      </div>
+      <div *ngIf="parentForm.controls['dc_transfer_to_id'].touched && parentForm.controls['dc_transfer_to_id'].errors" class="text-danger mt-1">
+        <small *ngIf="parentForm.controls['dc_transfer_to_id'].errors['required']">Target Data Collector is required</small>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,66 @@
+<div class="fd-boundary-comparison">
+  <!-- PREVIOUS BOUNDARY CARD -->
+  <div class="fd-boundary-card">
+    <div class="fd-boundary-header">
+      <span class="fd-boundary-title">PREVIOUS BOUNDARY</span>
+    </div>
+    
+    <div class="fd-boundary-body">
+      <ng-container *ngIf="hasPrevData; else noPrevData">
+        <div class="fd-boundary-map-container" #prevMapContainer></div>
+        <div class="fd-boundary-stats">
+          <div class="fd-boundary-stat">
+            <span class="fd-boundary-stat-label">Vertices</span>
+            <span class="fd-boundary-stat-value">{{ prevVertices }}</span>
+          </div>
+          <div class="fd-boundary-stat">
+            <span class="fd-boundary-stat-label">Center</span>
+            <span class="fd-boundary-stat-value">{{ prevCenterLat | number:'1.4-4' }}, {{ prevCenterLng | number:'1.4-4' }}</span>
+          </div>
+        </div>
+      </ng-container>
+      
+      <ng-template #noPrevData>
+        <div class="fd-boundary-empty">
+          <i class="fa fa-map-o"></i>
+          <span>No boundary data available</span>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- COMPARISON ARROW (Desktop only) -->
+  <div class="fd-boundary-arrow">
+    <i class="fa fa-arrow-right"></i>
+  </div>
+
+  <!-- NEW BOUNDARY CARD -->
+  <div class="fd-boundary-card">
+    <div class="fd-boundary-header">
+      <span class="fd-boundary-title">NEW BOUNDARY</span>
+    </div>
+    
+    <div class="fd-boundary-body">
+      <ng-container *ngIf="hasNextData; else noNextData">
+        <div class="fd-boundary-map-container" #newMapContainer></div>
+        <div class="fd-boundary-stats">
+          <div class="fd-boundary-stat">
+            <span class="fd-boundary-stat-label">Vertices</span>
+            <span class="fd-boundary-stat-value">{{ newVertices }}</span>
+          </div>
+          <div class="fd-boundary-stat">
+            <span class="fd-boundary-stat-label">Center</span>
+            <span class="fd-boundary-stat-value">{{ newCenterLat | number:'1.4-4' }}, {{ newCenterLng | number:'1.4-4' }}</span>
+          </div>
+        </div>
+      </ng-container>
+      
+      <ng-template #noNextData>
+        <div class="fd-boundary-empty">
+          <i class="fa fa-map-o"></i>
+          <span>No boundary data available</span>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

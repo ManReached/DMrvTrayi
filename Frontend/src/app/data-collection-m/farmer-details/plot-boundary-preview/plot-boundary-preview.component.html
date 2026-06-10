@@ -1,0 +1,31 @@
+<div class="fd-plot-preview-card">
+  <div class="fd-plot-preview-header">
+    <div class="fd-plot-preview-title">
+      <span class="fd-plot-preview-code">{{ plotCode || 'Plot Details' }}</span>
+      <span class="fd-plot-preview-area" *ngIf="area">({{ area }} Acres)</span>
+    </div>
+    <div class="fd-plot-preview-meta">
+      <span class="fd-plot-preview-points">Boundary Points: {{ plotBoundries.length || 0 }}</span>
+    </div>
+  </div>
+
+  <div class="fd-plot-preview-body">
+    <div class="fd-plot-preview-map-container">
+      <ng-container *ngIf="plotBoundries && plotBoundries.length > 0; else emptyState">
+        <div #mapContainer class="fd-plot-preview-google-map"></div>
+      </ng-container>
+      <ng-template #emptyState>
+        <div class="fd-plot-preview-empty-state">
+          <i class="fa fa-map-signs"></i>
+          <span>No boundary map available</span>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="fd-plot-preview-footer">
+    <button class="btn-trayi btn-trayi--primary btn-trayi--sm w-100" (click)="viewDetails()">
+      <i class="fa fa-eye"></i> View Plot Details
+    </button>
+  </div>
+</div>

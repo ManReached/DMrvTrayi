@@ -313,6 +313,22 @@ export class ApiService {
     return this.http.get(`${apiUrl}/${endpoint}?seasonId=${seasonId}`);
   }
 
+  /** Baseline POP data fetcher — routes to correct Baseline endpoint by popName using seasonId */
+  getBaselinePopData(popName: string, seasonId: string) {
+    const endpointMap: Record<string, string> = {
+      landPreparationBaseline:   'LandPreparationBaseline',
+      irrigationBaseline:        'IrrigationBaseline',
+      fertilizerDetailsBaseline: 'FertilizerDetailsBaseline',
+      organicAmendmentsBaseline: 'OrganicAmendmentsBaseline',
+      soilAmendmentsBaseline:    'SoilAmendmentsBaseline',
+      fossilFuelsBaseline:       'FossilFuelsBaseline',
+      harvestBaseline:           'HarvestBaseline',
+      postHarvestBaseline:       'PostHarvestBaseline',
+    };
+    const endpoint = endpointMap[popName] || popName;
+    return this.http.get(`${apiUrl}/${endpoint}?seasonId=${seasonId}`);
+  }
+
   getDataCollector() {
     let url = `${apiUrl}/dataCollectors`;
     return this.http.get(url);
@@ -565,13 +581,27 @@ export class ApiService {
     return this.http.patch(url, payload);
   }
 
-  verifyFieldDynamic(resource: string, fieldName: string, id: string, payload: { status: string; comments?: string }) {
+  updatePlotBoundary(plotId: string, plotBoundries: any[]) {
+    let url = `${apiUrl}/plotDetails?id=${plotId}`;
+    return this.http.post(url, { plotBoundries });
+  }
+
+  verifyFieldDynamic(resource: string, fieldName: string, id: string, payload: { status: string; comments?: string }, objectId?: string) {
     let url = `${apiUrl}/verification/fieldUpdate?resource=${resource}&fieldName=${fieldName}&id=${id}`;
+    if (objectId) {
+      url += `&objectId=${objectId}`;
+    }
     return this.http.post(url, payload);
   }
 
-  getVerificationStatus(resource: string, id: string) {
+  getVerificationStatus(resource: string, id: string, objectId?: string, fieldName?: string) {
     let url = `${apiUrl}/verification/status?resource=${resource}&id=${id}`;
+    if (objectId) {
+      url += `&objectId=${objectId}`;
+    }
+    if (fieldName) {
+      url += `&fieldName=${fieldName}`;
+    }
     return this.http.get(url);
   }
 

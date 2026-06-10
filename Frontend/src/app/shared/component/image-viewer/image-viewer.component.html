@@ -5,7 +5,7 @@
       <span class="iv-counter" *ngIf="state.images.length > 1">
         {{ state.currentIndex + 1 }} / {{ state.images.length }}
       </span>
-      <span class="iv-label" *ngIf="state.images[state.currentIndex]?.label">
+      <span class="iv-label" *ngIf="state.images[state.currentIndex].label">
         {{ state.images[state.currentIndex].label }}
       </span>
     </div>
@@ -40,7 +40,7 @@
   <div class="iv-content" (click)="$event.stopPropagation()">
     <img 
       #imageElement
-      [src]="state.images[state.currentIndex]?.url" 
+      [src]="state.images[state.currentIndex].url" 
       alt="Image Preview"
       class="iv-image"
       [class.iv-dragging]="isDragging"

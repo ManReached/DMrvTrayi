@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, HostListener } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
@@ -12,7 +12,8 @@ export type VerificationStatus =
 @Component({
   selector: 'app-plot-details',
   templateUrl: './plot-details.component.html',
-  styleUrls: ['./plot-details.component.scss']
+  styleUrls: ['./plot-details.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class PlotDetailsComponent implements OnInit, AfterViewInit {
 
@@ -42,46 +43,7 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   commentModalStatus = '';
   commentText = '';
 
-  /* ─── Audit Search & Redesigned Filters ─── */
-  auditSearchQuery = '';
-  auditQuickFilter = 'ALL';
-  expandedFields: { [key: string]: boolean } = {};
-
-  quickFilters = [
-    { key: 'ALL', label: 'All' },
-    { key: 'STATUS', label: 'Status Changes' },
-    { key: 'VERIFICATION', label: 'Verification Actions' },
-    { key: 'FIELD_UPDATES', label: 'Field Updates' },
-    { key: 'DOCUMENTS', label: 'Documents' },
-    { key: 'LOCATION', label: 'Location' },
-    { key: 'FARMER_DETAILS', label: 'Land & Area Details' }
-  ];
-
-  fieldMeta: { [key: string]: { label: string; category: string } } = {
-    // Location
-    villageName: { label: 'Village Name', category: 'LOCATION' },
-    blockName: { label: 'Block Name', category: 'LOCATION' },
-    districtName: { label: 'District Name', category: 'LOCATION' },
-    stateName: { label: 'State Name', category: 'LOCATION' },
-    landmarkOrAddress: { label: 'Landmark / Address', category: 'LOCATION' },
-
-    // Land / area details
-    totalAreaUnderProjectInAcres: { label: 'Project Area', category: 'FARMER_DETAILS' },
-    totalLandOwnedInAcres: { label: 'Total Land Owned', category: 'FARMER_DETAILS' },
-    leasedLand: { label: 'Leased Land', category: 'FARMER_DETAILS' },
-    totalLeasedLandInAcres: { label: 'Total Leased Land', category: 'FARMER_DETAILS' },
-    leasedLandCostPerAcreForYear: { label: 'Lease Cost/Year', category: 'FARMER_DETAILS' },
-    leasedLandPeriod: { label: 'Lease Period', category: 'FARMER_DETAILS' },
-    isSoliTestCompleted: { label: 'Soil Test Completed', category: 'FARMER_DETAILS' },
-    isBaselineStatus: { label: 'Baseline Status', category: 'FARMER_DETAILS' },
-    isDynamicStatus: { label: 'Dynamic Status', category: 'FARMER_DETAILS' },
-
-    // Documents
-    passBookPhoto: { label: 'Bank Passbook Photo', category: 'DOCUMENTS' },
-
-    // Status
-    status: { label: 'Overall Status', category: 'STATUS' }
-  };
+  // Audit search & filters moved to shared component
 
   /* ─── Collapsible sections ────────────────────── */
   sections: { [key: string]: boolean } = {
@@ -434,38 +396,7 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   /* ────────────────────────────────────────────────
      AUDIT HISTORY (global redesigned)
   ─────────────────────────────────────────────── */
-  getFieldLabel(fieldName: string): string {
-    if (this.fieldMeta[fieldName]) return this.fieldMeta[fieldName].label;
-    const result = fieldName.replace(/([A-Z])/g, " $1");
-    return result.charAt(0).toUpperCase() + result.slice(1);
-  }
-
-  getFieldCategory(fieldName: string): string {
-    return this.fieldMeta[fieldName]?.category || 'FARMER_DETAILS';
-  }
-
-  get auditSummaryStats() {
-    const logs = this.plot?.auditLogs || [];
-    let total = logs.length;
-    let fieldUpdates = 0;
-    let verificationActions = 0;
-    let docUpdates = 0;
-
-    logs.forEach((log: any) => {
-      if (log.action === 'VALUE_CHANGED') {
-        fieldUpdates++;
-      } else if (log.action === 'STATUS_CHANGED') {
-        verificationActions++;
-      }
-      
-      const cat = this.getFieldCategory(log.fieldName);
-      if (cat === 'DOCUMENTS') {
-        docUpdates++;
-      }
-    });
-
-    return { total, fieldUpdates, verificationActions, docUpdates };
-  }
+  // Replaced audit methods with shared component
 
   get uniqueFieldsChangedCount(): number {
     const logs = this.plot?.auditLogs || [];
@@ -481,111 +412,7 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     return this.formatDate(maxDate.toISOString());
   }
 
-  get groupedAuditLogs(): any[] {
-    const logs = this.plot?.auditLogs || [];
-    const query = this.auditSearchQuery.trim().toLowerCase();
-    
-    // 1. Filter
-    const filtered = logs.filter((log: any) => {
-      // Search query filter
-      if (query) {
-        const fieldLabel = this.getFieldLabel(log.fieldName).toLowerCase();
-        const updatedBy = (log.updatedByName || '').toLowerCase();
-        const comment = (log.comments || '').toLowerCase();
-        const matchesQuery = fieldLabel.includes(query) || updatedBy.includes(query) || comment.includes(query);
-        if (!matchesQuery) return false;
-      }
-
-      // Quick filter
-      if (this.auditQuickFilter !== 'ALL') {
-        if (this.auditQuickFilter === 'STATUS') {
-          return log.fieldName === 'status' || log.action === 'STATUS_CHANGED';
-        }
-        if (this.auditQuickFilter === 'VERIFICATION') {
-          return log.action === 'STATUS_CHANGED';
-        }
-        if (this.auditQuickFilter === 'FIELD_UPDATES') {
-          return log.action === 'VALUE_CHANGED';
-        }
-        if (this.getFieldCategory(log.fieldName) !== this.auditQuickFilter) {
-          return false;
-        }
-      }
-      return true;
-    });
-
-    // 2. Group
-    const groupsMap: { [fieldName: string]: any[] } = {};
-    filtered.forEach((log: any) => {
-      if (!groupsMap[log.fieldName]) {
-        groupsMap[log.fieldName] = [];
-      }
-      groupsMap[log.fieldName].push(log);
-    });
-
-    // 3. Map to Array of groups
-    const groups = Object.keys(groupsMap).map((fieldName) => {
-      const fieldLogs = groupsMap[fieldName].sort(
-        (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-      );
-      return {
-        fieldName,
-        label: this.getFieldLabel(fieldName),
-        category: this.getFieldCategory(fieldName),
-        logs: fieldLogs,
-        changeCount: fieldLogs.length
-      };
-    });
-
-    // Sort groups by the most recent log in each group
-    return groups.sort((a, b) => {
-      const recentA = new Date(a.logs[0].updatedAt).getTime();
-      const recentB = new Date(b.logs[0].updatedAt).getTime();
-      return recentB - recentA;
-    });
-  }
-
-  toggleFieldAccordion(fieldName: string): void {
-    this.expandedFields[fieldName] = !this.expandedFields[fieldName];
-  }
-
-  isFieldExpanded(fieldName: string): boolean {
-    return !!this.expandedFields[fieldName];
-  }
-
-  getEventBadgeClass(log: any): string {
-    if (this.getFieldCategory(log.fieldName) === 'DOCUMENTS') {
-      return 'badge--purple';
-    }
-    if (log.action === 'VALUE_CHANGED') {
-      return 'badge--blue';
-    }
-    if (log.action === 'STATUS_CHANGED') {
-      const status = log.newStatus;
-      if (status === 'VERIFIED' || status === 'IN_REVIEW') {
-        return 'badge--green';
-      }
-      if (status === 'EDIT_REQUESTED') {
-        return 'badge--orange';
-      }
-      if (status === 'CLARIFICATION_REQUESTED') {
-        return 'badge--red';
-      }
-    }
-    return 'badge--gray';
-  }
-
-  getInitials(name: string): string {
-    if (!name) return 'U';
-    return name.charAt(0).toUpperCase();
-  }
-
-  getDisplayValue(value: any): string {
-    if (value === null || value === undefined || String(value).trim() === '') {
-      return 'Not Available';
-    }
-    return String(value);
-  }
+  // Accordion methods moved to shared component
 
   /* ────────────────────────────────────────────────
      UTILITY
