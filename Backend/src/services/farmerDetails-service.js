@@ -70,7 +70,6 @@ class Service {
       if (existingFarmer) {
         const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingFarmer, userInputs, user);
         skippedFields = verifiedFields || [];
-        console.log(resubmittedFields);
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
