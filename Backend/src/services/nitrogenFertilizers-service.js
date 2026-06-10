@@ -59,6 +59,7 @@ class Service {
                          await markNotificationsAsRead({
                              resourceName: 'nitrogenFertilizers',
                              resourceId: id,
+                             operationId: objectId,
                              fieldNames: userInputs._resubmittedFields.map(f => f.fieldName),
                              NotificationRepository: DataCollectorNotificationRepository,
                          });

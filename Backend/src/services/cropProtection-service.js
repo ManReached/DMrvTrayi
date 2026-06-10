@@ -45,7 +45,7 @@ class Service {
                 );
                 if (data) {
                     if (userInputs._resubmittedFields?.length > 0) {
-                        await markNotificationsAsRead({ resourceName: 'cropProtection', resourceId: id, fieldNames: userInputs._resubmittedFields.map(f => f.fieldName), NotificationRepository: DataCollectorNotificationRepository });
+                        await markNotificationsAsRead({ resourceName: 'cropProtection', resourceId: id,operationId: objectId, fieldNames: userInputs._resubmittedFields.map(f => f.fieldName), NotificationRepository: DataCollectorNotificationRepository });
                     }
                     let msg = 'Object Updated successfully';
                     if (userInputs._skippedFields?.length > 0) msg = `Object Updated successfully. Verified fields skipped: ${userInputs._skippedFields.join(', ')}`;

@@ -46,7 +46,7 @@ class Service {
                     if (userInputs._resubmittedFields?.length > 0) {
                         await markNotificationsAsRead({
                             resourceName: 'fertilizerApplications', resourceId: id,
-                            fieldNames: userInputs._resubmittedFields.map(f => f.fieldName),
+                            fieldNames: userInputs._resubmittedFields.map(f => f.fieldName),operationId: objectId,
                             NotificationRepository: DataCollectorNotificationRepository,
                         });
                     }
