@@ -6,6 +6,7 @@ const {
   GenerateSignature,
   removeDuplicateObjects,
   buildEditAuditLogs,
+  buildFieldVerificationPendingUpdate
 } = require("../utils");
 const sendSMS = require("../utils/functions/sms");
 const generateFarmerCode = require("../utils/functions/generateFarmerCode");
@@ -15,7 +16,8 @@ const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
-const { RESOURCES_DATA, POP_RESOURCES_DATA,OVERALL_STATUS } = require("../config/index");
+const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
+const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 
 class Service {
   async Create(userInputs, id, user) {
@@ -65,31 +67,54 @@ class Service {
       let updateQuery = { $set: userInputs };
       let skippedFields = [];
       if (existingFarmer) {
-        const { auditLogs, verifiedFields } = buildEditAuditLogs(existingFarmer, userInputs, user);
+        const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingFarmer, userInputs, user);
         skippedFields = verifiedFields || [];
+
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
-      }
 
-      const data = await Repository.findOneAndUpdate(
-        { id },
-        updateQuery,
-        { new: true, useFindAndModify: false }
-      );
-      if (data) {
-        // Convert data to plain object and modify aadhaarPhoto
-        const responseData = data.toObject();
-        responseData.aadhaarPhoto = (data.aadhaarPhoto && data.aadhaarPhoto.url) ? data.aadhaarPhoto.url : "";
-        let msg = "Updated successfully";
-        if (skippedFields.length > 0) {
-          msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+        if (resubmittedFields && resubmittedFields.length > 0) {
+          const fieldVerificationUpdates = buildFieldVerificationPendingUpdate(
+            resubmittedFields,
+            FIELD_STATUS.PENDING
+          );
+          updateQuery.$set = { ...updateQuery.$set, ...fieldVerificationUpdates };
         }
-        return { status: true, msg, data: responseData };
-      } else {
-        return { status: false, msg: "Failed to update" };
+
+        const data = await Repository.findOneAndUpdate(
+          { id },
+          updateQuery,
+          { new: true, useFindAndModify: false }
+        );
+
+        if (resubmittedFields?.length > 0) {
+          await DataCollectorNotificationRepository.updateMany(
+            {
+              resourceId: id,
+              resourceName: RESOURCES_DATA.FARMER_DETAILS,
+              fieldName: { $in: resubmittedFields },
+              fieldStatus: FIELD_STATUS.UNVERIFIED,
+              isRead: false
+            },
+            { $set: { isRead: true } }
+          );
+        }
+
+        if (data) {
+          // Convert data to plain object and modify aadhaarPhoto
+          const responseData = data.toObject();
+          responseData.aadhaarPhotoFront = (data.aadhaarPhotoFront && data.aadhaarPhotoFront.url) ? data.aadhaarPhotoFront.url : "";
+          responseData.aadhaarPhotoBack = (data.aadhaarPhotoBack && data.aadhaarPhotoBack.url) ? data.aadhaarPhotoBack.url : "";
+          let msg = "Updated successfully";
+          if (skippedFields.length > 0) {
+            msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+          }
+          return { status: true, msg, data: responseData };
+        } else {
+          return { status: false, msg: "Failed to update" };
+        }
       }
-    } else {
       const {
         farmerMobile,
         stateName,
@@ -124,7 +149,8 @@ class Service {
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
         const responseData = data.toObject();
-        responseData.aadhaarPhoto = (data.aadhaarPhoto && data.aadhaarPhoto.url) ? data.aadhaarPhoto.url : "";
+        responseData.aadhaarPhotoFront = (data.aadhaarPhotoFront && data.aadhaarPhotoFront.url) ? data.aadhaarPhotoFront.url : "";
+        responseData.aadhaarPhotoBack = (data.aadhaarPhotoBack && data.aadhaarPhotoBack.url) ? data.aadhaarPhotoBack.url : "";
         return { status: true, msg: "Added successfully", data: responseData };
       } else {
         return { status: false, msg: "Failed to add" };
@@ -274,18 +300,40 @@ class Service {
       res = res.map((item) => {
         const itemDoc = item._doc || item;
         return {
-          ...itemDoc,
-          aadhaarPhoto:
-            itemDoc.aadhaarPhoto == null ||
-              (typeof itemDoc.aadhaarPhoto === "object" &&
-                itemDoc.aadhaarPhoto.originalName === "" &&
-                itemDoc.aadhaarPhoto.blobName === "" &&
-                itemDoc.aadhaarPhoto.url === "")
-              ? ""
-              : (typeof itemDoc.aadhaarPhoto === "object" && itemDoc.aadhaarPhoto.url)
-                ? itemDoc.aadhaarPhoto.url
-                : itemDoc.aadhaarPhoto,
-        };
+  ...itemDoc,
+
+  aadhaarPhotoFront:
+    itemDoc.aadhaarPhotoFront == null ||
+    (
+      typeof itemDoc.aadhaarPhotoFront === "object" &&
+      itemDoc.aadhaarPhotoFront.originalName === "" &&
+      itemDoc.aadhaarPhotoFront.blobName === "" &&
+      itemDoc.aadhaarPhotoFront.url === ""
+    )
+      ? ""
+      : (
+          typeof itemDoc.aadhaarPhotoFront === "object" &&
+          itemDoc.aadhaarPhotoFront.url
+        )
+      ? itemDoc.aadhaarPhotoFront.url
+      : itemDoc.aadhaarPhotoFront,
+
+  aadhaarPhotoBack:
+    itemDoc.aadhaarPhotoBack == null ||
+    (
+      typeof itemDoc.aadhaarPhotoBack === "object" &&
+      itemDoc.aadhaarPhotoBack.originalName === "" &&
+      itemDoc.aadhaarPhotoBack.blobName === "" &&
+      itemDoc.aadhaarPhotoBack.url === ""
+    )
+      ? ""
+      : (
+          typeof itemDoc.aadhaarPhotoBack === "object" &&
+          itemDoc.aadhaarPhotoBack.url
+        )
+      ? itemDoc.aadhaarPhotoBack.url
+      : itemDoc.aadhaarPhotoBack,
+};
       });
       const total = search ? res.length : count;
       return { status: true, msg: "Featched successfully", data: res, total };

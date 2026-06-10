@@ -405,117 +405,244 @@ module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
   const auditLogs = [];
   const updatedAt = new Date();
 
-  const getOldVal = (key) => typeof oldDoc.get === 'function' ? oldDoc.get(key) : oldDoc[key];
+  const getOldVal = (key) =>
+    typeof oldDoc.get === "function"
+      ? oldDoc.get(key)
+      : oldDoc[key];
 
   const verifiedFields = [];
+  const resubmittedFields = [];
 
   for (const key of Object.keys(newData)) {
+
+    if (
+      [
+        "_id",
+        "__v",
+        "updatedAt",
+        "createdAt",
+        "updatedById",
+        "updatedByName",
+        "auditLogs",
+        "fieldVerification",
+      ].includes(key)
+    ) {
+      continue;
+    }
+
+    // Handle Operations
     if (key === "operations" && Array.isArray(newData.operations)) {
       const oldOperations = getOldVal("operations") || [];
 
       newData.operations.forEach((newOp) => {
-        // Find corresponding old operation by objectId
-        const oldOp = oldOperations.find(o => o.objectId === newOp.objectId);
+        const oldOp = oldOperations.find(
+          (o) => o.objectId === newOp.objectId
+        );
+
         if (!oldOp) {
-          // New operation, no audit logs needed for existing differences, but ensure fields exist
-          if (!newOp.operationItems) newOp.operationItems = {};
-          if (!newOp.operationItems.auditLogs) newOp.operationItems.auditLogs = [];
+          if (!newOp.operationItems) {
+            newOp.operationItems = {};
+          }
+
+          if (!newOp.operationItems.auditLogs) {
+            newOp.operationItems.auditLogs = [];
+          }
+
           return;
         }
 
-        // Compare operationItems
         if (newOp.operationItems && oldOp.operationItems) {
-          const oldItems = typeof oldOp.get === 'function' ? oldOp.get('operationItems') : oldOp.operationItems;
+          const oldItems =
+            typeof oldOp.get === "function"
+              ? oldOp.get("operationItems")
+              : oldOp.operationItems;
+
           const newItems = newOp.operationItems;
 
-          // Ensure auditLogs array exists on newItems
-          if (!newItems.auditLogs) newItems.auditLogs = [];
-          // Preserve existing audit logs
+          if (!newItems.auditLogs) {
+            newItems.auditLogs = [];
+          }
+
           const existingInnerLogs = oldItems.auditLogs || [];
           newItems.auditLogs = [...existingInnerLogs];
 
           for (const itemKey of Object.keys(newItems)) {
-            if (["_id", "__v", "updatedAt", "createdAt", "updatedById", "updatedByName", "auditLogs", "fieldVerification"].includes(itemKey)) {
+
+            if (
+              [
+                "_id",
+                "__v",
+                "updatedAt",
+                "createdAt",
+                "updatedById",
+                "updatedByName",
+                "auditLogs",
+                "fieldVerification",
+              ].includes(itemKey)
+            ) {
               continue;
             }
 
-            // Get verification status from oldItems.fieldVerification
             let verification = null;
+
             if (oldItems.fieldVerification) {
-              if (typeof oldItems.fieldVerification.get === "function") {
-                verification = oldItems.fieldVerification.get(itemKey);
+              if (
+                typeof oldItems.fieldVerification.get === "function"
+              ) {
+                verification =
+                  oldItems.fieldVerification.get(itemKey);
               } else {
-                verification = oldItems.fieldVerification[itemKey];
+                verification =
+                  oldItems.fieldVerification[itemKey];
               }
             }
 
-            const oldVal = typeof oldItems.get === 'function' ? oldItems.get(itemKey) : oldItems[itemKey];
+            const oldVal =
+              typeof oldItems.get === "function"
+                ? oldItems.get(itemKey)
+                : oldItems[itemKey];
+
             const newVal = newItems[itemKey];
 
-            if (verification?.status === "VERIFIED") {
-              // Revert this field to old value
+            // VERIFIED fields cannot be edited
+            if (
+              verification?.status === FIELD_STATUS.VERIFIED
+            ) {
               newItems[itemKey] = oldVal;
-              // Add to verifiedFields list
-              verifiedFields.push(`${newOp.operationName || 'operation'}.${itemKey}`);
+
+              verifiedFields.push(
+                `${newOp.operationName || "operation"}.${itemKey}`
+              );
+
               continue;
             }
 
-            if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {
-              // Generate audit log and push to newItems.auditLogs
-              const logEntry = {
-                fieldName: itemKey,
-                action: "VALUE_CHANGED",
-                previousValue: oldVal,
-                newValue: newVal,
-                previousStatus: "",
-                newStatus: "",
-                updatedById: user?.id || "",
-                updatedByRole: user?.role || "",
-                updatedByName: user?.fullName || "",
-                comments: "",
-                updatedAt,
-                id: uuidv4()
-              };
-              newItems.auditLogs.push(logEntry);
+            const valueChanged =
+              JSON.stringify(oldVal) !==
+              JSON.stringify(newVal);
+
+            if (!valueChanged) {
+              continue;
             }
+
+            // UNVERIFIED -> PENDING only when value changes
+            if (
+              verification?.status ===
+              FIELD_STATUS.UNVERIFIED
+            ) {
+              resubmittedFields.push({
+                operationId: newOp.objectId,
+                fieldName: itemKey,
+              });
+            }
+
+            newItems.auditLogs.push({
+              fieldName: itemKey,
+              action: "VALUE_CHANGED",
+              previousValue: oldVal,
+              newValue: newVal,
+              previousStatus: "",
+              newStatus: "",
+              updatedById: user?.id || "",
+              updatedByRole: user?.role || "",
+              updatedByName: user?.fullName || "",
+              comments: "",
+              updatedAt,
+              id: uuidv4(),
+            });
           }
         }
       });
-      continue; // Skip root-level comparison for the "operations" array itself
+
+      continue;
     }
 
     const verification = getFieldVerification(oldDoc, key);
 
-    if (verification?.status === "VERIFIED") {
+    // VERIFIED fields cannot be edited
+    if (
+      verification?.status === FIELD_STATUS.VERIFIED
+    ) {
       delete newData[key];
       verifiedFields.push(key);
       continue;
     }
 
-    if (["_id", "__v", "updatedAt", "createdAt", "updatedById", "updatedByName", "auditLogs", "fieldVerification"].includes(key)) continue;
-
     const oldVal = getOldVal(key);
     const newVal = newData[key];
 
-    if (JSON.stringify(oldVal) !== JSON.stringify(newVal)) {
-      auditLogs.push({
-        fieldName: key,
-        action: "VALUE_CHANGED",
-        previousValue: oldVal,
-        newValue: newVal,
-        previousStatus: "",
-        newStatus: "",
-        updatedById: user?.id || "",
-        updatedByRole: user?.role || "",
-        updatedByName: user?.fullName || "",
-        comments: "",
-        updatedAt,
-      });
+    const valueChanged =
+      JSON.stringify(oldVal) !==
+      JSON.stringify(newVal);
+
+    if (!valueChanged) {
+      continue;
     }
+
+    // UNVERIFIED -> PENDING only if value changed
+    if (
+      verification?.status === FIELD_STATUS.UNVERIFIED
+    ) {
+      resubmittedFields.push(key);
+    }
+
+    auditLogs.push({
+      fieldName: key,
+      action: "VALUE_CHANGED",
+      previousValue: oldVal,
+      newValue: newVal,
+      previousStatus: "",
+      newStatus: "",
+      updatedById: user?.id || "",
+      updatedByRole: user?.role || "",
+      updatedByName: user?.fullName || "",
+      comments: "",
+      updatedAt,
+    });
   }
-  return { auditLogs, verifiedFields };
+
+  return {
+    auditLogs,
+    verifiedFields,
+    resubmittedFields,
+  };
 };
 
+
+module.exports.buildFieldVerificationPendingUpdate = (
+  fieldNames = [],
+  status,
+) => {
+  const updates = {};
+
+  for (const fieldName of fieldNames) {
+    updates[
+      `fieldVerification.${fieldName}.status`
+    ] = status;
+
+    updates[
+      `fieldVerification.${fieldName}.verifiedById`
+    ] = "";
+
+    updates[
+      `fieldVerification.${fieldName}.verifiedByName`
+    ] = "";
+
+    updates[
+      `fieldVerification.${fieldName}.verifiedByRole`
+    ] = "";
+
+    updates[
+      `fieldVerification.${fieldName}.verifiedAt`
+    ] = null;
+
+    updates[
+      `fieldVerification.${fieldName}.comments`
+    ] = "";
+  }
+
+  return updates;
+};
 
 module.exports.removeFieldsFromObject = (
   data,

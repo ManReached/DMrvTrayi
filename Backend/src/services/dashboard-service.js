@@ -1356,7 +1356,8 @@ class Service {
               .filter((farmer) => farmer.projectId === project.id)
               .map((farmer) => {
                 const farmerData = removeFieldsFromObject(farmer, [], false); // No _doc, just plain objects
-                farmerData.aadhaarPhoto = farmer?.aadhaarPhoto?.url || "";
+                farmerData.aadhaarPhotoFront = farmer?.aadhaarPhotoFront?.url || "";
+                farmerData.aadhaarPhotoBack = farmer?.aadhaarPhotoBack?.url || "";
                 farmerData.plots = (
                   plots.filter((plot) => plot.farmerId === farmer.id) || []
                 ).map((plot) => {
@@ -2486,7 +2487,8 @@ class Service {
           "Account Number": farmer.accountNumber,
           "Upload date": moment(farmer.createdAt).format("DD-MM-YYYY"),
           "Aadhaar Number": farmer.aadhaarNumber,
-          "Aadhaar Photo": farmer.aadhaarPhoto?.url,
+          "Aadhaar Photo Front": farmer.aadhaarPhotoFront?.url,
+          "Aadhaar Photo Back": farmer.aadhaarPhotoBack?.url,
         };
       };
 
