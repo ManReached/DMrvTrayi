@@ -116,13 +116,27 @@ class Service {
           }
 
           if (dcId) {
+            let fieldValue;
+
+            if (objectId) {
+              const operation =
+                updatedDocument.operations.find(
+                  op => op.objectId === objectId
+                );
+
+              fieldValue =
+                operation?.operationItems?.[fieldName];
+            } else {
+              fieldValue = updatedDocument[fieldName];
+            }
             const notificationService = new NotificationService();
             await notificationService.Create({
               dataCollectorId: dcId,
               farmerId: farmerId,
               farmerName: farmerName || "Unknown",
               fieldName: fieldName,
-              fieldValue: updatedDocument[fieldName],
+              fieldValue: fieldValue,
+              operationId: objectId || null,
               fieldStatus: FIELD_STATUS.UNVERIFIED,
               resourceId: id,
               resourceName: resource,

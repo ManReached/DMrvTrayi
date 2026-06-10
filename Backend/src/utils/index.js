@@ -647,22 +647,68 @@ module.exports.buildFieldVerificationStatusUpdate = (
 module.exports.markNotificationsAsRead = async ({
   resourceName,
   resourceId,
+  operationId = null,
   fieldNames = [],
   NotificationRepository,
 }) => {
-
-  if (!fieldNames.length) {
+  if (!fieldNames?.length) {
     return;
   }
-  console.log('fieldNames',fieldNames)
+
+  // Operation field notifications
+  if (typeof fieldNames[0] === "object") {
+    const operations = {};
+
+    for (const item of fieldNames) {
+      if (!item.operationId || !item.fieldName) {
+        continue;
+      }
+
+      if (!operations[item.operationId]) {
+        operations[item.operationId] = [];
+      }
+
+      operations[item.operationId].push(item.fieldName);
+    }
+
+    const updatePromises = Object.entries(operations).map(
+      ([opId, fields]) =>
+        NotificationRepository.updateMany(
+          {
+            resourceId,
+            operationId: opId,
+            resourceName,
+            fieldName: { $in: fields },
+            fieldStatus: FIELD_STATUS.UNVERIFIED,
+            isRead: false,
+          },
+          {
+            $set: {
+              isRead: true,
+            },
+          }
+        )
+    );
+
+    await Promise.all(updatePromises);
+    return;
+  }
+
+  // Root field notifications OR single operation update
+  const filter = {
+    resourceId,
+    resourceName,
+    fieldName: { $in: fieldNames },
+    fieldStatus: FIELD_STATUS.UNVERIFIED,
+    isRead: false,
+  };
+
+  if (operationId) {
+    filter.operationId = operationId;
+  }
+
   await NotificationRepository.updateMany(
-    {
-      resourceId,
-      resourceName,
-      fieldName: { $in: fieldNames },
-      fieldStatus: FIELD_STATUS.UNVERIFIED,
-      isRead: false,
-    },
+    filter,
     {
       $set: {
         isRead: true,

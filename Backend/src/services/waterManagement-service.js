@@ -16,7 +16,7 @@ class Service {
                 const data = await Repository.findOne({ id });
                 userInputs.objectId = uuidv4();
                 data.operations.push(userInputs)
-                data.save();
+                await data.save();
                 results = { status: true, msg: 'New Item successfully', data };
             } else if (objectId) {
                 userInputs.objectId = objectId;
@@ -59,6 +59,7 @@ class Service {
                          await markNotificationsAsRead({
                              resourceName: 'waterManagement',
                              resourceId: id,
+                             operationId: objectId,
                              fieldNames: userInputs._resubmittedFields.map(f => f.fieldName),
                              NotificationRepository: DataCollectorNotificationRepository,
                          });
