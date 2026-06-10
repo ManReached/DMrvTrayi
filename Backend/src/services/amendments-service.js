@@ -1,27 +1,45 @@
 
 const Repository = require("../database/models/amendments");
 const operationDate = require('../utils/functions/updateOperationDates');
-const { POP_RESOURCES_DATA } = require('../config/index')
+const { POP_RESOURCES_DATA } = require('../config/index');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { FIELD_STATUS } = require('../config/verificationFields');
+const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
 
 class Service {
 
-    async Create(userInputs, id) {
+    async Create(userInputs, id, user) {
         if (id) {
-            const data = await Repository.findOneAndUpdate({ id }, { $set: userInputs },
-                { new: true, useFindAndModify: false });
-            if (data) 
-                return { status: true, msg: 'Updated successfully', data };
-             else 
+            let updateQuery = { $set: userInputs };
+            let skippedFields = [], resubmittedFields = [];
+            const exist = await Repository.findOne({ id });
+            if (exist) {
+                const result = buildEditAuditLogs(exist, userInputs, user);
+                skippedFields = result.verifiedFields || [];
+                resubmittedFields = result.resubmittedFields || [];
+                if (result.auditLogs.length > 0) updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
+                if (resubmittedFields.length > 0) {
+                    updateQuery.$set = { ...updateQuery.$set, ...buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING) };
+                }
+            }
+            const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
+            if (data) {
+                if (resubmittedFields.length > 0) {
+                    await markNotificationsAsRead({ resourceName: 'amendments', resourceId: id, fieldNames: resubmittedFields, NotificationRepository: DataCollectorNotificationRepository });
+                }
+                let msg = 'Updated successfully';
+                if (skippedFields.length > 0) msg = `Updated successfully. Verified fields skipped: ${skippedFields.join(', ')}`;
+                return { status: true, msg, data };
+            } else {
                 return { status: false, msg: 'Failed to update' };
-            
+            }
         } else {
             const data = await Repository.create(userInputs);
-            if (data) 
+            if (data)
                 return { status: true, msg: 'Added successfully', data };
-            else 
+            else
                 return { status: false, msg: 'Failed to add' };
-            
         }
     }
 

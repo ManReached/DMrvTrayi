@@ -1,68 +1,79 @@
 
 const Repository = require("../database/models/cropProtection");
 const operationDate = require('../utils/functions/updateOperationDates');
-const { POP_RESOURCES_DATA } = require('../config/index')
+const { POP_RESOURCES_DATA } = require('../config/index');
 const { v4: uuidv4 } = require('uuid');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { FIELD_STATUS } = require('../config/verificationFields');
+const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
 
 class Service {
-    async Create(userInputs, id, newItem, objectId) {
+    async Create(userInputs, id, newItem, objectId, user) {
         let results;
 
-        // Check if `id` is provided
         if (id) {
-            // Update an existing item
-
-            // Check if `newItem` flag is true
             if (newItem) {
-                // Create a new item operation
-
-                // Find the existing data by `id`
                 const data = await Repository.findOne({ id });
-
-                // Assign a new unique `objectId` using uuidv4()
                 userInputs.objectId = uuidv4();
-
-                // Add the new operation to the existing `data`
                 data.operations.push(userInputs);
-
-                // Save the updated `data`
                 data.save();
-
-                // Prepare results for successful addition
                 results = { status: true, msg: 'New Item successfully', data };
             } else if (objectId) {
-                // Update an existing operation with specified `objectId`
-
-                // Set `objectId` in `userInputs`
                 userInputs.objectId = objectId;
-
-                // Find and update the specific operation
+                let existingDoc = await Repository.findOne({ id, 'operations.objectId': objectId });
+                if (existingDoc) {
+                    const fakeNewData = { operations: [{ objectId, operationName: userInputs.operationName, operationItems: userInputs.operationItems || {} }] };
+                    const result = buildEditAuditLogs(existingDoc, fakeNewData, user);
+                    userInputs.operationItems = fakeNewData.operations[0].operationItems;
+                    if (result.verifiedFields.length > 0) userInputs._skippedFields = result.verifiedFields;
+                    if (result.resubmittedFields.length > 0) {
+                        userInputs._resubmittedFields = result.resubmittedFields;
+                        if (!userInputs.operationItems.fieldVerification) userInputs.operationItems.fieldVerification = {};
+                        for (const resub of result.resubmittedFields) {
+                            userInputs.operationItems.fieldVerification[resub.fieldName] = {
+                                status: FIELD_STATUS.PENDING, verifiedById: '', verifiedByName: '',
+                                verifiedByRole: '', verifiedAt: null, comments: ''
+                            };
+                        }
+                    }
+                }
                 const data = await Repository.findOneAndUpdate(
-                    { id: id, 'operations.objectId': objectId },
+                    { id, 'operations.objectId': objectId },
                     { $set: { 'operations.$': userInputs } },
-                    { new: true, useFindAndModify: false } // Ensure to use native findOneAndUpdate
+                    { new: true, useFindAndModify: false }
                 );
-
-                // Check if update was successful
                 if (data) {
-                    results = { status: true, msg: 'Object Updated successfully', data };
+                    if (userInputs._resubmittedFields?.length > 0) {
+                        await markNotificationsAsRead({ resourceName: 'cropProtection', resourceId: id, fieldNames: userInputs._resubmittedFields.map(f => f.fieldName), NotificationRepository: DataCollectorNotificationRepository });
+                    }
+                    let msg = 'Object Updated successfully';
+                    if (userInputs._skippedFields?.length > 0) msg = `Object Updated successfully. Verified fields skipped: ${userInputs._skippedFields.join(', ')}`;
+                    results = { status: true, msg, data };
                 } else {
                     results = { status: false, msg: 'Failed to update' };
                 }
             } else {
-                // Update the main `userInputs` for the entire item
-
-                // Find and update the item
-                const data = await Repository.findOneAndUpdate(
-                    { id },
-                    { $set: userInputs },
-                    { new: true, useFindAndModify: false }
-                );
-
-                // Check if update was successful
+                let updateQuery = { $set: userInputs };
+                let skippedFields = [], resubmittedFields = [];
+                const exist = await Repository.findOne({ id });
+                if (exist) {
+                    const result = buildEditAuditLogs(exist, userInputs, user);
+                    skippedFields = result.verifiedFields || [];
+                    resubmittedFields = result.resubmittedFields || [];
+                    if (result.auditLogs.length > 0) updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
+                    if (resubmittedFields.length > 0) {
+                        updateQuery.$set = { ...updateQuery.$set, ...buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING) };
+                    }
+                }
+                const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
                 if (data) {
-                    results = { status: true, msg: 'Updated successfully', data };
+                    if (resubmittedFields.length > 0) {
+                        await markNotificationsAsRead({ resourceName: 'cropProtection', resourceId: id, fieldNames: resubmittedFields, NotificationRepository: DataCollectorNotificationRepository });
+                    }
+                    let msg = 'Updated successfully';
+                    if (skippedFields.length > 0) msg = `Updated successfully. Verified fields skipped: ${skippedFields.join(', ')}`;
+                    results = { status: true, msg, data };
                 } else {
                     results = { status: false, msg: 'Failed to update' };
                 }

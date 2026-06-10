@@ -3,10 +3,13 @@ const Repository = require("../database/models/nitrogenFertilizers");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
 const { v4: uuidv4 } = require('uuid');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { FIELD_STATUS } = require('../config/verificationFields');
+const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
 class Service {
 
-    async Create(userInputs, id, newItem, objectId) {
+    async Create(userInputs, id, newItem, objectId, user) {
         let results;
         if (id) {
             if (newItem) {
@@ -17,23 +20,100 @@ class Service {
                 results = { status: true, msg: 'New Item successfully', data };
             } else if (objectId) {
                 userInputs.objectId = objectId;
+                let existingDoc = await Repository.findOne({ id, 'operations.objectId': objectId });
+                if (existingDoc) {
+                    const fakeNewData = { operations: [{ objectId: objectId, operationName: userInputs.operationName, operationItems: userInputs.operationItems || {} }] };
+                    const result = buildEditAuditLogs(existingDoc, fakeNewData, user);
+                    const updatedItems = fakeNewData.operations[0].operationItems;
+                    userInputs.operationItems = updatedItems;
+
+                    if (result.verifiedFields.length > 0) {
+                        userInputs._skippedFields = result.verifiedFields;
+                    }
+
+                    if (result.resubmittedFields.length > 0) {
+                        userInputs._resubmittedFields = result.resubmittedFields;
+                        if (!userInputs.operationItems.fieldVerification) {
+                            userInputs.operationItems.fieldVerification = {};
+                        }
+                        for (const resub of result.resubmittedFields) {
+                            if (!userInputs.operationItems.fieldVerification[resub.fieldName]) {
+                                userInputs.operationItems.fieldVerification[resub.fieldName] = {};
+                            }
+                            userInputs.operationItems.fieldVerification[resub.fieldName].status = FIELD_STATUS.PENDING;
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedById = '';
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedByName = '';
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedByRole = '';
+                            userInputs.operationItems.fieldVerification[resub.fieldName].verifiedAt = null;
+                            userInputs.operationItems.fieldVerification[resub.fieldName].comments = '';
+                        }
+                    }
+                }
                 const data = await Repository.findOneAndUpdate(
                     { id: id, 'operations.objectId': objectId },
                     { $set: { 'operations.$': userInputs } },
                     { new: true, useFindAndModify: false } // Set useFindAndModify to false to use native findOneAndUpdate
                 );
                 if (data) {
-                    results = { status: true, msg: 'Objected Updated successfully', data };
+                    if (userInputs._resubmittedFields?.length > 0) {
+                         await markNotificationsAsRead({
+                             resourceName: 'nitrogenFertilizers',
+                             resourceId: id,
+                             fieldNames: userInputs._resubmittedFields.map(f => f.fieldName),
+                             NotificationRepository: DataCollectorNotificationRepository,
+                         });
+                    }
+                    let msg = 'Object Updated successfully';
+                    if (userInputs._skippedFields?.length > 0) {
+                         msg = `Object Updated successfully. The following fields could not be edited because they are verified: ${userInputs._skippedFields.join(", ")}`;
+                    }
+                    results = { status: true, msg, data };
                 } else {
                     results = { status: false, msg: 'Failed to update' };
                 }
             } else {
-                const data = await Repository.findOneAndUpdate({ id }, { $set: userInputs },
+                let updateQuery = { $set: userInputs };
+                let exist = await Repository.findOne({ id });
+                let skippedFields = [];
+                let resubmittedFields = [];
+                if (exist) {
+                     const result = buildEditAuditLogs(exist, userInputs, user);
+                     if (result.auditLogs.length > 0) {
+                         updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
+                     }
+                     if (result.verifiedFields.length > 0) {
+                         skippedFields = result.verifiedFields;
+                     }
+                     if (result.resubmittedFields.length > 0) {
+                         resubmittedFields = result.resubmittedFields;
+                         const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
+                             resubmittedFields,
+                             FIELD_STATUS.PENDING
+                         );
+                         updateQuery.$set = {
+                             ...updateQuery.$set,
+                             ...fieldVerificationUpdates,
+                         };
+                     }
+                }
+                const data = await Repository.findOneAndUpdate({ id }, updateQuery,
                     { new: true, useFindAndModify: false });
                 if (data) {
-                    results = { status: true, msg: 'Updated successfully', data };
+                     if (resubmittedFields.length > 0) {
+                         await markNotificationsAsRead({
+                             resourceName: 'nitrogenFertilizers',
+                             resourceId: id,
+                             fieldNames: resubmittedFields,
+                             NotificationRepository: DataCollectorNotificationRepository,
+                         });
+                     }
+                     let msg = 'Updated successfully';
+                     if (skippedFields.length > 0) {
+                         msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+                     }
+                     results = { status: true, msg, data };
                 } else {
-                    results = { status: false, msg: 'Failed to update' };
+                     results = { status: false, msg: 'Failed to update' };
                 }
             }
         } else {

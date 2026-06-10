@@ -32,7 +32,7 @@ module.exports = (app) => {
                     })
                 );
             }
-            const data = await service.Create(inputs, id);
+            const data = await service.Create(inputs, id, req.user);
             return res.json(data);
         } catch (error) {
             if (error.code === 11000 && error.keyPattern) {

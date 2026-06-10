@@ -2,38 +2,48 @@ const Repository = require("../database/models/seedDetails");
 const PlotDetailsRepository = require("../database/models/plotDetails");
 const operationDate = require("../utils/functions/updateOperationDates");
 const { POP_RESOURCES_DATA } = require("../config/index");
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { FIELD_STATUS } = require('../config/verificationFields');
+const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
 class Service {
-  async Create(userInputs, id) {
-    // let data = await PlotDetailsRepository.findOne({ id: userInputs.plotId });
-    // if (!data) {
-    //   return { status: false, msg: "Plot not found" };
-    // }
-    // let total = Number(data.totalLandOwnedInAcres) +
-    // Number(data.totalAreaUnderProjectInAcres) +
-    // Number(data.totalLeasedLandInAcres);
-    // userInputs.total_land_in_acres = total;
+  async Create(userInputs, id, user) {
     if (id) {
-      const data = await Repository.findOneAndUpdate(
-        { id },
-        { $set: userInputs },
-        { new: true, useFindAndModify: false }
-      );
-      if (data) {
-        const { status, msg } = await operationDate(
-          data,
-          POP_RESOURCES_DATA.seedDetails
-        );
-        if (!status) {
-          return {
-            status: true,
-            msg:
-              "Failed to Note operation date. please update the data with same values",
-            errorMsg: msg,
-            data,
-          };
+      let updateQuery = { $set: userInputs };
+      let skippedFields = [];
+      let resubmittedFields = [];
+      const exist = await Repository.findOne({ id });
+
+      if (exist) {
+        const result = buildEditAuditLogs(exist, userInputs, user);
+        skippedFields = result.verifiedFields || [];
+        resubmittedFields = result.resubmittedFields || [];
+        if (result.auditLogs.length > 0) {
+          updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
         }
-        return { status: true, msg: "Updated successfully", data };
+        if (resubmittedFields.length > 0) {
+          const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING);
+          updateQuery.$set = { ...updateQuery.$set, ...fieldVerificationUpdates };
+        }
+      }
+
+      const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
+      if (data) {
+        if (resubmittedFields.length > 0) {
+          await markNotificationsAsRead({
+            resourceName: 'seedDetails',
+            resourceId: id,
+            fieldNames: resubmittedFields,
+            NotificationRepository: DataCollectorNotificationRepository,
+          });
+        }
+        const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.seedDetails);
+        if (!status) {
+          return { status: true, msg: "Failed to Note operation date. please update the data with same values", errorMsg: msg, data };
+        }
+        let msg2 = "Updated successfully";
+        if (skippedFields.length > 0) msg2 = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(', ')}`;
+        return { status: true, msg: msg2, data };
       } else {
         return { status: false, msg: "Failed to update" };
       }
