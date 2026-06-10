@@ -1,15 +1,63 @@
 const Repository = require("../database/models/fertilizerDetailsBaseline");
-const { removeDuplicateObjects } = require('../utils');
+const {
+  removePrefix,
+  addPrefix,
+  generateRandomNumber,
+  GenerateSignature,
+  removeDuplicateObjects,
+  buildEditAuditLogs,
+  buildFieldVerificationStatusUpdate,
+  markNotificationsAsRead
+} = require("../utils");
+const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
 
-    async Create(userInputs, id) {
+    async Create(userInputs, id ,user) {
         if (id) {
-            const data = await Repository.findOneAndUpdate({ id }, { $set: userInputs }, { new: true, useFindAndModify: false });
-            if (data) {
+                  console.log(user)
+             const existingRecord = await Repository.findOne({ id });
+              let updateQuery = {$set: userInputs};
+               let skippedFields = [];
+                if (existingRecord) {
+              const {resubmittedFields,auditLogs,verifiedFields } = buildEditAuditLogs(existingRecord,userInputs,user);
+              skippedFields = verifiedFields || [];
+              if (auditLogs.length > 0) {
+                updateQuery.$push = { auditLogs: { $each: auditLogs } };
+              }
+              if (resubmittedFields?.length > 0) {
+
+                const fieldVerificationUpdates =
+                    buildFieldVerificationStatusUpdate(
+                        resubmittedFields,
+                        FIELD_STATUS.PENDING
+                    );
+
+                updateQuery.$set = {
+                    ...updateQuery.$set,
+                    ...fieldVerificationUpdates
+                };
+            }
+        
+        const data = await Repository.findOneAndUpdate({ id },  updateQuery,{ new: true, useFindAndModify: false });
+        if (
+                data &&
+                resubmittedFields?.length > 0
+              ) {
+                console.log('Resubmitted Fields',resubmittedFields)
+                await markNotificationsAsRead({
+                  resourceName: 'fertilizerDetailsBaseline',
+                  resourceId: id,
+                  fieldNames: resubmittedFields,
+                  NotificationRepository:
+                  DataCollectorNotificationRepository,
+                });
+              } 
+        if (data) {
                 return { status: true, msg: 'Updated successfully', data };
             } else {
                 return { status: false, msg: 'Failed to Update' };
             }
+                }
         } else {
             const data = await Repository.create(userInputs);
             if (data) {

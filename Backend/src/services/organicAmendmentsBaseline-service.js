@@ -1,75 +1,123 @@
 const Repository = require("../database/models/organicAmendmentsBaseline");
 const operationDate = require('../utils/functions/updateOperationDates');
-const { POP_RESOURCES_DATA } = require('../config/index')
-const { removeDuplicateObjects } = require('../utils');
+const {
+  removePrefix,
+  addPrefix,
+  generateRandomNumber,
+  GenerateSignature,
+  removeDuplicateObjects,
+  buildEditAuditLogs,
+  buildFieldVerificationStatusUpdate,
+  markNotificationsAsRead
+} = require("../utils");
+const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
 
-    async Create(userInputs, id) {
+    async Create(userInputs, id,user) {
         if (id) {
-            const data = await Repository.findOneAndUpdate({ id }, { $set: userInputs }, { new: true, useFindAndModify: false });
-            if (data) {
-                if (data.dateOfApplication) {
-                    const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.organicAmendmentsBaseline)
-                    if (!status) {
-                        return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
+                console.log(user)
+                const existingRecord = await Repository.findOne({ id });
+                let updateQuery = { $set: userInputs };
+                let skippedFields = [];
+                if (existingRecord) {
+                    const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
+                    skippedFields = verifiedFields || [];
+                    if (auditLogs.length > 0) {
+                        updateQuery.$push = { auditLogs: { $each: auditLogs } };
                     }
-                }
-                return { status: true, msg: 'Updated successfully', data };
-            } else {
-                return { status: false, msg: 'Failed to Update' };
-            }
-        } else {
-            const data = await Repository.create(userInputs);
-            if (data) {
-                if (data.dateOfApplication) {
-                    const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.organicAmendmentsBaseline)
-                    if (!status) {
-                        return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
+                    if (resubmittedFields?.length > 0) {
+
+                        const fieldVerificationUpdates =
+                            buildFieldVerificationStatusUpdate(
+                                resubmittedFields,
+                                FIELD_STATUS.PENDING
+                            );
+
+                        updateQuery.$set = {
+                            ...updateQuery.$set,
+                            ...fieldVerificationUpdates
+                        };
                     }
+                    const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
+                    if (
+                        data &&
+                        resubmittedFields?.length > 0
+                    ) {
+                        console.log('Resubmitted Fields', resubmittedFields)
+                        await markNotificationsAsRead({
+                            resourceName: 'organicAmendmentsBaseline',
+                            resourceId: id,
+                            fieldNames: resubmittedFields,
+                            NotificationRepository:
+                                DataCollectorNotificationRepository,
+                        });
+                    }
+                    if (data) {
+                        if (data.dateOfApplication) {
+                            const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.organicAmendmentsBaseline)
+                            if (!status) {
+                                return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
+                            }
+                        }
+                        return { status: true, msg: 'Updated successfully', data };
+
+                    } else {
+                        return { status: false, msg: 'Failed to Update' };
+                    }
+
                 }
-                return { status: true, msg: 'Added successfully', data };
             } else {
-                return { status: false, msg: 'Failed to add' };
+                const data = await Repository.create(userInputs);
+                if (data) {
+                    if (data.dateOfApplication) {
+                        const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.organicAmendmentsBaseline)
+                        if (!status) {
+                            return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
+                        }
+                    }
+                    return { status: true, msg: 'Added successfully', data };
+                } else {
+                    return { status: false, msg: 'Failed to add' };
+                }
             }
         }
-    }
 
    async HardDelete(id) {
-        const data = await Repository.findOneAndDelete({ id });
-        if (data) {
-            return { status: true, msg: 'Deleted successfully', data };
-        } else {
-            return { status: false, msg: 'Failed to delete' };
+            const data = await Repository.findOneAndDelete({ id });
+            if (data) {
+                return { status: true, msg: 'Deleted successfully', data };
+            } else {
+                return { status: false, msg: 'Failed to delete' };
+            }
         }
-    }
 
     async Get(query) {
-        const { size = 20, page = 1, search } = query
-        const limit = parseInt(size);
-        const skip = (page - 1) * size;
-        if (size) delete query.size;
-        if (page) delete query.page;
-        if (search) {
-            query['$or'] = [
-                {
-                    name: {
-                        $regex: search,
-                        $options: 'i',
+            const { size = 20, page = 1, search } = query
+            const limit = parseInt(size);
+            const skip = (page - 1) * size;
+            if (size) delete query.size;
+            if (page) delete query.page;
+            if (search) {
+                query['$or'] = [
+                    {
+                        name: {
+                            $regex: search,
+                            $options: 'i',
+                        },
                     },
-                },
-            ];
-            delete query.search;
-        }
-        const count = await Repository.find(query).countDocuments();
-        const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
-        if (data) {
-            const res = search ? removeDuplicateObjects(data, 'id') : data;
-            const total = search ? res.length : count;
-            return { status: true, msg: 'Featched successfully', data: res, total };
-        } else {
-            return { status: false, msg: 'Failed to fetch' };
+                ];
+                delete query.search;
+            }
+            const count = await Repository.find(query).countDocuments();
+            const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
+            if (data) {
+                const res = search ? removeDuplicateObjects(data, 'id') : data;
+                const total = search ? res.length : count;
+                return { status: true, msg: 'Featched successfully', data: res, total };
+            } else {
+                return { status: false, msg: 'Failed to fetch' };
+            }
         }
     }
-}
 
 module.exports = Service;
