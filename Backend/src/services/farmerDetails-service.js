@@ -103,7 +103,7 @@ class Service {
           resourceId: id,
           fieldNames: resubmittedFields,
           NotificationRepository:
-            DataCollectorNotificationRepository,
+          DataCollectorNotificationRepository,
         });
       }
 
