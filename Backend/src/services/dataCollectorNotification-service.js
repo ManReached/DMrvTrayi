@@ -19,7 +19,7 @@ class Service {
 
     async Get(query) {
         try {
-            const { dataCollectorId, isRead, id } = query;
+            const { dataCollectorId, isRead=false, id } = query;
             
             if (id) {
                 const data = await Repository.findOne({ id }).select('-_id -__v').lean();
@@ -30,7 +30,7 @@ class Service {
 
             let filter = {};
             if (dataCollectorId) filter.dataCollectorId = dataCollectorId;
-            if (isRead !== undefined) filter.isRead = isRead === 'true' || isRead === true;
+            if (isRead !== undefined) filter.isRead = isRead
 
             const notifications = await Repository.find(filter).select('-_id -__v').sort({ createdAt: -1 }).lean();
 
