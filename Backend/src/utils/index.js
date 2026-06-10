@@ -425,6 +425,12 @@ module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
         "updatedByName",
         "auditLogs",
         "fieldVerification",
+        "isTermsAccepted",
+        "consent_accept_terms_conditions",
+        "farmer_accept_terms_conditions",
+        "consent_document",
+        "farmer_agreement_url",
+        "otp"
       ].includes(key)
     ) {
       continue;
@@ -478,6 +484,12 @@ module.exports.buildEditAuditLogs = (oldDoc, newData, user) => {
                 "updatedByName",
                 "auditLogs",
                 "fieldVerification",
+                "isTermsAccepted",
+        "consent_accept_terms_conditions",
+        "farmer_accept_terms_conditions",
+        "consent_document",
+        "farmer_agreement_url",
+        "otp"
               ].includes(itemKey)
             ) {
               continue;
