@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 
@@ -12,17 +12,79 @@ export class FieldVerificationStatusComponent {
   @Input() fieldName!: string;
   @Input() recordId!: string;
   @Input() objectId?: string;
-  @Input() verificationStatus: string = 'UNVERIFIED';
+  @Input() verificationStatus: string = 'PENDING';
 
   @Output() statusChanged = new EventEmitter<any>();
   @Output() viewHistory = new EventEmitter<void>();
 
   loading = false;
+  showMenu = false;
 
   constructor(
     private apiService: ApiService,
     private toastr: ToastrService
   ) {}
+
+  get hasVerificationPermission(): boolean {
+    const details = localStorage.getItem('userDetails');
+    if (details) {
+      try {
+        const parsed = JSON.parse(details);
+        const role = parsed?.data?.role || parsed?.data?.roleName;
+        return role === 'Admin' || role === 'SuperAdmin' || role === 'VerificationOfficer';
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  toggleMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.showMenu = !this.showMenu;
+  }
+
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.showMenu = false;
+  }
+
+  openStatusChange(status: string, event: MouseEvent): void {
+    event.stopPropagation();
+    this.showMenu = false;
+    if (this.loading) return;
+
+    if (!this.resource || !this.fieldName || !this.recordId) {
+      this.toastr.error('Missing required parameters for verification');
+      return;
+    }
+
+    const payload = {
+      status: status.toUpperCase(),
+      comments: ''
+    };
+
+    this.loading = true;
+    this.apiService.verifyFieldDynamic(this.resource, this.fieldName, this.recordId, payload, this.objectId).subscribe({
+      next: (res: any) => {
+        this.loading = false;
+        if (res?.status) {
+          let displayStatus = '';
+          if (status === 'PENDING') displayStatus = 'Pending';
+          if (status === 'VERIFIED') displayStatus = 'Verified';
+          if (status === 'UNVERIFIED') displayStatus = 'Unverified';
+          this.toastr.success(`${this.camelToTitle(this.fieldName)} marked as ${displayStatus}`);
+          this.statusChanged.emit(res.data);
+        } else {
+          this.toastr.error(res?.msg || 'Verification failed');
+        }
+      },
+      error: (err: any) => {
+        this.loading = false;
+        const msg = err?.error?.message || 'You do not have permission to verify fields';
+        this.toastr.error(msg);
+      },
+    });
+  }
+
 
   toggleStatus(event: MouseEvent): void {
     event.stopPropagation();
@@ -36,8 +98,15 @@ export class FieldVerificationStatusComponent {
       verificationStatus: this.verificationStatus
     });
 
-    const isCurrentlyVerified = this.verificationStatus?.toUpperCase() === 'VERIFIED';
-    const nextStatus = isCurrentlyVerified ? 'UNVERIFIED' : 'VERIFIED';
+    const currentStatus = this.verificationStatus?.toUpperCase();
+    let nextStatus: string;
+    if (currentStatus === 'PENDING') {
+      nextStatus = 'VERIFIED';
+    } else if (currentStatus === 'VERIFIED') {
+      nextStatus = 'UNVERIFIED';
+    } else { // UNVERIFIED
+      nextStatus = 'PENDING';
+    }
 
     const payload = {
       status: nextStatus,
@@ -54,7 +123,10 @@ export class FieldVerificationStatusComponent {
       next: (res: any) => {
         this.loading = false;
         if (res?.status) {
-          const displayStatus = nextStatus === 'VERIFIED' ? 'Verified' : 'Unverified';
+          let displayStatus = '';
+          if (nextStatus === 'PENDING') displayStatus = 'Pending';
+          if (nextStatus === 'VERIFIED') displayStatus = 'Verified';
+          if (nextStatus === 'UNVERIFIED') displayStatus = 'Unverified';
           this.toastr.success(`${this.camelToTitle(this.fieldName)} marked as ${displayStatus}`);
           this.statusChanged.emit(res.data);
         } else {
@@ -65,7 +137,7 @@ export class FieldVerificationStatusComponent {
         this.loading = false;
         const msg = err?.error?.message || 'You do not have permission to verify fields';
         this.toastr.error(msg);
-      }
+      },
     });
   }
 

@@ -1,17 +1,32 @@
-<div [formGroup]="parentForm" class="info-card transfer-status-card">
-  <div class="card-body p-4 d-flex align-items-start">
-    <span class="icon-circle bg-success-light text-success me-3">
-      <i class="fas fa-shield-alt fs-4"></i>
-    </span>
-    <div>
-      <h6 class="mb-1 fw-bold text-dark header-title">Transfer Status</h6>
-      <div class="d-flex align-items-center mt-2">
-        <mat-slide-toggle formControlName="status" class="custom-toggle"></mat-slide-toggle>
-        <div class="ms-3 toggle-details">
-          <div class="fw-bold status-label text-capitalize" [ngClass]="{'text-success': parentForm.controls['status'].value, 'text-muted': !parentForm.controls['status'].value}">
-            {{ parentForm.controls['status'].value ? 'Active' : 'Inactive' }}
+<div class="transfer_data_collector_card">
+  <div class="transfer_data_collector_card_content">
+    <div class="transfer_data_collector_status">
+      <span class="transfer_data_collector_status_icon">
+        <i class="fas fa-shield-alt"></i>
+      </span>
+      <div class="transfer_data_collector_status_content">
+        <h6 class="transfer_data_collector_status_title">Transfer Status</h6>
+        <div class="transfer_data_collector_status_toggle">
+          <mat-slide-toggle
+            formControlName="status"
+            class="transfer_data_collector_toggle"
+          ></mat-slide-toggle>
+          <div class="transfer_data_collector_toggle_details">
+            <div
+              class="transfer_data_collector_toggle_label"
+              [ngClass]="{
+                'transfer_data_collector_toggle_label_active':
+                  parentForm.controls['status'].value,
+                'transfer_data_collector_toggle_label_inactive':
+                  !parentForm.controls['status'].value
+              }"
+            >
+              {{ parentForm.controls['status'].value ? 'Active' : 'Inactive' }}
+            </div>
+            <small class="transfer_data_collector_toggle_help">
+              Enable this transfer operation.
+            </small>
           </div>
-          <small class="text-muted help-text" style="font-size: 12px;">Enable this transfer operation.</small>
         </div>
       </div>
     </div>

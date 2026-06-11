@@ -1,1 +1,160 @@
-// Custom styles for filter panel card
+/* ====================== FILTER PANEL ====================== */
+
+.transfer_data_collector_filter_section {
+  padding: 20px 0 0 0;
+  border-top: 1px solid #f0f2f5;
+  margin-top: 16px;
+}
+
+.transfer_data_collector_filter_grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.transfer_data_collector_filter_col {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.transfer_data_collector_filter_header {
+  position: sticky;
+  top: 0;
+  background-color: #f8fafc;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  z-index: 2;
+}
+
+.transfer_data_collector_filter_label {
+  margin: 0;
+  font-size: 13px;
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.transfer_data_collector_filter_options {
+  height: 200px;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.transfer_data_collector_filter_options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.transfer_data_collector_filter_options::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.transfer_data_collector_filter_options::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 4px;
+}
+
+.transfer_data_collector_filter_options::-webkit-scrollbar-thumb:hover {
+  background: #cbd5e1;
+}
+
+.transfer_data_collector_filter_option {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.transfer_data_collector_filter_option:last-child {
+  margin-bottom: 0;
+}
+
+.transfer_data_collector_filter_checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-color: #cbd5e1;
+  cursor: pointer;
+}
+
+.transfer_data_collector_filter_checkbox:checked {
+  background-color: #68553b;
+  border-color: #68553b;
+}
+
+.transfer_data_collector_filter_checkbox_label {
+  font-size: 13px;
+  color: #334155;
+  margin-left: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.transfer_data_collector_filter_empty,
+.transfer_data_collector_filter_empty_text {
+  font-size: 13px;
+  color: #64748b;
+  font-style: italic;
+}
+
+.transfer_data_collector_filter_actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f2f5;
+  gap: 16px;
+}
+
+.transfer_data_collector_filter_badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.transfer_data_collector_filter_badge {
+  background-color: rgba(104, 85, 59, 0.1);
+  color: #68553b;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.transfer_data_collector_button {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+}
+
+.transfer_data_collector_button_secondary {
+  background-color: #f8fafc;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.transfer_data_collector_button_secondary:hover {
+  background-color: #f1f5f9;
+}
+
+.transfer_data_collector_button_secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .transfer_data_collector_filter_grid {
+    grid-template-columns: 1fr;
+  }
+}

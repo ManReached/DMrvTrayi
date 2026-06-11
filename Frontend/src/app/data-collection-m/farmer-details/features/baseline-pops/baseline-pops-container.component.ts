@@ -173,17 +173,19 @@ export class BaselinePopsContainerComponent {
 
   getStatusBadgeClass(status: string): string {
     const map: Record<string, string> = {
+      PENDING:                 'badge--pending',
       VERIFIED:                'badge--verified',
       UNVERIFIED:              'badge--unverified',
       EDIT_REQUESTED:          'badge--edit',
       CLARIFICATION_REQUESTED: 'badge--clarify',
       IN_REVIEW:               'badge--review',
     };
-    return map[status] || 'badge--unverified';
+    return map[status] || 'badge--pending';
   }
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
+      PENDING:                 'Pending',
       VERIFIED:                'Verified',
       UNVERIFIED:              'Unverified',
       EDIT_REQUESTED:          'Edit Requested',

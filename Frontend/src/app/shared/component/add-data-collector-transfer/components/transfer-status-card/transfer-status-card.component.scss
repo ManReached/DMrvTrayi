@@ -1,1 +1,92 @@
-// Custom styles for transfer status card
+/* ====================== TRANSFER STATUS CARD ====================== */
+
+.transfer_data_collector_card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  padding: 24px;
+}
+
+.transfer_data_collector_card_content {
+  display: flex;
+  flex-direction: column;
+}
+
+.transfer_data_collector_status {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.transfer_data_collector_status_icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: rgba(25, 135, 84, 0.1);
+  color: #198754;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.transfer_data_collector_status_content {
+  flex: 1;
+}
+
+.transfer_data_collector_status_title {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.transfer_data_collector_status_toggle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.transfer_data_collector_toggle_details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.transfer_data_collector_toggle_label {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.transfer_data_collector_toggle_label_active {
+  color: #198754;
+}
+
+.transfer_data_collector_toggle_label_inactive {
+  color: #64748b;
+}
+
+.transfer_data_collector_toggle_help {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Override mat-slide-toggle styles */
+.transfer_data_collector_toggle ::ng-deep .mdc-switch__track::after {
+  background-color: #68553b !important;
+}
+
+.transfer_data_collector_toggle ::ng-deep .mdc-switch.mdc-switch--selected .mdc-switch__track::after {
+  opacity: 0.5 !important;
+}
+
+.transfer_data_collector_toggle ::ng-deep .mdc-switch.mdc-switch--unselected .mdc-switch__track::after {
+  opacity: 0.3 !important;
+}
+
+.transfer_data_collector_toggle ::ng-deep .mdc-switch__handle {
+  background-color: #ffffff !important;
+}

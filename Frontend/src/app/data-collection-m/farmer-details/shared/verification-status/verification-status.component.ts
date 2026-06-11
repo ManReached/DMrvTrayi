@@ -12,7 +12,7 @@ export class VerificationStatusComponent {
   @Input() fieldName!: string;
   @Input() recordId!: string;
   @Input() objectId?: string;
-  @Input() verificationStatus: string = 'UNVERIFIED';
+  @Input() verificationStatus: string = 'PENDING';
   @Input() customLogs?: any[];
   @Input() activeTab: string = '';
   @Input() activePopData: any = null;
