@@ -1,1 +1,157 @@
-// Custom styles for farmer selection card
+/* ====================== FARMER SELECTION CARD ====================== */
+
+.transfer_data_collector_card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  padding: 24px;
+}
+
+.transfer_data_collector_card_header {
+  padding: 0 0 18px 0;
+  border-bottom: 1px solid #f0f2f5;
+  margin-bottom: 20px;
+}
+
+.transfer_data_collector_card_title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.transfer_data_collector_card_title i {
+  color: #198754;
+}
+
+.transfer_data_collector_card_content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.transfer_data_collector_toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.transfer_data_collector_toolbar_left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.transfer_data_collector_button {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+}
+
+.transfer_data_collector_button_outline {
+  background-color: #ffffff;
+  color: #198754;
+  border: 1px solid #198754;
+}
+
+.transfer_data_collector_button_outline:hover:not(:disabled) {
+  background-color: #198754;
+  color: #ffffff;
+}
+
+.transfer_data_collector_button_outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: #cbd5e1;
+  color: #cbd5e1;
+}
+
+.transfer_data_collector_selected_badge {
+  background-color: rgba(104, 85, 59, 0.1);
+  color: #68553b;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.transfer_data_collector_search {
+  width: 300px;
+  max-width: 100%;
+}
+
+.transfer_data_collector_input_group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.transfer_data_collector_input_icon {
+  position: absolute;
+  left: 14px;
+  z-index: 4;
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.transfer_data_collector_input,
+.transfer_data_collector_select {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  padding: 10px 16px 10px 42px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #334155;
+  transition: all 0.2s ease-in-out;
+}
+
+.transfer_data_collector_input:focus,
+.transfer_data_collector_select:focus {
+  border-color: #68553b;
+  box-shadow: 0 0 0 4px rgba(104, 85, 59, 0.15);
+  outline: none;
+}
+
+.transfer_data_collector_farmer_section {
+  margin-top: 8px;
+}
+
+.transfer_data_collector_empty_state {
+  text-align: center;
+  padding: 48px 24px;
+  color: #64748b;
+}
+
+.transfer_data_collector_empty_state i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+  color: #cbd5e1;
+}
+
+.transfer_data_collector_empty_state p {
+  margin: 0;
+  font-size: 14px;
+}

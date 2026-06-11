@@ -1,14 +1,20 @@
 <div class="fvs-container">
   <button 
     class="fvs-badge" 
+    [class.fvs-badge--pending]="verificationStatus.toUpperCase() === 'PENDING'"
     [class.fvs-badge--verified]="verificationStatus.toUpperCase() === 'VERIFIED'" 
-    [class.fvs-badge--unverified]="verificationStatus.toUpperCase() !== 'VERIFIED'"
+    [class.fvs-badge--unverified]="verificationStatus.toUpperCase() === 'UNVERIFIED'"
     [disabled]="loading"
     (click)="toggleStatus($event)"
-    [title]="verificationStatus.toUpperCase() === 'VERIFIED' ? 'Click to mark as Unverified' : 'Click to mark as Verified'"
   >
-    <i class="fa" [class.fa-check-circle]="verificationStatus.toUpperCase() === 'VERIFIED'" [class.fa-circle-o]="verificationStatus.toUpperCase() !== 'VERIFIED'"></i>
-    {{ verificationStatus.toUpperCase() === 'VERIFIED' ? 'Verified' : 'Unverified' }}
+    <i class="fa" 
+      [class.fa-clock-o]="verificationStatus.toUpperCase() === 'PENDING'"
+      [class.fa-check-circle]="verificationStatus.toUpperCase() === 'VERIFIED'" 
+      [class.fa-times-circle]="verificationStatus.toUpperCase() === 'UNVERIFIED'"
+    ></i>
+    <span *ngIf="verificationStatus.toUpperCase() === 'PENDING'">Pending</span>
+    <span *ngIf="verificationStatus.toUpperCase() === 'VERIFIED'">Verified</span>
+    <span *ngIf="verificationStatus.toUpperCase() === 'UNVERIFIED'">Unverified</span>
   </button>
 
   <button 
@@ -18,4 +24,43 @@
   >
     <i class="fa fa-history"></i> History
   </button>
+
+  <div class="fd_field_menu" *ngIf="hasVerificationPermission">
+    <button
+      class="fd_field_menu_btn"
+      (click)="toggleMenu($event)"
+    >
+      <i class="fa fa-ellipsis-v"></i>
+    </button>
+
+    <div
+      class="fd_field_menu_dropdown"
+      *ngIf="showMenu"
+    >
+      <div
+        class="fd_field_menu_item"
+        (click)="openStatusChange('PENDING', $event)"
+      >
+        <i class="fa fa-clock-o"></i>
+        Pending
+      </div>
+
+      <div
+        class="fd_field_menu_item"
+        (click)="openStatusChange('VERIFIED', $event)"
+      >
+        <i class="fa fa-check-circle"></i>
+        Verified
+      </div>
+
+      <div
+        class="fd_field_menu_item"
+        (click)="openStatusChange('UNVERIFIED', $event)"
+      >
+        <i class="fa fa-times-circle"></i>
+        Unverified
+      </div>
+    </div>
+  </div>
 </div>
+

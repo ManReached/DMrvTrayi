@@ -70,7 +70,7 @@ export class AddDataCollectorTransferComponent {
         Validators.required,
         Validators.pattern(emailRegex),
       ]),
-      farmers: new FormControl('', [Validators.required]), // Added farmers control
+      farmers: new FormControl([], [Validators.required]), // Added farmers control
       status: new FormControl(true),
     });
   }
@@ -435,6 +435,13 @@ export class AddDataCollectorTransferComponent {
   }
 
   checkBeforeAdd(): void {
+    console.log('Form value:', this.addDataForm.value);
+    console.log('Form valid:', this.addDataForm.valid);
+    console.log('Form errors:', this.addDataForm.errors);
+    Object.keys(this.addDataForm.controls).forEach(key => {
+      console.log(`${key} valid:`, this.addDataForm.get(key)?.valid, '- Errors:', this.addDataForm.get(key)?.errors, '- Value:', this.addDataForm.get(key)?.value);
+    });
+
     if (this.addDataForm.valid) {
       const formValue = this.addDataForm.value;
       

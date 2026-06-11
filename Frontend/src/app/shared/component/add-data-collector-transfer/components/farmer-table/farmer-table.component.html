@@ -1,45 +1,78 @@
-<div class="farmer-table-container">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle">
-      <thead>
-        <tr>
-          <th style="width: 50px;">
-            <input type="checkbox" class="form-check-input" [checked]="isAllSelectedOnCurrentPage" (change)="toggleSelectAllPage($event)">
+<div class="transfer_data_collector_table_container">
+  <div class="transfer_data_collector_table_responsive">
+    <table class="transfer_data_collector_table">
+      <thead class="transfer_data_collector_table_head">
+        <tr class="transfer_data_collector_table_row">
+          <th class="transfer_data_collector_table_header transfer_data_collector_table_header_checkbox">
+            <input
+              type="checkbox"
+              class="transfer_data_collector_table_checkbox"
+              [checked]="isAllSelectedOnCurrentPage"
+              (change)="toggleSelectAllPage($event)"
+            />
           </th>
-          <th>Farmer Name</th>
-          <th>Mobile Number</th>
-          <th>Village</th>
-          <th>Plots Assigned</th>
-          <th>Status</th>
+          <th class="transfer_data_collector_table_header">Farmer Name</th>
+          <th class="transfer_data_collector_table_header">Mobile Number</th>
+          <th class="transfer_data_collector_table_header">Village</th>
+          <th class="transfer_data_collector_table_header">Plots Assigned</th>
+          <th class="transfer_data_collector_table_header">Status</th>
         </tr>
       </thead>
-      <tbody>
-        <tr *ngFor="let farmer of paginatedFarmers" [class.selected-row]="isFarmerSelected(farmer.id)">
-          <td>
-            <input type="checkbox" class="form-check-input" [checked]="isFarmerSelected(farmer.id)" (change)="toggleSelectFarmer(farmer, $event)">
+      <tbody class="transfer_data_collector_table_body">
+        <tr
+          class="transfer_data_collector_table_row"
+          *ngFor="let farmer of paginatedFarmers"
+          [class.transfer_data_collector_table_row_selected]="isFarmerSelected(farmer.id)"
+        >
+          <td class="transfer_data_collector_table_data">
+            <input
+              type="checkbox"
+              class="transfer_data_collector_table_checkbox"
+              [checked]="isFarmerSelected(farmer.id)"
+              (change)="toggleSelectFarmer(farmer, $event)"
+            />
           </td>
-          <td>
-            <span class="fw-semibold text-dark">{{ farmer.farmerName || farmer.name }}</span>
+          <td class="transfer_data_collector_table_data">
+            <span class="transfer_data_collector_table_name"
+              >{{ farmer.farmerName || farmer.name }}</span
+            >
           </td>
-          <td>{{ farmer.farmerMobile || farmer.phone }}</td>
-          <td>{{ farmer.villageName || farmer.village }}</td>
-          <td>
-            <span class="badge badge-plots px-2.5 py-1 text-secondary">
+          <td class="transfer_data_collector_table_data">
+            {{ farmer.farmerMobile || farmer.phone }}
+          </td>
+          <td class="transfer_data_collector_table_data">
+            {{ farmer.villageName || farmer.village }}
+          </td>
+          <td class="transfer_data_collector_table_data">
+            <span class="transfer_data_collector_table_badge">
               {{ farmer.plotsCount !== undefined ? farmer.plotsCount : 0 }}
             </span>
           </td>
-          <td>
-            <span class="badge text-capitalize" [ngClass]="{
-              'bg-success bg-opacity-10 text-success': farmer.status?.toLowerCase() === 'verified' || farmer.status?.toLowerCase() === 'active' || !farmer.status,
-              'bg-warning bg-opacity-10 text-warning': farmer.status?.toLowerCase() === 'unverified' || farmer.status?.toLowerCase() === 'in_review',
-              'bg-danger bg-opacity-10 text-danger': farmer.status?.toLowerCase() === 'edit_requested' || farmer.status?.toLowerCase() === 'clarification_requested'
-            }">
+          <td class="transfer_data_collector_table_data">
+            <span
+              class="transfer_data_collector_table_status"
+              [ngClass]="{
+                'transfer_data_collector_table_status_active':
+                  farmer.status?.toLowerCase() === 'verified' ||
+                  farmer.status?.toLowerCase() === 'active' ||
+                  !farmer.status,
+                'transfer_data_collector_table_status_pending':
+                  farmer.status?.toLowerCase() === 'unverified' ||
+                  farmer.status?.toLowerCase() === 'in_review',
+                'transfer_data_collector_table_status_error':
+                  farmer.status?.toLowerCase() === 'edit_requested' ||
+                  farmer.status?.toLowerCase() === 'clarification_requested'
+              }"
+            >
               {{ farmer.status || 'Active' }}
             </span>
           </td>
         </tr>
-        <tr *ngIf="farmers.length === 0">
-          <td colspan="6" class="text-center py-4 text-muted">
+        <tr class="transfer_data_collector_table_row" *ngIf="farmers.length === 0">
+          <td
+            colspan="6"
+            class="transfer_data_collector_table_data transfer_data_collector_table_empty"
+          >
             No farmers found matching the search criteria or selected filters.
           </td>
         </tr>
@@ -48,36 +81,56 @@
   </div>
 
   <!-- Pagination Controls -->
-  <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top pagination-section" *ngIf="farmers.length > 0">
-    <div class="text-muted" style="font-size: 13px;">
-      Showing {{ (currentPage - 1) * pageSize + 1 }} to {{ min(currentPage * pageSize, farmers.length) }} of {{ farmers.length }} farmers
+  <div
+    class="transfer_data_collector_table_pagination"
+    *ngIf="farmers.length > 0"
+  >
+    <div class="transfer_data_collector_table_info">
+      Showing {{ (currentPage - 1) * pageSize + 1 }} to
+      {{ min(currentPage * pageSize, farmers.length) }} of {{ farmers.length }} farmers
     </div>
-    
-    <div class="d-flex align-items-center gap-3">
-      <div class="d-flex align-items-center gap-2">
-        <span class="text-muted" style="font-size: 13px;">Rows per page:</span>
-        <select class="form-select form-select-sm" style="width: auto; border-radius: 6px;" [value]="pageSize" (change)="onPageSizeChange($event)">
-          <option *ngFor="let opt of pageSizeOptions" [value]="opt">{{opt}}</option>
+
+    <div class="transfer_data_collector_table_pagination_controls">
+      <div class="transfer_data_collector_table_page_size">
+        <span>Rows per page:</span>
+        <select
+          class="transfer_data_collector_select"
+          [value]="pageSize"
+          (change)="onPageSizeChange($event)"
+        >
+          <option
+            *ngFor="let opt of pageSizeOptions"
+            [value]="opt"
+          >
+            {{ opt }}
+          </option>
         </select>
       </div>
 
-      <nav aria-label="Table navigation">
-        <ul class="pagination pagination-sm mb-0 gap-1">
-          <li class="page-item" [class.disabled]="currentPage === 1">
-            <button class="page-link" (click)="setPage(currentPage - 1)" aria-label="Previous">
-              <i class="fas fa-chevron-left" style="font-size: 10px;"></i>
-            </button>
-          </li>
-          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="currentPage === page">
-            <button class="page-link" (click)="setPage(page)">{{ page }}</button>
-          </li>
-          <li class="page-item" [class.disabled]="currentPage === totalPages">
-            <button class="page-link" (click)="setPage(currentPage + 1)" aria-label="Next">
-              <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
-            </button>
-          </li>
-        </ul>
-      </nav>
+      <div class="transfer_data_collector_table_pagination_buttons">
+        <button
+          class="transfer_data_collector_button transfer_data_collector_button_icon"
+          (click)="setPage(currentPage - 1)"
+          [disabled]="currentPage === 1"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button
+          *ngFor="let page of pageNumbers"
+          class="transfer_data_collector_button transfer_data_collector_button_page"
+          [class.transfer_data_collector_button_page_active]="currentPage === page"
+          (click)="setPage(page)"
+        >
+          {{ page }}
+        </button>
+        <button
+          class="transfer_data_collector_button transfer_data_collector_button_icon"
+          (click)="setPage(currentPage + 1)"
+          [disabled]="currentPage === totalPages"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
     </div>
   </div>
 </div>

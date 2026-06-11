@@ -24,6 +24,8 @@ export class FarmerSelectionCardComponent {
   
   @Input() filteredFarmers: any[] = [];
 
+  searchQuery: string = '';
+
   @Output() searchChange = new EventEmitter<string>();
   @Output() toggleFilters = new EventEmitter<void>();
   @Output() stateChange = new EventEmitter<{id: string, event: Event}>();
@@ -57,15 +59,12 @@ export class FarmerSelectionCardComponent {
     this.clearAllFilters.emit();
   }
 
-  onItemSelect(selected: any[]): void {
-    this.selectionChange.emit(selected || []);
+  onSearchChange(query: string): void {
+    this.searchChange.emit(query);
   }
 
-  onSelectAll(): void {
-    this.selectionChange.emit(this.filteredFarmers);
-  }
-
-  unselectAll(): void {
-    this.selectionChange.emit([]);
+  onItemSelect(selectedFarmers: any[]): void {
+    // Emit the selected farmer objects
+    this.selectionChange.emit(selectedFarmers || []);
   }
 }

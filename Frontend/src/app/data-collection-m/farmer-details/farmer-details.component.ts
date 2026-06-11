@@ -110,7 +110,7 @@ export interface PopTab {
 }
 
 export type VerificationStatus =
-  'UNVERIFIED' | 'VERIFIED' | 'EDIT_REQUESTED' | 'CLARIFICATION_REQUESTED' | 'IN_REVIEW';
+  'PENDING' | 'UNVERIFIED' | 'VERIFIED' | 'EDIT_REQUESTED' | 'CLARIFICATION_REQUESTED' | 'IN_REVIEW';
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -852,17 +852,19 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
   getStatusBadgeClass(status: string): string {
     const map: Record<string, string> = {
+      PENDING:                 'badge--pending',
       VERIFIED:                'badge--verified',
       UNVERIFIED:              'badge--unverified',
       EDIT_REQUESTED:          'badge--edit',
       CLARIFICATION_REQUESTED: 'badge--clarify',
       IN_REVIEW:               'badge--review',
     };
-    return map[status] || 'badge--unverified';
+    return map[status] || 'badge--pending';
   }
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
+      PENDING:                 'Pending',
       VERIFIED:                'Verified',
       UNVERIFIED:              'Unverified',
       EDIT_REQUESTED:          'Edit Requested',

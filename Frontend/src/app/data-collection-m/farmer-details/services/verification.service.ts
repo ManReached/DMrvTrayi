@@ -80,6 +80,7 @@ export class VerificationService {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
+      PENDING:                 'Pending',
       VERIFIED:                'Verified',
       UNVERIFIED:              'Unverified',
       EDIT_REQUESTED:          'Edit Requested',
@@ -100,20 +101,20 @@ export class VerificationService {
     if (operationItems && operationItems.fieldVerification) {
       const fv = operationItems.fieldVerification;
       const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'UNVERIFIED';
+      return statusObj?.status || 'PENDING';
     }
 
     if (activeTab === 'farmers') {
-      if (!farmer?.fieldVerification) return 'UNVERIFIED';
+      if (!farmer?.fieldVerification) return 'PENDING';
       const fv = farmer.fieldVerification;
       const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'UNVERIFIED';
+      return statusObj?.status || 'PENDING';
     } else if (activeTab !== 'farm') {
-      if (!activePopData?.fieldVerification) return 'UNVERIFIED';
+      if (!activePopData?.fieldVerification) return 'PENDING';
       const fv = activePopData.fieldVerification;
       const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'UNVERIFIED';
+      return statusObj?.status || 'PENDING';
     }
-    return 'UNVERIFIED';
+    return 'PENDING';
   }
 }

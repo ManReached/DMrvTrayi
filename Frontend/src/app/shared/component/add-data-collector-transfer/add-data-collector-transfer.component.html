@@ -1,69 +1,81 @@
-<div class="modal-header border-0 premium-header">
-    <div class="d-flex align-items-center">
-        <span class="icon-circle header-main-icon me-3 bg-success-light text-success">
-            <i class="fas fa-exchange-alt"></i>
-        </span>
-        <div>
-            <h5 class="modal-title" id="modal-basic-title">Transfer Data Collector</h5>
-            <p class="text-muted mb-0 sub-title">Transfer assigned farmers from one data collector to another.</p>
-        </div>
+<div class="transfer_data_collector_modal">
+  <div class="transfer_data_collector_header">
+    <div class="transfer_data_collector_header_left">
+      <span class="transfer_data_collector_icon">
+        <i class="fas fa-exchange-alt"></i>
+      </span>
+      <div>
+        <h5 class="transfer_data_collector_title">Transfer Data Collector</h5>
+        <p class="transfer_data_collector_subtitle">Transfer assigned farmers from one data collector to another.</p>
+      </div>
     </div>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modalclose()"></button>
-</div>
+    <button type="button" class="transfer_data_collector_close" aria-label="Close" (click)="modalclose()">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
 
-<div class="modal-body premium-body">
+  <div class="transfer_data_collector_body">
     <form [formGroup]="addDataForm">
-        <!-- Section 1: Collector Selection Card -->
+      <!-- Section 1: Collector Selection -->
+      <div class="transfer_data_collector_section">
         <app-collector-selection-card
-            [parentForm]="addDataForm"
-            [dataCollectors]="dataCollectors"
-            (sourceChange)="onSourceDataCollectorChange($event)"
-            (targetChange)="onTargetDataCollectorChange($event)">
+          [parentForm]="addDataForm"
+          [dataCollectors]="dataCollectors"
+          (sourceChange)="onSourceDataCollectorChange($event)"
+          (targetChange)="onTargetDataCollectorChange($event)">
         </app-collector-selection-card>
+      </div>
 
-        <!-- Section 2: Contact Information Card -->
+      <!-- Section 2: Contact Information -->
+      <div class="transfer_data_collector_section">
         <app-contact-information-card
-            [parentForm]="addDataForm">
+          [parentForm]="addDataForm">
         </app-contact-information-card>
+      </div>
 
-        <!-- Section 3: Farmer Selection Card -->
+      <!-- Section 3: Farmer Selection -->
+      <div class="transfer_data_collector_section">
         <app-farmer-selection-card
-            [selectedDataCollectorId]="selectedDataCollectorId"
-            [selectedFarmerIds]="addDataForm.controls['farmers'].value"
-            [showFilters]="showFilters"
-            [states]="states"
-            [districts]="districts"
-            [blocks]="blocks"
-            [villages]="villages"
-            [selectedStates]="selectedStates"
-            [selectedDistricts]="selectedDistricts"
-            [selectedBlocks]="selectedBlocks"
-            [selectedVillages]="selectedVillages"
-            [filteredFarmers]="filteredFarmers"
-            (searchChange)="onSearchQueryChange($event)"
-            (toggleFilters)="toggleFilters()"
-            (stateChange)="onStateChange($event.id, $event.event)"
-            (districtChange)="onDistrictChange($event.id, $event.event)"
-            (blockChange)="onBlockChange($event.id, $event.event)"
-            (villageChange)="onVillageChange($event.id, $event.event)"
-            (clearAllFilters)="clearFilters()"
-            (selectionChange)="onItemSelect($event)">
+          [selectedDataCollectorId]="selectedDataCollectorId"
+          [selectedFarmerIds]="addDataForm.controls['farmers'].value"
+          [showFilters]="showFilters"
+          [states]="states"
+          [districts]="districts"
+          [blocks]="blocks"
+          [villages]="villages"
+          [selectedStates]="selectedStates"
+          [selectedDistricts]="selectedDistricts"
+          [selectedBlocks]="selectedBlocks"
+          [selectedVillages]="selectedVillages"
+          [filteredFarmers]="filteredFarmers"
+          (searchChange)="onSearchQueryChange($event)"
+          (toggleFilters)="toggleFilters()"
+          (stateChange)="onStateChange($event.id, $event.event)"
+          (districtChange)="onDistrictChange($event.id, $event.event)"
+          (blockChange)="onBlockChange($event.id, $event.event)"
+          (villageChange)="onVillageChange($event.id, $event.event)"
+          (clearAllFilters)="clearFilters()"
+          (selectionChange)="onItemSelect($event)">
         </app-farmer-selection-card>
+      </div>
 
-        <!-- Section 4: Transfer Status Card -->
+      <!-- Section 4: Transfer Status -->
+      <div class="transfer_data_collector_section">
         <app-transfer-status-card
-            [parentForm]="addDataForm">
+          [parentForm]="addDataForm">
         </app-transfer-status-card>
+      </div>
     </form>
-</div>
+  </div>
 
-<!-- Sticky Footer -->
-<div class="modal-footer premium-footer sticky-footer">
-    <div class="w-100 d-flex justify-content-end gap-3 m-0">
-        <button type="button" class="btn btn-cancel" (click)="modalclose()">Cancel</button>
-        <button type="button" class="btn btn-submit d-flex align-items-center" [disabled]="loading" (click)="checkBeforeAdd()">
-            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
-            <i *ngIf="!loading" class="fas fa-upload me-2"></i> Transfer
-        </button>
-    </div>
+  <div class="transfer_data_collector_footer">
+    <button type="button" class="transfer_data_collector_button transfer_data_collector_button_cancel" (click)="modalclose()">
+      Cancel
+    </button>
+    <button type="button" class="transfer_data_collector_button transfer_data_collector_button_transfer" [disabled]="loading" (click)="checkBeforeAdd()">
+      <span *ngIf="loading" class="transfer_data_collector_spinner"></span>
+      <i *ngIf="!loading" class="fas fa-upload"></i>
+      Transfer
+    </button>
+  </div>
 </div>

@@ -11,7 +11,7 @@ export class FieldCardComponent {
   @Input() fieldName!: string;
   @Input() resource!: string;
   @Input() recordId!: string;
-  @Input() verificationStatus: string = 'UNVERIFIED';
+  @Input() verificationStatus: string = 'PENDING';
   @Input() showVerification: boolean = true;
   @Input() customLogs?: any[];
   @Input() activeTab: string = '';
