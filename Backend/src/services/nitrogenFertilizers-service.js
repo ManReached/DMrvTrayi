@@ -163,7 +163,18 @@ class Service {
 
     async Get(query) {
 
-        const { size = 20, page = 1 } = query
+        const { size = 20, page = 1 ,createdBefore,createdAfter} = query
+         if (createdAfter || createdBefore) {
+    query.createdAt = {};
+
+    if (createdAfter) {
+        query.createdAt.$gte = new Date(createdAfter);
+    }
+
+    if (createdBefore) {
+        query.createdAt.$lte = new Date(createdBefore);
+    }
+}
         const limit = parseInt(size);
         const skip = (page - 1) * size;
         if (size) delete query.size;

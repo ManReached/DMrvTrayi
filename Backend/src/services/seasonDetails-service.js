@@ -7,44 +7,81 @@ const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const { v4: uuidv4 } = require("uuid");
 
 class Service {
-  async Create(userInputs, id) {
+  async Create(userInputs, id, user) {
     const { seasonType, plotId, cultivationYear, seasonName } = userInputs;
 
     if (id) {
-      // Update existing season if ID is provided
-      const data = await Repository.findOneAndUpdate(
-        { id },
-        { $set: userInputs },
-        { new: true, useFindAndModify: false }
-      );
-      if (data) {
-        let params = {};
-
-        // Check if the season is dynamic and update plot accordingly
-        if (data.isDynamicSeasonCompleted) {
-          params.isDynamicOngoing = false;
-          params.isDynamicStatus = "COMPLETED";
-          params.dynamicSeasonId = null;
-          await PlotRepository.findOneAndUpdate(
-            { id: data.plotId, dynamicSeasonId: data.id },
-            { $set: params },
-            { new: true, useFindAndModify: false }
-          );
-        } else if (data.isBaselineSeasonCompleted) {
-          // Check if the season is baseline and update plot accordingly
-          params.isBaselineCompleted = true;
-          params.isBaselineStatus = "COMPLETED";
-          params.baselineSeasonId = null;
-          await PlotRepository.findOneAndUpdate(
-            { id: data.plotId, baselineSeasonId: data.id },
-            { $set: params },
-            { new: true, useFindAndModify: false }
-          );
+      console.log(user)
+      const existingRecord = await Repository.findOne({ id });
+      let updateQuery = { $set: userInputs };
+      let skippedFields = [];
+      if (existingRecord) {
+        const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
+        skippedFields = verifiedFields || [];
+        if (auditLogs.length > 0) {
+          updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
+        if (resubmittedFields?.length > 0) {
 
-        return { status: true, msg: "Updated successfully", data };
-      } else {
-        return { status: false, msg: "Failed to update" };
+          const fieldVerificationUpdates =
+            buildFieldVerificationStatusUpdate(
+              resubmittedFields,
+              FIELD_STATUS.PENDING
+            );
+
+          updateQuery.$set = {
+            ...updateQuery.$set,
+            ...fieldVerificationUpdates
+          };
+        }
+        // Update existing season if ID is provided
+        const data = await Repository.findOneAndUpdate(
+          { id },
+         updateQuery,
+          { new: true, useFindAndModify: false }
+        );
+        if (
+          data &&
+          resubmittedFields?.length > 0
+        ) {
+          console.log('Resubmitted Fields', resubmittedFields)
+          await markNotificationsAsRead({
+            resourceName: 'seasonDetails',
+            resourceId: id,
+            fieldNames: resubmittedFields,
+            NotificationRepository:
+              DataCollectorNotificationRepository,
+          });
+        }
+        if (data) {
+          let params = {};
+
+          // Check if the season is dynamic and update plot accordingly
+          if (data.isDynamicSeasonCompleted) {
+            params.isDynamicOngoing = false;
+            params.isDynamicStatus = "COMPLETED";
+            params.dynamicSeasonId = null;
+            await PlotRepository.findOneAndUpdate(
+              { id: data.plotId, dynamicSeasonId: data.id },
+              { $set: params },
+              { new: true, useFindAndModify: false }
+            );
+          } else if (data.isBaselineSeasonCompleted) {
+            // Check if the season is baseline and update plot accordingly
+            params.isBaselineCompleted = true;
+            params.isBaselineStatus = "COMPLETED";
+            params.baselineSeasonId = null;
+            await PlotRepository.findOneAndUpdate(
+              { id: data.plotId, baselineSeasonId: data.id },
+              { $set: params },
+              { new: true, useFindAndModify: false }
+            );
+          }
+
+          return { status: true, msg: "Updated successfully", data };
+        } else {
+          return { status: false, msg: "Failed to update" };
+        }
       }
     } else {
       // Check if a season already exists for the given plot
@@ -137,29 +174,39 @@ class Service {
   }
 
   async Get(query) {
-    const { id, isSubmit } = query;
+    const { id, isSubmit ,createdAfter,createdBefore} = query;
+     if (createdAfter || createdBefore) {
+    query.createdAt = {};
+
+    if (createdAfter) {
+        query.createdAt.$gte = new Date(createdAfter);
+    }
+
+    if (createdBefore) {
+        query.createdAt.$lte = new Date(createdBefore);
+    }
+}
     if (isSubmit) {
       const season = await Repository.findOne({ id });
       if (season) {
         const intervention = await InterventionRepository.findOne({
           id: season.interventionId,
         });
-        const popPromises = intervention.pop.map(async (pop) => 
-        {
-          if(pop.status === true) {
-          const Database = require(`../database/models/${pop.popName}`);
-          const find = await Database.findOne({ seasonId: id });
-          if (find) {
-            return { status: true, msg: `${pop.popName} is created` };
+        const popPromises = intervention.pop.map(async (pop) => {
+          if (pop.status === true) {
+            const Database = require(`../database/models/${pop.popName}`);
+            const find = await Database.findOne({ seasonId: id });
+            if (find) {
+              return { status: true, msg: `${pop.popName} is created` };
+            }
+            return { status: false, msg: `${pop.popName} is not created` };
           }
-          return { status: false, msg: `${pop.popName} is not created` };
+          return {
+            status: true,
+            msg: `${pop.popName} is skipped`,
+            skipped: true,
+          };
         }
-      return {
-    status: true,
-    msg: `${pop.popName} is skipped`,
-    skipped: true,
-  };
-      }
         );
         const popResults = await Promise.all(popPromises);
         const msg = popResults.find((error) => error.status == false);
@@ -213,35 +260,35 @@ class Service {
               const intervention = await InterventionRepository.findOne({
                 id: item.interventionId,
               });
-             // Inside the map function, after getting intervention
-const popPromises = intervention.pop
-  .sort((a, b) => parseInt(a.sno) - parseInt(b.sno)) // Sort by sno
-  .map(async (pop) => {
-    const Database = require(`../database/models/${pop.popName}`);
-    const find = await Database.findOne({ seasonId: id });
-    if(pop.popName==='waterManagement' && find && find.operations.length != 2){
-      return {
-      status: false,
-      name: pop.popName,
-      sno: pop.sno, // Include sno for reference
-      msg: `${pop.popName} is not submited`,
-    };
-    }
-    if (find) {
-      return {
-        status: true,
-        name: pop.popName,
-        sno: pop.sno, // Include sno for reference
-        msg: `${pop.popName} is submited`,
-      };
-    }
-    return {
-      status: false,
-      name: pop.popName,
-      sno: pop.sno, // Include sno for reference
-      msg: `${pop.popName} is not submited`,
-    };
-  });
+              // Inside the map function, after getting intervention
+              const popPromises = intervention.pop
+                .sort((a, b) => parseInt(a.sno) - parseInt(b.sno)) // Sort by sno
+                .map(async (pop) => {
+                  const Database = require(`../database/models/${pop.popName}`);
+                  const find = await Database.findOne({ seasonId: id });
+                  if (pop.popName === 'waterManagement' && find && find.operations.length != 2) {
+                    return {
+                      status: false,
+                      name: pop.popName,
+                      sno: pop.sno, // Include sno for reference
+                      msg: `${pop.popName} is not submited`,
+                    };
+                  }
+                  if (find) {
+                    return {
+                      status: true,
+                      name: pop.popName,
+                      sno: pop.sno, // Include sno for reference
+                      msg: `${pop.popName} is submited`,
+                    };
+                  }
+                  return {
+                    status: false,
+                    name: pop.popName,
+                    sno: pop.sno, // Include sno for reference
+                    msg: `${pop.popName} is not submited`,
+                  };
+                });
               return {
                 ...item.toObject(),
                 seasonId: item.id,
@@ -253,7 +300,7 @@ const popPromises = intervention.pop
             })
           );
         }
-          return {
+        return {
           status: true,
           msg: "Fetched successfully",
           data: newData ? newData : data,
