@@ -23,6 +23,7 @@ const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = req
 class Service {
   async Create(userInputs, id, user) {
     if (id) {
+
       if (userInputs.farmerMobile) {
         userInputs.farmerMobile = addPrefix(userInputs.farmerMobile);
         const exist = await Repository.findOne({
@@ -248,7 +249,18 @@ class Service {
   }
 
   async Get(query) {
-    const { size, page, search, dcId } = query;
+    const { size, page, search, dcId ,createdAfter,createdBefore} = query;
+    if (createdAfter || createdBefore) {
+    query.createdAt = {};
+
+    if (createdAfter) {
+        query.createdAt.$gte = new Date(createdAfter);
+    }
+
+    if (createdBefore) {
+        query.createdAt.$lte = new Date(createdBefore);
+    }
+}
     const limit = parseInt(size);
     const skip = (page - 1) * size;
     if (size) delete query.size;
@@ -349,7 +361,19 @@ class Service {
     }
   }
   async GetFilterFarmers(req) {
-    const { size, page, search, dcId ,status} = req.query;
+    const { size, page, search, dcId ,status,createdAfter,createdBefore} = req.query;
+     
+    if (createdAfter || createdBefore) {
+    query.createdAt = {};
+
+    if (createdAfter) {
+        query.createdAt.$gte = new Date(createdAfter);
+    }
+
+    if (createdBefore) {
+        query.createdAt.$lte = new Date(createdBefore);
+    }
+}
     const { stateId, districtId, blockId, villageId } = req.body;
     const limit = parseInt(size);
     const skip = (page - 1) * size;

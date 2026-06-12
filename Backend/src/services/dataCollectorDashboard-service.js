@@ -7,12 +7,27 @@ const { v4: uuidv4 } = require("uuid");
 const {OVERALL_STATUS,FIELD_STATUS} = require("../config/verificationFields")
 
 class Service {
-    async getDataCollectorDashboardStatistics(req) {
+    async getDashboardOverview(req) {
+    
     const { id } = req.user;
-    let {projectId} = req.query;
+    let {projectId,createdAfter,createdBefore} = req.query;
+    if (createdAfter || createdBefore) {
+    query.createdAt = {};
+
+    if (createdAfter) {
+        query.createdAt.$gte = new Date(createdAfter);
+    }
+
+    if (createdBefore) {
+        query.createdAt.$lte = new Date(createdBefore);
+    }
+}
     try {
-        let query = { dcId: id };
-        if(projectId) query.projectId = projectId;
+        let query = {...req.query};
+        if (id && req.user.role === "DataCollector") {
+            query.dcId = id;
+        }
+        if (projectId) query.projectId = projectId;
         if(projectId){
             const project = await ProjectRepository.findOne({id: projectId});
             if(!project) {
@@ -22,23 +37,13 @@ class Service {
                 }
             }
         }
-        const farmers = await FarmerRepository.find(query);
-        projectId = projectId || (farmers.length ? farmers[0].projectId : null);
-        const projectName = farmers.length ? farmers[0].projectName : null;
-        const farmerIds = farmers.map(farmer => farmer.id);
-        let verifiedFarmers = 0;
-        let pendingFarmers = 0;
-        let unverifiedFarmers = 0;
-
-        farmers.forEach(farmer => {
-            if (farmer.status === OVERALL_STATUS.VERIFIED) {
-                verifiedFarmers++;
-            } else if (farmer.status === OVERALL_STATUS.PENDING) {
-                pendingFarmers++;
-            } else {
-                unverifiedFarmers++;
-            }
-        });
+        const farmerIds = await FarmerRepository.distinct("id", query);
+        let projectName = null;
+        if (farmerIds.length > 0) {
+            const firstFarmer = await FarmerRepository.findOne(query).select("projectId projectName");
+            projectId = projectId || (firstFarmer ? firstFarmer.projectId : null);
+            projectName = firstFarmer ? firstFarmer.projectName : null;
+        }
 
         // Default response when no farmers exist
         if (!farmerIds.length) {
@@ -76,36 +81,142 @@ class Service {
                 isRead: false,
                 fieldStatus: FIELD_STATUS.UNVERIFIED
             });
-
-        // Plot Statistics
-        const plots = await PlotRepository.find({
-            farmerId: { $in: farmerIds }
-        });
-
-        let verifiedPlots = 0;
-        let pendingPlots = 0;
-        let unverifiedPlots = 0;
-
-        let verifiedLandInAcres = 0;
-        let pendingLandInAcres = 0;
-        let unverifiedLandInAcres = 0;
-
-        for (const plot of plots) {
-            const area = parseFloat(
-                plot.totalAreaUnderProjectInAcres || 0
-            );
-
-            if (plot.status === OVERALL_STATUS.VERIFIED) {
-                verifiedPlots++;
-                verifiedLandInAcres += area;
-            } else if (plot.status === OVERALL_STATUS.PENDING) {
-                pendingPlots++;
-                pendingLandInAcres += area;
-            } else {
-                unverifiedPlots++;
-                unverifiedLandInAcres += area;
+ 
+        // Farmer Statistics Aggregation
+        const farmerStats = await FarmerRepository.aggregate([
+            { $match: query },
+            {
+                $group: {
+                    _id: null,
+                    totalFarmers: { $sum: 1 },
+                    verifiedFarmers: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", OVERALL_STATUS.VERIFIED] }, 1, 0]
+                        }
+                    },
+                    pendingFarmers: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", OVERALL_STATUS.PENDING] }, 1, 0]
+                        }
+                    },
+                    unverifiedFarmers: {
+                        $sum: {
+                            $cond: [
+                                {
+                                    $and: [
+                                        { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
+                                        { $ne: ["$status", OVERALL_STATUS.PENDING] }
+                                    ]
+                                },
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
             }
-        }
+        ]);
+
+        const fStats = farmerStats[0] || {
+            totalFarmers: 0,
+            verifiedFarmers: 0,
+            pendingFarmers: 0,
+            unverifiedFarmers: 0
+        };
+
+        // Plot Statistics Aggregation
+        const plotStats = await PlotRepository.aggregate([
+            { $match: { farmerId: { $in: farmerIds } } },
+            {
+                $project: {
+                    status: 1,
+                    area: {
+                        $convert: {
+                            input: "$totalAreaUnderProjectInAcres",
+                            to: "double",
+                            onError: 0.0,
+                            onNull: 0.0
+                        }
+                    }
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalPlots: { $sum: 1 },
+                    verifiedPlots: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", OVERALL_STATUS.VERIFIED] }, 1, 0]
+                        }
+                    },
+                    pendingPlots: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", OVERALL_STATUS.PENDING] }, 1, 0]
+                        }
+                    },
+                    unverifiedPlots: {
+                        $sum: {
+                            $cond: [
+                                {
+                                    $and: [
+                                        { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
+                                        { $ne: ["$status", OVERALL_STATUS.PENDING] }
+                                    ]
+                                },
+                                1,
+                                0
+                            ]
+                        }
+                    },
+                    verifiedLandInAcres: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", OVERALL_STATUS.VERIFIED] }, "$area", 0.0]
+                        }
+                    },
+                    pendingLandInAcres: {
+                        $sum: {
+                            $cond: [{ $eq: ["$status", OVERALL_STATUS.PENDING] }, "$area", 0.0]
+                        }
+                    },
+                    unverifiedLandInAcres: {
+                        $sum: {
+                            $cond: [
+                                {
+                                    $and: [
+                                        { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
+                                        { $ne: ["$status", OVERALL_STATUS.PENDING] }
+                                    ]
+                                },
+                                "$area",
+                                0.0
+                            ]
+                        }
+                    }
+                }
+            }
+        ]);
+
+        const pStats = plotStats[0] || {
+            totalPlots: 0,
+            verifiedPlots: 0,
+            pendingPlots: 0,
+            unverifiedPlots: 0,
+            verifiedLandInAcres: 0.0,
+            pendingLandInAcres: 0.0,
+            unverifiedLandInAcres: 0.0
+        };
+
+        const totalLandInAcres = Number(
+            (
+                pStats.verifiedLandInAcres +
+                pStats.pendingLandInAcres +
+                pStats.unverifiedLandInAcres
+            ).toFixed(2)
+        );
+
+        const verifiedLandInAcres = Number(pStats.verifiedLandInAcres.toFixed(2));
+        const pendingLandInAcres = Number(pStats.pendingLandInAcres.toFixed(2));
+        const unverifiedLandInAcres = Number(pStats.unverifiedLandInAcres.toFixed(2));
 
         return {
             status: true,
@@ -113,37 +224,22 @@ class Service {
                 projectId: projectId || null,
                 projectName: projectName,
                 farmerStatistics: {
-                    totalFarmers: farmers.length,
-                    verifiedFarmers,
-                    pendingFarmers,
-                    unverifiedFarmers
+                    totalFarmers: fStats.totalFarmers,
+                    verifiedFarmers: fStats.verifiedFarmers,
+                    pendingFarmers: fStats.pendingFarmers,
+                    unverifiedFarmers: fStats.unverifiedFarmers
                 },
 
                 plotStatistics: {
-                    totalPlots: plots.length,
-                    verifiedPlots,
-                    pendingPlots,
-                    unverifiedPlots,
+                    totalPlots: pStats.totalPlots,
+                    verifiedPlots: pStats.verifiedPlots,
+                    pendingPlots: pStats.pendingPlots,
+                    unverifiedPlots: pStats.unverifiedPlots,
 
-                    totalLandInAcres: Number(
-                        (
-                            verifiedLandInAcres +
-                            pendingLandInAcres +
-                            unverifiedLandInAcres
-                        ).toFixed(2)
-                    ),
-
-                    verifiedLandInAcres: Number(
-                        verifiedLandInAcres.toFixed(2)
-                    ),
-
-                    pendingLandInAcres: Number(
-                        pendingLandInAcres.toFixed(2)
-                    ),
-
-                    unverifiedLandInAcres: Number(
-                        unverifiedLandInAcres.toFixed(2)
-                    )
+                    totalLandInAcres,
+                    verifiedLandInAcres,
+                    pendingLandInAcres,
+                    unverifiedLandInAcres
                 },
 
                 tasksStatistics: {
