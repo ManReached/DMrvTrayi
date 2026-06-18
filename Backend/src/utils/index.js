@@ -306,35 +306,91 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
       msg: "Resource not found",
     };
   }
+
+  const invalidFields = [];
+
+  // Check root level fieldVerification
   const fieldVerification = resource.fieldVerification;
+
   if (
-    !fieldVerification ||
-    (typeof fieldVerification.size === "number" &&
-      fieldVerification.size === 0) ||
-    (typeof fieldVerification === "object" &&
-      Object.keys(fieldVerification).length === 0)
+    fieldVerification &&
+    (
+      (typeof fieldVerification.size === "number" &&
+        fieldVerification.size > 0) ||
+      (typeof fieldVerification === "object" &&
+        Object.keys(fieldVerification).length > 0)
+    )
   ) {
+    const entries =
+      typeof fieldVerification.entries === "function"
+        ? Array.from(fieldVerification.entries())
+        : Object.entries(fieldVerification);
+
+    for (const [fieldName, verification] of entries) {
+      if (verification?.status !== FIELD_STATUS.VERIFIED) {
+        invalidFields.push({
+          fieldName,
+          status: verification?.status || "UNVERIFIED",
+        });
+      }
+    }
+  }
+
+  // Check operation level fieldVerification
+  if (Array.isArray(resource?.operations)) {
+    for (const operation of resource.operations) {
+      const operationVerification =
+        operation?.operationItems?.fieldVerification;
+
+      if (
+        !operationVerification ||
+        Object.keys(operationVerification).length === 0
+      ) {
+        invalidFields.push({
+          operationId: operation.objectId,
+          fieldName: "fieldVerification",
+          status: "MISSING",
+        });
+        continue;
+      }
+
+      const operationEntries =
+        typeof operationVerification.entries === "function"
+          ? Array.from(operationVerification.entries())
+          : Object.entries(operationVerification);
+
+      for (const [fieldName, verification] of operationEntries) {
+        if (verification?.status !== FIELD_STATUS.VERIFIED) {
+          invalidFields.push({
+            operationId: operation.objectId,
+            fieldName,
+            status: verification?.status || "UNVERIFIED",
+          });
+        }
+      }
+    }
+  }
+
+  // If resource has neither root fieldVerification nor operation fieldVerification
+  const hasRootVerification =
+    fieldVerification &&
+    Object.keys(fieldVerification).length > 0;
+
+  const hasOperationVerification =
+    Array.isArray(resource?.operations) &&
+    resource.operations.some(
+      (op) =>
+        op?.operationItems?.fieldVerification &&
+        Object.keys(op.operationItems.fieldVerification).length > 0
+    );
+
+  if (!hasRootVerification && !hasOperationVerification) {
     return {
       status: false,
       msg: "No field verifications found",
     };
   }
 
-  const entries =
-    typeof fieldVerification.entries === "function"
-      ? Array.from(fieldVerification.entries())
-      : Object.entries(fieldVerification);
-
-  const invalidFields = [];
-
-  for (const [fieldName, verification] of entries) {
-    if (verification?.status !== FIELD_STATUS.VERIFIED) {
-      invalidFields.push({
-        fieldName,
-        status: verification?.status || "UNVERIFIED",
-      });
-    }
-  }
   if (invalidFields.length > 0) {
     return {
       status: false,
@@ -342,6 +398,7 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
       invalidFields,
     };
   }
+
   return {
     status: true,
   };
