@@ -23,18 +23,6 @@ const schema = new mongoose.Schema(
     roleId: { type: String, required: true, index: true },
     roleName: { type: String, required: true, default: "Warehouse Manager" },
     userPermissions: [],
-    stateId: { type: String, default: "" },
-    stateName: { type: String, default: "" },
-    districtId: { type: String, default: "" },
-    districtName: { type: String, default: "" },
-    blocks: [{
-      blockId: { type: String, default: "" },
-      blockName: { type: String, default: "" }
-    }],
-    villages: [{
-      villageId: { type: String, default: "" },
-      villageName: { type: String, default: "" }
-    }],
     emailVerification: { type: Boolean, default: false },
     phoneVerification: { type: Boolean, default: false },
     photo: {
