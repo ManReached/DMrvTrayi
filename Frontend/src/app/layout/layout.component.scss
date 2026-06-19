@@ -37,6 +37,262 @@
 }
 
 /* ============================================================
+   TOP HEADER
+   ============================================================ */
+.trayi-header {
+  height: 64px;
+  flex-shrink: 0;
+  background: var(--surface-primary);
+  border-bottom: 1px solid var(--color-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: relative;
+  z-index: 50;
+  box-shadow: var(--shadow-xs);
+}
+
+.header-left {
+  .header-greeting {
+    font-size: 14px;
+    color: var(--color-gray-mid);
+
+    strong {
+      color: var(--color-charcoal);
+      font-weight: 700;
+    }
+  }
+}
+
+.header-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Profile trigger button */
+.header-profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+  user-select: none;
+
+  &:hover {
+    background: var(--color-cream);
+  }
+}
+
+/* Avatar */
+.header-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid var(--color-sage-light);
+}
+
+.header-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header-avatar-initials {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--color-forest), var(--color-forest-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: 1px;
+}
+
+/* User info text */
+.header-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+
+  @media (max-width: 600px) {
+    display: none;
+  }
+}
+
+.header-user-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-charcoal);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.header-user-role {
+  font-size: 11px;
+  color: var(--color-gray-mid);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.header-chevron {
+  font-size: 12px;
+  color: var(--color-gray-light);
+  transition: transform 0.25s ease;
+
+  &.open {
+    transform: rotate(180deg);
+    color: var(--color-forest);
+  }
+}
+
+/* ── Dropdown ──────────────────────────────────────────── */
+.header-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 260px;
+  background: var(--surface-primary);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--color-border-light);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+/* User card */
+.dropdown-user-card {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, var(--color-sage-light), rgba(255,255,255,0));
+}
+
+.dropdown-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid white;
+  box-shadow: var(--shadow-sm);
+}
+
+.dropdown-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dropdown-avatar-initials {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--color-forest), var(--color-forest-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: 1px;
+}
+
+.dropdown-user-details {
+  min-width: 0;
+
+  p { margin: 0; line-height: 1.3; }
+}
+
+.dropdown-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-charcoal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-email {
+  font-size: 11.5px;
+  color: var(--color-gray-mid);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-phone {
+  font-size: 11.5px;
+  color: var(--color-gray-light);
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: var(--color-border-light);
+  margin: 0;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-gray-dark);
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  i {
+    font-size: 15px;
+    color: var(--color-gray-light);
+    width: 18px;
+    text-align: center;
+    transition: color 0.15s ease;
+  }
+
+  &:hover {
+    background: var(--color-cream);
+    color: var(--color-charcoal);
+
+    i { color: var(--color-forest); }
+  }
+
+  &--danger {
+    color: var(--color-coral);
+
+    i { color: var(--color-coral); }
+
+    &:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+
+      i { color: #b91c1c; }
+    }
+  }
+}
+
+/* ============================================================
    PAGE CONTENT AREA
    ============================================================ */
 .trayi-content {
@@ -44,7 +300,6 @@
   overflow-y: auto;
   overflow-x: hidden;
   background: var(--color-cream);
-  height: 100vh; /* Content now takes full height since header is removed */
 }
 
 /* ============================================================

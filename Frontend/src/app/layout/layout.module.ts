@@ -12,13 +12,17 @@ import { NgSelectModule } from '@ng-select/ng-select';
 
 
 import { KmlMapCleanComponent } from './kml-map-clean/kml-map-clean.component';
+import { ProfileComponent } from './profile/profile.component';
+import { HelpSupportComponent } from './help-support/help-support.component';
 
 @NgModule({
   declarations: [
     SidebarComponent,
     DashboardComponent,
     LayoutComponent,
-    KmlMapCleanComponent
+    KmlMapCleanComponent,
+    ProfileComponent,
+    HelpSupportComponent
   ],
   imports: [
     CommonModule,

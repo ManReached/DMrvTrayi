@@ -87,10 +87,30 @@
   </div>
 
   <!-- POP Data Renderer -->
-  <div class="fd-pop-content" *ngIf="!popLoading && !popError && activePopData">
+  <div class="fd-pop-content" [class]="'fd-pop-content active-filter-' + activeFieldFilter" *ngIf="!popLoading && !popError && activePopData">
 
-    <!-- Meta Row: Created / Updated / Status -->
-    <div class="fd-pop-meta-strip">
+    <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
+    <app-verification-field-filters
+      [fields]="fields"
+      [activeFilter]="activeFieldFilter"
+      (filterChange)="filterChange.emit($event)">
+    </app-verification-field-filters>
+
+    <!-- Friendly Empty State Card -->
+    <div class="fd-verif-empty-state-card" *ngIf="isFilterResultEmpty()">
+      <div class="fd-verif-empty-state-icon">
+        <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
+      </div>
+      <h4>{{ getEmptyStateTitle() }}</h4>
+      <p>{{ getEmptyStateDescription() }}</p>
+      <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="filterChange.emit('ALL')">
+        <i class="fa fa-refresh"></i> Clear Filters
+      </button>
+    </div>
+
+    <ng-container *ngIf="!isFilterResultEmpty()">
+      <!-- Meta Row: Created / Updated / Status -->
+      <div class="fd-pop-meta-strip">
       <div class="fd-pop-meta-card">
         <div class="fd-pop-meta-icon fd-icon--blue"><i class="fa fa-calendar-o"></i></div>
         <div class="fd-pop-meta-body">
@@ -961,6 +981,6 @@
         ></app-audit-log-modal>
       </div>
     </div>
-
+  </ng-container>
   </div>
 </ng-container>

@@ -24,6 +24,8 @@ import { FieldCardComponent } from './farmer-details/shared/field-card/field-car
 import { AuditLogModalComponent } from './farmer-details/shared/audit-log-modal/audit-log-modal.component';
 import { BaselinePopsContainerComponent } from './farmer-details/features/baseline-pops/baseline-pops-container.component';
 import { BoundaryComparisonComponent } from './farmer-details/shared/boundary-comparison/boundary-comparison.component';
+import { OverallVerificationStatusComponent } from './farmer-details/shared/overall-verification-status/overall-verification-status.component';
+import { VerificationFieldFiltersComponent } from './farmer-details/shared/verification-field-filters/verification-field-filters.component';
 
 @NgModule({
   declarations: [
@@ -39,7 +41,9 @@ import { BoundaryComparisonComponent } from './farmer-details/shared/boundary-co
     FieldCardComponent,
     AuditLogModalComponent,
     BaselinePopsContainerComponent,
-    BoundaryComparisonComponent
+    BoundaryComparisonComponent,
+    OverallVerificationStatusComponent,
+    VerificationFieldFiltersComponent
   ],
   imports: [
     CommonModule,

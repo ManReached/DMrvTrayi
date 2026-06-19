@@ -879,6 +879,174 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return this.getFieldStatus(key) === 'VERIFIED';
   }
 
+  activeFieldFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+
+  setFieldFilter(filter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED'): void {
+    this.activeFieldFilter = filter;
+  }
+
+  getVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.farmer) return [];
+    
+    if (this.activeTab === 'farmers') {
+      const fields: Array<{ key: string, status: string }> = [];
+
+      // Address section fields
+      this.addressFields.forEach(f => {
+        if (this.farmer[f.key] !== undefined && this.farmer[f.key] !== null && this.farmer[f.key] !== '') {
+          fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+        }
+      });
+
+      // Primary section fields
+      this.primaryFields.forEach(f => {
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      });
+
+      // Identity section fields
+      fields.push({ key: 'aadhaarNumber', status: this.getFieldStatus('aadhaarNumber') });
+      fields.push({ key: 'aadhaarPhotoFront', status: this.getFieldStatus('aadhaarPhotoFront') });
+      fields.push({ key: 'aadhaarPhotoBack', status: this.getFieldStatus('aadhaarPhotoBack') });
+      fields.push({ key: 'bankPassbookPhoto', status: this.getFieldStatus('bankPassbookPhoto') });
+
+      // Bank section fields
+      this.bankFields.forEach(f => {
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      });
+
+      return fields;
+    } else if (this.activeTab === 'farm') {
+      return this.plots ? this.plots.map(p => ({
+        key: p.id,
+        status: p.status || 'PENDING'
+      })) : [];
+    } else {
+      // It is a POP tab!
+      if (!this.activePopData) return [];
+      const fields: Array<{ key: string, status: string }> = [];
+
+      // Add scalar fields
+      this.getPopScalarFields(this.activePopData).forEach(f => {
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      });
+
+      // Add image fields
+      this.getPopImageFields(this.activePopData).forEach(f => {
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      });
+
+      // Add array fields
+      this.getPopArrayFields(this.activePopData).forEach(f => {
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      });
+
+      // Add operation item fields if operations array exists
+      if (this.activePopData.operations && Array.isArray(this.activePopData.operations)) {
+        this.activePopData.operations.forEach((op: any) => {
+          if (op.operationItems) {
+            // Get all scalar fields inside operationItems
+            Object.keys(op.operationItems)
+              .filter(k => !EXCLUDED_POP_FIELDS.has(k) && !Array.isArray(op.operationItems[k]) && typeof op.operationItems[k] !== 'object')
+              .forEach(k => {
+                fields.push({ 
+                  key: `${op.objectId}_${k}`, 
+                  status: this.getFieldStatus(k, op.operationItems)
+                });
+              });
+              
+            // Get all image fields inside operationItems
+            Object.keys(op.operationItems)
+              .filter(k => !EXCLUDED_POP_FIELDS.has(k) && typeof op.operationItems[k] === 'object' && op.operationItems[k] !== null && op.operationItems[k].url)
+              .forEach(k => {
+                fields.push({ 
+                  key: `${op.objectId}_${k}`, 
+                  status: this.getFieldStatus(k, op.operationItems)
+                });
+              });
+          }
+        });
+      }
+
+      return fields;
+    }
+  }
+
+  get filteredPlots(): any[] {
+    if (!this.plots) return [];
+    if (this.activeFieldFilter === 'ALL') return this.plots;
+    return this.plots.filter(p => (p.status || 'PENDING') === this.activeFieldFilter);
+  }
+
+  shouldShowField(key: string): boolean {
+    if (this.activeFieldFilter === 'ALL') return true;
+    return this.getFieldStatus(key) === this.activeFieldFilter;
+  }
+
+  hasSectionFieldsMatchingFilter(section: string): boolean {
+    if (!this.farmer) return false;
+    
+    // Agriculture section has no verification fields, only show on 'ALL'
+    if (section === 'agriculture') {
+      return this.activeFieldFilter === 'ALL';
+    }
+    
+    // Audit section is timeline, not verification fields, only show on 'ALL'
+    if (section === 'audit') {
+      return this.activeFieldFilter === 'ALL';
+    }
+
+    const list = this.getVerifiableFieldsList();
+    if (this.activeFieldFilter === 'ALL') {
+      return list.length > 0;
+    }
+    return list.some(f => f.status === this.activeFieldFilter);
+  }
+
+  getVerifiableFieldsCount(status: string): number {
+    const list = this.getVerifiableFieldsList();
+    if (status === 'ALL') {
+      return list.length;
+    }
+    return list.filter(f => f.status === status).length;
+  }
+
+  isFilterResultEmpty(): boolean {
+    if (this.activeFieldFilter === 'ALL') return false;
+    if (this.activeTab === 'farm') {
+      return this.filteredPlots.length === 0;
+    }
+    return this.getVerifiableFieldsCount(this.activeFieldFilter) === 0;
+  }
+
+  getEmptyStateIcon(): string {
+    if (this.activeFieldFilter === 'VERIFIED') return 'fa-check-circle-o';
+    if (this.activeFieldFilter === 'PENDING') return 'fa-clock-o';
+    if (this.activeFieldFilter === 'UNVERIFIED') return 'fa-times-circle-o';
+    return 'fa-search';
+  }
+
+  getEmptyStateTitle(): string {
+    const type = this.activeTab === 'farm' ? 'plots' : 'fields';
+    if (this.activeFieldFilter === 'VERIFIED') return `No verified ${type} found`;
+    if (this.activeFieldFilter === 'PENDING') return `No pending ${type} found`;
+    if (this.activeFieldFilter === 'UNVERIFIED') return `No unverified ${type} found`;
+    return `No ${type} found`;
+  }
+
+  getEmptyStateDescription(): string {
+    const type = this.activeTab === 'farm' ? 'plots' : 'fields';
+    if (this.activeFieldFilter === 'VERIFIED') {
+      return `There are currently no verified ${type} for this record.`;
+    }
+    if (this.activeFieldFilter === 'PENDING') {
+      return `All ${type} have been processed! No pending verification ${type} are remaining.`;
+    }
+    if (this.activeFieldFilter === 'UNVERIFIED') {
+      return `Excellent! No unverified ${type} are left on this record.`;
+    }
+    return `No ${type} match the selected filter criteria.`;
+  }
+
   isVerificationEnabled(tabKey: string): boolean {
     // All Seasonal POPs support verification
     if (this.popType === 'seasonal') return true;
@@ -894,6 +1062,36 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   ════════════════════════════════════════════════ */
   overallStatusLabel(): string { return this.statusLabel(this.farmer?.status || ''); }
   overallStatusClass(): string { return this.getStatusBadgeClass(this.farmer?.status || ''); }
+
+  /** Returns true if the logged-in user can edit the overall verification status */
+  get canEditOverallStatus(): boolean {
+    try {
+      const raw = localStorage.getItem('userDetails');
+      if (!raw) return false;
+      const details = JSON.parse(raw);
+      const role = details?.data?.role || details?.data?.roleName || '';
+      const permissions: string[] = details?.data?.userPermissions || [];
+      if (['SuperAdmin', 'Admin', 'VerificationOfficer'].includes(role)) return true;
+      if (permissions.includes('Farmers') || permissions.includes('VerificationOfficers')) return true;
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Re-fetch farmer details (called after overall status update) */
+  refetchFarmer(): void {
+    const id = this.route.snapshot.queryParamMap.get('id');
+    if (id) {
+      this.farmerDetailsService.getFarmerById(id).subscribe({
+        next: (res: any) => {
+          if (res?.status && res.data) {
+            this.farmer = Array.isArray(res.data) ? res.data[0] : res.data;
+          }
+        },
+      });
+    }
+  }
 
   /* ════════════════════════════════════════════════
      AUDIT HISTORY (global redesigned)

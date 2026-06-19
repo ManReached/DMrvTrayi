@@ -80,6 +80,8 @@ export class UserService {
       '/verify-phone',
       '/forgot-password',
       '/reset-password',
+      '/my-profile',
+      '/help-support',
     ];
     if (baseroutes.includes(route)) {
       return true;

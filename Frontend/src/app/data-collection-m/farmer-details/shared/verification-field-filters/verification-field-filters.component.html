@@ -1,0 +1,70 @@
+<div class="fd-verification-filter-container">
+  
+  <!-- Summary Cards Strip -->
+  <div class="fd-verif-summary-strip">
+    <div class="fd-verif-summary-card fd-verif-summary-card--all">
+      <div class="fd-verif-summary-icon fd-icon-verif--all"><i class="fa fa-list"></i></div>
+      <div class="fd-verif-summary-body">
+        <div class="fd-verif-summary-label">Total Verifiable</div>
+        <div class="fd-verif-summary-value">{{ countAll }}</div>
+      </div>
+    </div>
+    <div class="fd-verif-summary-card fd-verif-summary-card--verified">
+      <div class="fd-verif-summary-icon fd-icon-verif--verified"><i class="fa fa-check-circle"></i></div>
+      <div class="fd-verif-summary-body">
+        <div class="fd-verif-summary-label">Verified Fields</div>
+        <div class="fd-verif-summary-value text-success">{{ countVerified }}</div>
+      </div>
+    </div>
+    <div class="fd-verif-summary-card fd-verif-summary-card--pending">
+      <div class="fd-verif-summary-icon fd-icon-verif--pending"><i class="fa fa-clock-o"></i></div>
+      <div class="fd-verif-summary-body">
+        <div class="fd-verif-summary-label">Pending Verification</div>
+        <div class="fd-verif-summary-value text-warning">{{ countPending }}</div>
+      </div>
+    </div>
+    <div class="fd-verif-summary-card fd-verif-summary-card--unverified">
+      <div class="fd-verif-summary-icon fd-icon-verif--unverified"><i class="fa fa-times-circle"></i></div>
+      <div class="fd-verif-summary-body">
+        <div class="fd-verif-summary-label">Unverified Fields</div>
+        <div class="fd-verif-summary-value text-danger">{{ countUnverified }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Chips -->
+  <div class="fd-verif-filter-chips-wrapper">
+    <span class="fd-verif-filter-title">Filter Verifiable Fields:</span>
+    <div class="fd-verif-filter-chips">
+      <button 
+        class="fd-filter-chip fd-filter-chip--all" 
+        [class.active]="activeFilter === 'ALL'"
+        (click)="setFilter('ALL')"
+        id="filter-chip-all">
+        All Fields ({{ countAll }})
+      </button>
+      <button 
+        class="fd-filter-chip fd-filter-chip--verified" 
+        [class.active]="activeFilter === 'VERIFIED'"
+        (click)="setFilter('VERIFIED')"
+        id="filter-chip-verified">
+        <i class="fa fa-check-circle"></i> Verified ({{ countVerified }})
+      </button>
+      <button 
+        class="fd-filter-chip fd-filter-chip--pending" 
+        [class.active]="activeFilter === 'PENDING'"
+        (click)="setFilter('PENDING')"
+        id="filter-chip-pending">
+        <i class="fa fa-clock-o"></i> Pending ({{ countPending }})
+      </button>
+      <button 
+        class="fd-filter-chip fd-filter-chip--unverified" 
+        [class.active]="activeFilter === 'UNVERIFIED'"
+        (click)="setFilter('UNVERIFIED')"
+        id="filter-chip-unverified">
+        <i class="fa fa-times-circle"></i> Unverified ({{ countUnverified }})
+      </button>
+    </div>
+  </div>
+
+</div>
