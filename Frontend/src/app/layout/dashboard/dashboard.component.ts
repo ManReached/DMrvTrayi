@@ -14,6 +14,7 @@ export class DashboardComponent implements OnInit {
   firstLat: any;
   firstLong: any;
   DashboardData: any;
+  userName: string = 'User';
   dataSourceplot: any;
   loading = false;
   public markers: any[];
@@ -37,6 +38,16 @@ export class DashboardComponent implements OnInit {
 
   //ngOninit Function
   ngOnInit(): void {
+    try {
+      const raw = localStorage.getItem('user') || localStorage.getItem('userDetails');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.userName = parsed?.data?.fullName || parsed?.fullName || 'User';
+      }
+    } catch (e) {
+      console.error('Error parsing user data', e);
+    }
+    
     this.getallPlotApifunction();
     this.loadData();
   }

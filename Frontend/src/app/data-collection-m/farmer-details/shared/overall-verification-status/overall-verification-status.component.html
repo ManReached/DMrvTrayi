@@ -1,0 +1,97 @@
+<!-- ══════════════════════════════════════════════════════════
+     OVERALL VERIFICATION STATUS COMPONENT
+══════════════════════════════════════════════════════════ -->
+
+<!-- ── READ-ONLY BADGE (no permission) ─────────────────── -->
+<ng-container *ngIf="!canEdit">
+  <span class="ovs-badge" [ngClass]="currentOption.cssClass">
+    <i class="fa" [ngClass]="currentOption.icon"></i>
+    {{ currentOption.label }}
+  </span>
+</ng-container>
+
+<!-- ── EDITABLE DROPDOWN TRIGGER ────────────────────────── -->
+<ng-container *ngIf="canEdit">
+  <div class="ovs-wrapper">
+
+    <!-- Trigger Button -->
+    <button
+      class="ovs-trigger"
+      [ngClass]="currentOption.cssClass"
+      [disabled]="updating"
+      (click)="toggleDropdown($event)"
+      title="Change overall verification status"
+    >
+      <ng-container *ngIf="!updating">
+        <i class="fa" [ngClass]="currentOption.icon"></i>
+        <span class="ovs-label">{{ currentOption.label }}</span>
+        <i class="fa fa-chevron-down ovs-caret" [class.ovs-caret--open]="dropdownOpen"></i>
+      </ng-container>
+      <ng-container *ngIf="updating">
+        <span class="ovs-spinner"></span>
+        <span class="ovs-label">Updating...</span>
+      </ng-container>
+    </button>
+
+    <!-- Dropdown Panel -->
+    <div class="ovs-dropdown" *ngIf="dropdownOpen && !updating">
+      <div class="ovs-dropdown__header">Change Status</div>
+      <button
+        *ngFor="let opt of statusOptions"
+        class="ovs-dropdown__item"
+        [ngClass]="{ 'ovs-dropdown__item--active': opt.value === normalizedStatus }"
+        (click)="selectStatus(opt, $event)"
+      >
+        <span class="ovs-dropdown__icon" [ngClass]="opt.cssClass">
+          <i class="fa" [ngClass]="opt.icon"></i>
+        </span>
+        <span class="ovs-dropdown__label">{{ opt.label }}</span>
+        <i class="fa fa-check ovs-dropdown__check" *ngIf="opt.value === normalizedStatus"></i>
+      </button>
+    </div>
+  </div>
+</ng-container>
+
+<!-- ══ CONFIRMATION MODAL ══════════════════════════════════ -->
+<div class="ovs-modal-overlay" *ngIf="confirmModalOpen" (click)="cancelUpdate()">
+  <div class="ovs-modal" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
+    <div class="ovs-modal__header">
+      <div class="ovs-modal__icon">
+        <i class="fa fa-shield"></i>
+      </div>
+      <div>
+        <h3 class="ovs-modal__title">Update Verification Status</h3>
+        <p class="ovs-modal__subtitle">This action will update the overall status of this farmer record.</p>
+      </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="ovs-modal__body">
+      <p class="ovs-modal__message">
+        Are you sure you want to change the overall verification status to:
+      </p>
+      <div class="ovs-modal__status-preview" *ngIf="pendingOption" [ngClass]="pendingOption.cssClass + '--preview'">
+        <span class="ovs-badge ovs-badge--lg" [ngClass]="pendingOption.cssClass">
+          <i class="fa" [ngClass]="pendingOption.icon"></i>
+          {{ pendingOption.label }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="ovs-modal__footer">
+      <button class="ovs-modal__btn ovs-modal__btn--cancel" (click)="cancelUpdate()">
+        <i class="fa fa-times"></i> Cancel
+      </button>
+      <button
+        class="ovs-modal__btn ovs-modal__btn--confirm"
+        [ngClass]="pendingOption ? pendingOption.cssClass + '--btn' : ''"
+        (click)="confirmUpdate()"
+      >
+        <i class="fa fa-check"></i> Update
+      </button>
+    </div>
+  </div>
+</div>

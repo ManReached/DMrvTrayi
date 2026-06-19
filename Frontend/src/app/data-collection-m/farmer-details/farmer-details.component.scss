@@ -2568,4 +2568,242 @@ $text-muted:     #94a3b8;
   }
 }
 
+/* ── FIELD VERIFICATION FILTERS & SUMMARY ── */
+.fd-verification-filter-container {
+  background: $surface;
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border: 1px solid $border;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.fd-verif-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 540px) { grid-template-columns: 1fr; }
+}
+
+.fd-verif-summary-card {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid $border;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+}
+
+.fd-verif-summary-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+
+  &.fd-icon-verif--all { background: #f1f5f9; color: $gray; }
+  &.fd-icon-verif--verified { background: #e8f5e9; color: $green; }
+  &.fd-icon-verif--pending { background: #fff3e0; color: $amber; }
+  &.fd-icon-verif--unverified { background: #ffebee; color: $red; }
+}
+
+.fd-verif-summary-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-verif-summary-label {
+  font-size: 11px;
+  color: $text-secondary;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.fd-verif-summary-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: $text-primary;
+  
+  &.text-success { color: $green; }
+  &.text-warning { color: $amber; }
+  &.text-danger { color: $red; }
+}
+
+.fd-verif-filter-chips-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid $border;
+  padding-top: 16px;
+}
+
+.fd-verif-filter-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.fd-verif-filter-chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fd-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.2s ease;
+  background: #f1f5f9;
+  color: $text-secondary;
+
+  i { font-size: 12px; }
+
+  &--all {
+    border-color: #cbd5e1;
+    &:hover, &.active {
+      background: $navy;
+      border-color: $navy;
+      color: #fff;
+    }
+  }
+
+  &--verified {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+    &:hover, &.active {
+      background: $green;
+      border-color: $green;
+      color: #fff;
+    }
+  }
+
+  &--pending {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+    &:hover, &.active {
+      background: $amber;
+      border-color: $amber;
+      color: #fff;
+    }
+  }
+
+  &--unverified {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+    &:hover, &.active {
+      background: $red;
+      border-color: $red;
+      color: #fff;
+    }
+  }
+}
+
+.fd-verif-empty-state-card {
+  background: $surface;
+  border-radius: 16px;
+  border: 1px solid $border;
+  padding: 48px 24px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  .fd-verif-empty-state-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: $gray;
+    margin-bottom: 16px;
+    border: 1.5px solid $border;
+  }
+
+  h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: $text-primary;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    font-size: 14px;
+    color: $text-secondary;
+    margin: 0 0 20px 0;
+    max-width: 380px;
+  }
+}
+
+/* ── FIELD VERIFICATION FILTER HIDING RULES ── */
+
+.active-filter-VERIFIED {
+  .fd-field-card:not(:has(.fvs-badge--verified)),
+  .fd-doc-card:not(:has(.fvs-badge--verified)),
+  .fd-bool-item:not(:has(.fvs-badge--verified)),
+  .fd-pop-sub-card:not(:has(.fvs-badge--verified)) {
+    display: none !important;
+  }
+  .fd-pop-section:has(.fvs-badge):not(:has(.fvs-badge--verified)),
+  .fd-section:has(.fvs-badge):not(:has(.fvs-badge--verified)) {
+    display: none !important;
+  }
+}
+
+.active-filter-PENDING {
+  .fd-field-card:not(:has(.fvs-badge--pending)),
+  .fd-doc-card:not(:has(.fvs-badge--pending)),
+  .fd-bool-item:not(:has(.fvs-badge--pending)),
+  .fd-pop-sub-card:not(:has(.fvs-badge--pending)) {
+    display: none !important;
+  }
+  .fd-pop-section:has(.fvs-badge):not(:has(.fvs-badge--pending)),
+  .fd-section:has(.fvs-badge):not(:has(.fvs-badge--pending)) {
+    display: none !important;
+  }
+}
+
+.active-filter-UNVERIFIED {
+  .fd-field-card:not(:has(.fvs-badge--unverified)),
+  .fd-doc-card:not(:has(.fvs-badge--unverified)),
+  .fd-bool-item:not(:has(.fvs-badge--unverified)),
+  .fd-pop-sub-card:not(:has(.fvs-badge--unverified)) {
+    display: none !important;
+  }
+  .fd-pop-section:has(.fvs-badge):not(:has(.fvs-badge--unverified)),
+  .fd-section:has(.fvs-badge):not(:has(.fvs-badge--unverified)) {
+    display: none !important;
+  }
+}
+
+
 

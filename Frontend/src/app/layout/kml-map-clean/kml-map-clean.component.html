@@ -23,19 +23,20 @@
 
     <!-- Quick Filter Chips - Show when collapsed OR expanded -->
     <div class="quick-filters">
-      <span class="quick-chip" [class.active]="activeQuickFilter === 'active'" (click)="applyQuickFilter('active')">
+      <span class="quick-chip quick-chip--active-season" [class.active]="activeQuickFilter === 'active'" (click)="applyQuickFilter('active')">
         <i class="fa fa-leaf"></i> Active Season
       </span>
-      <span class="quick-chip" [class.active]="activeQuickFilter === 'recent'" (click)="applyQuickFilter('recent')">
+      <span class="quick-chip quick-chip--last-30-days" [class.active]="activeQuickFilter === 'recent'" (click)="applyQuickFilter('recent')">
         <i class="fa fa-calendar"></i> Last 30 Days
       </span>
-      <span class="quick-chip" [class.active]="activeQuickFilter === 'high'" (click)="applyQuickFilter('high')">
+      <span class="quick-chip quick-chip--high-yield" [class.active]="activeQuickFilter === 'high'" (click)="applyQuickFilter('high')">
         <i class="fa fa-trophy"></i> High Yield
       </span>
-      <span class="quick-chip" [class.active]="activeQuickFilter === 'new'" (click)="applyQuickFilter('new')">
+      <span class="quick-chip quick-chip--recently-added" [class.active]="activeQuickFilter === 'new'" (click)="applyQuickFilter('new')">
         <i class="fa fa-history"></i> Recently Added
       </span>
     </div>
+
 
     <!-- Active Filter Chips -->
     <div class="active-filters" *ngIf="activeFilters.length > 0 && !isCollapsed">
