@@ -7,7 +7,7 @@ const key = "d6F3Efeqabcdefghij1234567890ABCD";
 const iv = crypto.randomBytes(16);
 const { APP_SECRET } = require("../config");
 const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS, } = require("../config/verificationFields");
-
+const turf = require("@turf/turf");
 //Utility functions
 module.exports.generateRandomNumber = (size = 4) => {
   const min = Math.pow(10, size - 1);
@@ -819,3 +819,53 @@ module.exports.removeFieldsFromObject = (
   }
   return data;
 };
+module.exports.calculatePlotArea = (plotBoundries = []) => {
+  if (!Array.isArray(plotBoundries) || plotBoundries.length < 3) {
+    return {
+      squareMeters: 0,
+      acres: 0,
+      hectares: 0,
+    };
+  }
+
+  const coordinates = plotBoundries
+    .filter(
+      (point) =>
+        point &&
+        point.latitude != null &&
+        point.longitude != null
+    )
+    .map((point) => [
+      Number(point.longitude),
+      Number(point.latitude),
+    ]);
+
+  if (coordinates.length < 3) {
+    return {
+      squareMeters: 0,
+      acres: 0,
+      hectares: 0,
+    };
+  }
+
+  const firstPoint = coordinates[0];
+  const lastPoint = coordinates[coordinates.length - 1];
+
+  if (
+    firstPoint[0] !== lastPoint[0] ||
+    firstPoint[1] !== lastPoint[1]
+  ) {
+    coordinates.push(firstPoint);
+  }
+
+  const polygon = turf.polygon([coordinates]);
+  const squareMeters = turf.area(polygon);
+
+  return {
+    squareMeters: Number(squareMeters.toFixed(2)),
+    acres: Number((squareMeters / 4046.8564224).toFixed(4)),
+    hectares: Number((squareMeters / 10000).toFixed(4)),
+  };
+};
+
+
