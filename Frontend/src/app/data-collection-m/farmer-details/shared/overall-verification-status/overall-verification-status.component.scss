@@ -1,0 +1,328 @@
+/* ═══════════════════════════════════════════════════════════
+   OVERALL VERIFICATION STATUS COMPONENT
+   Premium interactive status control for the Farmer Details page
+═══════════════════════════════════════════════════════════ */
+
+/* ── HOST ─────────────────────────────────────────────────── */
+:host {
+  display: inline-block;
+  position: relative;
+}
+
+/* ─── STATUS COLOURS ─────────────────────────────────────── */
+$c-verified:   #16a34a;
+$c-pending:    #d97706;
+$c-unverified: #dc2626;
+
+/* ─── BADGE (read-only) ──────────────────────────────────── */
+.ovs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  i { font-size: 13px; }
+
+  &.ovs-badge--lg {
+    font-size: 14px;
+    padding: 8px 20px;
+    i { font-size: 16px; }
+  }
+
+  &.ovs--verified   { background: $c-verified;   color: #fff; box-shadow: 0 2px 8px rgba(22,163,74,0.25); }
+  &.ovs--pending    { background: $c-pending;    color: #fff; box-shadow: 0 2px 8px rgba(217,119,6,0.25); }
+  &.ovs--unverified { background: $c-unverified; color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.25); }
+}
+
+/* ─── WRAPPER (relative container for dropdown) ─────────── */
+.ovs-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* ─── TRIGGER BUTTON ─────────────────────────────────────── */
+.ovs-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  outline: none;
+
+  &:focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+
+  &.ovs--verified {
+    background: $c-verified;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(22,163,74,0.25);
+    &:hover:not(:disabled) { background: #15803d; box-shadow: 0 4px 16px rgba(22,163,74,0.35); transform: translateY(-1px); }
+  }
+  &.ovs--pending {
+    background: $c-pending;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(217,119,6,0.25);
+    &:hover:not(:disabled) { background: #b45309; box-shadow: 0 4px 16px rgba(217,119,6,0.35); transform: translateY(-1px); }
+  }
+  &.ovs--unverified {
+    background: $c-unverified;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(220,38,38,0.25);
+    &:hover:not(:disabled) { background: #b91c1c; box-shadow: 0 4px 16px rgba(220,38,38,0.35); transform: translateY(-1px); }
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  i { font-size: 13px; }
+}
+
+.ovs-label { font-size: 12px; font-weight: 700; }
+
+/* ─── CARET ICON ─────────────────────────────────────────── */
+.ovs-caret {
+  font-size: 10px !important;
+  transition: transform 0.2s ease;
+  margin-left: 2px;
+
+  &--open { transform: rotate(-180deg); }
+}
+
+/* ─── LOADING SPINNER ────────────────────────────────────── */
+.ovs-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ovsSpinAnim 0.65s linear infinite;
+}
+
+@keyframes ovsSpinAnim {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── DROPDOWN PANEL ─────────────────────────────────────── */
+.ovs-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.06);
+  z-index: 99999;
+  overflow: hidden;
+  animation: ovsDdIn 0.15s cubic-bezier(0.16,1,0.3,1);
+  transform-origin: top right;
+}
+
+@keyframes ovsDdIn {
+  from { opacity: 0; transform: scale(0.92) translateY(-6px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+.ovs-dropdown__header {
+  padding: 10px 16px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #94a3b8;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.ovs-dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 16px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+
+  &:last-child { border-radius: 0 0 14px 14px; }
+
+  &:hover {
+    background: #f8fafc;
+  }
+
+  &--active {
+    background: #f0fdf4;
+  }
+}
+
+.ovs-dropdown__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+
+  &.ovs--verified   { background: rgba(22,163,74,0.12);  color: $c-verified;   }
+  &.ovs--pending    { background: rgba(217,119,6,0.12);  color: $c-pending;    }
+  &.ovs--unverified { background: rgba(220,38,38,0.12);  color: $c-unverified; }
+}
+
+.ovs-dropdown__label { flex: 1; }
+
+.ovs-dropdown__check {
+  font-size: 12px;
+  color: $c-verified;
+  margin-left: auto;
+}
+
+/* ─── MODAL OVERLAY ──────────────────────────────────────── */
+.ovs-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+  animation: ovsFadeIn 0.15s ease;
+}
+
+@keyframes ovsFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ─── MODAL CARD ─────────────────────────────────────────── */
+.ovs-modal {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  animation: ovsModalIn 0.2s cubic-bezier(0.16,1,0.3,1);
+  overflow: hidden;
+}
+
+@keyframes ovsModalIn {
+  from { opacity: 0; transform: scale(0.9) translateY(12px); }
+  to   { opacity: 1; transform: scale(1)   translateY(0); }
+}
+
+.ovs-modal__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px 24px 0;
+}
+
+.ovs-modal__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.ovs-modal__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px;
+}
+
+.ovs-modal__subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.ovs-modal__body {
+  padding: 20px 24px;
+}
+
+.ovs-modal__message {
+  font-size: 14px;
+  color: #475569;
+  margin: 0 0 16px;
+}
+
+.ovs-modal__status-preview {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px dashed #e2e8f0;
+}
+
+.ovs-modal__footer {
+  display: flex;
+  gap: 10px;
+  padding: 0 24px 24px;
+  justify-content: flex-end;
+}
+
+/* ─── MODAL BUTTONS ──────────────────────────────────────── */
+.ovs-modal__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  i { font-size: 13px; }
+
+  &--cancel {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1.5px solid #e2e8f0;
+    &:hover { background: #e2e8f0; color: #1e293b; }
+  }
+
+  &--confirm {
+    color: #fff;
+    background: #1e293b;
+    &:hover { background: #0f172a; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  }
+
+  // Status-specific confirm button colours
+  &.ovs--verified--btn   { background: $c-verified;   &:hover { background: #15803d; } }
+  &.ovs--pending--btn    { background: $c-pending;    &:hover { background: #b45309; } }
+  &.ovs--unverified--btn { background: $c-unverified; &:hover { background: #b91c1c; } }
+}

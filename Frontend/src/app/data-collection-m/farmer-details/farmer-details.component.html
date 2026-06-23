@@ -67,7 +67,13 @@
       </div>
     </div>
     <div class="fd-hero__actions">
-      <span class="fd-overall-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
+      <app-overall-verification-status
+        [status]="farmer?.status || 'PENDING'"
+        [farmerId]="farmer?.id"
+        [resource]="'farmerDetails'"
+        [canEdit]="canEditOverallStatus"
+        (onStatusUpdated)="refetchFarmer()"
+      ></app-overall-verification-status>
       <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="goBack()">
         <i class="fa fa-arrow-left"></i> Back
       </button>
@@ -102,7 +108,13 @@
       <div class="fd-summary-body">
         <div class="fd-summary-label">Verification</div>
         <div class="fd-summary-value">
-          <span class="fd-mini-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
+          <app-overall-verification-status
+            [status]="farmer?.status || 'PENDING'"
+            [farmerId]="farmer?.id"
+            [resource]="'farmerDetails'"
+            [canEdit]="false"
+            (onStatusUpdated)="refetchFarmer()"
+          ></app-overall-verification-status>
         </div>
       </div>
     </div>
@@ -176,8 +188,27 @@
          ╚══════════════════════════════════════╝ -->
     <ng-container *ngIf="activeTab === 'farmers'">
 
+      <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
+      <app-verification-field-filters
+        [fields]="getVerifiableFieldsList()"
+        [activeFilter]="activeFieldFilter"
+        (filterChange)="setFieldFilter($event)">
+      </app-verification-field-filters>
+
+      <!-- Friendly Empty State Card -->
+      <div class="fd-verif-empty-state-card" *ngIf="isFilterResultEmpty()">
+        <div class="fd-verif-empty-state-icon">
+          <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
+        </div>
+        <h4>{{ getEmptyStateTitle() }}</h4>
+        <p>{{ getEmptyStateDescription() }}</p>
+        <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="setFieldFilter('ALL')">
+          <i class="fa fa-refresh"></i> Clear Filters
+        </button>
+      </div>
+
       <!-- ── FARMER ADDRESS ── -->
-      <div class="fd-section" id="fd-section-address">
+      <div class="fd-section" id="fd-section-address" *ngIf="hasSectionFieldsMatchingFilter('address')">
         <div class="fd-section-header" (click)="sections['address'] = !sections['address']">
           <div class="fd-section-title"><i class="fa fa-map-marker"></i> Farmer Address</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['address']"></i>
@@ -186,7 +217,7 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of addressFields">
               <app-field-card
-                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''"
+                *ngIf="(farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== '') && shouldShowField(f.key)"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -200,7 +231,7 @@
       </div>
 
       <!-- ── PRIMARY INFORMATION ── -->
-      <div class="fd-section" id="fd-section-primary">
+      <div class="fd-section" id="fd-section-primary" *ngIf="hasSectionFieldsMatchingFilter('primary')">
         <div class="fd-section-header" (click)="sections['primary'] = !sections['primary']">
           <div class="fd-section-title"><i class="fa fa-user-circle-o"></i> Primary Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['primary']"></i>
@@ -209,6 +240,7 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of primaryFields">
               <app-field-card
+                *ngIf="shouldShowField(f.key)"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -222,13 +254,13 @@
       </div>
 
       <!-- ── IDENTITY DOCUMENTS ── -->
-      <div class="fd-section" id="fd-section-identity">
+      <div class="fd-section" id="fd-section-identity" *ngIf="hasSectionFieldsMatchingFilter('identity')">
         <div class="fd-section-header" (click)="sections['identity'] = !sections['identity']">
           <div class="fd-section-title"><i class="fa fa-id-card-o"></i> Identity Documents</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['identity']"></i>
         </div>
         <div class="fd-section-body" *ngIf="sections['identity']">
-          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
+          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem" *ngIf="shouldShowField('aadhaarNumber')">
             <app-field-card
               [label]="'Aadhaar Number'"
               [value]="farmer?.aadhaarNumber ? '****-****-' + (farmer.aadhaarNumber+'').slice(-4) : '—'"
@@ -241,7 +273,7 @@
 
           <div class="fd-doc-row">
             <!-- Aadhaar Front -->
-            <div class="fd-doc-card">
+            <div class="fd-doc-card" *ngIf="shouldShowField('aadhaarPhotoFront')">
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Front</span>
                 <div class="fd-field-actions">
@@ -272,7 +304,7 @@
             </div>
 
             <!-- Aadhaar Back -->
-            <div class="fd-doc-card">
+            <div class="fd-doc-card" *ngIf="shouldShowField('aadhaarPhotoBack')">
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Back</span>
                 <div class="fd-field-actions">
@@ -301,7 +333,7 @@
             </div>
 
             <!-- Bank Passbook -->
-            <div class="fd-doc-card">
+            <div class="fd-doc-card" *ngIf="shouldShowField('bankPassbookPhoto')">
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-book"></i> Bank Passbook</span>
                 <div class="fd-field-actions">
@@ -333,7 +365,7 @@
       </div>
 
       <!-- ── BANK DETAILS ── -->
-      <div class="fd-section" id="fd-section-bank">
+      <div class="fd-section" id="fd-section-bank" *ngIf="hasSectionFieldsMatchingFilter('bank')">
         <div class="fd-section-header" (click)="sections['bank'] = !sections['bank']">
           <div class="fd-section-title"><i class="fa fa-university"></i> Bank Details</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['bank']"></i>
@@ -342,6 +374,7 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of bankFields">
               <app-field-card
+                *ngIf="shouldShowField(f.key)"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -355,7 +388,7 @@
       </div>
 
       <!-- ── AGRICULTURE INFO ── -->
-      <div class="fd-section" id="fd-section-agriculture">
+      <div class="fd-section" id="fd-section-agriculture" *ngIf="hasSectionFieldsMatchingFilter('agriculture')">
         <div class="fd-section-header" (click)="sections['agriculture'] = !sections['agriculture']">
           <div class="fd-section-title"><i class="fa fa-leaf"></i> Agriculture Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['agriculture']"></i>
@@ -379,7 +412,7 @@
       </div>
 
       <!-- ── REDESIGNED AUDIT HISTORY ── -->
-      <div class="fd-section" id="fd-section-audit">
+      <div class="fd-section" id="fd-section-audit" *ngIf="hasSectionFieldsMatchingFilter('audit')">
         <div class="fd-section-header" (click)="sections['audit'] = !sections['audit']">
           <div class="fd-section-title">
             <i class="fa fa-clock-o"></i> Audit Dashboard
@@ -409,10 +442,31 @@
          ║  TAB: FARM (Plot List)               ║
          ╚══════════════════════════════════════╝ -->
     <ng-container *ngIf="activeTab === 'farm'">
-      <div class="fd-section fd-section--no-collapse">
+
+      <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
+      <app-verification-field-filters
+        *ngIf="!plotsLoading && plots.length"
+        [fields]="getVerifiableFieldsList()"
+        [activeFilter]="activeFieldFilter"
+        (filterChange)="setFieldFilter($event)">
+      </app-verification-field-filters>
+
+      <!-- Friendly Empty State Card -->
+      <div class="fd-verif-empty-state-card" *ngIf="!plotsLoading && plots.length && isFilterResultEmpty()">
+        <div class="fd-verif-empty-state-icon">
+          <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
+        </div>
+        <h4>{{ getEmptyStateTitle() }}</h4>
+        <p>{{ getEmptyStateDescription() }}</p>
+        <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="setFieldFilter('ALL')">
+          <i class="fa fa-refresh"></i> Clear Filters
+        </button>
+      </div>
+
+      <div class="fd-section fd-section--no-collapse" *ngIf="!isFilterResultEmpty() || plotsLoading">
         <div class="fd-section-header-static">
           <div class="fd-section-title"><i class="fa fa-map"></i> Farm List</div>
-          <span class="fd-section-count">{{ plots.length }} plot(s)</span>
+          <span class="fd-section-count">{{ filteredPlots.length }} plot(s)</span>
         </div>
         <div class="fd-section-body">
           <div class="fd-plot-loading" *ngIf="plotsLoading">
@@ -422,7 +476,7 @@
             <i class="fa fa-map-o"></i>
             <p>No plots found for this farmer</p>
           </div>
-          <div class="fd-plot-table-wrapper" *ngIf="!plotsLoading && plots.length">
+          <div class="fd-plot-table-wrapper" *ngIf="!plotsLoading && plots.length && !isFilterResultEmpty()">
             <table class="fd-plot-table">
               <thead>
                 <tr>
@@ -438,7 +492,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let plot of plots" class="fd-plot-row" (click)="openPlotDetails(plot)">
+                <tr *ngFor="let plot of filteredPlots" class="fd-plot-row" (click)="openPlotDetails(plot)">
                   <td><span class="fd-plot-code">{{ plot.plotCode || '—' }}</span></td>
                   <td>{{ plot.villageName || '—' }}</td>
                   <td>{{ plot.blockName || '—' }}</td>
@@ -485,8 +539,8 @@
       </div>
 
       <app-farmer-plot-overview-map
-        *ngIf="!plotsLoading"
-        [plots]="plots"
+        *ngIf="!plotsLoading && plots.length && !isFilterResultEmpty()"
+        [plots]="filteredPlots"
       ></app-farmer-plot-overview-map>
     </ng-container>
 
@@ -510,6 +564,9 @@
         [baselinePopTabs]="baselinePopTabs"
         [popLoading]="isPopLoading()"
         [popError]="isPopError()"
+        [activeFieldFilter]="activeFieldFilter"
+        [fields]="getVerifiableFieldsList()"
+        (filterChange)="setFieldFilter($event)"
         (refreshRequested)="reloadActivePop()"
       ></app-baseline-pops-container>
 
@@ -587,10 +644,30 @@
         </div>
 
         <!-- ── POP Data Renderer ── -->
-        <div class="fd-pop-content" *ngIf="!isPopLoading() && !isPopError() && activePopData">
+        <div class="fd-pop-content" [class]="'fd-pop-content active-filter-' + activeFieldFilter" *ngIf="!isPopLoading() && !isPopError() && activePopData">
 
-          <!-- Meta Row: Created / Updated / Status -->
-          <div class="fd-pop-meta-strip">
+          <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
+          <app-verification-field-filters
+            [fields]="getVerifiableFieldsList()"
+            [activeFilter]="activeFieldFilter"
+            (filterChange)="setFieldFilter($event)">
+          </app-verification-field-filters>
+
+          <!-- Friendly Empty State Card -->
+          <div class="fd-verif-empty-state-card" *ngIf="isFilterResultEmpty()">
+            <div class="fd-verif-empty-state-icon">
+              <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
+            </div>
+            <h4>{{ getEmptyStateTitle() }}</h4>
+            <p>{{ getEmptyStateDescription() }}</p>
+            <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="setFieldFilter('ALL')">
+              <i class="fa fa-refresh"></i> Clear Filters
+            </button>
+          </div>
+
+          <ng-container *ngIf="!isFilterResultEmpty()">
+            <!-- Meta Row: Created / Updated / Status -->
+            <div class="fd-pop-meta-strip">
             <div class="fd-pop-meta-card">
               <div class="fd-pop-meta-icon fd-icon--blue"><i class="fa fa-calendar-o"></i></div>
               <div class="fd-pop-meta-body">
@@ -5704,6 +5781,7 @@
                 <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
               </div>
             </div>
+          </ng-container>
           </ng-container>
 
 

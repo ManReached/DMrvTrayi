@@ -72,6 +72,91 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     'totalLandOwnedInAcres'
   ];
 
+  activeFieldFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+
+  setFieldFilter(filter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED'): void {
+    this.activeFieldFilter = filter;
+  }
+
+  getVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.plot) return [];
+    return this.verifiableFieldsList.map(key => ({
+      key,
+      status: this.getFieldStatus(key)
+    }));
+  }
+
+  shouldShowField(key: string): boolean {
+    if (this.activeFieldFilter === 'ALL') return true;
+    if (!this.isVerifiable(key)) return false;
+    return this.getFieldStatus(key) === this.activeFieldFilter;
+  }
+
+  hasSectionFieldsMatchingFilter(section: string): boolean {
+    if (!this.plot) return false;
+    
+    if (section === 'audit') {
+      return this.activeFieldFilter === 'ALL';
+    }
+    
+    if (section === 'map') {
+      return this.activeFieldFilter === 'ALL';
+    }
+
+    if (this.activeFieldFilter === 'ALL') return true;
+
+    let fieldsToCheck: string[] = [];
+    if (section === 'location') {
+      fieldsToCheck = this.locationFields.map(f => f.key);
+    } else if (section === 'landInfo') {
+      fieldsToCheck = ['totalAreaUnderProjectInAcres', 'totalLandOwnedInAcres'];
+    } else if (section === 'leaseInfo') {
+      fieldsToCheck = [];
+    } else if (section === 'document') {
+      fieldsToCheck = [];
+    }
+
+    return fieldsToCheck.some(key => this.isVerifiable(key) && this.getFieldStatus(key) === this.activeFieldFilter);
+  }
+
+  getVerifiableFieldsCount(status: string): number {
+    const list = this.getVerifiableFieldsList();
+    if (status === 'ALL') return list.length;
+    return list.filter(f => f.status === status).length;
+  }
+
+  isFilterResultEmpty(): boolean {
+    if (this.activeFieldFilter === 'ALL') return false;
+    return this.getVerifiableFieldsCount(this.activeFieldFilter) === 0;
+  }
+
+  getEmptyStateIcon(): string {
+    if (this.activeFieldFilter === 'VERIFIED') return 'fa-check-circle-o';
+    if (this.activeFieldFilter === 'PENDING') return 'fa-clock-o';
+    if (this.activeFieldFilter === 'UNVERIFIED') return 'fa-times-circle-o';
+    return 'fa-search';
+  }
+
+  getEmptyStateTitle(): string {
+    if (this.activeFieldFilter === 'VERIFIED') return 'No verified fields found';
+    if (this.activeFieldFilter === 'PENDING') return 'No pending fields found';
+    if (this.activeFieldFilter === 'UNVERIFIED') return 'No unverified fields found';
+    return 'No fields found';
+  }
+
+  getEmptyStateDescription(): string {
+    if (this.activeFieldFilter === 'VERIFIED') {
+      return 'There are currently no verified fields for this plot.';
+    }
+    if (this.activeFieldFilter === 'PENDING') {
+      return 'All fields have been processed! No pending verification fields are remaining.';
+    }
+    if (this.activeFieldFilter === 'UNVERIFIED') {
+      return 'Excellent! No unverified fields are left on this plot.';
+    }
+    return 'No fields match the selected filter criteria.';
+  }
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,

@@ -605,6 +605,11 @@ export class ApiService {
     return this.http.get(url);
   }
 
+  /** Update overall resource verification status */
+  updateResourceStatus(resource: string, id: string, status: string) {
+    const url = `${apiUrl}/verification/resourceStatusUpdate?resource=${resource}&id=${id}`;
+    return this.http.post(url, { status });
+  }
 
   editFarmer(info: any, id: any) {
     let url = `${apiUrl}/farmerdetails/?id=${id}`;

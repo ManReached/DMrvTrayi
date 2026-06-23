@@ -1,4 +1,5 @@
 <div class="trayi-layout" [class.sidebar-collapsed]="sidebarCollapsed">
+
   <!-- Sidebar -->
   <aside class="trayi-sidebar" [class.collapsed]="sidebarCollapsed">
     <app-sidebar [isCollapsed]="sidebarCollapsed" (toggleEvent)="onSidebarToggle($event)"></app-sidebar>
@@ -6,6 +7,83 @@
 
   <!-- Main Content -->
   <main class="trayi-main">
+
+    <!-- Top Header -->
+    <header class="trayi-header">
+      <div class="header-left">
+      </div>
+
+      <div class="header-right">
+        <!-- Profile Trigger -->
+        <div class="header-profile-trigger" (click)="toggleProfileDropdown()" id="header-profile-btn">
+
+          <!-- Avatar -->
+          <div class="header-avatar">
+            <img *ngIf="user?.photo?.url"
+                 [src]="user.photo.url"
+                 [alt]="user?.fullName"
+                 class="header-avatar-img">
+            <div *ngIf="!user?.photo?.url" class="header-avatar-initials">
+              {{ userInitials }}
+            </div>
+          </div>
+
+          <!-- User info (visible on larger screens) -->
+          <div class="header-user-info">
+            <span class="header-user-name">{{ user?.fullName || 'User' }}</span>
+            <span class="header-user-role">{{ user?.roleName || user?.role || 'Member' }}</span>
+          </div>
+
+          <i class="fa fa-angle-down header-chevron" [class.open]="profileDropdownOpen"></i>
+        </div>
+
+        <!-- Dropdown Menu -->
+        <div class="header-dropdown" [class.open]="profileDropdownOpen" id="header-profile-dropdown">
+          <!-- User card inside dropdown -->
+          <div class="dropdown-user-card">
+            <div class="dropdown-avatar">
+              <img *ngIf="user?.photo?.url"
+                   [src]="user.photo.url"
+                   [alt]="user?.fullName"
+                   class="dropdown-avatar-img">
+              <div *ngIf="!user?.photo?.url" class="dropdown-avatar-initials">
+                {{ userInitials }}
+              </div>
+            </div>
+            <div class="dropdown-user-details">
+              <p class="dropdown-name">{{ user?.fullName }}</p>
+              <p class="dropdown-email">{{ user?.email }}</p>
+              <p class="dropdown-phone">{{ user?.phone }}</p>
+            </div>
+          </div>
+
+          <div class="dropdown-divider"></div>
+
+          <!-- My Profile -->
+          <button class="dropdown-item" (click)="goToProfile()" id="dropdown-my-profile">
+            <i class="fa fa-user-circle-o"></i>
+            <span>My Profile</span>
+          </button>
+
+          <div class="dropdown-divider"></div>
+
+          <!-- Help & Support -->
+          <button class="dropdown-item" (click)="goToHelp()" id="dropdown-help-support">
+            <i class="fa fa-life-ring"></i>
+            <span>Help &amp; Support</span>
+          </button>
+
+          <div class="dropdown-divider"></div>
+
+          <!-- Logout -->
+          <button class="dropdown-item dropdown-item--danger" (click)="logout()" id="dropdown-logout">
+            <i class="fa fa-sign-out"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
     <!-- Page Content -->
     <div class="trayi-content">
       <router-outlet></router-outlet>

@@ -343,3 +343,12 @@
   letter-spacing: 1px;
   color: var(--color-gray-light);
 }
+
+/* ── Utility section divider ──────────────────────────── */
+.nav-section-divider {
+  height: 1px;
+  background: var(--color-border-light);
+  margin: 10px 20px;
+  list-style: none;
+}
+

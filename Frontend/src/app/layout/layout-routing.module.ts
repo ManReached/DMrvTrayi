@@ -3,6 +3,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { LayoutComponent } from './layout.component';
 import { AuthGuard } from '../auth.guard';
+import { ProfileComponent } from './profile/profile.component';
+import { HelpSupportComponent } from './help-support/help-support.component';
 
 const routes: Routes = [
   {
@@ -13,6 +15,16 @@ const routes: Routes = [
       {
         path: 'Dashboard',
         component: DashboardComponent,
+        canActivate: [AuthGuard],
+      },
+      {
+        path: 'my-profile',
+        component: ProfileComponent,
+        canActivate: [AuthGuard],
+      },
+      {
+        path: 'help-support',
+        component: HelpSupportComponent,
         canActivate: [AuthGuard],
       },
       {

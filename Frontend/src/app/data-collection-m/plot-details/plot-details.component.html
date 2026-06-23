@@ -112,14 +112,33 @@
     </div>
   </div>
 
+  <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
+  <app-verification-field-filters
+    [fields]="getVerifiableFieldsList()"
+    [activeFilter]="activeFieldFilter"
+    (filterChange)="setFieldFilter($event)">
+  </app-verification-field-filters>
+
   <!-- ══ TWO COLUMN DETAILS GRID ══════════════════════════════ -->
   <div class="fd-two-col-grid">
 
     <!-- ── LEFT COLUMN: INFORMATION SECTIONS ── -->
     <div class="fd-col-left">
 
+      <!-- Friendly Empty State Card -->
+      <div class="fd-verif-empty-state-card" *ngIf="isFilterResultEmpty()">
+        <div class="fd-verif-empty-state-icon">
+          <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
+        </div>
+        <h4>{{ getEmptyStateTitle() }}</h4>
+        <p>{{ getEmptyStateDescription() }}</p>
+        <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="setFieldFilter('ALL')">
+          <i class="fa fa-refresh"></i> Clear Filters
+        </button>
+      </div>
+
       <!-- LOCATION DETAILS -->
-      <div class="fd-section" id="fd-section-location">
+      <div class="fd-section" id="fd-section-location" *ngIf="hasSectionFieldsMatchingFilter('location')">
         <div class="fd-section-header" (click)="sections['location'] = !sections['location']">
           <div class="fd-section-title"><i class="fa fa-map-marker"></i> Location Details</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['location']"></i>
@@ -127,7 +146,7 @@
         <div class="fd-section-body" *ngIf="sections['location']">
           <div class="fd-field-grid fd-field-grid--2">
             <ng-container *ngFor="let f of locationFields">
-              <div class="fd-field-card">
+              <div class="fd-field-card" *ngIf="shouldShowField(f.key)">
                 <div class="fd-field-card__header">
                   <span class="fd-field-label">{{ f.label }}</span>
                   
@@ -157,7 +176,7 @@
       </div>
 
       <!-- LAND INFORMATION -->
-      <div class="fd-section" id="fd-section-land">
+      <div class="fd-section" id="fd-section-land" *ngIf="hasSectionFieldsMatchingFilter('landInfo')">
         <div class="fd-section-header" (click)="sections['landInfo'] = !sections['landInfo']">
           <div class="fd-section-title"><i class="fa fa-globe"></i> Land & Area Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['landInfo']"></i>
@@ -166,7 +185,7 @@
           <div class="fd-field-grid fd-field-grid--2">
             
             <!-- Project Area -->
-            <div class="fd-field-card">
+            <div class="fd-field-card" *ngIf="shouldShowField('totalAreaUnderProjectInAcres')">
               <div class="fd-field-card__header">
                 <span class="fd-field-label">Area Under Project (Acres)</span>
                 <div class="fd-field-actions">
@@ -182,9 +201,9 @@
               </div>
               <div class="fd-field-value">{{ getFieldValue('totalAreaUnderProjectInAcres') }}</div>
             </div>
-
+ 
             <!-- Total Land Owned -->
-            <div class="fd-field-card">
+            <div class="fd-field-card" *ngIf="shouldShowField('totalLandOwnedInAcres')">
               <div class="fd-field-card__header">
                 <span class="fd-field-label">Total Land Owned (Acres)</span>
                 <div class="fd-field-actions">
@@ -200,9 +219,9 @@
               </div>
               <div class="fd-field-value">{{ getFieldValue('totalLandOwnedInAcres') }}</div>
             </div>
-
+ 
             <!-- Other attributes -->
-            <div class="fd-field-card">
+            <div class="fd-field-card" *ngIf="shouldShowField('isSoliTestCompleted')">
               <div class="fd-field-card__header"><span class="fd-field-label">Soil Test Completed</span></div>
               <div class="fd-field-value">
                 <span class="fd-bool-badge" [ngClass]="boolClass(plot.isSoliTestCompleted)">
@@ -210,18 +229,18 @@
                 </span>
               </div>
             </div>
-
-            <div class="fd-field-card">
+ 
+            <div class="fd-field-card" *ngIf="shouldShowField('isBaselineStatus')">
               <div class="fd-field-card__header"><span class="fd-field-label">Baseline Season Status</span></div>
               <div class="fd-field-value">{{ plot.isBaselineStatus || 'NOT_CREATED' }}</div>
             </div>
-
+ 
           </div>
         </div>
       </div>
-
+ 
       <!-- LEASE DETAILS -->
-      <div class="fd-section" id="fd-section-lease" *ngIf="plot.leasedLand || plot.isLandUnderInterventionLeased">
+      <div class="fd-section" id="fd-section-lease" *ngIf="(plot.leasedLand || plot.isLandUnderInterventionLeased) && hasSectionFieldsMatchingFilter('leaseInfo')">
         <div class="fd-section-header" (click)="sections['leaseInfo'] = !sections['leaseInfo']">
           <div class="fd-section-title"><i class="fa fa-handshake-o"></i> Lease Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['leaseInfo']"></i>
@@ -255,9 +274,9 @@
           </div>
         </div>
       </div>
-
+ 
       <!-- BANK PASSBOOK PHOTO DOCUMENT -->
-      <div class="fd-section" id="fd-section-doc" *ngIf="hasDoc(plot.passBookPhoto)">
+      <div class="fd-section" id="fd-section-doc" *ngIf="hasDoc(plot.passBookPhoto) && hasSectionFieldsMatchingFilter('document')">
         <div class="fd-section-header" (click)="sections['document'] = !sections['document']">
           <div class="fd-section-title"><i class="fa fa-file-image-o"></i> Bank Passbook Photo</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['document']"></i>

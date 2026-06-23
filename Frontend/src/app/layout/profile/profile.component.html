@@ -1,0 +1,105 @@
+<div class="trayi-page profile-page">
+
+  <!-- Loading -->
+  <div class="profile-loading" *ngIf="loading">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <ng-container *ngIf="!loading && user">
+    
+    <!-- 1. Profile Header Card -->
+    <div class="trayi-card profile-header-card">
+      <div class="header-card-content">
+        <!-- Avatar -->
+        <div class="avatar-container">
+          <img *ngIf="user?.photo?.url"
+               [src]="user.photo.url"
+               alt="Profile photo"
+               class="avatar-img">
+          <div *ngIf="!user?.photo?.url" class="avatar-initials">
+            {{ getInitials() }}
+          </div>
+        </div>
+
+        <h1 class="header-name">{{ user?.fullName || '—' }}</h1>
+        <div class="header-role">{{ user?.roleName || user?.role || '—' }}</div>
+        
+        <div class="header-contact">
+          <span class="contact-item"><i class="fa fa-envelope-o"></i> {{ user?.email || '—' }}</span>
+          <span class="contact-divider"></span>
+          <span class="contact-item"><i class="fa fa-phone"></i> {{ user?.phone || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Personal Information Card -->
+    <div class="trayi-card detail-card mt-24">
+      <h2 class="card-title">Personal Information</h2>
+      <div class="grid-2-col">
+        <div class="info-group">
+          <label>Full Name</label>
+          <div class="info-value">{{ user?.fullName || '—' }}</div>
+        </div>
+        <div class="info-group">
+          <label>Email Address</label>
+          <div class="info-value">{{ user?.email || '—' }}</div>
+        </div>
+        <div class="info-group">
+          <label>Phone Number</label>
+          <div class="info-value">{{ user?.phone || '—' }}</div>
+        </div>
+        <div class="info-group">
+          <label>Role</label>
+          <div class="info-value">{{ user?.roleName || user?.role || '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Location Information Card -->
+    <div class="trayi-card detail-card mt-24">
+      <h2 class="card-title">Assigned Location</h2>
+      <div class="grid-2-col">
+        <div class="info-group">
+          <label>State</label>
+          <div class="info-value capitalize">{{ user?.stateName || '—' }}</div>
+        </div>
+        <div class="info-group">
+          <label>District</label>
+          <div class="info-value capitalize">{{ user?.districtName || '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Assigned Areas Card -->
+    <div class="trayi-card detail-card mt-24">
+      <h2 class="card-title">Assigned Areas</h2>
+      
+      <div class="areas-section">
+        <label>Blocks</label>
+        <div class="badge-container">
+          <ng-container *ngIf="getBlocks().length; else noBlocks">
+            <span *ngFor="let b of getBlocks()" class="area-badge capitalize">{{ b }}</span>
+          </ng-container>
+          <ng-template #noBlocks><span class="empty-badge">None assigned</span></ng-template>
+        </div>
+      </div>
+
+      <div class="areas-section mt-20">
+        <label>Villages</label>
+        <div class="badge-container">
+          <ng-container *ngIf="getVillages().length; else noVillages">
+            <span *ngFor="let v of getVillages()" class="area-badge capitalize">{{ v }}</span>
+          </ng-container>
+          <ng-template #noVillages><span class="empty-badge">None assigned</span></ng-template>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading && !user">
+    <p>No profile data found. Please log in again.</p>
+  </div>
+
+</div>

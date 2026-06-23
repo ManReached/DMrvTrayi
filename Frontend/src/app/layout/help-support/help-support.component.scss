@@ -1,0 +1,148 @@
+/* ================================================================
+   HELP & SUPPORT PAGE - PREMIUM DASHBOARD UI
+   ================================================================ */
+
+.help-support-page {
+  padding: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  animation: helpFadeIn 0.4s ease-out;
+}
+
+@keyframes helpFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Page Header */
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e1e1e;
+  margin: 0 0 8px 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.page-subtitle {
+  font-size: 15px;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Support Grid */
+.support-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  
+  @media (max-width: 992px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Support Card */
+.support-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 32px 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.card-icon-wrapper {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 24px;
+  
+  &.tech-icon {
+    background: rgba(78, 159, 109, 0.1);
+    color: #4E9F6D;
+  }
+  
+  &.project-icon {
+    background: rgba(214, 179, 106, 0.15);
+    color: #b58d3c;
+  }
+  
+  &.guide-icon {
+    background: rgba(225, 122, 110, 0.1);
+    color: #e17a6e;
+  }
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e1e1e;
+  margin: 0 0 12px 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.card-description {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.5;
+  flex: 1; /* Pushes contact details or notes to the bottom */
+}
+
+.card-note {
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+  margin: 16px 0 0 0;
+  line-height: 1.5;
+}
+
+.contact-details {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    
+    i {
+      color: #9ca3af;
+      width: 16px;
+      text-align: center;
+    }
+    
+    a {
+      color: #374151;
+      text-decoration: none;
+      transition: color 0.2s ease;
+      
+      &:hover {
+        color: #4E9F6D;
+      }
+    }
+  }
+}
