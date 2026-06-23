@@ -11,6 +11,10 @@ const schema = new mongoose.Schema({
         required: true,
         index:true
     },
+    projectId:{
+        type:String,
+        required:true,
+    },
     farmerId: {
         type: String,
         required: true,

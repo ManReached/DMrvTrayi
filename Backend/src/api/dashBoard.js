@@ -34,6 +34,15 @@ module.exports = (app) => {
     }
   );
 
+  app.post("/dashboard-overview", UserAuth, async (req, res, next) => {
+      try {
+        const data = await service.getDashboardOverview(req);
+        return res.json(data);
+      } catch (err) {
+        next(err);
+      }
+    });
+    
   app.get("/dashboard/stats", UserAuth, async (req, res, next) => {
     try {
       const data = await service.Count(
