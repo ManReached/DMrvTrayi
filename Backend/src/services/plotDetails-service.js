@@ -3,85 +3,164 @@ const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
-const { buildEditAuditLogs } = require("../utils");
+const { buildEditAuditLogs,calculatePlotArea} = require("../utils");
 
 class Service {
   async Create(userInputs, id, user) {
+  try {
     if (id) {
       const exist = await Repository.findOne({ id });
-      let updateQuery = { $set: userInputs };
+
+      let resubmittedFields = [];
       let skippedFields = [];
+
       if (exist) {
-        const { resubmittedFields,auditLogs, verifiedFields } = buildEditAuditLogs(exist, userInputs, user);
+        const {
+          resubmittedFields,
+          auditLogs,
+          verifiedFields,
+        } = buildEditAuditLogs(exist, userInputs, user);
+
         skippedFields = verifiedFields || [];
-        if (auditLogs.length > 0) {
-          updateQuery.$push = { auditLogs: { $each: auditLogs } };
+
+        // Prevent updating verified fields
+        skippedFields.forEach((field) => {
+          delete userInputs[field];
+        });
+
+        if (userInputs.plotBoundries) {
+          const areaData = calculatePlotArea(
+            userInputs.plotBoundries
+          );
+
+          userInputs.calculatedAreaUnderProjectInAcres =
+            areaData.acres;
         }
-        if (resubmittedFields?.length > 0) {
-        
-                  const fieldVerificationUpdates =
-                    buildFieldVerificationStatusUpdate(
-                      resubmittedFields,
-                      FIELD_STATUS.PENDING
-                    );
-        
-                  updateQuery.$set = {
-                    ...updateQuery.$set,
-                    ...fieldVerificationUpdates,
-                  };
-                }
+
+        let updateQuery = {
+          $set: userInputs,
+        };
+
+        if (auditLogs?.length > 0) {
+          updateQuery.$push = {
+            auditLogs: {
+              $each: auditLogs,
+            },
+          };
+        }
+
+        if (resubmittedFields.length > 0) {
+          const fieldVerificationUpdates =
+            buildFieldVerificationStatusUpdate(
+              resubmittedFields,
+              FIELD_STATUS.PENDING
+            );
+
+          updateQuery.$set = {
+            ...updateQuery.$set,
+            ...fieldVerificationUpdates,
+          };
+        }
+
+        const data = await Repository.findOneAndUpdate(
+          { id },
+          updateQuery,
+          {
+            new: true,
+            useFindAndModify: false,
+          }
+        );
+
+        if (
+          data &&
+          resubmittedFields.length > 0
+        ) {
+          await markNotificationsAsRead({
+            resourceName: "plotDetails",
+            resourceId: id,
+            fieldNames: resubmittedFields,
+            NotificationRepository:
+              DataCollectorNotificationRepository,
+          });
+        }
+
+        if (data) {
+          let msg = "Updated successfully";
+
+          if (skippedFields.length > 0) {
+            msg =
+              `Updated successfully. The following fields could not be edited because they are verified: ` +
+              skippedFields.join(", ");
+          }
+
+          return {
+            status: true,
+            msg,
+            data,
+          };
+        }
+
+        return {
+          status: false,
+          msg: "Failed to update",
+        };
       }
 
-      const data = await Repository.findOneAndUpdate(
-        { id },
-        updateQuery,
-        { new: true, useFindAndModify: false }
-      );
-       if (
-              data &&
-              resubmittedFields?.length > 0
-            ) {
-              console.log('Resubmitted Fields',resubmittedFields)
-              await markNotificationsAsRead({
-                resourceName: 'plotDetails',
-                resourceId: id,
-                fieldNames: resubmittedFields,
-                NotificationRepository:
-                DataCollectorNotificationRepository,
-              });
-            }
-      if (data) {
-        let msg = "Updated successfully";
-        if (skippedFields.length > 0) {
-          msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
-        }
-        return { status: true, msg, data };
-      } else {
-        return { status: false, msg: "Failed to update" };
-      }
-    } else {
-      const exist = await Repository.findOne({
-        latitude: userInputs.latitude,
-        longitude: userInputs.longitude,
-      });
-      if (exist) {
-        return { status: false, msg: "Plot already exists at this location" };
-      } else {
-        const plots = await Repository.find({
-          farmerId: userInputs.farmerId,
-        }).countDocuments();
-        userInputs.plotCode = `plot-${plots + 1}(${
-          userInputs.totalAreaUnderProjectInAcres
-        })`;
-        const data = await Repository.create(userInputs);
-        if (data) {
-          return { status: true, msg: "Added successfully", data };
-        } else {
-          return { status: false, msg: "Failed to add" };
-        }
-      }
+      return {
+        status: false,
+        msg: "Plot not found",
+      };
     }
+
+    const exist = await Repository.findOne({
+      latitude: userInputs.latitude,
+      longitude: userInputs.longitude,
+    });
+
+    if (exist) {
+      return {
+        status: false,
+        msg: "Plot already exists at this location",
+      };
+    }
+
+    const plots = await Repository.countDocuments({
+      farmerId: userInputs.farmerId,
+    });
+
+    if (userInputs.plotBoundries) {
+      const areaData = calculatePlotArea(
+        userInputs.plotBoundries
+      );
+
+      userInputs.calculatedAreaUnderProjectInAcres =
+        areaData.acres;
+    }
+
+    userInputs.plotCode = `plot-${plots + 1}(${userInputs.totalAreaUnderProjectInAcres})`;
+
+    const data = await Repository.create(userInputs);
+
+    if (data) {
+      return {
+        status: true,
+        msg: "Added successfully",
+        data,
+      };
+    }
+
+    return {
+      status: false,
+      msg: "Failed to add",
+    };
+  } catch (error) {
+    return {
+      status: false,
+      msg: "An error occurred",
+      error: error.message,
+    };
   }
+}
 
   async HardDelete(id) {
     // Find and delete main data entry with matching `id`

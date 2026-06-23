@@ -149,6 +149,10 @@ const schema = new mongoose.Schema({
         type: String,
         default: '',
     },
+    calculatedAreaUnderProjectInAcres:{
+        type:String,
+        default:''
+    },
     leasedLand: {
         type: Boolean,
         default: false,

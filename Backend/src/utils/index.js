@@ -860,7 +860,6 @@ module.exports.calculatePlotArea = (plotBoundries = []) => {
 
   const polygon = turf.polygon([coordinates]);
   const squareMeters = turf.area(polygon);
-
   return {
     squareMeters: Number(squareMeters.toFixed(2)),
     acres: Number((squareMeters / 4046.8564224).toFixed(4)),
