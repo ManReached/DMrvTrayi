@@ -84,7 +84,7 @@ class Service {
         const count = await Repository.find(query).countDocuments();
         const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
         if (data) {
-            return { status: true, msg: 'Fetched successfully', data, count};
+            return { status: true, msg: 'Fetched successfully', data, count };
         } else {
             return { status: false, msg: 'Failed to fetch' };
         }
