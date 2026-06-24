@@ -137,23 +137,62 @@ class PaymentService {
         console.log(`✅ Razorpay Webhook Verified: ${eventType}`);
 
         switch (eventType) {
+            // --- SUCCESS EVENTS ---
             case 'payment.captured':
-                // Handle successful payment (e.g., standard checkout or QR)
-                console.log("Payment captured:", payload.payment.entity.id);
+                console.log("✅ Payment successfully captured:", payload.payment.entity.id, "Order:", payload.payment.entity.order_id);
+                break;
+            case 'order.paid':
+                console.log("✅ Order fully paid:", payload.order.entity.id);
                 break;
             case 'payment.link.paid':
-                // Handle UPI/Payment Link successful payment
-                console.log("Payment Link Paid:", payload.payment_link.entity.id);
+                console.log("✅ Payment Link successfully paid:", payload.payment_link.entity.id);
                 break;
             case 'invoice.paid':
-                // Handle Invoice successful payment
-                console.log("Invoice Paid:", payload.invoice.entity.id);
+                console.log("✅ Invoice successfully paid:", payload.invoice.entity.id);
                 break;
+
+            // --- PENDING / AUTHORIZED EVENTS ---
+            case 'payment.authorized':
+                // This happens when payment is successful but not yet captured (if auto-capture is off)
+                console.log("⏳ Payment authorized but pending capture:", payload.payment.entity.id);
+                break;
+            case 'invoice.partially_paid':
+                console.log("⏳ Invoice partially paid:", payload.invoice.entity.id);
+                break;
+            case 'payment.link.partially_paid':
+                console.log("⏳ Payment Link partially paid:", payload.payment_link.entity.id);
+                break;
+
+            // --- FAILURE EVENTS ---
             case 'payment.failed':
-                console.log("Payment failed:", payload.payment.entity.id);
+                console.error("❌ Payment failed:", payload.payment.entity.id);
+                console.error("Reason:", payload.payment.entity.error_description);
                 break;
+            case 'invoice.failed':
+                console.error("❌ Invoice payment failed:", payload.invoice.entity.id);
+                break;
+
+            // --- EXPIRY / CANCELLATION EVENTS ---
+            case 'invoice.expired':
+                console.warn("⚠️ Invoice expired:", payload.invoice.entity.id);
+                break;
+            case 'payment.link.expired':
+                console.warn("⚠️ Payment Link expired:", payload.payment_link.entity.id);
+                break;
+            case 'payment.link.cancelled':
+                console.warn("⚠️ Payment Link cancelled by admin:", payload.payment_link.entity.id);
+                break;
+
+            // --- REFUND EVENTS ---
+            case 'refund.processed':
+                console.log("↩️ Refund successfully processed:", payload.refund.entity.id);
+                break;
+            case 'refund.failed':
+                console.error("❌ Refund failed to process:", payload.refund.entity.id);
+                break;
+
             default:
-                console.log("Unhandled webhook event:", eventType);
+                console.log("ℹ️ Unhandled webhook event:", eventType);
         }
 
         return { status: "success", event: eventType };
