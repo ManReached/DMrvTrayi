@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Dummy Test</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #f9f9f9;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #3399cc;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin: 10px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #287a99;
+        }
+
+        input {
+            padding: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #a4d82c;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            min-height: 100px;
+            font-family: monospace;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>Razorpay Dummy Tester</h2>
+        <p>Test your backend payment APIs instantly without needing the frontend dev.</p>
+
+        <label>Razorpay Key ID (From your .env):</label>
+        <input type="text" id="rzp_key" placeholder="rzp_test_..." />
+
+        <label>Amount (in INR):</label>
+        <input type="number" id="amount" value="500" />
+    </div>
+
+    <div class="card">
+        <h3>1. Standard Checkout (Order -> Payment -> Verify)</h3>
+        <p style="font-size: 14px; color: #555;">Creates an order, opens the Razorpay popup, and verifies the signature
+            securely on your backend after success.</p>
+        <button onclick="testStandardCheckout()">Test Standard Checkout</button>
+    </div>
+
+    <div class="card">
+        <h3>2. Payment Links</h3>
+        <button onclick="testUpiLink()">Generate & Open Payment Link</button>
+
+        <h3>3. Invoices</h3>
+        <button onclick="testInvoice()">Generate & Open Invoice</button>
+    </div>
+
+    <div class="card">
+        <h3>Live Response Log:</h3>
+        <pre id="log">Waiting for action...</pre>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:8011/payment"; // Update if using a different port
+
+        function log(data) {
+            document.getElementById('log').innerText = JSON.stringify(data, null, 2);
+        }
+
+        async function testStandardCheckout() {
+            const amount = document.getElementById('amount').value;
+            const rzpKey = document.getElementById('rzp_key').value;
+
+            if (!rzpKey) return alert("Please enter your Razorpay Key ID first!");
+
+            try {
+                log("Creating order on backend...");
+
+                // 1. Create Order
+                const res = await fetch(`${API_BASE}/order`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: Number(amount) })
+                });
+                const orderData = await res.json();
+                log(orderData);
+
+                if (!orderData.id) return alert("Order creation failed!");
+
+                // 2. Open Razorpay Widget
+                const options = {
+                    key: rzpKey,
+                    amount: orderData.amount, // Amount in paise
+                    currency: "INR",
+                    name: "Dummy Store",
+                    description: "Test Transaction",
+                    order_id: orderData.id,
+                    handler: async function (response) {
+                        log("Payment successful! Verifying signature on backend...");
+
+                        // 3. Verify Payment
+                        const verifyRes = await fetch(`${API_BASE}/verify`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature
+                            })
+                        });
+                        const verifyData = await verifyRes.json();
+
+                        if (verifyData.success) {
+                            alert("✅ Payment Verified Successfully on Backend!");
+                            log({ message: "Verification Success!", ...verifyData });
+                        } else {
+                            alert("❌ Payment Verification Failed!");
+                            log({ message: "Verification Failed!", ...verifyData });
+                        }
+                    },
+                    theme: { color: "#3399cc" }
+                };
+                const rzp1 = new Razorpay(options);
+                rzp1.open();
+
+            } catch (err) {
+                log(err.message || err);
+            }
+        }
+
+        async function testUpiLink() {
+            const amount = document.getElementById('amount').value;
+            try {
+                log("Generating Payment Link...");
+                const res = await fetch(`${API_BASE}/upi-link`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: Number(amount),
+                        description: "Test Payment Link"
+                    })
+                });
+                const data = await res.json();
+                log(data);
+
+                if (data.short_url) {
+                    window.open(data.short_url, '_blank');
+                }
+            } catch (err) {
+                log(err.message || err);
+            }
+        }
+
+        async function testInvoice() {
+            const amount = document.getElementById('amount').value;
+            try {
+                log("Generating Invoice...");
+                const res = await fetch(`${API_BASE}/invoice`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: Number(amount),
+                        description: "Test Invoice Generation"
+                    })
+                });
+                const data = await res.json();
+                log(data);
+
+                if (data.short_url) {
+                    window.open(data.short_url, '_blank');
+                }
+            } catch (err) {
+                log(err.message || err);
+            }
+        }
+    </script>
+</body>
+
+</html>

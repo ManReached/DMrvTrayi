@@ -72,6 +72,7 @@ const {
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
+const payment = require("./api/payment");
 
 module.exports = async (app) => {
   app.use(expressApp.json({ limit: "10mb" }));
@@ -194,4 +195,5 @@ module.exports = async (app) => {
   irrigationFieldObservations(app);
   verificationOfficer(app);
   verification(app);
+  payment(app);
 };
