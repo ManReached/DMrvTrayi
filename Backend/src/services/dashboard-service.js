@@ -1588,6 +1588,7 @@ class Service {
                   farmer?.aadhaarPhotoFront?.url || "";
                 farmerData.aadhaarPhotoBack =
                   farmer?.aadhaarPhotoBack?.url || "";
+                  farmerData.aadhaarPhoto = farmer?.aadhaarPhoto?.url || "";
                 farmerData.plots = (
                   plots.filter((plot) => plot.farmerId === farmer.id) || []
                 ).map((plot) => {
