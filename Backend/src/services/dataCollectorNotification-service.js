@@ -89,9 +89,12 @@ class Service {
         groupedData[farmerKey].noOfUnverifiedFields += 1;
       }
 
-      const data = Object.values(groupedData);
+      const farmers = Object.values(groupedData);
 
-      return { status: true, msg: "Fetched successfully", data };
+      return { status: true, msg: "Fetched successfully", data:{
+        farmers,
+        totalTasks: notifications.length
+      } };
     } catch (error) {
       return {
         status: false,
