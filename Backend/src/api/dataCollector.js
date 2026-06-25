@@ -1,11 +1,9 @@
 const Service = require("../services/dataCollector-service");
 const NotificationService = require("../services/dataCollectorNotification-service");
 const UserAuth = require("./middlewares/auth");
-const { v4: uuidv4 } = require('uuid');
-
+const { v4: uuidv4 } = require("uuid");
 
 module.exports = (app) => {
-
   const service = new Service();
   const notificationService = new NotificationService();
 
@@ -26,12 +24,16 @@ module.exports = (app) => {
       return res.json(data);
     } catch (error) {
       if (error.code === 11000 && error.keyPattern) {
-        res.status(400).json({ error: `${Object.keys(error.keyPattern)[0]} already exists` });
-      } else if (error.name === 'ValidationError') {
+        res
+          .status(400)
+          .json({
+            error: `${Object.keys(error.keyPattern)[0]} already exists`,
+          });
+      } else if (error.name === "ValidationError") {
         return res.status(400).json({ error: error.message });
       } else {
         console.error(error);
-        res.status(500).json({ error: 'Internal Server Error' });
+        res.status(500).json({ error: "Internal Server Error" });
       }
     }
   });
@@ -101,32 +103,40 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/dataCollector/notifications", UserAuth, async (req, res, next) => {
+  app.post("/dataCollector/notifications", UserAuth, async (req, res, next) => {
     try {
-      const data = await notificationService.Get(req.query);
+      const data = await notificationService.Get(req);
       return res.json(data);
     } catch (err) {
       next(err);
     }
   });
 
-  app.put("/dataCollector/notifications/read", UserAuth, async (req, res, next) => {
-    try {
-      const { id } = req.query;
-      const data = await notificationService.MarkAsRead(id);
-      return res.json(data);
-    } catch (err) {
-      next(err);
-    }
-  });
+  app.put(
+    "/dataCollector/notifications/read",
+    UserAuth,
+    async (req, res, next) => {
+      try {
+        const { id } = req.query;
+        const data = await notificationService.MarkAsRead(id);
+        return res.json(data);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
 
-  app.delete("/dataCollector/notifications", UserAuth, async (req, res, next) => {
-    try {
-      const { id } = req.query;
-      const data = await notificationService.HardDelete(id);
-      return res.json(data);
-    } catch (err) {
-      next(err);
-    }
-  });
+  app.delete(
+    "/dataCollector/notifications",
+    UserAuth,
+    async (req, res, next) => {
+      try {
+        const { id } = req.query;
+        const data = await notificationService.HardDelete(id);
+        return res.json(data);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
 };

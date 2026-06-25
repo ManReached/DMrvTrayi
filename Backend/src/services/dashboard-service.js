@@ -12,11 +12,18 @@ const InterventionRepository = require("../database/models/intervention");
 const operationDate = require("../utils/functions/updateOperationDates");
 const Repository = require("../database/models/harvesting");
 const { uploadFile } = require("../utils/functions/blobStorage");
-const { removeFieldsFromObject, convertToCamelCase, buildEditAuditLogs } = require("../utils");
+const {
+  removeFieldsFromObject,
+  convertToCamelCase,
+  buildEditAuditLogs,
+} = require("../utils");
 const { v4: uuidv4 } = require("uuid");
 const { exportToExcelBuffer } = require("../utils/functions/reports");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
-const {OVERALL_STATUS,FIELD_STATUS} = require("../config/verificationFields")
+const {
+  OVERALL_STATUS,
+  FIELD_STATUS,
+} = require("../config/verificationFields");
 const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
 const JSZip = require("jszip");
@@ -498,29 +505,29 @@ class Service {
         },
       );
     } else {
-         const keys = Object.keys(resource);
+      const keys = Object.keys(resource);
 
-       data = await Promise.all(
+      data = await Promise.all(
         keys.map(async (key) => {
-       try {
-      const Database = require(`../database/models/${key}`);
+          try {
+            const Database = require(`../database/models/${key}`);
 
-      return {
-        name: key,
-        label: resource[key],
-        active: await Database.countDocuments(),
-      };
-    } catch (error) {
-      console.error(`Error loading ${key}`, error);
+            return {
+              name: key,
+              label: resource[key],
+              active: await Database.countDocuments(),
+            };
+          } catch (error) {
+            console.error(`Error loading ${key}`, error);
 
-      return {
-        name: key,
-        label: resource[key],
-        active: 0,
-      };
-    }
-  })
-); 
+            return {
+              name: key,
+              label: resource[key],
+              active: 0,
+            };
+          }
+        }),
+      );
     }
 
     // Return response based on whether data array has elements
@@ -761,49 +768,48 @@ class Service {
             const dashboardOverview = await this.getDashboardOverview({
               user: {
                 id,
-                role: "DataCollector"
+                role: "DataCollector",
               },
               query: {
-                projectId: project.id
+                projectId: project.id,
               }
             });
 
-            projectStatisticsMap[project.id] =
-  dashboardOverview?.status
-    ? dashboardOverview.data
-    : {
-        projectId: project.id,
-        projectName: project.name,
-        farmerStatistics: {
-          totalFarmers: 0,
-          verifiedFarmers: 0,
-          pendingFarmers: 0,
-          unverifiedFarmers: 0,
-        },
-        plotStatistics: {
-          totalPlots: 0,
-          verifiedPlots: 0,
-          pendingPlots: 0,
-          unverifiedPlots: 0,
-          totalAreaInAcres: 0,
-          verifiedAreaInAcres: 0,
-          pendingAreaInAcres: 0,
-          unverifiedAreaInAcres: 0,
-        },
-        fieldStatistics: {
-          totalPlots: 0,
-          verifiedPlots: 0,
-          pendingPlots: 0,
-          unverifiedPlots: 0,
-          totalAreaInAcres: 0,
-          verifiedAreaInAcres: 0,
-          pendingAreaInAcres: 0,
-          unverifiedAreaInAcres: 0,
-        },
-        tasksStatistics: {
-          unverifiedFields: 0,
-        },
-      };
+            projectStatisticsMap[project.id] = dashboardOverview?.status
+              ? dashboardOverview.data
+              : {
+                  projectId: project.id,
+                  projectName: project.name,
+                  farmerStatistics: {
+                    totalFarmers: 0,
+                    verifiedFarmers: 0,
+                    pendingFarmers: 0,
+                    unverifiedFarmers: 0,
+                  },
+                  plotStatistics: {
+                    totalPlots: 0,
+                    verifiedPlots: 0,
+                    pendingPlots: 0,
+                    unverifiedPlots: 0,
+                    totalAreaInAcres: 0,
+                    verifiedAreaInAcres: 0,
+                    pendingAreaInAcres: 0,
+                    unverifiedAreaInAcres: 0,
+                  },
+                  fieldStatistics: {
+                    totalPlots: 0,
+                    verifiedPlots: 0,
+                    pendingPlots: 0,
+                    unverifiedPlots: 0,
+                    totalAreaInAcres: 0,
+                    verifiedAreaInAcres: 0,
+                    pendingAreaInAcres: 0,
+                    unverifiedAreaInAcres: 0,
+                  },
+                  tasksStatistics: {
+                    unverifiedFields: 0,
+                  },
+                };
             for (const region of project.regions || []) {
               blockIds.push(
                 ...(region.blocks || []).map((block) => block.blockId),
@@ -818,28 +824,27 @@ class Service {
 
           // Fetch villages, interventions, and farmers in parallel
           const [villages, interventions, farmersData, notifications] =
-  await Promise.all([
-    VillageRepository.find({
-      blockId: { $in: blockIds },
-    }).lean(),
+            await Promise.all([
+              VillageRepository.find({
+                blockId: { $in: blockIds },
+              }).lean(),
 
-    InterventionRepository.find({
-      id: { $in: cropInterventionIds },
-    }).lean(),
+              InterventionRepository.find({
+                id: { $in: cropInterventionIds },
+              }).lean(),
 
-    FarmerRepository.find({
-      projectId: { $in: projectIds },
-      dcId: id,
-    }).lean(),
+              FarmerRepository.find({
+                projectId: { $in: projectIds },
+                dcId: id,
+              }).lean(),
 
-    DataCollectorNotificationRepository.find({
-      dataCollectorId: id,
-      projectId: { $in: projectIds },
-      isRead: false,
-      fieldStatus: FIELD_STATUS.UNVERIFIED,
-    }).lean(),
-  ]);
-
+              DataCollectorNotificationRepository.find({
+                dataCollectorId: id,
+                projectId: { $in: projectIds },
+                isRead: false,
+                fieldStatus: FIELD_STATUS.UNVERIFIED,
+              }).lean(),
+            ]);
 
           const villageMap = {};
           villages.forEach((village) => {
@@ -862,54 +867,53 @@ class Service {
           });
           const projectTasksMap = {};
 
-for (const notif of notifications) {
-  const projectId = notif.projectId;
+          for (const notif of notifications) {
+            const projectId = notif.projectId;
 
-  if (!projectTasksMap[projectId]) {
-    projectTasksMap[projectId] = {
-      totalTasks: 0,
-      farmers: {},
-    };
-  }
+            if (!projectTasksMap[projectId]) {
+              projectTasksMap[projectId] = {
+                totalTasks: 0,
+                farmers: {},
+              };
+            }
 
-  const farmerKey = notif.farmerId;
+            const farmerKey = notif.farmerId;
 
-  if (!projectTasksMap[projectId].farmers[farmerKey]) {
-    projectTasksMap[projectId].farmers[farmerKey] = {
-      farmerId: notif.farmerId,
-      farmerName: notif.farmerName,
-      noOfUnverifiedFields: 0,
-      unverifiedFields: [],
-    };
-  }
+            if (!projectTasksMap[projectId].farmers[farmerKey]) {
+              projectTasksMap[projectId].farmers[farmerKey] = {
+                farmerId: notif.farmerId,
+                farmerName: notif.farmerName,
+                noOfUnverifiedFields: 0,
+                unverifiedFields: [],
+              };
+            }
 
-  projectTasksMap[projectId].farmers[
-    farmerKey
-  ].unverifiedFields.push({
-    id: notif.id,
-    fieldName: notif.fieldName,
-    fieldValue: notif.fieldValue,
-    resourceId: notif.resourceId,
-    operationId: notif.operationId,
-    resourceName: notif.resourceName,
-    fieldStatus: notif.fieldStatus,
-    isRead: notif.isRead,
-    createdAt: notif.createdAt,
-    updatedAt: notif.updatedAt,
-  });
+            projectTasksMap[projectId].farmers[farmerKey].unverifiedFields.push(
+              {
+                id: notif.id,
+                fieldName: notif.fieldName,
+                fieldValue: notif.fieldValue,
+                resourceId: notif.resourceId,
+                operationId: notif.operationId,
+                resourceName: notif.resourceName,
+                fieldStatus: notif.fieldStatus,
+                isRead: notif.isRead,
+                createdAt: notif.createdAt,
+                updatedAt: notif.updatedAt,
+              },
+            );
 
-  projectTasksMap[projectId].farmers[
-    farmerKey
-  ].noOfUnverifiedFields++;
+            projectTasksMap[projectId].farmers[farmerKey]
+              .noOfUnverifiedFields++;
 
-  projectTasksMap[projectId].totalTasks++;
-}
+            projectTasksMap[projectId].totalTasks++;
+          }
 
-Object.keys(projectTasksMap).forEach((projectId) => {
-  projectTasksMap[projectId].farmers = Object.values(
-    projectTasksMap[projectId].farmers
-  );
-});
+          Object.keys(projectTasksMap).forEach((projectId) => {
+            projectTasksMap[projectId].farmers = Object.values(
+              projectTasksMap[projectId].farmers,
+            );
+          });
           // Fetch all plots in one go
           const plots = await PlotRepository.find({
             farmerId: { $in: farmerIds },
@@ -994,14 +998,14 @@ Object.keys(projectTasksMap).forEach((projectId) => {
                         seasonInterventionMap[season.interventionId] || {},
                       popStatus: seasonInterventionMap[season.interventionId]
                         ? seasonInterventionMap[season.interventionId].pop.map(
-                          (pop) => {
-                            return {
-                              status: true,
-                              name: pop.popName,
-                              msg: `${pop.popName} is submitted`,
-                            };
-                          },
-                        )
+                            (pop) => {
+                              return {
+                                status: true,
+                                name: pop.popName,
+                                msg: `${pop.popName} is submitted`,
+                              };
+                            },
+                          )
                         : [],
                     })) || [];
 
@@ -1010,12 +1014,11 @@ Object.keys(projectTasksMap).forEach((projectId) => {
                 return farmerData;
               });
 
-  projectData.statistics = projectStatisticsMap[project.id];
-            projectData.tasks =
-  projectTasksMap[project.id] || {
-    totalTasks: 0,
-    farmers: [],
-  };
+            projectData.statistics = projectStatisticsMap[project.id];
+            projectData.tasks = projectTasksMap[project.id] || {
+              totalTasks: 0,
+              farmers: [],
+            };
             projects.push(projectData);
           }
 
@@ -1135,14 +1138,14 @@ Object.keys(projectTasksMap).forEach((projectId) => {
           rawResults[seasonId][key] = res;
           allResults[seasonId][key] = manditaryData
             ? {
-              ...manditaryData,
-              ...removeFieldsFromObject(res, [
-                "id",
-                "seasonId",
-                "plotId",
-                "farmerId",
-              ]),
-            }
+                ...manditaryData,
+                ...removeFieldsFromObject(res, [
+                  "id",
+                  "seasonId",
+                  "plotId",
+                  "farmerId",
+                ]),
+              }
             : removeFieldsFromObject(res, [], false);
         });
       }),
@@ -1171,9 +1174,9 @@ Object.keys(projectTasksMap).forEach((projectId) => {
           : 0;
         total += op?.fertilizer?.length
           ? op.fertilizer.reduce(
-            (av, cv) => av + Number(cv.costOfTheFertilizer),
-            0,
-          )
+              (av, cv) => av + Number(cv.costOfTheFertilizer),
+              0,
+            )
           : 0;
         total += op.unitCostPerAcre ? Number(op.unitCostPerAcre) : 0;
         total += op.fuelCostPerAcre ? Number(op.fuelCostPerAcre) : 0;
@@ -1215,7 +1218,7 @@ Object.keys(projectTasksMap).forEach((projectId) => {
     total += resource.isMachineHired ? Number(resource.machineRentPerAcre) : 0;
     total += resource.seedQuantityPerAcre
       ? Number(resource.amountAcurredForSeedInKG) *
-      Number(resource.seedQuantityPerAcre)
+        Number(resource.seedQuantityPerAcre)
       : 0;
     total += resource?.chemicalBioAgentCostPerAcre
       ? Number(resource.chemicalBioAgentCostPerAcre)
@@ -1354,51 +1357,56 @@ Object.keys(projectTasksMap).forEach((projectId) => {
           const projectStatisticsMap = {};
           for (const project of projectsData) {
             const dashboardOverview = await this.getDashboardOverview({
-  user: {
-    id,
-    role: "DataCollector",
-  },
-  query: {
-    projectId: project.id,
-  },
-});
+              user: {
+                id,
+                role: "DataCollector",
+              },
+              query: {
+                projectId: project.id,
+              },
+              body: {
+                stateId,
+                districtId,
+                blockId,
+                villageId,
+              },
+            });
 
-projectStatisticsMap[project.id] =
-  dashboardOverview?.status
-    ? dashboardOverview.data
-    : {
-        projectId: project.id,
-        projectName: project.name,
-        farmerStatistics: {
-          totalFarmers: 0,
-          verifiedFarmers: 0,
-          pendingFarmers: 0,
-          unverifiedFarmers: 0,
-        },
-        plotStatistics: {
-          totalPlots: 0,
-          verifiedPlots: 0,
-          pendingPlots: 0,
-          unverifiedPlots: 0,
-          totalAreaInAcres: 0,
-          verifiedAreaInAcres: 0,
-          pendingAreaInAcres: 0,
-          unverifiedAreaInAcres: 0,
-        },
-        fieldStatistics: {
-          totalPlots: 0,
-          verifiedPlots: 0,
-          pendingPlots: 0,
-          unverifiedPlots: 0,
-          totalAreaInAcres: 0,
-          verifiedAreaInAcres: 0,
-          pendingAreaInAcres: 0,
-          unverifiedAreaInAcres: 0,
-        },
-        tasksStatistics: {
-          unverifiedFields: 0,
-        },
-      };
+            projectStatisticsMap[project.id] = dashboardOverview?.status
+              ? dashboardOverview.data
+              : {
+                  projectId: project.id,
+                  projectName: project.name,
+                  farmerStatistics: {
+                    totalFarmers: 0,
+                    verifiedFarmers: 0,
+                    pendingFarmers: 0,
+                    unverifiedFarmers: 0,
+                  },
+                  plotStatistics: {
+                    totalPlots: 0,
+                    verifiedPlots: 0,
+                    pendingPlots: 0,
+                    unverifiedPlots: 0,
+                    totalAreaInAcres: 0,
+                    verifiedAreaInAcres: 0,
+                    pendingAreaInAcres: 0,
+                    unverifiedAreaInAcres: 0,
+                  },
+                  fieldStatistics: {
+                    totalPlots: 0,
+                    verifiedPlots: 0,
+                    pendingPlots: 0,
+                    unverifiedPlots: 0,
+                    totalAreaInAcres: 0,
+                    verifiedAreaInAcres: 0,
+                    pendingAreaInAcres: 0,
+                    unverifiedAreaInAcres: 0,
+                  },
+                  tasksStatistics: {
+                    unverifiedFields: 0,
+                  },
+                };
             for (const region of project.regions || []) {
               blockIds.push(
                 ...(region.blocks || []).map((block) => block.blockId),
@@ -1413,29 +1421,29 @@ projectStatisticsMap[project.id] =
 
           // Fetch villages, interventions, and farmers in parallel
           const [villages, interventions, farmersData, notifications] =
-  await Promise.all([
-    VillageRepository.find({
-      blockId: { $in: blockIds },
-      id: { $in: validVillageIds },
-    }).lean(),
+            await Promise.all([
+              VillageRepository.find({
+                blockId: { $in: blockIds },
+                id: { $in: validVillageIds },
+              }).lean(),
 
-    InterventionRepository.find({
-      id: { $in: cropInterventionIds },
-    }).lean(),
+              InterventionRepository.find({
+                id: { $in: cropInterventionIds },
+              }).lean(),
 
-    FarmerRepository.find({
-      projectId: { $in: projectIds },
-      dcId: id,
-      villageId: { $in: validVillageIds },
-    }).lean(),
+              FarmerRepository.find({
+                projectId: { $in: projectIds },
+                dcId: id,
+                villageId: { $in: validVillageIds },
+              }).lean(),
 
-    DataCollectorNotificationRepository.find({
-      dataCollectorId: id,
-      projectId: { $in: projectIds },
-      isRead: false,
-      fieldStatus: FIELD_STATUS.UNVERIFIED,
-    }).lean(),
-  ]);
+              DataCollectorNotificationRepository.find({
+                dataCollectorId: id,
+                projectId: { $in: projectIds },
+                isRead: false,
+                fieldStatus: FIELD_STATUS.UNVERIFIED,
+              }).lean(),
+            ]);
 
           const villageMap = {};
           villages.forEach((village) => {
@@ -1458,54 +1466,53 @@ projectStatisticsMap[project.id] =
           });
           const projectTasksMap = {};
 
-for (const notif of notifications) {
-  const projectId = notif.projectId;
+          for (const notif of notifications) {
+            const projectId = notif.projectId;
 
-  if (!projectTasksMap[projectId]) {
-    projectTasksMap[projectId] = {
-      totalTasks: 0,
-      farmers: {},
-    };
-  }
+            if (!projectTasksMap[projectId]) {
+              projectTasksMap[projectId] = {
+                totalTasks: 0,
+                farmers: {},
+              };
+            }
 
-  const farmerKey = notif.farmerId;
+            const farmerKey = notif.farmerId;
 
-  if (!projectTasksMap[projectId].farmers[farmerKey]) {
-    projectTasksMap[projectId].farmers[farmerKey] = {
-      farmerId: notif.farmerId,
-      farmerName: notif.farmerName,
-      noOfUnverifiedFields: 0,
-      unverifiedFields: [],
-    };
-  }
+            if (!projectTasksMap[projectId].farmers[farmerKey]) {
+              projectTasksMap[projectId].farmers[farmerKey] = {
+                farmerId: notif.farmerId,
+                farmerName: notif.farmerName,
+                noOfUnverifiedFields: 0,
+                unverifiedFields: [],
+              };
+            }
 
-  projectTasksMap[projectId].farmers[
-    farmerKey
-  ].unverifiedFields.push({
-    id: notif.id,
-    fieldName: notif.fieldName,
-    fieldValue: notif.fieldValue,
-    resourceId: notif.resourceId,
-    operationId: notif.operationId,
-    resourceName: notif.resourceName,
-    fieldStatus: notif.fieldStatus,
-    isRead: notif.isRead,
-    createdAt: notif.createdAt,
-    updatedAt: notif.updatedAt,
-  });
+            projectTasksMap[projectId].farmers[farmerKey].unverifiedFields.push(
+              {
+                id: notif.id,
+                fieldName: notif.fieldName,
+                fieldValue: notif.fieldValue,
+                resourceId: notif.resourceId,
+                operationId: notif.operationId,
+                resourceName: notif.resourceName,
+                fieldStatus: notif.fieldStatus,
+                isRead: notif.isRead,
+                createdAt: notif.createdAt,
+                updatedAt: notif.updatedAt,
+              },
+            );
 
-  projectTasksMap[projectId].farmers[
-    farmerKey
-  ].noOfUnverifiedFields++;
+            projectTasksMap[projectId].farmers[farmerKey]
+              .noOfUnverifiedFields++;
 
-  projectTasksMap[projectId].totalTasks++;
-}
+            projectTasksMap[projectId].totalTasks++;
+          }
 
-Object.keys(projectTasksMap).forEach((projectId) => {
-  projectTasksMap[projectId].farmers = Object.values(
-    projectTasksMap[projectId].farmers
-  );
-});
+          Object.keys(projectTasksMap).forEach((projectId) => {
+            projectTasksMap[projectId].farmers = Object.values(
+              projectTasksMap[projectId].farmers,
+            );
+          });
           // Fetch all plots in one go
           const plots = await PlotRepository.find({
             farmerId: { $in: farmerIds },
@@ -1577,8 +1584,10 @@ Object.keys(projectTasksMap).forEach((projectId) => {
               .filter((farmer) => farmer.projectId === project.id)
               .map((farmer) => {
                 const farmerData = removeFieldsFromObject(farmer, [], false); // No _doc, just plain objects
-                farmerData.aadhaarPhotoFront = farmer?.aadhaarPhotoFront?.url || "";
-                farmerData.aadhaarPhotoBack = farmer?.aadhaarPhotoBack?.url || "";
+                farmerData.aadhaarPhotoFront =
+                  farmer?.aadhaarPhotoFront?.url || "";
+                farmerData.aadhaarPhotoBack =
+                  farmer?.aadhaarPhotoBack?.url || "";
                 farmerData.plots = (
                   plots.filter((plot) => plot.farmerId === farmer.id) || []
                 ).map((plot) => {
@@ -1594,14 +1603,14 @@ Object.keys(projectTasksMap).forEach((projectId) => {
                         seasonInterventionMap[season.interventionId] || {},
                       popStatus: seasonInterventionMap[season.interventionId]
                         ? seasonInterventionMap[season.interventionId].pop.map(
-                          (pop) => {
-                            return {
-                              status: true,
-                              name: pop.popName,
-                              msg: `${pop.popName} is submitted`,
-                            };
-                          },
-                        )
+                            (pop) => {
+                              return {
+                                status: true,
+                                name: pop.popName,
+                                msg: `${pop.popName} is submitted`,
+                              };
+                            },
+                          )
                         : [],
                     })) || [];
 
@@ -1609,13 +1618,12 @@ Object.keys(projectTasksMap).forEach((projectId) => {
                 });
                 return farmerData;
               });
-              projectData.statistics = projectStatisticsMap[project.id];
+            projectData.statistics = projectStatisticsMap[project.id];
 
-projectData.tasks =
-  projectTasksMap[project.id] || {
-    totalTasks: 0,
-    farmers: [],
-  };
+            projectData.tasks = projectTasksMap[project.id] || {
+              totalTasks: 0,
+              farmers: [],
+            };
             projects.push(projectData);
           }
 
@@ -1655,7 +1663,7 @@ projectData.tasks =
           for (const inputs of offlineData[key]) {
             // Ensure operations have objectId if missing
             if (inputs.operations && Array.isArray(inputs.operations)) {
-              inputs.operations.forEach(operation => {
+              inputs.operations.forEach((operation) => {
                 if (!operation.objectId) {
                   operation.objectId = operation._id || uuidv4();
                 }
@@ -1674,9 +1682,13 @@ projectData.tasks =
               inputs.updatedById = _id;
 
               let updateQuery = { $set: inputs };
-              const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, inputs, req.user);
+              const { auditLogs, verifiedFields } = buildEditAuditLogs(
+                exist,
+                inputs,
+                req.user,
+              );
               if (verifiedFields && verifiedFields.length > 0) {
-                verifiedFields.forEach(f => allSkippedFields.add(f));
+                verifiedFields.forEach((f) => allSkippedFields.add(f));
               }
               if (auditLogs.length > 0) {
                 updateQuery.$push = { auditLogs: { $each: auditLogs } };
@@ -1751,9 +1763,13 @@ projectData.tasks =
                 inputs.updatedById = _id;
 
                 let updateQuery = { $set: inputs };
-                const { auditLogs, verifiedFields } = buildEditAuditLogs(ifSeasonExist[0], inputs, req.user);
+                const { auditLogs, verifiedFields } = buildEditAuditLogs(
+                  ifSeasonExist[0],
+                  inputs,
+                  req.user,
+                );
                 if (verifiedFields && verifiedFields.length > 0) {
-                  verifiedFields.forEach(f => allSkippedFields.add(f));
+                  verifiedFields.forEach((f) => allSkippedFields.add(f));
                 }
                 if (auditLogs.length > 0) {
                   updateQuery.$push = { auditLogs: { $each: auditLogs } };
@@ -1782,7 +1798,7 @@ projectData.tasks =
                           seasonId: data.seasonId,
                         },
                         POP_RESOURCES_DATA[key] +
-                        ` (${operation.operationName})`,
+                          ` (${operation.operationName})`,
                       );
 
                       // Return error if operationDate fails
@@ -1842,7 +1858,7 @@ projectData.tasks =
                           seasonId: data.seasonId,
                         },
                         POP_RESOURCES_DATA[key] +
-                        ` (${operation.operationName})`,
+                          ` (${operation.operationName})`,
                       );
 
                       // Return error if operationDate fails
@@ -1887,7 +1903,9 @@ projectData.tasks =
       // Return success message if all operations are successful
       let msg = "Data Synced";
       if (allSkippedFields.size > 0) {
-        msg = `Data Synced. Some fields could not be edited because they are verified: ${Array.from(allSkippedFields).join(", ")}`;
+        msg = `Data Synced. Some fields could not be edited because they are verified: ${Array.from(
+          allSkippedFields,
+        ).join(", ")}`;
       }
       return { status: true, msg };
     } else {
@@ -1975,7 +1993,7 @@ projectData.tasks =
         transplanting: [],
         finalSubmission: [],
         unMatchedFarmersNames: [],
-        unMatchedFarmersMobile: []
+        unMatchedFarmersMobile: [],
       };
       let projectNames = [];
       let projectsData = await ProjectRepository.find({
@@ -2277,47 +2295,33 @@ projectData.tasks =
       const formatIrrigationFieldObservation = (
         item,
         commonFields,
-        operation
+        operation,
       ) => {
-
-        const operationItems =
-          operation?.operationItems || {};
+        const operationItems = operation?.operationItems || {};
 
         return {
-
           ...commonFields,
 
-          "Wet - Date":
-            operationItems?.wetDate
-              ? moment(
-                operationItems.wetDate
-              ).format("DD-MM-YYYY")
-              : "",
+          "Wet - Date": operationItems?.wetDate
+            ? moment(operationItems.wetDate).format("DD-MM-YYYY")
+            : "",
 
-          "Wet - Image":
-            operationItems?.wetPhotograph?.url || "",
+          "Wet - Image": operationItems?.wetPhotograph?.url || "",
 
-          "Dry - Date":
-            operationItems?.dryDate
-              ? moment(
-                operationItems.dryDate
-              ).format("DD-MM-YYYY")
-              : "",
+          "Dry - Date": operationItems?.dryDate
+            ? moment(operationItems.dryDate).format("DD-MM-YYYY")
+            : "",
 
-          "Dry - Image":
-            operationItems?.dryPhotograph?.url || "",
+          "Dry - Image": operationItems?.dryPhotograph?.url || "",
 
           "Water Logged Image":
             operationItems?.waterLoggedPhotograph?.url || "",
 
-          "Water Depth in Plot (cm)":
-            operationItems?.water_depth_cm ?? "",
+          "Water Depth in Plot (cm)": operationItems?.water_depth_cm ?? "",
 
-          "Upload Date":
-            item?.createdAt
-              ? moment(item.createdAt)
-                .format("DD-MM-YYYY")
-              : ""
+          "Upload Date": item?.createdAt
+            ? moment(item.createdAt).format("DD-MM-YYYY")
+            : "",
         };
       };
 
@@ -2451,8 +2455,8 @@ projectData.tasks =
           "Date of Application of Calcitic Limestone/Dolomite": data
             .calciticLimestoneDolomite?.dateOfApplication
             ? moment(data.calciticLimestoneDolomite.dateOfApplication).format(
-              "DD-MM-YYYY",
-            )
+                "DD-MM-YYYY",
+              )
             : "",
           "Biochar Applied": data.biochar?.isApplied ? "Yes" : "No",
           "Biochar Quantity (Kg)": data.biochar?.quantityInKg || "",
@@ -2660,11 +2664,11 @@ projectData.tasks =
           "Plot Boundaries":
             plot.plotBoundries && plot.plotBoundries.length > 0
               ? plot.plotBoundries
-                .map(
-                  (boundary) =>
-                    `Lat: ${boundary.latitude}, Lng: ${boundary.longitude}`,
-                )
-                .join("; ")
+                  .map(
+                    (boundary) =>
+                      `Lat: ${boundary.latitude}, Lng: ${boundary.longitude}`,
+                  )
+                  .join("; ")
               : "",
           "Total Land Owned (Acres)": parseFloat(plot.totalLandOwnedInAcres),
           "Leased Land": parseFloat(plot.leasedLand),
@@ -2860,7 +2864,7 @@ projectData.tasks =
           "50% Flowering/Anthesis Date Image": cropAttributes
             ?.floweringOrAnthesisDateGreaterThen50FieldPhoto?.url
             ? cropAttributes?.floweringOrAnthesisDateGreaterThen50FieldPhoto
-              ?.url
+                ?.url
             : "",
         };
       };
@@ -3093,7 +3097,6 @@ projectData.tasks =
 
       const farmersData = await FarmerRepository.find(farmerQuery).lean();
 
-
       // Track unmatched farmer names and mobiles
       if (farmerNameValues.length > 0 || farmerMobileValues.length > 0) {
         // Pre-compile regex patterns once
@@ -3150,8 +3153,8 @@ projectData.tasks =
 
         // Store unmatched farmers
 
-        dataCollections["unMatchedFarmersNames"] = unMatchedNames
-        dataCollections["unMatchedFarmersMobile"] = unMatchedMobiles
+        dataCollections["unMatchedFarmersNames"] = unMatchedNames;
+        dataCollections["unMatchedFarmersMobile"] = unMatchedMobiles;
       }
 
       const farmerIds = farmersData.map((farmer) => farmer.id);
@@ -3200,8 +3203,8 @@ projectData.tasks =
         allResults: popDataBySeasonId,
         rawResults: rawPopDataBySeasonId,
       } = seasonIds.length
-          ? await this._getPOPResourcesBySeasonIds(seasonIds)
-          : { allResults: {}, rawResults: {} };
+        ? await this._getPOPResourcesBySeasonIds(seasonIds)
+        : { allResults: {}, rawResults: {} };
 
       const fetchFarmerData = (farmer, baseCommonFields) => {
         const farmerPlots = plotsByFarmerId[farmer.id] || [];
@@ -3566,7 +3569,6 @@ projectData.tasks =
       .replace(/'/g, "&apos;");
   }
   async generateKMZ(kmlContent) {
-
     const zip = new JSZip();
 
     zip.file("doc.kml", kmlContent);
@@ -3617,7 +3619,7 @@ projectData.tasks =
           b.latitude !== undefined &&
           b.longitude !== undefined &&
           !isNaN(Number(b.latitude)) &&
-          !isNaN(Number(b.longitude))
+          !isNaN(Number(b.longitude)),
       );
 
       if (validBoundaries.length < 3) {
@@ -3627,9 +3629,7 @@ projectData.tasks =
 
       if (
         validBoundaries.some(
-          (b) =>
-            isNaN(Number(b.latitude)) ||
-            isNaN(Number(b.longitude))
+          (b) => isNaN(Number(b.latitude)) || isNaN(Number(b.longitude)),
         )
       ) {
         console.log("INVALID BOUNDARY", plot.id);
@@ -3637,10 +3637,7 @@ projectData.tasks =
       }
 
       let coords = validBoundaries
-        .map(
-          (b) =>
-            `${Number(b.longitude)},${Number(b.latitude)},0`
-        )
+        .map((b) => `${Number(b.longitude)},${Number(b.latitude)},0`)
         .join(" ");
 
       const first = validBoundaries[0];
@@ -3692,7 +3689,7 @@ projectData.tasks =
         cultivationYear,
         seasonName,
         createdAt,
-        farmerCreatedAfter
+        farmerCreatedAfter,
       } = req.query;
 
       const farmerCodes = req.body.farmerCodes || [];
@@ -3709,12 +3706,9 @@ projectData.tasks =
       if (farmerId) farmerFilter.id = farmerId;
       if (dcId && dcId.length > 0) farmerFilter.dcId = { $in: dcId };
       if (projectId) farmerFilter.projectId = projectId;
-      if (
-        farmerCreatedAfter &&
-        !isNaN(new Date(farmerCreatedAfter))
-      ) {
+      if (farmerCreatedAfter && !isNaN(new Date(farmerCreatedAfter))) {
         farmerFilter.createdAt = {
-          $gte: new Date(farmerCreatedAfter)
+          $gte: new Date(farmerCreatedAfter),
         };
       }
       // ✅ Normalize
@@ -3763,7 +3757,9 @@ projectData.tasks =
       const plotCursor = PlotRepository.find({
         farmerId: { $in: farmerIds },
         id: { $in: validPlotIds },
-      }).lean().cursor();
+      })
+        .lean()
+        .cursor();
 
       const finalZip = new JSZip();
       let currentChunkPlots = [];
@@ -3780,7 +3776,7 @@ projectData.tasks =
           currentChunkPlots,
           farmerMap,
           dcMap,
-          seasonMap
+          seasonMap,
         );
 
         const tempKmzBuffer = await this.generateKMZ(kmlContent);
@@ -3799,7 +3795,7 @@ projectData.tasks =
               currentChunkPlots,
               farmerMap,
               dcMap,
-              seasonMap
+              seasonMap,
             );
             const finalKmzBuffer = await this.generateKMZ(finalKml);
             finalZip.file(`part_${partIndex}.kmz`, finalKmzBuffer);
@@ -3826,7 +3822,7 @@ projectData.tasks =
           currentChunkPlots,
           farmerMap,
           dcMap,
-          seasonMap
+          seasonMap,
         );
         const finalKmzBuffer = await this.generateKMZ(finalKml);
         finalZip.file(`part_${partIndex}.kmz`, finalKmzBuffer);
@@ -3835,23 +3831,43 @@ projectData.tasks =
       // 🟢 Build Filename Parts
       const fileParts = [];
       if (districtId) {
-        const districtIds = Array.isArray(districtId) ? districtId : [districtId];
-        fileParts.push(districtIds.length === 1 ? (farmers[0]?.districtName || "District") : `${districtIds.length}Districts`);
+        const districtIds = Array.isArray(districtId)
+          ? districtId
+          : [districtId];
+        fileParts.push(
+          districtIds.length === 1
+            ? farmers[0]?.districtName || "District"
+            : `${districtIds.length}Districts`,
+        );
       }
       if (blockId) {
         const blockIds = Array.isArray(blockId) ? blockId : [blockId];
-        fileParts.push(blockIds.length === 1 ? (farmers[0]?.blockName || "Block") : `${blockIds.length}Blocks`);
+        fileParts.push(
+          blockIds.length === 1
+            ? farmers[0]?.blockName || "Block"
+            : `${blockIds.length}Blocks`,
+        );
       }
       if (villageId) {
         const villageIds = Array.isArray(villageId) ? villageId : [villageId];
-        fileParts.push(villageIds.length === 1 ? (farmers[0]?.villageName || "Village") : `${villageIds.length}Villages`);
+        fileParts.push(
+          villageIds.length === 1
+            ? farmers[0]?.villageName || "Village"
+            : `${villageIds.length}Villages`,
+        );
       }
       if (dcId) {
         const dcIds = Array.isArray(dcId) ? dcId : [dcId];
-        fileParts.push(dcIds.length === 1 ? (dcs[0]?.fullName || "DC") : `${dcIds.length}DCs`);
+        fileParts.push(
+          dcIds.length === 1 ? dcs[0]?.fullName || "DC" : `${dcIds.length}DCs`,
+        );
       }
       if (farmerCodes?.length || farmerId) {
-        fileParts.push(farmers.length === 1 ? (farmers[0]?.farmerName || "Farmer") : `${farmers.length}Farmers`);
+        fileParts.push(
+          farmers.length === 1
+            ? farmers[0]?.farmerName || "Farmer"
+            : `${farmers.length}Farmers`,
+        );
       }
       const today = new Date().toISOString().split("T")[0];
       fileParts.push(today);
@@ -3941,7 +3957,7 @@ projectData.tasks =
         seasonName,
         createdAt,
         farmerCodes,
-        farmerCreatedAfter
+        farmerCreatedAfter,
       } = req.query;
 
       let farmerFilter = {};
@@ -3967,12 +3983,9 @@ projectData.tasks =
       if (projectId) {
         farmerFilter.projectId = projectId;
       }
-      if (
-        farmerCreatedAfter &&
-        !isNaN(new Date(farmerCreatedAfter))
-      ) {
+      if (farmerCreatedAfter && !isNaN(new Date(farmerCreatedAfter))) {
         farmerFilter.createdAt = {
-          $gte: new Date(farmerCreatedAfter)
+          $gte: new Date(farmerCreatedAfter),
         };
       }
 
@@ -4038,9 +4051,7 @@ projectData.tasks =
 
       // Apply season-based plot filtering only if season filters exist
       if (cultivationYear || seasonName || createdAt) {
-        const validPlotIds = [
-          ...new Set(seasons.map((s) => s.plotId)),
-        ];
+        const validPlotIds = [...new Set(seasons.map((s) => s.plotId))];
 
         plotFilter.id = { $in: validPlotIds };
       }
@@ -4063,31 +4074,24 @@ projectData.tasks =
           farmerMobile: farmer?.farmerMobile || "-",
           projectName: farmer?.projectName || "-",
 
-          villageName:
-            plot.villageName || farmer?.villageName || "-",
+          villageName: plot.villageName || farmer?.villageName || "-",
 
-          districtName:
-            plot.districtName || farmer?.districtName || "-",
+          districtName: plot.districtName || farmer?.districtName || "-",
 
-          blockName:
-            plot.blockName || farmer?.blockName || "-",
+          blockName: plot.blockName || farmer?.blockName || "-",
 
-          stateName:
-            plot.stateName || farmer?.stateName || "-",
+          stateName: plot.stateName || farmer?.stateName || "-",
 
           cropName: season?.cropName || "-",
           seasonName: season?.seasonName || "-",
-          cultivationYear:
-            season?.cultivationYear || "-",
+          cultivationYear: season?.cultivationYear || "-",
 
-          area:
-            plot.totalAreaUnderProjectInAcres || 0,
+          area: plot.totalAreaUnderProjectInAcres || 0,
 
           latitude: plot.latitude,
           longitude: plot.longitude,
 
-          plotBoundaries:
-            plot.plotBoundries || [],
+          plotBoundaries: plot.plotBoundries || [],
         };
       });
 
@@ -4127,7 +4131,6 @@ projectData.tasks =
 
       const ExcelJS = require("exceljs");
       const workbook = new ExcelJS.Workbook();
-
 
       const loadStart = Date.now();
       await workbook.xlsx.load(excelBuffer);
@@ -4177,7 +4180,6 @@ projectData.tasks =
         if (!mobile) return mobile;
         const mobileStr = String(mobile).trim();
         return "91" + mobileStr;
-
       };
 
       // Cache for farmers to reduce database queries
@@ -4191,8 +4193,10 @@ projectData.tasks =
       const processStart = Date.now();
       for (let rowNum = 2; rowNum <= worksheet.rowCount; rowNum++) {
         const row = worksheet.getRow(rowNum);
-        const farmerName = nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
-        let farmerMobile = mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
+        const farmerName =
+          nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
+        let farmerMobile =
+          mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
 
         // Add "91" prefix to mobile number
         farmerMobile = addMobilePrefix(farmerMobile);
@@ -4258,7 +4262,6 @@ projectData.tasks =
 
       // Add unmatched summary sheet if there are unmatched rows
       if (unMatchedRows.length > 0) {
-
         const summaryWorksheet = workbook.addWorksheet("Unmatched Farmers");
         summaryWorksheet.columns = [
           { header: "Row Number", key: "rowNumber", width: 12 },
@@ -4325,12 +4328,8 @@ projectData.tasks =
     }
   }
 
-  async ParseExcelFarmerCodesAsJson(
-    excelBuffer,
-    columnMapping
-  ) {
+  async ParseExcelFarmerCodesAsJson(excelBuffer, columnMapping) {
     try {
-
       const ExcelJS = require("exceljs");
       const stringSimilarity = require("string-similarity");
 
@@ -4341,56 +4340,39 @@ projectData.tasks =
       const worksheet = workbook.worksheets[0];
 
       if (!worksheet) {
-        throw new Error(
-          "No worksheet found in Excel file"
-        );
+        throw new Error("No worksheet found in Excel file");
       }
-
 
       const headerRow = worksheet.getRow(1);
 
       const headers = [];
 
       headerRow.eachCell((cell, colNumber) => {
-
         headers.push({
           colNumber,
           value: String(cell.value).trim(),
         });
-
       });
 
-      const farmerNameExcelCol =
-        columnMapping.farmerNameColumn;
+      const farmerNameExcelCol = columnMapping.farmerNameColumn;
 
-      const farmerMobileExcelCol =
-        columnMapping.farmerMobileColumn;
+      const farmerMobileExcelCol = columnMapping.farmerMobileColumn;
 
-      const databaseNameField =
-        columnMapping.databaseNameField
-        || "farmerName";
+      const databaseNameField = columnMapping.databaseNameField || "farmerName";
 
       const databaseMobileField =
-        columnMapping.databaseMobileField
-        || "farmerMobile";
+        columnMapping.databaseMobileField || "farmerMobile";
 
       const nameColNum = headers.findIndex(
-        (h) =>
-          h.value === farmerNameExcelCol
+        (h) => h.value === farmerNameExcelCol,
       );
 
       const mobileColNum = headers.findIndex(
-        (h) =>
-          h.value === farmerMobileExcelCol
+        (h) => h.value === farmerMobileExcelCol,
       );
 
-      if (
-        nameColNum === -1 &&
-        mobileColNum === -1
-      ) {
-        throw new Error(
-          "Neither farmer name nor mobile column found in Excel"
-        );
+      if (nameColNum === -1 && mobileColNum === -1) {
+        throw new Error("Neither farmer name nor mobile column found in Excel");
       }
 
       // Helpers
@@ -4403,13 +4385,9 @@ projectData.tasks =
           .trim();
 
       const addMobilePrefix = (mobile) => {
-
         if (!mobile) return null;
 
-        let mobileStr =
-          String(mobile)
-            .replace(/\D/g, "")
-            .trim();
+        let mobileStr = String(mobile).replace(/\D/g, "").trim();
 
         if (!mobileStr.startsWith("91")) {
           mobileStr = `91${mobileStr}`;
@@ -4424,139 +4402,72 @@ projectData.tasks =
 
       // Loop rows
 
-      for (
-        let rowNum = 2;
-        rowNum <= worksheet.rowCount;
-        rowNum++
-      ) {
-
-        const row =
-          worksheet.getRow(rowNum);
+      for (let rowNum = 2; rowNum <= worksheet.rowCount; rowNum++) {
+        const row = worksheet.getRow(rowNum);
 
         const excelFarmerName =
-          nameColNum !== -1
-            ? row
-              .getCell(nameColNum + 1)
-              .value
-            : null;
+          nameColNum !== -1 ? row.getCell(nameColNum + 1).value : null;
 
         let excelFarmerMobile =
-          mobileColNum !== -1
-            ? row
-              .getCell(mobileColNum + 1)
-              .value
-            : null;
+          mobileColNum !== -1 ? row.getCell(mobileColNum + 1).value : null;
 
-        excelFarmerMobile =
-          addMobilePrefix(
-            excelFarmerMobile
-          );
+        excelFarmerMobile = addMobilePrefix(excelFarmerMobile);
 
         let matchedFarmer = null;
 
         let similarityScore = 0;
 
-
-
         let mobileMatchedFarmers = [];
 
         if (excelFarmerMobile) {
-
-          const cacheKey =
-            `mobile_${excelFarmerMobile}`;
+          const cacheKey = `mobile_${excelFarmerMobile}`;
 
           if (cacheKey in farmerCache) {
-
-            mobileMatchedFarmers =
-              farmerCache[cacheKey];
-
+            mobileMatchedFarmers = farmerCache[cacheKey];
           } else {
+            mobileMatchedFarmers = await FarmerRepository.find({
+              [databaseMobileField]: {
+                $regex: excelFarmerMobile,
+                $options: "i",
+              },
+            }).lean();
 
-            mobileMatchedFarmers =
-              await FarmerRepository.find({
-                [databaseMobileField]: {
-                  $regex:
-                    excelFarmerMobile,
-                  $options: "i",
-                },
-              }).lean();
-
-            farmerCache[cacheKey] =
-              mobileMatchedFarmers;
+            farmerCache[cacheKey] = mobileMatchedFarmers;
           }
         }
 
+        if (mobileMatchedFarmers.length && excelFarmerName) {
+          const normalizedExcelName = normalize(excelFarmerName);
 
-        if (
-          mobileMatchedFarmers.length &&
-          excelFarmerName
-        ) {
+          const dbFarmerNames = mobileMatchedFarmers.map((f) =>
+            normalize(f.farmerName),
+          );
 
-          const normalizedExcelName =
-            normalize(
-              excelFarmerName
-            );
+          const similarityResult = stringSimilarity.findBestMatch(
+            normalizedExcelName,
+            dbFarmerNames,
+          );
 
-          const dbFarmerNames =
-            mobileMatchedFarmers.map(
-              (f) =>
-                normalize(
-                  f.farmerName
-                )
-            );
+          similarityScore = similarityResult.bestMatch.rating;
 
-          const similarityResult =
-            stringSimilarity.findBestMatch(
-              normalizedExcelName,
-              dbFarmerNames
-            );
-
-
-          similarityScore =
-            similarityResult.bestMatch
-              .rating;
-
-
-
-          matchedFarmer =
-            mobileMatchedFarmers[
-            similarityResult
-              .bestMatchIndex
-            ];
+          matchedFarmer = mobileMatchedFarmers[similarityResult.bestMatchIndex];
         }
 
-        if (
-          !matchedFarmer &&
-          excelFarmerName
-        ) {
-
-          const cacheKey =
-            `name_${normalize(
-              excelFarmerName
-            )}`;
+        if (!matchedFarmer && excelFarmerName) {
+          const cacheKey = `name_${normalize(excelFarmerName)}`;
 
           if (cacheKey in farmerCache) {
-
-            matchedFarmer =
-              farmerCache[cacheKey];
-
+            matchedFarmer = farmerCache[cacheKey];
           } else {
-
             matchedFarmer =
-              (
-                await FarmerRepository.findOne({
-                  [databaseNameField]: {
-                    $regex:
-                      normalize(
-                        excelFarmerName
-                      ),
-                    $options: "i",
-                  },
-                }).lean()
-              ) || null;
+              (await FarmerRepository.findOne({
+                [databaseNameField]: {
+                  $regex: normalize(excelFarmerName),
+                  $options: "i",
+                },
+              }).lean()) || null;
 
-            farmerCache[cacheKey] =
-              matchedFarmer;
+            farmerCache[cacheKey] = matchedFarmer;
           }
 
           if (matchedFarmer) {
@@ -4564,511 +4475,461 @@ projectData.tasks =
           }
         }
 
-
         rows.push({
-
           rowNumber: rowNum,
 
-          excelFarmerName:
-            excelFarmerName || null,
+          excelFarmerName: excelFarmerName || null,
 
-          excelFarmerMobile:
-            excelFarmerMobile || null,
+          excelFarmerMobile: excelFarmerMobile || null,
 
-          dbFarmerName:
-            matchedFarmer?.farmerName
-            || null,
+          dbFarmerName: matchedFarmer?.farmerName || null,
 
-          dbFarmerMobile:
-            matchedFarmer?.farmerMobile
-            || null,
+          dbFarmerMobile: matchedFarmer?.farmerMobile || null,
 
-          farmerCode:
-            matchedFarmer?.farmerCode
-            || null,
+          farmerCode: matchedFarmer?.farmerCode || null,
 
-          similarityScore:
-            Number(
-              similarityScore.toFixed(2)
-            ),
+          similarityScore: Number(similarityScore.toFixed(2)),
 
-          status:
-            similarityScore >= 0.7
-              ? "MATCHED"
-              : "NOT MATCHED",
+          status: similarityScore >= 0.7 ? "MATCHED" : "NOT MATCHED",
         });
       }
 
       return rows;
-
     } catch (error) {
-
       console.error(
         "[ENRICH_EXCEL_JSON] ❌ Error parsing Excel to JSON:",
-        error
+        error,
       );
 
       throw error;
     }
   }
 
-  async GenerateFarmerCodesExcelBuffer(
-    excelBuffer,
-    columnMapping
-  ) {
+  async GenerateFarmerCodesExcelBuffer(excelBuffer, columnMapping) {
     try {
-
-      const rows =
-        await this.ParseExcelFarmerCodesAsJson(
-          excelBuffer,
-          columnMapping
-        );
+      const rows = await this.ParseExcelFarmerCodesAsJson(
+        excelBuffer,
+        columnMapping,
+      );
 
       // Main Farmers Sheet
 
-      const matchedRows = rows.map(
-        (row) => ({
+      const matchedRows = rows.map((row) => ({
+        rowNumber: row.rowNumber,
 
-          rowNumber:
-            row.rowNumber,
+        excelFarmerName: row.excelFarmerName,
 
-          excelFarmerName:
-            row.excelFarmerName,
+        excelFarmerMobile: row.excelFarmerMobile,
 
-          excelFarmerMobile:
-            row.excelFarmerMobile,
+        dbFarmerName: row.dbFarmerName,
 
-          dbFarmerName:
-            row.dbFarmerName,
+        dbFarmerMobile: row.dbFarmerMobile,
 
-          dbFarmerMobile:
-            row.dbFarmerMobile,
+        farmerCode: row.farmerCode,
 
-          farmerCode:
-            row.farmerCode,
+        similarityScore: row.similarityScore,
 
-          similarityScore:
-            row.similarityScore,
-
-          status:
-            row.status,
-        })
-      );
+        status: row.status,
+      }));
 
       // Separate unmatched rows
 
-      const unmatchedRows =
-        rows
-          .filter(
-            (row) =>
-              row.status ===
-              "NOT MATCHED"
-          )
-          .map((row) => ({
-            rowNumber:
-              row.rowNumber,
+      const unmatchedRows = rows
+        .filter((row) => row.status === "NOT MATCHED")
+        .map((row) => ({
+          rowNumber: row.rowNumber,
 
-            excelFarmerName:
-              row.excelFarmerName,
+          excelFarmerName: row.excelFarmerName,
 
-            excelFarmerMobile:
-              row.excelFarmerMobile,
-          }));
+          excelFarmerMobile: row.excelFarmerMobile,
+        }));
 
       // Generate Excel
 
       return await exportToExcelBuffer(
         {
-          Farmers:
-            matchedRows,
+          Farmers: matchedRows,
 
-          UnmatchedFarmers:
-            unmatchedRows,
+          UnmatchedFarmers: unmatchedRows,
         },
-        "Farmer_Codes"
+        "Farmer_Codes",
       );
-
     } catch (error) {
-
       console.error(
         "[GENERATE_FARMER_CODES_EXCEL] ❌ Error generating Excel buffer:",
-        error
+        error,
       );
 
       throw error;
     }
   }
 
-      async getDashboardOverview(req) {
-      
-      const { id } = req.user;
-      let {projectId,createdAfter,createdBefore} = req.query;
-      if (createdAfter || createdBefore) {
+  async getDashboardOverview(req) {
+    const { id } = req.user;
+    let { projectId, createdAfter, createdBefore } = req.query;
+    const { stateId, districtId, blockId, villageId } = req.body;
+    if (createdAfter || createdBefore) {
       query.createdAt = {};
-  
+      if (stateId) {
+        query.stateId = stateId;
+      }
+      if (districtId) {
+        query.districtId = districtId;
+      }
+      if (blockId) {
+        query.blockId = blockId;
+      }
+      if (villageId) {
+        const villageArray = Array.isArray(villageId)
+          ? villageId
+          : villageId.split(",");
+        query.villageId = { $in: villageArray };
+      }
       if (createdAfter) {
-          query.createdAt.$gte = new Date(createdAfter);
+        query.createdAt.$gte = new Date(createdAfter);
       }
-  
+
       if (createdBefore) {
-          query.createdAt.$lte = new Date(createdBefore);
+        query.createdAt.$lte = new Date(createdBefore);
       }
-  }
-      try {
-          let query = {...req.query};
-          if (id && req.user.role === "DataCollector") {
-              query.dcId = id;
-          }
-          if (projectId) query.projectId = projectId;
-          if(projectId){
-              const project = await ProjectRepository.findOne({id: projectId});
-              if(!project) {
-                  return {
-                      status: false,
-                      msg: "Project not found"
-                  }
-              }
-          }
-          const farmerIds = await FarmerRepository.distinct("id", query);
-          let projectName = null;
-          if (farmerIds.length > 0) {
-              const firstFarmer = await FarmerRepository.findOne(query).select("projectId projectName");
-              projectId = projectId || (firstFarmer ? firstFarmer.projectId : null);
-              projectName = firstFarmer ? firstFarmer.projectName : null;
-          }
-  
-          // Default response when no farmers exist
-          if (!farmerIds.length) {
-    return {
-        status: true,
-        data: {
+    }
+    try {
+      let query = { ...req.query };
+      if (id && req.user.role === "DataCollector") {
+        query.dcId = id;
+      }
+      if (projectId) query.projectId = projectId;
+      if (projectId) {
+        const project = await ProjectRepository.findOne({ id: projectId });
+        if (!project) {
+          return {
+            status: false,
+            msg: "Project not found",
+          };
+        }
+      }
+      const farmerIds = await FarmerRepository.distinct("id", query);
+      let projectName = null;
+      if (farmerIds.length > 0) {
+        const firstFarmer = await FarmerRepository.findOne(query).select(
+          "projectId projectName",
+        );
+        projectId = projectId || (firstFarmer ? firstFarmer.projectId : null);
+        projectName = firstFarmer ? firstFarmer.projectName : null;
+      }
+
+      // Default response when no farmers exist
+      if (!farmerIds.length) {
+        return {
+          status: true,
+          data: {
             projectId: projectId || null,
             projectName,
 
             farmerStatistics: {
-                totalFarmers: 0,
-                verifiedFarmers: 0,
-                pendingFarmers: 0,
-                unverifiedFarmers: 0,
-            },
-
-            plotStatistics: {
-                totalPlots: 0,
-                verifiedPlots: 0,
-                pendingPlots: 0,
-                unverifiedPlots: 0,
-
-                totalAreaInAcres: 0,
-                verifiedAreaInAcres: 0,
-                pendingAreaInAcres: 0,
-                unverifiedAreaInAcres: 0,
-                missingFarmers:0
-            },
-
-            fieldStatistics: {
-                totalPlots: 0,
-                verifiedPlots: 0,
-                pendingPlots: 0,
-                unverifiedPlots: 0,
-                totalAreaInAcres: 0,
-                verifiedAreaInAcres: 0,
-                pendingAreaInAcres: 0,
-                unverifiedAreaInAcres: 0,
-                missingFarmers:0
-            },
-
-            tasksStatistics: {
-                unverifiedFields: 0,
-            },
-        },
-    };
-}
-          const unverifiedFields =
-              await DataCollectorNotificationRepository.countDocuments({
-                  farmerId: { $in: farmerIds },
-                  isRead: false,
-                  fieldStatus: FIELD_STATUS.UNVERIFIED
-              });
-   
-          // Farmer Statistics Aggregation
-          const farmerStats = await FarmerRepository.aggregate([
-              { $match: query },
-              {
-                  $group: {
-                      _id: null,
-                      totalFarmers: { $sum: 1 },
-                      verifiedFarmers: {
-                          $sum: {
-                              $cond: [{ $eq: ["$status", OVERALL_STATUS.VERIFIED] }, 1, 0]
-                          }
-                      },
-                      pendingFarmers: {
-                          $sum: {
-                              $cond: [{ $eq: ["$status", OVERALL_STATUS.PENDING] }, 1, 0]
-                          }
-                      },
-                      unverifiedFarmers: {
-                          $sum: {
-                              $cond: [
-                                  {
-                                      $and: [
-                                          { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                                          { $ne: ["$status", OVERALL_STATUS.PENDING] }
-                                      ]
-                                  },
-                                  1,
-                                  0
-                              ]
-                          }
-                      }
-                  }
-              }
-          ]);
-  
-          const fStats = farmerStats[0] || {
               totalFarmers: 0,
               verifiedFarmers: 0,
               pendingFarmers: 0,
-              unverifiedFarmers: 0
-          };
-  
-          // Plot Statistics Aggregation
-          const plotStats = await PlotRepository.aggregate([
-  {
-    $match: {
-      farmerId: { $in: farmerIds },
-    },
-  },
-  {
-    $project: {
-      status: 1,
-
-      plotArea: {
-        $convert: {
-          input: "$calculatedAreaUnderProjectInAcres",
-          to: "double",
-          onError: 0,
-          onNull: 0,
-        },
-      },
-
-      fieldArea: {
-        $convert: {
-          input: "$totalAreaUnderProjectInAcres",
-          to: "double",
-          onError: 0,
-          onNull: 0,
-        },
-      },
-    },
-  },
-  {
-    $group: {
-      _id: null,
-
-      totalPlots: { $sum: 1 },
-
-      verifiedPlots: {
-        $sum: {
-          $cond: [
-            { $eq: ["$status", OVERALL_STATUS.VERIFIED] },
-            1,
-            0,
-          ],
-        },
-      },
-
-      pendingPlots: {
-        $sum: {
-          $cond: [
-            { $eq: ["$status", OVERALL_STATUS.PENDING] },
-            1,
-            0,
-          ],
-        },
-      },
-
-      unverifiedPlots: {
-        $sum: {
-          $cond: [
-            {
-              $and: [
-                { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                { $ne: ["$status", OVERALL_STATUS.PENDING] },
-              ],
+              unverifiedFarmers: 0,
             },
-            1,
-            0,
-          ],
-        },
-      },
 
-      // Plot Area Statistics (calculatedAreaUnderProjectInAcres)
-      plotVerifiedArea: {
-        $sum: {
-          $cond: [
-            { $eq: ["$status", OVERALL_STATUS.VERIFIED] },
-            "$plotArea",
-            0,
-          ],
-        },
-      },
+            plotStatistics: {
+              totalPlots: 0,
+              verifiedPlots: 0,
+              pendingPlots: 0,
+              unverifiedPlots: 0,
 
-      plotPendingArea: {
-        $sum: {
-          $cond: [
-            { $eq: ["$status", OVERALL_STATUS.PENDING] },
-            "$plotArea",
-            0,
-          ],
-        },
-      },
-
-      plotUnverifiedArea: {
-        $sum: {
-          $cond: [
-            {
-              $and: [
-                { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                { $ne: ["$status", OVERALL_STATUS.PENDING] },
-              ],
+              totalAreaInAcres: 0,
+              verifiedAreaInAcres: 0,
+              pendingAreaInAcres: 0,
+              unverifiedAreaInAcres: 0,
+              missingFarmers: 0,
             },
-            "$plotArea",
-            0,
-          ],
-        },
-      },
 
-      // Field Area Statistics (totalAreaUnderProjectInAcres)
-      fieldVerifiedArea: {
-        $sum: {
-          $cond: [
-            { $eq: ["$status", OVERALL_STATUS.VERIFIED] },
-            "$fieldArea",
-            0,
-          ],
-        },
-      },
-
-      fieldPendingArea: {
-        $sum: {
-          $cond: [
-            { $eq: ["$status", OVERALL_STATUS.PENDING] },
-            "$fieldArea",
-            0,
-          ],
-        },
-      },
-
-      fieldUnverifiedArea: {
-        $sum: {
-          $cond: [
-            {
-              $and: [
-                { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                { $ne: ["$status", OVERALL_STATUS.PENDING] },
-              ],
+            fieldStatistics: {
+              totalPlots: 0,
+              verifiedPlots: 0,
+              pendingPlots: 0,
+              unverifiedPlots: 0,
+              totalAreaInAcres: 0,
+              verifiedAreaInAcres: 0,
+              pendingAreaInAcres: 0,
+              unverifiedAreaInAcres: 0,
+              missingFarmers: 0,
             },
-            "$fieldArea",
-            0,
-          ],
+
+            tasksStatistics: {
+              unverifiedFields: 0,
+            },
+          },
+        };
+      }
+      const unverifiedFields =
+        await DataCollectorNotificationRepository.countDocuments({
+          farmerId: { $in: farmerIds },
+          isRead: false,
+          fieldStatus: FIELD_STATUS.UNVERIFIED,
+        });
+
+      // Farmer Statistics Aggregation
+      const farmerStats = await FarmerRepository.aggregate([
+        { $match: query },
+        {
+          $group: {
+            _id: null,
+            totalFarmers: { $sum: 1 },
+            verifiedFarmers: {
+              $sum: {
+                $cond: [{ $eq: ["$status", OVERALL_STATUS.VERIFIED] }, 1, 0],
+              },
+            },
+            pendingFarmers: {
+              $sum: {
+                $cond: [{ $eq: ["$status", OVERALL_STATUS.PENDING] }, 1, 0],
+              },
+            },
+            unverifiedFarmers: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
+                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
+          },
         },
-      },
-    },
-  },
-]);
-          const [farmersWithPlotDetails, farmersWithFieldDetails] =
-  await Promise.all([
-    PlotRepository.distinct("farmerId", {
-      farmerId: { $in: farmerIds },
-      calculatedAreaUnderProjectInAcres: {
-        $nin: [null, "", 0],
-      },
-    }),
+      ]);
 
-    PlotRepository.distinct("farmerId", {
-      farmerId: { $in: farmerIds },
-      totalAreaUnderProjectInAcres: {
-        $nin: [null, "", 0],
-      },
-    }),
-  ]);
+      const fStats = farmerStats[0] || {
+        totalFarmers: 0,
+        verifiedFarmers: 0,
+        pendingFarmers: 0,
+        unverifiedFarmers: 0,
+      };
 
-const plotMissingFarmers =
-  fStats.totalFarmers - farmersWithPlotDetails.length;
+      // Plot Statistics Aggregation
+      const plotStats = await PlotRepository.aggregate([
+        {
+          $match: {
+            farmerId: { $in: farmerIds },
+          },
+        },
+        {
+          $project: {
+            status: 1,
 
-const fieldMissingFarmers =
-  fStats.totalFarmers - farmersWithFieldDetails.length;
+            plotArea: {
+              $convert: {
+                input: "$calculatedAreaUnderProjectInAcres",
+                to: "double",
+                onError: 0,
+                onNull: 0,
+              },
+            },
 
-          const pStats = plotStats[0] || {
-    totalPlots: 0,
-    verifiedPlots: 0,
-    pendingPlots: 0,
-    unverifiedPlots: 0,
+            fieldArea: {
+              $convert: {
+                input: "$totalAreaUnderProjectInAcres",
+                to: "double",
+                onError: 0,
+                onNull: 0,
+              },
+            },
+          },
+        },
+        {
+          $group: {
+            _id: null,
 
-    plotVerifiedArea: 0,
-    plotPendingArea: 0,
-    plotUnverifiedArea: 0,
+            totalPlots: { $sum: 1 },
 
-    fieldVerifiedArea: 0,
-    fieldPendingArea: 0,
-    fieldUnverifiedArea: 0,
-};
+            verifiedPlots: {
+              $sum: {
+                $cond: [{ $eq: ["$status", OVERALL_STATUS.VERIFIED] }, 1, 0],
+              },
+            },
 
-const totalPlotArea = Number(
-    (
-        pStats.plotVerifiedArea +
-        pStats.plotPendingArea +
-        pStats.plotUnverifiedArea
-    ).toFixed(2)
-);
+            pendingPlots: {
+              $sum: {
+                $cond: [{ $eq: ["$status", OVERALL_STATUS.PENDING] }, 1, 0],
+              },
+            },
 
-const totalFieldArea = Number(
-    (
-        pStats.fieldVerifiedArea +
-        pStats.fieldPendingArea +
-        pStats.fieldUnverifiedArea
-    ).toFixed(2)
-);
+            unverifiedPlots: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
+                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
 
-const plotVerifiedArea = Number(
-    pStats.plotVerifiedArea.toFixed(2)
-);
+            // Plot Area Statistics (calculatedAreaUnderProjectInAcres)
+            plotVerifiedArea: {
+              $sum: {
+                $cond: [
+                  { $eq: ["$status", OVERALL_STATUS.VERIFIED] },
+                  "$plotArea",
+                  0,
+                ],
+              },
+            },
 
-const plotPendingArea = Number(
-    pStats.plotPendingArea.toFixed(2)
-);
+            plotPendingArea: {
+              $sum: {
+                $cond: [
+                  { $eq: ["$status", OVERALL_STATUS.PENDING] },
+                  "$plotArea",
+                  0,
+                ],
+              },
+            },
 
-const plotUnverifiedArea = Number(
-    pStats.plotUnverifiedArea.toFixed(2)
-);
+            plotUnverifiedArea: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
+                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
+                    ],
+                  },
+                  "$plotArea",
+                  0,
+                ],
+              },
+            },
 
-const fieldVerifiedArea = Number(
-    pStats.fieldVerifiedArea.toFixed(2)
-);
+            // Field Area Statistics (totalAreaUnderProjectInAcres)
+            fieldVerifiedArea: {
+              $sum: {
+                $cond: [
+                  { $eq: ["$status", OVERALL_STATUS.VERIFIED] },
+                  "$fieldArea",
+                  0,
+                ],
+              },
+            },
 
-const fieldPendingArea = Number(
-    pStats.fieldPendingArea.toFixed(2)
-);
+            fieldPendingArea: {
+              $sum: {
+                $cond: [
+                  { $eq: ["$status", OVERALL_STATUS.PENDING] },
+                  "$fieldArea",
+                  0,
+                ],
+              },
+            },
 
-const fieldUnverifiedArea = Number(
-    pStats.fieldUnverifiedArea.toFixed(2)
-);
-  
-          return {
-    status: true,
-    data: {
-        projectId: projectId || null,
-        projectName,
+            fieldUnverifiedArea: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
+                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
+                    ],
+                  },
+                  "$fieldArea",
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      ]);
+      const [farmersWithPlotDetails, farmersWithFieldDetails] =
+        await Promise.all([
+          PlotRepository.distinct("farmerId", {
+            farmerId: { $in: farmerIds },
+            calculatedAreaUnderProjectInAcres: {
+              $nin: [null, "", 0],
+            },
+          }),
 
-        farmerStatistics: {
+          PlotRepository.distinct("farmerId", {
+            farmerId: { $in: farmerIds },
+            totalAreaUnderProjectInAcres: {
+              $nin: [null, "", 0],
+            },
+          }),
+        ]);
+
+      const plotMissingFarmers =
+        fStats.totalFarmers - farmersWithPlotDetails.length;
+
+      const fieldMissingFarmers =
+        fStats.totalFarmers - farmersWithFieldDetails.length;
+
+      const pStats = plotStats[0] || {
+        totalPlots: 0,
+        verifiedPlots: 0,
+        pendingPlots: 0,
+        unverifiedPlots: 0,
+
+        plotVerifiedArea: 0,
+        plotPendingArea: 0,
+        plotUnverifiedArea: 0,
+
+        fieldVerifiedArea: 0,
+        fieldPendingArea: 0,
+        fieldUnverifiedArea: 0,
+      };
+
+      const totalPlotArea = Number(
+        (
+          pStats.plotVerifiedArea +
+          pStats.plotPendingArea +
+          pStats.plotUnverifiedArea
+        ).toFixed(2),
+      );
+
+      const totalFieldArea = Number(
+        (
+          pStats.fieldVerifiedArea +
+          pStats.fieldPendingArea +
+          pStats.fieldUnverifiedArea
+        ).toFixed(2),
+      );
+
+      const plotVerifiedArea = Number(pStats.plotVerifiedArea.toFixed(2));
+
+      const plotPendingArea = Number(pStats.plotPendingArea.toFixed(2));
+
+      const plotUnverifiedArea = Number(pStats.plotUnverifiedArea.toFixed(2));
+
+      const fieldVerifiedArea = Number(pStats.fieldVerifiedArea.toFixed(2));
+
+      const fieldPendingArea = Number(pStats.fieldPendingArea.toFixed(2));
+
+      const fieldUnverifiedArea = Number(pStats.fieldUnverifiedArea.toFixed(2));
+
+      return {
+        status: true,
+        data: {
+          projectId: projectId || null,
+          projectName,
+
+          farmerStatistics: {
             totalFarmers: fStats.totalFarmers,
             verifiedFarmers: fStats.verifiedFarmers,
             pendingFarmers: fStats.pendingFarmers,
             unverifiedFarmers: fStats.unverifiedFarmers,
-        },
+          },
 
-        plotStatistics: {
+          plotStatistics: {
             totalPlots: pStats.totalPlots,
             verifiedPlots: pStats.verifiedPlots,
             pendingPlots: pStats.pendingPlots,
@@ -5078,10 +4939,10 @@ const fieldUnverifiedArea = Number(
             verifiedAreaInAcres: plotVerifiedArea,
             pendingAreaInAcres: plotPendingArea,
             unverifiedAreaInAcres: plotUnverifiedArea,
-            missingFarmers: plotMissingFarmers
-        },
+            missingFarmers: plotMissingFarmers,
+          },
 
-        fieldStatistics: {
+          fieldStatistics: {
             totalPlots: pStats.totalPlots,
             verifiedPlots: pStats.verifiedPlots,
             pendingPlots: pStats.pendingPlots,
@@ -5091,27 +4952,23 @@ const fieldUnverifiedArea = Number(
             verifiedAreaInAcres: fieldVerifiedArea,
             pendingAreaInAcres: fieldPendingArea,
             unverifiedAreaInAcres: fieldUnverifiedArea,
-            missingFarmers: fieldMissingFarmers
-        },
+            missingFarmers: fieldMissingFarmers,
+          },
 
-        tasksStatistics: {
+          tasksStatistics: {
             unverifiedFields,
+          },
         },
-    },
-};
-      } catch (err) {
-          console.error(
-              'getDataCollectorDashboardStatistics Error:',
-              err
-          );
-  
-          return {
-              status: false,
-              msg: 'Failed to fetch dashboard statistics'
-          };
-      }
-  }
+      };
+    } catch (err) {
+      console.error("getDataCollectorDashboardStatistics Error:", err);
 
+      return {
+        status: false,
+        msg: "Failed to fetch dashboard statistics",
+      };
+    }
+  }
 }
 
 module.exports = Service;

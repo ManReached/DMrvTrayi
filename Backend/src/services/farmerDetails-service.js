@@ -7,7 +7,7 @@ const {
   removeDuplicateObjects,
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
-  markNotificationsAsRead
+  markNotificationsAsRead,
 } = require("../utils");
 const sendSMS = require("../utils/functions/sms");
 const generateFarmerCode = require("../utils/functions/generateFarmerCode");
@@ -18,12 +18,16 @@ const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
-const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
+const {
+  RESOURCES_DATA,
+  POP_RESOURCES_DATA,
+  OVERALL_STATUS,
+  FIELD_STATUS,
+} = require("../config/index");
 
 class Service {
   async Create(userInputs, id, user) {
     if (id) {
-
       if (userInputs.farmerMobile) {
         userInputs.farmerMobile = addPrefix(userInputs.farmerMobile);
         const exist = await Repository.findOne({
@@ -57,7 +61,7 @@ class Service {
           // Add the PDF URL to userInputs
           userInputs.farmer_agreement_url = pdfUrl;
         } catch (pdfError) {
-          console.error('Error generating farmer agreement PDF:', pdfError);
+          console.error("Error generating farmer agreement PDF:", pdfError);
           // Continue with update even if PDF generation fails
         }
       }
@@ -65,22 +69,21 @@ class Service {
       if (!existingFarmer) {
         existingFarmer = await Repository.findOne({ id });
       }
-     
+
       let updateQuery = { $set: userInputs };
       let skippedFields = [];
       if (existingFarmer) {
-        const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingFarmer, userInputs, user);
+        const { resubmittedFields, auditLogs, verifiedFields } =
+          buildEditAuditLogs(existingFarmer, userInputs, user);
         skippedFields = verifiedFields || [];
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
         if (resubmittedFields?.length > 0) {
-
-          const fieldVerificationUpdates =
-            buildFieldVerificationStatusUpdate(
-              resubmittedFields,
-              FIELD_STATUS.PENDING
-            );
+          const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
+            resubmittedFields,
+            FIELD_STATUS.PENDING,
+          );
 
           updateQuery.$set = {
             ...updateQuery.$set,
@@ -88,41 +91,44 @@ class Service {
           };
         }
 
-        const data = await Repository.findOneAndUpdate(
-          { id },
-          updateQuery,
-          { new: true, useFindAndModify: false }
-        );
-
-       if (
-        data &&
-        resubmittedFields?.length > 0
-      ) {
-        console.log('Resubmitted Fields',resubmittedFields)
-        await markNotificationsAsRead({
-          resourceName: 'farmerDetails',
-          resourceId: id,
-          fieldNames: resubmittedFields,
-          NotificationRepository:
-          DataCollectorNotificationRepository,
+        const data = await Repository.findOneAndUpdate({ id }, updateQuery, {
+          new: true,
+          useFindAndModify: false,
         });
-      }
+
+        if (data && resubmittedFields?.length > 0) {
+          console.log("Resubmitted Fields", resubmittedFields);
+          await markNotificationsAsRead({
+            resourceName: "farmerDetails",
+            resourceId: id,
+            fieldNames: resubmittedFields,
+            NotificationRepository: DataCollectorNotificationRepository,
+          });
+        }
 
         if (data) {
           // Convert data to plain object and modify aadhaarPhoto
           const responseData = data.toObject();
-          responseData.aadhaarPhotoFront = (data.aadhaarPhotoFront && data.aadhaarPhotoFront.url) ? data.aadhaarPhotoFront.url : "";
-          responseData.aadhaarPhotoBack = (data.aadhaarPhotoBack && data.aadhaarPhotoBack.url) ? data.aadhaarPhotoBack.url : "";
+          responseData.aadhaarPhotoFront =
+            data.aadhaarPhotoFront && data.aadhaarPhotoFront.url
+              ? data.aadhaarPhotoFront.url
+              : "";
+          responseData.aadhaarPhotoBack =
+            data.aadhaarPhotoBack && data.aadhaarPhotoBack.url
+              ? data.aadhaarPhotoBack.url
+              : "";
           let msg = "Updated successfully";
           if (skippedFields.length > 0) {
-            msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+            msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(
+              ", ",
+            )}`;
           }
           return { status: true, msg, data: responseData };
         } else {
           return { status: false, msg: "Failed to update" };
         }
       }
-    }else{
+    } else {
       const {
         farmerMobile,
         stateName,
@@ -139,8 +145,7 @@ class Service {
       if (exist && aadhaarExist) {
         return {
           status: false,
-          msg:
-            "Farmer mobile number and Aadhaar number already exist in this project",
+          msg: "Farmer mobile number and Aadhaar number already exist in this project",
         };
       }
       let otp = await generateRandomNumber(4);
@@ -148,7 +153,7 @@ class Service {
         "Regenerative agriculture",
         stateName,
         districtName,
-        blockName
+        blockName,
       );
       userInputs.farmerMobile = addPrefix(farmerMobile);
       userInputs.otp = otp;
@@ -157,8 +162,14 @@ class Service {
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
         const responseData = data.toObject();
-        responseData.aadhaarPhotoFront = (data.aadhaarPhotoFront && data.aadhaarPhotoFront.url) ? data.aadhaarPhotoFront.url : "";
-        responseData.aadhaarPhotoBack = (data.aadhaarPhotoBack && data.aadhaarPhotoBack.url) ? data.aadhaarPhotoBack.url : "";
+        responseData.aadhaarPhotoFront =
+          data.aadhaarPhotoFront && data.aadhaarPhotoFront.url
+            ? data.aadhaarPhotoFront.url
+            : "";
+        responseData.aadhaarPhotoBack =
+          data.aadhaarPhotoBack && data.aadhaarPhotoBack.url
+            ? data.aadhaarPhotoBack.url
+            : "";
         return { status: true, msg: "Added successfully", data: responseData };
       } else {
         return { status: false, msg: "Failed to add" };
@@ -240,8 +251,8 @@ class Service {
         msg: `Otp Has Been Sent To ${phone
           .toString()
           .substring(0, 4)}XXXXX${phone
-            .toString()
-            .slice(-2)}, Please verify OTP`,
+          .toString()
+          .slice(-2)}, Please verify OTP`,
         otp,
       };
     }
@@ -249,18 +260,18 @@ class Service {
   }
 
   async Get(query) {
-    const { size, page, search, dcId ,createdAfter,createdBefore} = query;
+    const { size, page, search, dcId, createdAfter, createdBefore } = query;
     if (createdAfter || createdBefore) {
-    query.createdAt = {};
+      query.createdAt = {};
 
-    if (createdAfter) {
+      if (createdAfter) {
         query.createdAt.$gte = new Date(createdAfter);
-    }
+      }
 
-    if (createdBefore) {
+      if (createdBefore) {
         query.createdAt.$lte = new Date(createdBefore);
+      }
     }
-}
     const limit = parseInt(size);
     const skip = (page - 1) * size;
     if (size) delete query.size;
@@ -319,40 +330,32 @@ class Service {
       res = res.map((item) => {
         const itemDoc = item._doc || item;
         return {
-  ...itemDoc,
+          ...itemDoc,
 
-  aadhaarPhotoFront:
-    itemDoc.aadhaarPhotoFront == null ||
-    (
-      typeof itemDoc.aadhaarPhotoFront === "object" &&
-      itemDoc.aadhaarPhotoFront.originalName === "" &&
-      itemDoc.aadhaarPhotoFront.blobName === "" &&
-      itemDoc.aadhaarPhotoFront.url === ""
-    )
-      ? ""
-      : (
-          typeof itemDoc.aadhaarPhotoFront === "object" &&
-          itemDoc.aadhaarPhotoFront.url
-        )
-      ? itemDoc.aadhaarPhotoFront.url
-      : itemDoc.aadhaarPhotoFront,
+          aadhaarPhotoFront:
+            itemDoc.aadhaarPhotoFront == null ||
+            (typeof itemDoc.aadhaarPhotoFront === "object" &&
+              itemDoc.aadhaarPhotoFront.originalName === "" &&
+              itemDoc.aadhaarPhotoFront.blobName === "" &&
+              itemDoc.aadhaarPhotoFront.url === "")
+              ? ""
+              : typeof itemDoc.aadhaarPhotoFront === "object" &&
+                itemDoc.aadhaarPhotoFront.url
+              ? itemDoc.aadhaarPhotoFront.url
+              : itemDoc.aadhaarPhotoFront,
 
-  aadhaarPhotoBack:
-    itemDoc.aadhaarPhotoBack == null ||
-    (
-      typeof itemDoc.aadhaarPhotoBack === "object" &&
-      itemDoc.aadhaarPhotoBack.originalName === "" &&
-      itemDoc.aadhaarPhotoBack.blobName === "" &&
-      itemDoc.aadhaarPhotoBack.url === ""
-    )
-      ? ""
-      : (
-          typeof itemDoc.aadhaarPhotoBack === "object" &&
-          itemDoc.aadhaarPhotoBack.url
-        )
-      ? itemDoc.aadhaarPhotoBack.url
-      : itemDoc.aadhaarPhotoBack,
-};
+          aadhaarPhotoBack:
+            itemDoc.aadhaarPhotoBack == null ||
+            (typeof itemDoc.aadhaarPhotoBack === "object" &&
+              itemDoc.aadhaarPhotoBack.originalName === "" &&
+              itemDoc.aadhaarPhotoBack.blobName === "" &&
+              itemDoc.aadhaarPhotoBack.url === "")
+              ? ""
+              : typeof itemDoc.aadhaarPhotoBack === "object" &&
+                itemDoc.aadhaarPhotoBack.url
+              ? itemDoc.aadhaarPhotoBack.url
+              : itemDoc.aadhaarPhotoBack,
+        };
       });
       const total = search ? res.length : count;
       return { status: true, msg: "Featched successfully", data: res, total };
@@ -361,20 +364,20 @@ class Service {
     }
   }
   async GetFilterFarmers(req) {
-    const { size, page, search, dcId ,status,createdAfter,createdBefore} = req.query;
-     
+    const { size, page, search, dcId, createdAfter, createdBefore } = req.query;
+
     if (createdAfter || createdBefore) {
-    query.createdAt = {};
+      query.createdAt = {};
 
-    if (createdAfter) {
+      if (createdAfter) {
         query.createdAt.$gte = new Date(createdAfter);
-    }
+      }
 
-    if (createdBefore) {
+      if (createdBefore) {
         query.createdAt.$lte = new Date(createdBefore);
+      }
     }
-}
-    const { stateId, districtId, blockId, villageId } = req.body;
+    const { stateId, districtId, blockId, villageId, status } = req.body;
     const limit = parseInt(size);
     const skip = (page - 1) * size;
 
@@ -415,7 +418,7 @@ class Service {
         : villageId.split(",");
       query.villageId = { $in: villageArray };
     }
-    if(status){
+    if (status) {
       query.status = status;
     }
 
@@ -436,14 +439,15 @@ class Service {
           ...itemDoc,
           aadhaarPhoto:
             itemDoc.aadhaarPhoto == null ||
-              (typeof itemDoc.aadhaarPhoto === "object" &&
-                itemDoc.aadhaarPhoto.originalName === "" &&
-                itemDoc.aadhaarPhoto.blobName === "" &&
-                itemDoc.aadhaarPhoto.url === "")
+            (typeof itemDoc.aadhaarPhoto === "object" &&
+              itemDoc.aadhaarPhoto.originalName === "" &&
+              itemDoc.aadhaarPhoto.blobName === "" &&
+              itemDoc.aadhaarPhoto.url === "")
               ? ""
-              : (typeof itemDoc.aadhaarPhoto === "object" && itemDoc.aadhaarPhoto.url)
-                ? itemDoc.aadhaarPhoto.url
-                : itemDoc.aadhaarPhoto,
+              : typeof itemDoc.aadhaarPhoto === "object" &&
+                itemDoc.aadhaarPhoto.url
+              ? itemDoc.aadhaarPhoto.url
+              : itemDoc.aadhaarPhoto,
         };
       });
       const total = search ? res.length : count;
@@ -545,9 +549,13 @@ class Service {
               }
 
               let updateQuery = { $set: inputs };
-              const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, inputs, req.user);
+              const { auditLogs, verifiedFields } = buildEditAuditLogs(
+                exist,
+                inputs,
+                req.user,
+              );
               if (verifiedFields && verifiedFields.length > 0) {
-                verifiedFields.forEach(f => allSkippedFields.add(f));
+                verifiedFields.forEach((f) => allSkippedFields.add(f));
               }
               if (auditLogs.length > 0) {
                 updateQuery.$push = { auditLogs: { $each: auditLogs } };
@@ -584,7 +592,7 @@ class Service {
                 "Regenerative agriculture",
                 inputs.stateName,
                 inputs.districtName,
-                inputs.blockName
+                inputs.blockName,
               );
 
               bulkOps.push({ insertOne: { document: inputs } });
@@ -611,7 +619,9 @@ class Service {
 
       let msg = "Data Synced Successfully";
       if (allSkippedFields.size > 0) {
-        msg = `Data Synced Successfully. Some fields could not be edited because they are verified: ${Array.from(allSkippedFields).join(", ")}`;
+        msg = `Data Synced Successfully. Some fields could not be edited because they are verified: ${Array.from(
+          allSkippedFields,
+        ).join(", ")}`;
       }
       return { status: true, msg };
     } catch (error) {
