@@ -4762,6 +4762,7 @@ projectData.tasks =
                 verifiedAreaInAcres: 0,
                 pendingAreaInAcres: 0,
                 unverifiedAreaInAcres: 0,
+                missingFarmers:0
             },
 
             fieldStatistics: {
@@ -4769,11 +4770,11 @@ projectData.tasks =
                 verifiedPlots: 0,
                 pendingPlots: 0,
                 unverifiedPlots: 0,
-
                 totalAreaInAcres: 0,
                 verifiedAreaInAcres: 0,
                 pendingAreaInAcres: 0,
                 unverifiedAreaInAcres: 0,
+                missingFarmers:0
             },
 
             tasksStatistics: {
@@ -4976,7 +4977,29 @@ projectData.tasks =
     },
   },
 ]);
-  
+          const [farmersWithPlotDetails, farmersWithFieldDetails] =
+  await Promise.all([
+    PlotRepository.distinct("farmerId", {
+      farmerId: { $in: farmerIds },
+      calculatedAreaUnderProjectInAcres: {
+        $nin: [null, "", 0],
+      },
+    }),
+
+    PlotRepository.distinct("farmerId", {
+      farmerId: { $in: farmerIds },
+      totalAreaUnderProjectInAcres: {
+        $nin: [null, "", 0],
+      },
+    }),
+  ]);
+
+const plotMissingFarmers =
+  fStats.totalFarmers - farmersWithPlotDetails.length;
+
+const fieldMissingFarmers =
+  fStats.totalFarmers - farmersWithFieldDetails.length;
+
           const pStats = plotStats[0] || {
     totalPlots: 0,
     verifiedPlots: 0,
@@ -5055,6 +5078,7 @@ const fieldUnverifiedArea = Number(
             verifiedAreaInAcres: plotVerifiedArea,
             pendingAreaInAcres: plotPendingArea,
             unverifiedAreaInAcres: plotUnverifiedArea,
+            missingFarmers: plotMissingFarmers
         },
 
         fieldStatistics: {
@@ -5067,6 +5091,7 @@ const fieldUnverifiedArea = Number(
             verifiedAreaInAcres: fieldVerifiedArea,
             pendingAreaInAcres: fieldPendingArea,
             unverifiedAreaInAcres: fieldUnverifiedArea,
+            missingFarmers: fieldMissingFarmers
         },
 
         tasksStatistics: {
