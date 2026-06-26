@@ -4632,6 +4632,7 @@ class Service {
               verifiedFarmers: 0,
               pendingFarmers: 0,
               unverifiedFarmers: 0,
+              onBoardedFarmers: 0,
             },
 
             plotStatistics: {
@@ -4928,6 +4929,7 @@ class Service {
             verifiedFarmers: fStats.verifiedFarmers,
             pendingFarmers: fStats.pendingFarmers,
             unverifiedFarmers: fStats.unverifiedFarmers,
+            onBoardedFarmers: fStats.verifiedFarmers,
           },
 
           plotStatistics: {

@@ -79,7 +79,9 @@ class Service {
             farmerId: notif.farmerId,
             farmerName: notif.farmerName,
             noOfUnverifiedFields: 0,
+            OldestDate: null,
             unverifiedFields: [],
+            
           };
         }
 
@@ -87,6 +89,13 @@ class Service {
 
         groupedData[farmerKey].unverifiedFields.push(fieldData);
         groupedData[farmerKey].noOfUnverifiedFields += 1;
+
+        if (fieldData.createdAt) {
+          const currentPendingSince = groupedData[farmerKey].OldestDate;
+          if (!currentPendingSince || new Date(fieldData.createdAt) < new Date(currentPendingSince)) {
+            groupedData[farmerKey].OldestDate = fieldData.createdAt;
+          }
+        }
       }
 
       const farmers = Object.values(groupedData);
