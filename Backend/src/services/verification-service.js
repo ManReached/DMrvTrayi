@@ -119,6 +119,7 @@ async updateFieldVerification(req) {
           farmerId = rootDocument.id;
           farmerName = rootDocument.farmerName || "";
           dcId = rootDocument.dcId || "";
+          projectId = rootDocument.projectId || "";
         } else {
           farmerId = rootDocument.farmerId;
 

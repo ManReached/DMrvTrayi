@@ -27,7 +27,7 @@ const {
 const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
 const JSZip = require("jszip");
-
+const NotificationService =new (require("../services/dataCollectorNotification-service"))();
 // All Business logic will be here
 class Service {
   async Count(clientId) {
@@ -1404,7 +1404,9 @@ class Service {
                     unverifiedAreaInAcres: 0,
                   },
                   tasksStatistics: {
-                    unverifiedFields: 0,
+                    totalTasks:0,
+                    unverifiedCount: 0,
+                    missingCount:0
                   },
                 };
             for (const region of project.regions || []) {
@@ -1420,7 +1422,7 @@ class Service {
           }
 
           // Fetch villages, interventions, and farmers in parallel
-          const [villages, interventions, farmersData, notifications] =
+          const [villages, interventions, farmersData] =
             await Promise.all([
               VillageRepository.find({
                 blockId: { $in: blockIds },
@@ -1437,14 +1439,7 @@ class Service {
                 villageId: { $in: validVillageIds },
               }).lean(),
 
-              DataCollectorNotificationRepository.find({
-                dataCollectorId: id,
-                projectId: { $in: projectIds },
-                isRead: false,
-                fieldStatus: FIELD_STATUS.UNVERIFIED,
-              }).lean(),
             ]);
-
           const villageMap = {};
           villages.forEach((village) => {
             villageMap[village.blockId] = villageMap[village.blockId] || [];
@@ -1463,55 +1458,6 @@ class Service {
 
           farmersData.forEach((farmer) => {
             farmerIds.push(farmer.id);
-          });
-          const projectTasksMap = {};
-
-          for (const notif of notifications) {
-            const projectId = notif.projectId;
-
-            if (!projectTasksMap[projectId]) {
-              projectTasksMap[projectId] = {
-                totalTasks: 0,
-                farmers: {},
-              };
-            }
-
-            const farmerKey = notif.farmerId;
-
-            if (!projectTasksMap[projectId].farmers[farmerKey]) {
-              projectTasksMap[projectId].farmers[farmerKey] = {
-                farmerId: notif.farmerId,
-                farmerName: notif.farmerName,
-                noOfUnverifiedFields: 0,
-                unverifiedFields: [],
-              };
-            }
-
-            projectTasksMap[projectId].farmers[farmerKey].unverifiedFields.push(
-              {
-                id: notif.id,
-                fieldName: notif.fieldName,
-                fieldValue: notif.fieldValue,
-                resourceId: notif.resourceId,
-                operationId: notif.operationId,
-                resourceName: notif.resourceName,
-                fieldStatus: notif.fieldStatus,
-                isRead: notif.isRead,
-                createdAt: notif.createdAt,
-                updatedAt: notif.updatedAt,
-              },
-            );
-
-            projectTasksMap[projectId].farmers[farmerKey]
-              .noOfUnverifiedFields++;
-
-            projectTasksMap[projectId].totalTasks++;
-          }
-
-          Object.keys(projectTasksMap).forEach((projectId) => {
-            projectTasksMap[projectId].farmers = Object.values(
-              projectTasksMap[projectId].farmers,
-            );
           });
           // Fetch all plots in one go
           const plots = await PlotRepository.find({
@@ -1619,12 +1565,15 @@ class Service {
                 });
                 return farmerData;
               });
-            projectData.statistics = projectStatisticsMap[project.id];
+              projectData.statistics = projectStatisticsMap[project.id];
 
-            projectData.tasks = projectTasksMap[project.id] || {
-              totalTasks: 0,
-              farmers: [],
-            };
+projectData.tasks = {
+  totalTasks: projectStatisticsMap[project.id]?.tasksStatistics?.totalTasks || 0,
+  unverifiedCount:
+    projectStatisticsMap[project.id]?.tasksStatistics?.unverifiedCount || 0,
+  missingCount:
+    projectStatisticsMap[project.id]?.tasksStatistics?.missingCount || 0,
+};
             projects.push(projectData);
           }
 
@@ -4569,7 +4518,7 @@ class Service {
     const { id } = req.user;
     let { projectId, createdAfter, createdBefore } = req.query;
     const { stateId, districtId, blockId, villageId } = req.body;
-    if (createdAfter || createdBefore) {
+    let query = { ...req.query };
       query.createdAt = {};
       if (stateId) {
         query.stateId = stateId;
@@ -4593,9 +4542,7 @@ class Service {
       if (createdBefore) {
         query.createdAt.$lte = new Date(createdBefore);
       }
-    }
     try {
-      let query = { ...req.query };
       if (id && req.user.role === "DataCollector") {
         query.dcId = id;
       }
@@ -4661,18 +4608,17 @@ class Service {
             },
 
             tasksStatistics: {
-              unverifiedFields: 0,
+              totalTasks:0,
+              unverifiedCount: 0,
+              missingCount:0
             },
           },
         };
       }
-      const unverifiedFields =
-        await DataCollectorNotificationRepository.countDocuments({
-          farmerId: { $in: farmerIds },
-          isRead: false,
-          fieldStatus: FIELD_STATUS.UNVERIFIED,
-        });
-
+      const notificationsData = await NotificationService.Get(req);
+      if(notificationsData.status === false){
+        return notificationsData;
+      }
       // Farmer Statistics Aggregation
       const farmerStats = await FarmerRepository.aggregate([
         { $match: query },
@@ -4959,7 +4905,10 @@ class Service {
           },
 
           tasksStatistics: {
-            unverifiedFields,
+            totalTasks:notificationsData?.data?.totalTasks ?? 0,
+            unverifiedCount:notificationsData?.data?.unverifiedCount ?? 0,
+            missingCount:notificationsData?.data?.missingCount ?? 0,
+            
           },
         },
       };

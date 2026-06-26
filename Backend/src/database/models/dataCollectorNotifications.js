@@ -30,7 +30,7 @@ const schema = new mongoose.Schema({
     },
     fieldValue: {
         type: String,
-        required: true
+        default: ""
     },
     resourceId: {
         type: String,

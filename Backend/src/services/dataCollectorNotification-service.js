@@ -1,6 +1,7 @@
 const Repository = require("../database/models/dataCollectorNotifications");
 const FarmerRepository = require("../database/models/farmerDetails");
 const { v4: uuidv4 } = require("uuid");
+const {FIELD_STATUS} = require('../config/index')
 
 class Service {
   async Create(userInputs) {
@@ -69,7 +70,28 @@ class Service {
         .select("-_id -__v")
         .sort({ createdAt: -1 })
         .lean();
+      const countFilter = {
+        farmerId: { $in: farmerIds },
+        isRead: false,
+      };
 
+      if (projectId) countFilter.projectId = projectId;
+      const unverifiedCount= await Repository.countDocuments({
+          ...countFilter,
+          fieldStatus: FIELD_STATUS.UNVERIFIED,
+          fieldValue: {
+            $exists: true,
+            $nin: ["", null],
+          },
+        });
+        const missingCount = await Repository.countDocuments({
+          ...countFilter,
+          fieldStatus: FIELD_STATUS.UNVERIFIED,
+          fieldValue: {
+            $exists: true,
+            $in: ["", null],
+          },
+        });
       const groupedData = {};
       for (const notif of notifications) {
         const farmerKey = notif.farmerId || notif.farmerName;
@@ -102,7 +124,9 @@ class Service {
 
       return { status: true, msg: "Fetched successfully", data:{
         farmers,
-        totalTasks: notifications.length
+        totalTasks: notifications.length,
+        unverifiedCount:unverifiedCount,
+        missingCount:missingCount
       } };
     } catch (error) {
       return {
