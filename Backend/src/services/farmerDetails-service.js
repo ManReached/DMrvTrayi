@@ -421,7 +421,6 @@ class Service {
     if (status) {
       query.status = status;
     }
-
     // Count total matching documents
     const count = await Repository.find(query).countDocuments();
 

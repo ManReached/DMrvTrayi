@@ -4634,16 +4634,7 @@ projectData.tasks = {
             },
             unverifiedFarmers: {
               $sum: {
-                $cond: [
-                  {
-                    $and: [
-                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
-                    ],
-                  },
-                  1,
-                  0,
-                ],
+                $cond: [{ $eq: ["$status", OVERALL_STATUS.UNVERIFIED] }, 1, 0],
               },
             },
           },
@@ -4707,16 +4698,7 @@ projectData.tasks = {
 
             unverifiedPlots: {
               $sum: {
-                $cond: [
-                  {
-                    $and: [
-                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
-                    ],
-                  },
-                  1,
-                  0,
-                ],
+                $cond: [{ $eq: ["$status", OVERALL_STATUS.UNVERIFIED] }, 1, 0],
               },
             },
 
@@ -4743,16 +4725,7 @@ projectData.tasks = {
 
             plotUnverifiedArea: {
               $sum: {
-                $cond: [
-                  {
-                    $and: [
-                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
-                    ],
-                  },
-                  "$plotArea",
-                  0,
-                ],
+                 $cond: [{ $eq: ["$status", OVERALL_STATUS.UNVERIFIED] }, "$plotArea", 0],
               },
             },
 
@@ -4779,16 +4752,7 @@ projectData.tasks = {
 
             fieldUnverifiedArea: {
               $sum: {
-                $cond: [
-                  {
-                    $and: [
-                      { $ne: ["$status", OVERALL_STATUS.VERIFIED] },
-                      { $ne: ["$status", OVERALL_STATUS.PENDING] },
-                    ],
-                  },
-                  "$fieldArea",
-                  0,
-                ],
+                 $cond: [{ $eq: ["$status", OVERALL_STATUS.UNVERIFIED] }, "$fieldArea", 0],
               },
             },
           },
@@ -4871,7 +4835,7 @@ projectData.tasks = {
             verifiedFarmers: fStats.verifiedFarmers,
             pendingFarmers: fStats.pendingFarmers,
             unverifiedFarmers: fStats.unverifiedFarmers,
-            onBoardedFarmers: fStats.verifiedFarmers,
+            onBoardedFarmers: fStats.totalFarmers,
           },
 
           plotStatistics: {
