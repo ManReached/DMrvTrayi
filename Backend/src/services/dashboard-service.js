@@ -1404,9 +1404,8 @@ class Service {
                     unverifiedAreaInAcres: 0,
                   },
                   tasksStatistics: {
-                    totalTasks:0,
-                    unverifiedCount: 0,
-                    missingCount:0
+                    farmers:[],
+                    totalTasks:0
                   },
                 };
             for (const region of project.regions || []) {
@@ -1568,11 +1567,8 @@ class Service {
               projectData.statistics = projectStatisticsMap[project.id];
 
 projectData.tasks = {
+  farmers : projectStatisticsMap[project.id]?.tasksStatistics?.farmers || [],
   totalTasks: projectStatisticsMap[project.id]?.tasksStatistics?.totalTasks || 0,
-  unverifiedCount:
-    projectStatisticsMap[project.id]?.tasksStatistics?.unverifiedCount || 0,
-  missingCount:
-    projectStatisticsMap[project.id]?.tasksStatistics?.missingCount || 0,
 };
             projects.push(projectData);
           }
@@ -4519,7 +4515,6 @@ projectData.tasks = {
     let { projectId, createdAfter, createdBefore } = req.query;
     const { stateId, districtId, blockId, villageId } = req.body;
     let query = { ...req.query };
-      query.createdAt = {};
       if (stateId) {
         query.stateId = stateId;
       }
@@ -4608,6 +4603,7 @@ projectData.tasks = {
             },
 
             tasksStatistics: {
+              farmers:[],
               totalTasks:0,
               unverifiedCount: 0,
               missingCount:0
@@ -4904,12 +4900,7 @@ projectData.tasks = {
             missingFarmers: fieldMissingFarmers,
           },
 
-          tasksStatistics: {
-            totalTasks:notificationsData?.data?.totalTasks ?? 0,
-            unverifiedCount:notificationsData?.data?.unverifiedCount ?? 0,
-            missingCount:notificationsData?.data?.missingCount ?? 0,
-            
-          },
+          tasksStatistics: notificationsData?.data,
         },
       };
     } catch (err) {

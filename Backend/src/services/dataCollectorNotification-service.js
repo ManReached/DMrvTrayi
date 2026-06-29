@@ -76,22 +76,6 @@ class Service {
       };
 
       if (projectId) countFilter.projectId = projectId;
-      const unverifiedCount= await Repository.countDocuments({
-          ...countFilter,
-          fieldStatus: FIELD_STATUS.UNVERIFIED,
-          fieldValue: {
-            $exists: true,
-            $nin: ["", null],
-          },
-        });
-        const missingCount = await Repository.countDocuments({
-          ...countFilter,
-          fieldStatus: FIELD_STATUS.UNVERIFIED,
-          fieldValue: {
-            $exists: true,
-            $in: ["", null],
-          },
-        });
       const groupedData = {};
       for (const notif of notifications) {
         const farmerKey = notif.farmerId || notif.farmerName;
@@ -101,7 +85,8 @@ class Service {
             farmerId: notif.farmerId,
             farmerName: notif.farmerName,
             noOfUnverifiedFields: 0,
-            OldestDate: null,
+            noOfMissingFields: 0,
+            oldestDate: null,
             unverifiedFields: [],
             
           };
@@ -111,11 +96,19 @@ class Service {
 
         groupedData[farmerKey].unverifiedFields.push(fieldData);
         groupedData[farmerKey].noOfUnverifiedFields += 1;
+        if (
+          notif.fieldStatus === FIELD_STATUS.UNVERIFIED &&
+          (notif.fieldValue === "" ||
+            notif.fieldValue === null ||
+            notif.fieldValue === undefined)
+        ) {
+          groupedData[farmerKey].noOfMissingFields++;
+        }
 
         if (fieldData.createdAt) {
-          const currentPendingSince = groupedData[farmerKey].OldestDate;
+          const currentPendingSince = groupedData[farmerKey].oldestDate;
           if (!currentPendingSince || new Date(fieldData.createdAt) < new Date(currentPendingSince)) {
-            groupedData[farmerKey].OldestDate = fieldData.createdAt;
+            groupedData[farmerKey].oldestDate = fieldData.createdAt;
           }
         }
       }
@@ -124,9 +117,7 @@ class Service {
 
       return { status: true, msg: "Fetched successfully", data:{
         farmers,
-        totalTasks: notifications.length,
-        unverifiedCount:unverifiedCount,
-        missingCount:missingCount
+        totalTasks: notifications.length
       } };
     } catch (error) {
       return {
