@@ -109,6 +109,9 @@ class Service {
         if (data) {
           // Convert data to plain object and modify aadhaarPhoto
           const responseData = data.toObject();
+           responseData.aadhaarPhoto = data.aadhaarPhoto && data.aadhaarPhoto.url ? data.aadhaarPhoto.url : "";
+           responseData.bankPassbookPhoto = data.bankPassbookPhoto && data.bankPassbookPhoto.url ? data.bankPassbookPhoto.url : "";
+           responseData.consent_document = data.consent_document && data.consent_document.url ? data.consent_document.url : "";
           responseData.aadhaarPhotoFront =
             data.aadhaarPhotoFront && data.aadhaarPhotoFront.url
               ? data.aadhaarPhotoFront.url
@@ -162,6 +165,9 @@ class Service {
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
         const responseData = data.toObject();
+        responseData.aadhaarPhoto = data.aadhaarPhoto && data.aadhaarPhoto.url ? data.aadhaarPhoto.url : "";
+        responseData.bankPassbookPhoto = data.bankPassbookPhoto && data.bankPassbookPhoto.url ? data.bankPassbookPhoto.url : "";
+           responseData.consent_document = data.consent_document && data.consent_document.url ? data.consent_document.url : "";
         responseData.aadhaarPhotoFront =
           data.aadhaarPhotoFront && data.aadhaarPhotoFront.url
             ? data.aadhaarPhotoFront.url
@@ -331,18 +337,39 @@ class Service {
         const itemDoc = item._doc || item;
         return {
           ...itemDoc,
-
-          aadhaarPhotoFront:
-            itemDoc.aadhaarPhotoFront == null ||
-            (typeof itemDoc.aadhaarPhotoFront === "object" &&
-              itemDoc.aadhaarPhotoFront.originalName === "" &&
-              itemDoc.aadhaarPhotoFront.blobName === "" &&
-              itemDoc.aadhaarPhotoFront.url === "")
+          bankPassbookPhoto:
+            itemDoc.bankPassbookPhoto == null ||
+            (typeof itemDoc.bankPassbookPhoto === "object" &&
+              itemDoc.bankPassbookPhoto.originalName === "" &&
+              itemDoc.bankPassbookPhoto.blobName === "" &&
+              itemDoc.bankPassbookPhoto.url === "")
               ? ""
-              : typeof itemDoc.aadhaarPhotoFront === "object" &&
-                itemDoc.aadhaarPhotoFront.url
-              ? itemDoc.aadhaarPhotoFront.url
-              : itemDoc.aadhaarPhotoFront,
+              : typeof itemDoc.bankPassbookPhoto === "object" &&
+                itemDoc.bankPassbookPhoto.url
+              ? itemDoc.bankPassbookPhoto.url
+              : itemDoc.bankPassbookPhoto,
+          aadhaarPhoto:
+            itemDoc.aadhaarPhoto == null ||
+            (typeof itemDoc.aadhaarPhoto === "object" &&
+              itemDoc.aadhaarPhoto.originalName === "" &&
+              itemDoc.aadhaarPhoto.blobName === "" &&
+              itemDoc.aadhaarPhoto.url === "")
+              ? ""
+              : typeof itemDoc.aadhaarPhoto === "object" &&
+                itemDoc.aadhaarPhoto.url
+              ? itemDoc.aadhaarPhoto.url
+              : itemDoc.aadhaarPhoto,
+          bankPassbookPhoto:
+            itemDoc.bankPassbookPhoto == null ||
+            (typeof itemDoc.bankPassbookPhoto === "object" &&
+              itemDoc.bankPassbookPhoto.originalName === "" &&
+              itemDoc.bankPassbookPhoto.blobName === "" &&
+              itemDoc.bankPassbookPhoto.url === "")
+              ? ""
+              : typeof itemDoc.bankPassbookPhoto === "object" &&
+                itemDoc.bankPassbookPhoto.url
+              ? itemDoc.bankPassbookPhoto.url
+              : itemDoc.bankPassbookPhoto,
 
           aadhaarPhotoBack:
             itemDoc.aadhaarPhotoBack == null ||
@@ -355,6 +382,28 @@ class Service {
                 itemDoc.aadhaarPhotoBack.url
               ? itemDoc.aadhaarPhotoBack.url
               : itemDoc.aadhaarPhotoBack,
+          aadhaarPhotoFront:
+            itemDoc.aadhaarPhotoFront == null ||
+            (typeof itemDoc.aadhaarPhotoFront === "object" &&
+              itemDoc.aadhaarPhotoFront.originalName === "" &&
+              itemDoc.aadhaarPhotoFront.blobName === "" &&
+              itemDoc.aadhaarPhotoFront.url === "")
+              ? ""
+              : typeof itemDoc.aadhaarPhotoFront === "object" &&
+                itemDoc.aadhaarPhotoFront.url
+              ? itemDoc.aadhaarPhotoFront.url
+              : itemDoc.aadhaarPhotoFront,
+          consent_document:
+            itemDoc.consent_document == null ||
+            (typeof itemDoc.consent_document === "object" &&
+              itemDoc.consent_document.originalName === "" &&
+              itemDoc.consent_document.blobName === "" &&
+              itemDoc.consent_document.url === "")
+              ? ""
+              : typeof itemDoc.consent_document === "object" &&
+                itemDoc.consent_document.url
+              ? itemDoc.consent_document.url
+              : itemDoc.consent_document,
         };
       });
       const total = search ? res.length : count;
