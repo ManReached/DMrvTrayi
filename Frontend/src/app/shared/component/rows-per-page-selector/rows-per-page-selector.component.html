@@ -1,0 +1,6 @@
+<div class="rows-per-page-container">
+  <span class="rows-per-page-label">Rows Per Page</span>
+  <select class="rows-per-page-select" [value]="value" (change)="onSelectChange($event)">
+    <option *ngFor="let opt of options" [value]="opt">{{ opt }}</option>
+  </select>
+</div>

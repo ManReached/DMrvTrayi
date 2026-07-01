@@ -55,16 +55,17 @@ export class DataCollectionComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('farmers_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
   addFarmer() {
     this.router.navigate(['Farmers/add-farmer']);
-    this.loadCollection(this.pageIndex, this.pageSize);
   }
 
   ngAfterViewInit() {
-    this.dataSourceCollection.paginator = this.paginatorSectionRole;
+    // Custom paginator replaces MatPaginator
   }
 
   loadCollection(pageIndex: any, pageSize: any) {
@@ -116,18 +117,34 @@ export class DataCollectionComponent implements AfterViewInit {
   }
 
   applybtn() {
+    this.pageIndex = 1;
     this.loadCollectionsearch(1, this.pageSize, this.filterData);
   }
 
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadCollection(this.pageIndex, this.pageSize);
   }
 
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadCollection(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadCollectionsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadCollection(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('farmers_page_size', String(size));
+    if (this.filterData) {
+      this.loadCollectionsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadCollection(this.pageIndex, this.pageSize);
+    }
   }
 
   plotDetailEye(id: any) {

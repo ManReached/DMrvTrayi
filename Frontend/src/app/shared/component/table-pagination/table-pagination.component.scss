@@ -1,0 +1,75 @@
+.trayi-modern-paginator-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border-light);
+  background: white;
+  font-family: var(--font-primary);
+  font-size: var(--font-size-base);
+  color: var(--color-gray-mid);
+
+  .paginator-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .paginator-range {
+    font-weight: 500;
+  }
+
+  .paginator-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .paginator-page-indicator {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-charcoal);
+    padding: 0 8px;
+  }
+
+  .paginator-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-light);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-gray-dark);
+    transition: var(--transition-base);
+
+    &:hover:not(:disabled) {
+      background: var(--color-cream);
+      border-color: var(--color-gray-mid);
+      color: var(--color-charcoal);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .trayi-modern-paginator-custom {
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    text-align: center;
+
+    .paginator-left {
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+}

@@ -38,6 +38,8 @@ export class MachineBrandComponent implements AfterViewInit {
    ) {}
  
    ngOnInit(): void {
+     const cached = localStorage.getItem('machine_brands_page_size');
+     this.pageSize = cached ? parseInt(cached, 10) : 10;
      this.getData();
    }
  
@@ -57,7 +59,6 @@ export class MachineBrandComponent implements AfterViewInit {
  
    // ngAferViewInit Function
    ngAfterViewInit() {
-     this.dataSourceBrand.paginator = this.paginatorSectionRole;
    }
  
    // Load All Croptype APIs Function
@@ -136,20 +137,34 @@ export class MachineBrandComponent implements AfterViewInit {
  
    // Apply Filter with data Fcuntion //
    applybtn() {
+     this.pageIndex = 1;
      this.loadBrandSearch(1, this.pageSize, this.filterData);
    }
  
    // Cancel Filter with data Fcuntion //
    cancelfilter() {
      this.filterData = '';
+     this.pageIndex = 1;
      this.loadBrand(this.pageIndex, this.pageSize);
    }
  
-   // Pagination Fcuntion //
-   getPageDetails(event: any) {
-     this.pageIndex = event.pageIndex + 1;
-     this.pageSize = event.pageSize;
-     this.loadBrand(this.pageIndex, this.pageSize);
+   handlePageChange(page: number) {
+     this.pageIndex = page;
+     if (this.filterData) {
+       this.loadBrandSearch(this.pageIndex, this.pageSize, this.filterData);
+     } else {
+       this.loadBrand(this.pageIndex, this.pageSize);
+     }
+   }
+ 
+   handlePageSizeChange(size: number) {
+     this.pageSize = size;
+     this.pageIndex = 1;
+     localStorage.setItem('machine_brands_page_size', String(size));
+     if (this.filterData) {
+       this.loadBrandSearch(this.pageIndex, this.pageSize, this.filterData);
+     } else {
+       this.loadBrand(this.pageIndex, this.pageSize);
+     }
    }
  }
- 

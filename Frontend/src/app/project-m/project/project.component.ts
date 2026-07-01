@@ -45,6 +45,8 @@ export class ProjectComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('projects_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -148,19 +150,34 @@ export class ProjectComponent implements AfterViewInit {
 
   // Apply Filter Project Data Function
   applybtn() {
+    this.pageIndex = 1;
     this.loadAllProjectsearch(1, this.pageSize, this.filterData);
   }
 
   // Cancel Filter Project Data Function
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadProject(this.pageIndex, this.pageSize);
   }
 
-  // Get Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadProject(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadAllProjectsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadProject(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('projects_page_size', String(size));
+    if (this.filterData) {
+      this.loadAllProjectsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadProject(this.pageIndex, this.pageSize);
+    }
   }
 }

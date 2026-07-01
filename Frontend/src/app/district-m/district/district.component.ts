@@ -38,6 +38,8 @@ export class DistrictComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('district_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -128,26 +130,35 @@ export class DistrictComponent implements AfterViewInit {
 
   // Apply Filter Function
   applybtn() {
+    this.pageIndex = 1;
     this.loadAlldisearch(1,this.pageSize,this.filterData);
   }
 
   // Cancel Filter Function
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadAllDistrict(this.pageIndex,this.pageSize);
   }
 
-  // Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex+1;
-    this.pageSize = event.pageSize;
-    this.loadAllDistrict(this.pageIndex,this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadAlldisearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadAllDistrict(this.pageIndex, this.pageSize);
+    }
   }
-  
-  getPageDetailsFilterData(event: any) {
-    this.pageIndex = event.pageIndex+1;
-    this.pageSize = event.pageSize;
-    this.loadAlldisearch(this.pageIndex,this.pageSize,this.filterData);
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('district_page_size', String(size));
+    if (this.filterData) {
+      this.loadAlldisearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadAllDistrict(this.pageIndex, this.pageSize);
+    }
   }
   
 }

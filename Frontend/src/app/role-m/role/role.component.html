@@ -99,10 +99,10 @@
       <tr mat-row *matRowDef="let row; columns: dataSourceRole.data.length > 0 && dataSourceRole.filteredData.length > 0 ? displayableRoleColumns : ['empty-row'];"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
-                   showFirstLastButtons hidePageSize="true" [length]="count"
-                   (page)="getPageDetails($event)"
-                   [hidden]="!(dataSourceRole.data && dataSourceRole.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceRole.data && dataSourceRole.data.length"></app-table-pagination>
   </div>
 </div>
 

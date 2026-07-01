@@ -97,10 +97,10 @@
       <tr mat-row *matRowDef="let row; columns: dataSourceCrop.data.length > 0 && dataSourceCrop.filteredData.length > 0 ? displayableCropColumns : ['empty-row'];"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 25, 50]"
-                   showFirstLastButtons hidePageSize="true" [length]="count"
-                   (page)="getPageDetails($event)"
-                   [hidden]="!(dataSourceCrop.data && dataSourceCrop.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceCrop.data && dataSourceCrop.data.length"></app-table-pagination>
   </div>
 </div>
 
