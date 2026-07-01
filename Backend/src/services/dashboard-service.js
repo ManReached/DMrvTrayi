@@ -28,7 +28,6 @@ const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
 const JSZip = require("jszip");
 const NotificationService =new (require("../services/dataCollectorNotification-service"))();
-const transformFarmer = require("../utils/functions/farmerTransform");
 
 // All Business logic will be here
 class Service {
@@ -844,7 +843,7 @@ class Service {
             FarmerRepository.find({
               projectId: { $in: projectIds },
               dcId: id,
-            }).lean(),
+            }),
           ]);
 
           const villageMap = {};
@@ -938,7 +937,7 @@ class Service {
     .filter((farmer) => farmer.projectId === project.id)
     .map(async (farmer) => {
      const farmerData = removeFieldsFromObject(
-  farmer,
+  farmer.toJSON(),
   [],
   false
 );
@@ -988,7 +987,7 @@ class Service {
 
                 return {
                   ...season,
-                  ...transformFarmer(farmer),
+                  farmer,
                   interventionDetails: intervention,
                   popStatus,
                 };
@@ -1428,7 +1427,7 @@ class Service {
                 projectId: { $in: projectIds },
                 dcId: id,
                 villageId: { $in: validVillageIds },
-              }).lean(),
+              }),
 
             ]);
           const villageMap = {};
@@ -1522,11 +1521,11 @@ class Service {
     .filter((farmer) => farmer.projectId === project.id)
     .map(async (farmer) => {
       const farmerData = removeFieldsFromObject(
-  farmer,
-  [],
-  false
-);
-  
+        farmer.toJSON(),
+        [],
+        false,
+      );
+
       farmerData.plots = await Promise.all(
         (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
           async (plot) => {
@@ -1572,7 +1571,7 @@ class Service {
 
                 return {
                   ...season,
-                  ...transformFarmer(farmer),
+                  ...farmerData,
                   interventionDetails: intervention,
                   popStatus,
                 };
