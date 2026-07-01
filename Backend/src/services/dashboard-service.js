@@ -4552,20 +4552,25 @@ projectData.tasks = {
           : villageId.split(",");
         query.villageId = { $in: villageArray };
       }
-      if (createdAfter) {
-        query.createdAt.$gte = new Date(createdAfter);
-      }
+      if (createdAfter || createdBefore) {
+  query.createdAt = {};
 
-      if (createdBefore) {
-        query.createdAt.$lte = new Date(createdBefore);
-      }
+  if (createdAfter) {
+    query.createdAt.$gte = new Date(createdAfter);
+  }
+
+  if (createdBefore) {
+    query.createdAt.$lte = new Date(createdBefore);
+  }
+}
     try {
       if (id && req.user.role === "DataCollector") {
         query.dcId = id;
       }
       if (projectId) query.projectId = projectId;
+      let project = null;
       if (projectId) {
-        const project = await ProjectRepository.findOne({ id: projectId });
+      project = await ProjectRepository.findOne({ id: projectId });
         if (!project) {
           return {
             status: false,
@@ -4574,7 +4579,7 @@ projectData.tasks = {
         }
       }
       const farmerIds = await FarmerRepository.distinct("id", query);
-      let projectName = project.Name;
+      let projectName = project?.name || null;
       if (farmerIds.length > 0) {
         const firstFarmer = await FarmerRepository.findOne(query).select(
           "projectId projectName",
