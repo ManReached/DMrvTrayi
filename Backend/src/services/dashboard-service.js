@@ -774,10 +774,6 @@ class Service {
                 projectId: project.id,
               },
               body: {
-                stateId,
-                districtId,
-                blockId,
-                villageId,
               },
             });
 
@@ -866,11 +862,6 @@ class Service {
           });
           
 
-          Object.keys(projectTasksMap).forEach((projectId) => {
-            projectTasksMap[projectId].farmers = Object.values(
-              projectTasksMap[projectId].farmers,
-            );
-          });
           // Fetch all plots in one go
           const plots = await PlotRepository.find({
             farmerId: { $in: farmerIds },
@@ -936,41 +927,72 @@ class Service {
             // Process farmers and plots
             // Process farmers and plots
             // Process farmers and plots
-            projectData.farmers = farmersData
-              .filter((farmer) => farmer.projectId === project.id)
-              .map((farmer) => {
-                const farmerData = removeFieldsFromObject(farmer, [], false); // No _doc, just plain objects
-                farmerData.plots = (
-                  plots.filter((plot) => plot.farmerId === farmer.id) || []
-                ).map((plot) => {
-                  const plotData = removeFieldsFromObject(plot, [], false);
-                  plotData.soilInformations = soilInfoMap[plot.id] || [];
+            projectData.farmers = await Promise.all(
+  farmersData
+    .filter((farmer) => farmer.projectId === project.id)
+    .map(async (farmer) => {
+      const farmerData = removeFieldsFromObject(farmer, [], false);
 
-                  // Add full farmer details to each season within plotData.seasons
-                  plotData.seasons =
-                    seasonMap[plot.id]?.map((season) => ({
-                      ...season,
-                      ...farmer, // Spread the entire farmer object here
-                      interventionDetails:
-                        seasonInterventionMap[season.interventionId] || {},
-                      popStatus: seasonInterventionMap[season.interventionId]
-                        ? seasonInterventionMap[season.interventionId].pop.map(
-                            (pop) => {
-                              return {
-                                status: true,
-                                name: pop.popName,
-                                msg: `${pop.popName} is submitted`,
-                              };
-                            },
-                          )
-                        : [],
-                    })) || [];
+      farmerData.plots = await Promise.all(
+        (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
+          async (plot) => {
+            const plotData = removeFieldsFromObject(plot, [], false);
+            plotData.soilInformations = soilInfoMap[plot.id] || [];
 
-                  return plotData;
-                });
-                return farmerData;
-              });
+            plotData.seasons = await Promise.all(
+              (seasonMap[plot.id] || []).map(async (season) => {
+                const intervention =
+                  seasonInterventionMap[season.interventionId] || {};
 
+                const popStatus = intervention.pop
+                  ? await Promise.all(
+                      intervention.pop.map(async (pop) => {
+                        try {
+                          const Database = require(
+                            `../database/models/${pop.popName}`
+                          );
+
+                          const submitted = await Database.findOne({
+                            seasonId: season.id,
+                          }).lean();
+
+                          return {
+                            status: !!submitted,
+                            name: pop.popName,
+                            msg: submitted
+                              ? `${pop.popName} is submitted`
+                              : `${pop.popName} is not submitted`,
+                          };
+                        } catch (error) {
+                          console.log(error);
+
+                          return {
+                            status: false,
+                            name: pop.popName,
+                            msg: `${pop.popName} model not found`,
+                          };
+                        }
+                      })
+                    )
+                  : [];
+
+                return {
+                  ...season,
+                  ...farmer,
+                  interventionDetails: intervention,
+                  popStatus,
+                };
+              })
+            );
+
+            return plotData;
+          }
+        )
+      );
+
+      return farmerData;
+    })
+);
             projectData.statistics = projectStatisticsMap[project.id];
             projectData.tasks = {
   farmers:
@@ -1485,45 +1507,72 @@ class Service {
             }));
 
             // Process farmers and plots
-            projectData.farmers = farmersData
-              .filter((farmer) => farmer.projectId === project.id)
-              .map((farmer) => {
-                const farmerData = removeFieldsFromObject(farmer, [], false); // No _doc, just plain objects
-                farmerData.aadhaarPhotoFront =
-                  farmer?.aadhaarPhotoFront?.url || "";
-                farmerData.aadhaarPhotoBack =
-                  farmer?.aadhaarPhotoBack?.url || "";
-                  farmerData.aadhaarPhoto = farmer?.aadhaarPhoto?.url || "";
-                farmerData.plots = (
-                  plots.filter((plot) => plot.farmerId === farmer.id) || []
-                ).map((plot) => {
-                  const plotData = removeFieldsFromObject(plot, [], false);
-                  plotData.soilInformations = soilInfoMap[plot.id] || [];
+            projectData.farmers = await Promise.all(
+  farmersData
+    .filter((farmer) => farmer.projectId === project.id)
+    .map(async (farmer) => {
+      const farmerData = removeFieldsFromObject(farmer, [], false);
 
-                  // Add full farmer details to each season within plotData.seasons
-                  plotData.seasons =
-                    seasonMap[plot.id]?.map((season) => ({
-                      ...season,
-                      ...farmer, // Spread the entire farmer object here
-                      interventionDetails:
-                        seasonInterventionMap[season.interventionId] || {},
-                      popStatus: seasonInterventionMap[season.interventionId]
-                        ? seasonInterventionMap[season.interventionId].pop.map(
-                            (pop) => {
-                              return {
-                                status: true,
-                                name: pop.popName,
-                                msg: `${pop.popName} is submitted`,
-                              };
-                            },
-                          )
-                        : [],
-                    })) || [];
+      farmerData.plots = await Promise.all(
+        (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
+          async (plot) => {
+            const plotData = removeFieldsFromObject(plot, [], false);
+            plotData.soilInformations = soilInfoMap[plot.id] || [];
 
-                  return plotData;
-                });
-                return farmerData;
-              });
+            plotData.seasons = await Promise.all(
+              (seasonMap[plot.id] || []).map(async (season) => {
+                const intervention =
+                  seasonInterventionMap[season.interventionId] || {};
+
+                const popStatus = intervention.pop
+                  ? await Promise.all(
+                      intervention.pop.map(async (pop) => {
+                        try {
+                          const Database = require(
+                            `../database/models/${pop.popName}`
+                          );
+
+                          const submitted = await Database.findOne({
+                            seasonId: season.id,
+                          }).lean();
+
+                          return {
+                            status: !!submitted,
+                            name: pop.popName,
+                            msg: submitted
+                              ? `${pop.popName} is submitted`
+                              : `${pop.popName} is not submitted`,
+                          };
+                        } catch (error) {
+                          console.log(error);
+
+                          return {
+                            status: false,
+                            name: pop.popName,
+                            msg: `${pop.popName} model not found`,
+                          };
+                        }
+                      })
+                    )
+                  : [];
+
+                return {
+                  ...season,
+                  ...farmer,
+                  interventionDetails: intervention,
+                  popStatus,
+                };
+              })
+            );
+
+            return plotData;
+          }
+        )
+      );
+
+      return farmerData;
+    })
+);
               projectData.statistics = projectStatisticsMap[project.id];
 
 projectData.tasks = {
