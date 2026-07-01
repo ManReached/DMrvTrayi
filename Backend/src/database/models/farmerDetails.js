@@ -6,7 +6,7 @@ const {
 const { fieldVerificationSchema } = require("./fieldVerification");
 const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
-
+const { transformFileFields } = require("../../utils/functions/fileTransform");
 
 const schema = new mongoose.Schema(
   {
@@ -257,13 +257,23 @@ const schema = new mongoose.Schema(
   },
   {
     toJSON: {
-      transform(doc, ret) {
-        delete ret.__v;
-        delete ret._id;
-        delete ret.otp;
-        delete ret.phoneVerification;
-      },
-    },
+  transform(doc, ret) {
+    delete ret.__v;
+    delete ret._id;
+    delete ret.otp;
+    delete ret.phoneVerification;
+
+    transformFileFields(ret, [
+      "aadhaarPhotoFront",
+      "aadhaarPhoto",
+      "aadhaarPhotoBack",
+      "bankPassbookPhoto",
+      "consent_document",
+    ]);
+
+    return ret;
+  },
+},
     timestamps: true,
   }
 );

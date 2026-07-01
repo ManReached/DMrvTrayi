@@ -28,6 +28,8 @@ const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
 const JSZip = require("jszip");
 const NotificationService =new (require("../services/dataCollectorNotification-service"))();
+const transformFarmer = require("../utils/functions/farmerTransform");
+
 // All Business logic will be here
 class Service {
   async Count(clientId) {
@@ -630,10 +632,14 @@ class Service {
             for (const f of farmersData) {
               // Remove sensitive fields from farmer document
               let farmer = removeFieldsFromObject(
-                { ...f._doc, plots: [] },
-                [],
-                false,
-              );
+  {
+    ...f.toJSON(),
+    plots: [],
+  },
+  [],
+  false,
+);
+              
               const plots = await PlotRepository.find({ farmerId: f.id });
 
               // Process each plot associated with the farmer
@@ -931,7 +937,11 @@ class Service {
   farmersData
     .filter((farmer) => farmer.projectId === project.id)
     .map(async (farmer) => {
-      const farmerData = removeFieldsFromObject(farmer, [], false);
+     const farmerData = removeFieldsFromObject(
+  transformFarmer(farmer),
+  [],
+  false
+);
 
       farmerData.plots = await Promise.all(
         (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
@@ -1511,7 +1521,11 @@ class Service {
   farmersData
     .filter((farmer) => farmer.projectId === project.id)
     .map(async (farmer) => {
-      const farmerData = removeFieldsFromObject(farmer, [], false);
+      const farmerData = removeFieldsFromObject(
+  transformFarmer(farmer),
+  [],
+  false
+);
 
       farmerData.plots = await Promise.all(
         (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
