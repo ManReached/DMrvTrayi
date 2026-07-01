@@ -938,7 +938,7 @@ class Service {
     .filter((farmer) => farmer.projectId === project.id)
     .map(async (farmer) => {
      const farmerData = removeFieldsFromObject(
-  transformFarmer(farmer),
+  farmer,
   [],
   false
 );
@@ -988,7 +988,7 @@ class Service {
 
                 return {
                   ...season,
-                  ...farmer,
+                  ...transformFarmer(farmer),
                   interventionDetails: intervention,
                   popStatus,
                 };
@@ -1522,11 +1522,11 @@ class Service {
     .filter((farmer) => farmer.projectId === project.id)
     .map(async (farmer) => {
       const farmerData = removeFieldsFromObject(
-  transformFarmer(farmer),
+  farmer,
   [],
   false
 );
-
+  
       farmerData.plots = await Promise.all(
         (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
           async (plot) => {
@@ -1572,7 +1572,7 @@ class Service {
 
                 return {
                   ...season,
-                  ...farmer,
+                  ...transformFarmer(farmer),
                   interventionDetails: intervention,
                   popStatus,
                 };
@@ -1600,7 +1600,7 @@ projectData.tasks = {
           data.projects = projects;
         }
       }
-
+      
       // Return successful response with fetched data and season IDs
       return { status: true, msg: "Fetched successfully", data, seasonIds };
     } catch (error) {
