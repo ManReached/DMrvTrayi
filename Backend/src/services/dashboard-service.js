@@ -4574,7 +4574,7 @@ projectData.tasks = {
         }
       }
       const farmerIds = await FarmerRepository.distinct("id", query);
-      let projectName = null;
+      let projectName = project.Name;
       if (farmerIds.length > 0) {
         const firstFarmer = await FarmerRepository.findOne(query).select(
           "projectId projectName",
