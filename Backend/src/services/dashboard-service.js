@@ -765,14 +765,20 @@ class Service {
           let plotIds = [];
           const projectStatisticsMap = {};
           for (const project of projectsData) {
-            const dashboardOverview = await this.getDashboardOverview({
+           const dashboardOverview = await this.getDashboardOverview({
               user: {
                 id,
                 role: "DataCollector",
               },
               query: {
                 projectId: project.id,
-              }
+              },
+              body: {
+                stateId,
+                districtId,
+                blockId,
+                villageId,
+              },
             });
 
             projectStatisticsMap[project.id] = dashboardOverview?.status
@@ -807,7 +813,8 @@ class Service {
                     unverifiedAreaInAcres: 0,
                   },
                   tasksStatistics: {
-                    unverifiedFields: 0,
+                    farmers:[],
+                    totalTasks:0
                   },
                 };
             for (const region of project.regions || []) {
@@ -822,29 +829,21 @@ class Service {
             }
           }
 
-          // Fetch villages, interventions, and farmers in parallel
-          const [villages, interventions, farmersData, notifications] =
-            await Promise.all([
-              VillageRepository.find({
-                blockId: { $in: blockIds },
-              }).lean(),
+          const [villages, interventions, farmersData] =
+          await Promise.all([
+            VillageRepository.find({
+              blockId: { $in: blockIds },
+            }).lean(),
 
-              InterventionRepository.find({
-                id: { $in: cropInterventionIds },
-              }).lean(),
+            InterventionRepository.find({
+              id: { $in: cropInterventionIds },
+            }).lean(),
 
-              FarmerRepository.find({
-                projectId: { $in: projectIds },
-                dcId: id,
-              }).lean(),
-
-              DataCollectorNotificationRepository.find({
-                dataCollectorId: id,
-                projectId: { $in: projectIds },
-                isRead: false,
-                fieldStatus: FIELD_STATUS.UNVERIFIED,
-              }).lean(),
-            ]);
+            FarmerRepository.find({
+              projectId: { $in: projectIds },
+              dcId: id,
+            }).lean(),
+          ]);
 
           const villageMap = {};
           villages.forEach((village) => {
@@ -865,49 +864,7 @@ class Service {
           farmersData.forEach((farmer) => {
             farmerIds.push(farmer.id);
           });
-          const projectTasksMap = {};
-
-          for (const notif of notifications) {
-            const projectId = notif.projectId;
-
-            if (!projectTasksMap[projectId]) {
-              projectTasksMap[projectId] = {
-                totalTasks: 0,
-                farmers: {},
-              };
-            }
-
-            const farmerKey = notif.farmerId;
-
-            if (!projectTasksMap[projectId].farmers[farmerKey]) {
-              projectTasksMap[projectId].farmers[farmerKey] = {
-                farmerId: notif.farmerId,
-                farmerName: notif.farmerName,
-                noOfUnverifiedFields: 0,
-                unverifiedFields: [],
-              };
-            }
-
-            projectTasksMap[projectId].farmers[farmerKey].unverifiedFields.push(
-              {
-                id: notif.id,
-                fieldName: notif.fieldName,
-                fieldValue: notif.fieldValue,
-                resourceId: notif.resourceId,
-                operationId: notif.operationId,
-                resourceName: notif.resourceName,
-                fieldStatus: notif.fieldStatus,
-                isRead: notif.isRead,
-                createdAt: notif.createdAt,
-                updatedAt: notif.updatedAt,
-              },
-            );
-
-            projectTasksMap[projectId].farmers[farmerKey]
-              .noOfUnverifiedFields++;
-
-            projectTasksMap[projectId].totalTasks++;
-          }
+          
 
           Object.keys(projectTasksMap).forEach((projectId) => {
             projectTasksMap[projectId].farmers = Object.values(
@@ -1015,10 +972,12 @@ class Service {
               });
 
             projectData.statistics = projectStatisticsMap[project.id];
-            projectData.tasks = projectTasksMap[project.id] || {
-              totalTasks: 0,
-              farmers: [],
-            };
+            projectData.tasks = {
+  farmers:
+    projectStatisticsMap[project.id]?.tasksStatistics?.farmers || [],
+  totalTasks:
+    projectStatisticsMap[project.id]?.tasksStatistics?.totalTasks || 0,
+};
             projects.push(projectData);
           }
 
@@ -1031,6 +990,7 @@ class Service {
       return { status: true, msg: "Fetched successfully", data, seasonIds };
     } catch (error) {
       // Return error response if an error occurs
+      console.log(error);
       return { status: false, msg: "An error occurred", error };
     }
   }
