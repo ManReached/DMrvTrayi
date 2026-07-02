@@ -77,10 +77,6 @@ module.exports = (app) => {
         const data = await service.Upload(req.file);
         return res.json(data);
       } catch (err) {
-        console.log("Status:", err.statusCode);
-    console.log("Code:", err.details?.errorCode);
-    console.log("Message:", err.message);
-    console.log("RequestId:", err.details?.requestId);
         next(err);
       }
     }
