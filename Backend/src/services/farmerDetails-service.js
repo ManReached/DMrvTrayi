@@ -153,7 +153,7 @@ class Service {
       const data = await Repository.create(userInputs);
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
-        let data = data.toJSON();
+        const responseData = data.toJSON();
         return { status: true, msg: "Added successfully", data: responseData };
       } else {
         return { status: false, msg: "Failed to add" };
