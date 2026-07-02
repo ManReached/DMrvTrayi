@@ -11,6 +11,7 @@ async function uploadFile(file) {
     console.log("Container exists:", await containerClient.exists());
     console.log("Blob URL:", blobClient.url);
 console.log("Blob Name:", blobName);
+console.log(await blobClient.exists());
     await blobClient.uploadData(file.buffer, {
         concurrency: 4,
     });
