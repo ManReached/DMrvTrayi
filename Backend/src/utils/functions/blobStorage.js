@@ -14,6 +14,7 @@ console.log("Blob Name:", blobName);
     await blobClient.uploadData(file.buffer, {
         concurrency: 4,
     });
+    console.log(blobServiceClient.url);
     return {
         originalName: file.originalname,
         blobName: blobName,
