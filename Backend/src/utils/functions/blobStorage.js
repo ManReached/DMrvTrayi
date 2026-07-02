@@ -9,6 +9,8 @@ async function uploadFile(file) {
     const blobClient = containerClient.getBlockBlobClient(blobName);
     // Upload the image buffer
     console.log("Container exists:", await containerClient.exists());
+    console.log("Blob URL:", blobClient.url);
+console.log("Blob Name:", blobName);
     await blobClient.uploadData(file.buffer, {
         concurrency: 4,
     });
