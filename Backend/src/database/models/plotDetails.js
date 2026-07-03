@@ -222,28 +222,20 @@ const schema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    passBookPhotoFront: {
-        originalName: { type: String, default: "" },
-        blobName: { type: String, default: "" },
-        url: { type: String, default: "" },
-        timeStamp: { type: String, default: "" },
-        coords: { type: Array, default: "" },
-    },
-    passBookPhotoBack: {
-        originalName: { type: String, default: "" },
-        blobName: { type: String, default: "" },
-        url: { type: String, default: "" },
-        timeStamp: { type: String, default: "" },
-        coords: { type: Array, default: "" },
-    },
-    passBookNumber: {
-        type: String,
-        default: ''
-    },
-    surveyNumber: {
-        type: Array,
-        default: []
-    }
+    PassbookPhoto: [
+  {
+    url: String
+  }
+],
+
+pattaPassbookNumber: String,
+
+surveyDetails: [
+  {
+    surveyNumber: String,
+    landUnderSurveyInAcres: Number
+  }
+]
 
 }, {
     toJSON: {
