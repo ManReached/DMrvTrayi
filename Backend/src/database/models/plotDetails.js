@@ -222,11 +222,7 @@ const schema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    PassbookPhoto: [
-  {
-    url: String
-  }
-],
+ passbookPhotos: [String],
 
 pattaPassbookNumber: String,
 
