@@ -76,7 +76,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "isLandUnderInterventionLeased",
          pattaPassbookNumber,
          surveyDetails,
-         PassbookPhoto
+         passbookPhotos
       ],
       SeasonDetails: [
          "cultivationYear",
