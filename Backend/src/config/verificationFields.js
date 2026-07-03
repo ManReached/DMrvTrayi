@@ -74,9 +74,9 @@ const MANDATORY_VERIFICATION_FIELDS =
          "land_owner_contact_number",
          "lease_expiry_date",
          "isLandUnderInterventionLeased",
-         "passBookPhotoFront",
-         "passBookPhotoBack",
-         "passBookNumber",
+         pattaPassbookNumber,
+         surveyDetails,
+         passbookPhotos
       ],
       SeasonDetails: [
          "cultivationYear",
