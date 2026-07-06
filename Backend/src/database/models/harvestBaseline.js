@@ -55,10 +55,7 @@ const schema = new mongoose.Schema({
   fieldVerification: {
     type: Map,
     of: fieldVerificationSchema,
-    default: () =>
-      buildInitialFieldVerification(
-        "HarvestBaseline"
-      )
+    default: function () { return buildInitialFieldVerification("HarvestBaseline", this); }
   },
   auditLogs: {
     type: [auditLogSchema],
@@ -74,5 +71,10 @@ const schema = new mongoose.Schema({
   },
   timestamps: true
 });
+
+require('../../utils/index').applyDynamicFieldVerification(
+  schema,
+  'HarvestBaseline',
+);
 
 module.exports = mongoose.model('HarvestBaseline', schema);
