@@ -116,6 +116,7 @@ async updateFieldVerification(req) {
         let dcId = "";
         let projectId="";
         if (resource === "farmerDetails") {
+          farmerCode = rootDocument.farmerCode || "";
           farmerId = rootDocument.id;
           farmerName = rootDocument.farmerName || "";
           dcId = rootDocument.dcId || "";
@@ -133,6 +134,7 @@ async updateFieldVerification(req) {
 
           if (farmer) {
             farmerName = farmer.farmerName || "";
+            farmerCode = farmer.farmerCode || "";
             projectId = farmer.projectId || "";
             dcId = farmer.dcId || "";
           }
@@ -158,6 +160,7 @@ async updateFieldVerification(req) {
           await notificationService.Create({
             dataCollectorId: dcId,
             farmerId,
+            farmerCode,
             projectId,
             farmerName: farmerName || "Unknown",
             fieldName,

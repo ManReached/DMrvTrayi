@@ -23,7 +23,7 @@ class Service {
                 let existingDoc = await Repository.findOne({ id, 'operations.objectId': objectId });
                 if (existingDoc) {
                     const fakeNewData = { operations: [{ objectId, operationName: userInputs.operationName, operationItems: userInputs.operationItems || {} }] };
-                    const result = buildEditAuditLogs(existingDoc, fakeNewData, user);
+                        const result = buildEditAuditLogs(existingDoc, fakeNewData, user);
                     userInputs.operationItems = fakeNewData.operations[0].operationItems;
                     if (result.verifiedFields.length > 0) userInputs._skippedFields = result.verifiedFields;
                     if (result.resubmittedFields.length > 0) {
