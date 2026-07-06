@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { fieldVerificationSchema } = require("./fieldVerification");
-const { buildInitialFieldVerification } = require("../../utils/index");
+const { buildInitialFieldVerification, applyDynamicFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
   OVERALL_STATUS, FIELD_STATUS,
@@ -103,5 +103,7 @@ const schema = new mongoose.Schema({
   },
   timestamps: true
 });
+
+applyDynamicFieldVerification(schema, "CleanRiseApplications");
 
 module.exports = mongoose.model('CleanRiseApplications', schema);

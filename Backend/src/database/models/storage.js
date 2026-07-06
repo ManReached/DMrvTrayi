@@ -140,10 +140,7 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "Storage"
-            )
+        default: function () { return buildInitialFieldVerification("Storage", this); }
     },
     auditLogs: {
         type: [auditLogSchema],
@@ -158,4 +155,9 @@ const schema = new mongoose.Schema({
     },
     timestamps: true,
 });
+require('../../utils/index').applyDynamicFieldVerification(
+  schema,
+  'Storage',
+);
+
 module.exports = mongoose.model('Storage', schema);
