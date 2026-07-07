@@ -83,6 +83,7 @@ class Service {
           groupedData[farmerKey] = {
             dataCollectorId: notif.dataCollectorId,
             farmerId: notif.farmerId,
+            farmerCode: notif.farmerCode || "",
             farmerName: notif.farmerName,
             noOfUnverifiedFields: 0,
             noOfMissingFields: 0,
@@ -92,7 +93,7 @@ class Service {
           };
         }
 
-        const { dataCollectorId, farmerId, farmerName, ...fieldData } = notif;
+        const { dataCollectorId, farmerId, farmerName,farmerCode, ...fieldData } = notif;
 
         groupedData[farmerKey].unverifiedFields.push(fieldData);
         groupedData[farmerKey].noOfUnverifiedFields += 1;
