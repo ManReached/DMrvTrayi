@@ -45,6 +45,8 @@ export class UserComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('user_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -141,19 +143,34 @@ export class UserComponent implements AfterViewInit {
 
   // Apply Filter Data Fcuntion
   applybtn() {
+    this.pageIndex = 1;
     this.loadsearchUsers(1, this.pageSize, this.filterData);
   }
 
   // Cancel Filter Data Fcuntion
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadUsers(this.pageIndex, this.pageSize);
   }
 
-  // Pagination Fcuntion
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadUsers(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadsearchUsers(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadUsers(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('user_page_size', String(size));
+    if (this.filterData) {
+      this.loadsearchUsers(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadUsers(this.pageIndex, this.pageSize);
+    }
   }
 }

@@ -73,10 +73,10 @@
       <tr mat-row *matRowDef="let row; columns: dataSourceNotification.data.length > 0 && dataSourceNotification.filteredData.length > 0 ? displayableNotificationColumns : ['empty-row'];"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
-                   showFirstLastButtons hidePageSize="true" [length]="count"
-                   (page)="getPageDetails($event)"
-                   [hidden]="!(dataSourceNotification.data && dataSourceNotification.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceNotification.data && dataSourceNotification.data.length"></app-table-pagination>
   </div>
 </div>
 

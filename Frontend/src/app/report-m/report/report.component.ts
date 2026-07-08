@@ -158,10 +158,18 @@ export class ReportComponent implements AfterViewInit {
 
   loginType: any;
   clientId: any;
-
   ngOnInit(): void {
     this.loginType = localStorage.getItem('loginType');
     this.clientId = localStorage.getItem('uid')?.replace(/['"]+/g, '');
+
+    const cachedDc = localStorage.getItem('report_dc_page_size');
+    this.pagination.dataCollector.pageSize = cachedDc ? parseInt(cachedDc, 10) : 10;
+    
+    const cachedFarmer = localStorage.getItem('report_farmer_page_size');
+    this.pagination.farmerDetails.pageSize = cachedFarmer ? parseInt(cachedFarmer, 10) : 10;
+    
+    const cachedPro = localStorage.getItem('report_project_page_size');
+    this.pagination.projects.pageSize = cachedPro ? parseInt(cachedPro, 10) : 10;
 
     this.loadAllDResource();
     this.getData();
@@ -174,7 +182,6 @@ export class ReportComponent implements AfterViewInit {
       this.loadProjectData();
     }
   }
-
   ngAfterViewInit() {
   }
 
@@ -342,6 +349,26 @@ export class ReportComponent implements AfterViewInit {
     const currentPagination = this.pagination[resource as keyof typeof this.pagination];
     currentPagination.pageIndex = event.pageIndex + 1;
     currentPagination.pageSize = event.pageSize;
+    this.loadDataCollector(resource);
+  }
+
+  handlePageChange(page: number, resource: string) {
+    const currentPagination = this.pagination[resource as keyof typeof this.pagination];
+    currentPagination.pageIndex = page;
+    this.loadDataCollector(resource);
+  }
+
+  handlePageSizeChange(size: number, resource: string) {
+    const currentPagination = this.pagination[resource as keyof typeof this.pagination];
+    currentPagination.pageSize = size;
+    currentPagination.pageIndex = 1;
+    if (resource === 'dataCollector') {
+      localStorage.setItem('report_dc_page_size', String(size));
+    } else if (resource === 'farmerDetails') {
+      localStorage.setItem('report_farmer_page_size', String(size));
+    } else if (resource === 'projects') {
+      localStorage.setItem('report_project_page_size', String(size));
+    }
     this.loadDataCollector(resource);
   }
 

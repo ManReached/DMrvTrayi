@@ -82,6 +82,8 @@ export class FarmerVerificationComponent implements OnInit, AfterViewInit {
       const validators = field.required ? [Validators.required] : [];
       this.mappingForm.addControl(field.key, this.fb.control('', validators));
     });
+    const cached = localStorage.getItem('farmer_verification_page_size');
+    this.farmer_verification_page_size = cached ? parseInt(cached, 10) : 25;
   }
 
   ngAfterViewInit(): void {
@@ -301,20 +303,16 @@ export class FarmerVerificationComponent implements OnInit, AfterViewInit {
   //-----------------------------------
   // PAGE CHANGE HANDLERS
   //-----------------------------------
-  farmer_verification_go_to_page(page: number): void {
-    if (page < 1 || page > this.farmer_verification_get_total_pages()) {
-      return;
-    }
+  handlePageChange(page: number): void {
     this.farmer_verification_current_page = page;
     this.farmer_verification_update_pagination();
   }
 
-  farmer_verification_next_page(): void {
-    this.farmer_verification_go_to_page(this.farmer_verification_current_page + 1);
-  }
-
-  farmer_verification_prev_page(): void {
-    this.farmer_verification_go_to_page(this.farmer_verification_current_page - 1);
+  handlePageSizeChange(size: number): void {
+    this.farmer_verification_page_size = size;
+    this.farmer_verification_current_page = 1;
+    localStorage.setItem('farmer_verification_page_size', String(size));
+    this.farmer_verification_update_pagination();
   }
 
   farmer_verification_get_total_pages(): number {

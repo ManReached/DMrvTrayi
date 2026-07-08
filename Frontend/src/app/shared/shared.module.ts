@@ -65,6 +65,9 @@ import { AddVerificationOfficerComponent } from './component/add-verification-of
 import { ViewVerificationOfficerComponent } from './component/view-verification-officer/view-verification-officer.component';
 import { ImageViewerComponent } from './component/image-viewer/image-viewer.component';
 import { FieldVerificationStatusComponent } from './component/field-verification-status/field-verification-status.component';
+import { VerificationDropdownComponent } from './component/verification-dropdown/verification-dropdown.component';
+import { TablePaginationComponent } from './component/table-pagination/table-pagination.component';
+import { RowsPerPageSelectorComponent } from './component/rows-per-page-selector/rows-per-page-selector.component';
 
 @NgModule({
   declarations: [
@@ -120,7 +123,10 @@ import { FieldVerificationStatusComponent } from './component/field-verification
     AddVerificationOfficerComponent,
     ViewVerificationOfficerComponent,
     ImageViewerComponent,
-    FieldVerificationStatusComponent
+    FieldVerificationStatusComponent,
+    VerificationDropdownComponent,
+    TablePaginationComponent,
+    RowsPerPageSelectorComponent
   ],
   imports: [
     CommonModule,
@@ -149,7 +155,10 @@ import { FieldVerificationStatusComponent } from './component/field-verification
     ExportMenuComponent,
     ExportNotificationComponent,
     ImageViewerComponent,
-    FieldVerificationStatusComponent
+    FieldVerificationStatusComponent,
+    VerificationDropdownComponent,
+    TablePaginationComponent,
+    RowsPerPageSelectorComponent
   ],
   providers: [DatePipe,CsvService]
 })

@@ -38,6 +38,8 @@ export class ChecmicalnameComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('chemical_names_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -57,7 +59,6 @@ export class ChecmicalnameComponent implements AfterViewInit {
 
   // ngAferViewInit Function
   ngAfterViewInit() {
-    this.dataSourcechemicaltype.paginator = this.paginatorSectionRole;
   }
 
   // Load All Croptype APIs Function
@@ -136,19 +137,34 @@ export class ChecmicalnameComponent implements AfterViewInit {
 
   // Apply Filter with data Fcuntion //
   applybtn() {
+    this.pageIndex = 1;
     this.loadchemicalnamesearch(1, this.pageSize, this.filterData);
   }
 
   // Cancel Filter with data Fcuntion //
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadchemicalnames(this.pageIndex, this.pageSize);
   }
 
-  // Pagination Fcuntion //
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadchemicalnames(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadchemicalnamesearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadchemicalnames(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('chemical_names_page_size', String(size));
+    if (this.filterData) {
+      this.loadchemicalnamesearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadchemicalnames(this.pageIndex, this.pageSize);
+    }
   }
 }

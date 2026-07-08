@@ -4,10 +4,10 @@
             <div class="col-lg-12 overflow-scroll-mobile">
                 <div class="container-fluid mt-2 mb-3">
                     <div class="row minus-margin-add">
-                        <div class="col-4">
-                            <button class="create-btn border-0 font-600" (click)="addQa()"> Create Question Types <span>
-                                    +
-                                </span></button>
+                        <div class="col-4 d-flex align-items-center">
+                            <button class="create-btn border-0 font-600 mr-3" (click)="addQa()"> Create Question Types <span>
+                                     +
+                                 </span></button>
                         </div>
                         <div class="col-4 hidden-sm hidden-xs"></div>
                         <div class="col-4">
@@ -93,7 +93,10 @@
 
             </table>
 
-            <mat-paginator class="mt-3 rounded-3" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]" aria-label="Select page" showFirstLastButtons hidePageSize="true" [length]="count" (page)="getPageDetails($event)" [hidden]="!(dataSourceFaq.data && dataSourceFaq.data.length)"></mat-paginator>
+            <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                                   (onPageChange)="handlePageChange($event)"
+                                   (onPageSizeChange)="handlePageSizeChange($event)"
+                                   *ngIf="dataSourceFaq.data && dataSourceFaq.data.length"></app-table-pagination>
         </div>
     </div>
     </div>

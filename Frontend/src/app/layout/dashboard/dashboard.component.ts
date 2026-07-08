@@ -50,6 +50,7 @@ export class DashboardComponent implements OnInit {
     
     this.getallPlotApifunction();
     this.loadData();
+    this.loadDashboardOverview();
   }
 
   // get All Plot with marker APIs Function 
@@ -82,6 +83,29 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+  dashboardOverviewData: any = null;
+  overviewLoading: boolean = false;
+
+  loadDashboardOverview() {
+    this.overviewLoading = true;
+    this._apiservice.getDashboardOverview().subscribe({
+      next: (res: any) => {
+        if (res && res.status) {
+          this.dashboardOverviewData = res.data;
+        }
+        this.overviewLoading = false;
+      },
+      error: (err) => {
+        console.error('Error fetching dashboard overview', err);
+        this.overviewLoading = false;
+      }
+    });
+  }
+
+  calculatePercentage(part: number, total: number): string {
+    if (!total || total === 0) return '0.00';
+    return ((part / total) * 100).toFixed(2);
+  }
 
   public openInfoWindow(marker: MapMarker,content: any) {
     console.log(marker);

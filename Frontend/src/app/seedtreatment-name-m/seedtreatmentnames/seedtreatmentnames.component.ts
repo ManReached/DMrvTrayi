@@ -39,6 +39,8 @@ export class SeedTreatmentNamesComponent implements AfterViewInit {
    ) {}
  
    ngOnInit(): void {
+     const cached = localStorage.getItem('seed_treatment_names_page_size');
+     this.pageSize = cached ? parseInt(cached, 10) : 10;
      this.getData();
    }
  
@@ -58,7 +60,6 @@ export class SeedTreatmentNamesComponent implements AfterViewInit {
  
    // ngAferViewInit Function
    ngAfterViewInit() {
-     this.dataSourceSeedName.paginator = this.paginatorSectionRole;
    }
  
    // Load All Croptype APIs Function
@@ -137,20 +138,34 @@ export class SeedTreatmentNamesComponent implements AfterViewInit {
  
    // Apply Filter with data Fcuntion //
    applybtn() {
+     this.pageIndex = 1;
      this.loadSeedNamesSearch(1, this.pageSize, this.filterData);
    }
  
    // Cancel Filter with data Fcuntion //
    cancelfilter() {
      this.filterData = '';
+     this.pageIndex = 1;
      this.loadSeedName(this.pageIndex, this.pageSize);
    }
  
-   // Pagination Fcuntion //
-   getPageDetails(event: any) {
-     this.pageIndex = event.pageIndex + 1;
-     this.pageSize = event.pageSize;
-     this.loadSeedName(this.pageIndex, this.pageSize);
+   handlePageChange(page: number) {
+     this.pageIndex = page;
+     if (this.filterData) {
+       this.loadSeedNamesSearch(this.pageIndex, this.pageSize, this.filterData);
+     } else {
+       this.loadSeedName(this.pageIndex, this.pageSize);
+     }
+   }
+ 
+   handlePageSizeChange(size: number) {
+     this.pageSize = size;
+     this.pageIndex = 1;
+     localStorage.setItem('seed_treatment_names_page_size', String(size));
+     if (this.filterData) {
+       this.loadSeedNamesSearch(this.pageIndex, this.pageSize, this.filterData);
+     } else {
+       this.loadSeedName(this.pageIndex, this.pageSize);
+     }
    }
  }
- 

@@ -1,164 +1,183 @@
-<div class="fd-section-header-static" *ngIf="!isModal">
-  <div class="fd-section-title">
-    <i class="fa fa-clock-o"></i> {{ title }}
-    <span class="fd-section-count">{{ logs.length }}</span>
-  </div>
-  <div class="fd-audit-header-meta">
-    <span class="fd-header-meta-item">Unique Fields Changed: <strong>{{ uniqueFieldsChangedCount }}</strong></span>
-    <span class="fd-header-meta-divider">|</span>
-    <span class="fd-header-meta-item">Last Updated: <strong>{{ getLastUpdatedAuditDate() }}</strong></span>
-  </div>
-</div>
-
-<div class="fd-section-body">
-  <!-- Summary Stats Panel -->
-  <div class="fd-audit-summary-panel">
-    <div class="fd-audit-stat-card border-left-blue">
-      <div class="fd-stat-value">{{ auditSummaryStats.total }}</div>
-      <div class="fd-stat-label">Total Events</div>
+<div class="fd-section fd-pop-audit-section" id="fd-section-audit">
+  <div class="fd-section-header" (click)="isExpanded = !isExpanded">
+    <div class="fd-section-title">
+      <i class="fa fa-clock-o"></i> {{ title }}
+      <span class="fd-section-count">{{ logs.length }}</span>
     </div>
-    <div class="fd-audit-stat-card border-left-green">
-      <div class="fd-stat-value">{{ auditSummaryStats.verificationActions }}</div>
-      <div class="fd-stat-label">Verification Actions</div>
-    </div>
-    <div class="fd-audit-stat-card border-left-blue-light">
-      <div class="fd-stat-value">{{ auditSummaryStats.fieldUpdates }}</div>
-      <div class="fd-stat-label">Field Updates</div>
-    </div>
-    <div class="fd-audit-stat-card border-left-purple" *ngIf="auditSummaryStats.docUpdates > 0">
-      <div class="fd-stat-value">{{ auditSummaryStats.docUpdates }}</div>
-      <div class="fd-stat-label">Document Updates</div>
+    <div class="fd-audit-header-meta" style="display: flex; gap: 12px; align-items: center; color: #64748b; font-size: 13px;">
+      <span class="fd-header-meta-item">Unique Fields Changed: <strong style="color: #0f172a;">{{ uniqueFieldsChangedCount }}</strong></span>
+      <span class="fd-header-meta-divider">|</span>
+      <span class="fd-header-meta-item">Last Updated: <strong style="color: #0f172a;">{{ getLastUpdatedAuditDate() }}</strong></span>
+      <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="isExpanded"></i>
     </div>
   </div>
 
-  <!-- Audit Search and Filter Controls -->
-  <div class="fd-audit-controls">
-    <div class="fd-audit-search-wrapper">
-      <i class="fa fa-search fd-search-icon"></i>
-      <input type="text" class="fd-audit-search-input" [(ngModel)]="auditSearchQuery"
-             placeholder="Search by field name, user, or comments..." />
-      <button class="fd-search-clear" *ngIf="auditSearchQuery" (click)="auditSearchQuery = ''">
-        <i class="fa fa-times"></i>
-      </button>
-    </div>
-    <div class="fd-quick-filters-scroll">
-      <button *ngFor="let filter of quickFilters" class="fd-quick-filter-btn"
-              [class.active]="auditQuickFilter === filter.key"
-              (click)="auditQuickFilter = filter.key">
-        {{ filter.label }}
-      </button>
-    </div>
-  </div>
-
-  <!-- Grouped Accordion List -->
-  <div class="fd-audit-accordion-list" *ngIf="groupedLogs.length">
-    <div class="fd-audit-accordion-item" *ngFor="let group of groupedLogs; trackBy: trackByFieldName">
-      <div class="fd-accordion-header" (click)="toggleFieldAccordion(group.fieldName); $event.stopPropagation()"
-           [class.expanded]="isFieldExpanded(group.fieldName)">
-        <div class="fd-accordion-header-left">
-          <i class="fa fa-angle-right fd-accordion-caret" [class.rotated]="isFieldExpanded(group.fieldName)"></i>
-          <span class="fd-accordion-field-name">{{ group.label }}</span>
-          <span class="fd-accordion-category-badge" [ngClass]="'cat--' + group.category.toLowerCase()">
-            {{ group.category.replace('_', ' ') }}
-          </span>
-        </div>
-        <div class="fd-accordion-header-right">
-          <span class="fd-accordion-change-counter">
-            {{ group.changeCount }} {{ group.changeCount === 1 ? 'change' : 'changes' }}
-          </span>
-        </div>
+  <div class="fd-section-body" *ngIf="isExpanded">
+    <!-- Summary Stats Panel -->
+    <div class="fd-audit-summary-panel" style="display: flex; gap: 16px; margin-bottom: 24px;">
+      <div class="fd-audit-stat-card border-left-blue" style="flex: 1; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; border-left: 4px solid #3b82f6; background: #fff;">
+        <div class="fd-stat-value" style="font-size: 24px; font-weight: 700; color: #0f172a;"><i class="fa fa-file-text-o" style="color: #3b82f6; margin-right: 8px; opacity: 0.8;"></i>{{ auditSummaryStats.total }}</div>
+        <div class="fd-stat-label" style="font-size: 13px; color: #64748b; margin-top: 4px;">Total Events</div>
       </div>
-      <div class="fd-accordion-body" *ngIf="isFieldExpanded(group.fieldName)" style="display: block; visibility: visible; height: auto; opacity: 1; padding: 16px; background: #fafafa; border: 1px solid #eee; border-top: none; border-radius: 0 0 6px 6px;">
-        <div class="fd-audit-details-list">
-          <div class="fd-audit-detail-card" *ngFor="let log of group.logs" style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed #ccc; font-size: 14px;">
-            
-            <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Field:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ group.label }}</span>
+      <div class="fd-audit-stat-card border-left-green" style="flex: 1; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; border-left: 4px solid #22c55e; background: #fff;">
+        <div class="fd-stat-value" style="font-size: 24px; font-weight: 700; color: #0f172a;"><i class="fa fa-shield" style="color: #22c55e; margin-right: 8px; opacity: 0.8;"></i>{{ auditSummaryStats.verificationActions }}</div>
+        <div class="fd-stat-label" style="font-size: 13px; color: #64748b; margin-top: 4px;">Verification Actions</div>
+      </div>
+      <div class="fd-audit-stat-card border-left-blue-light" style="flex: 1; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; border-left: 4px solid #0ea5e9; background: #fff;">
+        <div class="fd-stat-value" style="font-size: 24px; font-weight: 700; color: #0f172a;"><i class="fa fa-pencil" style="color: #0ea5e9; margin-right: 8px; opacity: 0.8;"></i>{{ auditSummaryStats.fieldUpdates }}</div>
+        <div class="fd-stat-label" style="font-size: 13px; color: #64748b; margin-top: 4px;">Field Updates</div>
+      </div>
+      <div class="fd-audit-stat-card border-left-purple" *ngIf="auditSummaryStats.docUpdates > 0" style="flex: 1; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; border-left: 4px solid #a855f7; background: #fff;">
+        <div class="fd-stat-value" style="font-size: 24px; font-weight: 700; color: #0f172a;"><i class="fa fa-file-image-o" style="color: #a855f7; margin-right: 8px; opacity: 0.8;"></i>{{ auditSummaryStats.docUpdates }}</div>
+        <div class="fd-stat-label" style="font-size: 13px; color: #64748b; margin-top: 4px;">Document Updates</div>
+      </div>
+    </div>
+
+    <!-- Audit Search and Filter Controls -->
+    <div class="fd-audit-controls" style="margin-bottom: 24px;">
+      <div class="fd-audit-search-wrapper" style="position: relative; margin-bottom: 16px;">
+        <i class="fa fa-search fd-search-icon" style="position: absolute; left: 16px; top: 14px; color: #94a3b8;"></i>
+        <input type="text" class="fd-audit-search-input" [(ngModel)]="auditSearchQuery"
+               placeholder="Search by field name, user, or comments..." 
+               style="width: 100%; padding: 12px 12px 12px 42px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; transition: border-color 0.2s;" />
+        <button class="fd-search-clear" *ngIf="auditSearchQuery" (click)="auditSearchQuery = ''" style="position: absolute; right: 12px; top: 12px; background: none; border: none; color: #94a3b8; cursor: pointer;">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      <div class="fd-quick-filters-scroll" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;">
+        <button *ngFor="let filter of quickFilters" class="fd-quick-filter-btn"
+                [class.active]="auditQuickFilter === filter.key"
+                (click)="auditQuickFilter = filter.key"
+                style="padding: 6px 16px; border-radius: 100px; border: 1px solid #e2e8f0; background: #fff; color: #475569; font-size: 13px; cursor: pointer; white-space: nowrap; transition: all 0.2s;"
+                [style.background]="auditQuickFilter === filter.key ? '#0f172a' : '#fff'"
+                [style.color]="auditQuickFilter === filter.key ? '#fff' : '#475569'"
+                [style.borderColor]="auditQuickFilter === filter.key ? '#0f172a' : '#e2e8f0'">
+          {{ filter.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Redesigned Timeline List -->
+    <div class="fd-audit-timeline-container" *ngIf="timelineLogs.length">
+      <div class="fd-timeline">
+        <div class="fd-timeline-item" *ngFor="let log of timelineLogs; let i = index; trackBy: trackByIndex" [class.expanded]="isEventExpanded(i)">
+          
+          <div class="fd-timeline-track">
+            <div class="fd-timeline-icon" [ngClass]="getEventBadgeClass(log)">
+              <i class="fa fa-check" *ngIf="log.action === 'STATUS_CHANGED' && log.newStatus === 'VERIFIED'"></i>
+              <i class="fa fa-shield" *ngIf="log.action === 'STATUS_CHANGED' && log.newStatus !== 'VERIFIED'"></i>
+              <i class="fa fa-pencil" *ngIf="log.action === 'VALUE_CHANGED'"></i>
+              <i class="fa fa-file-text-o" *ngIf="log.action === 'DOCUMENT_UPDATED'"></i>
+              <i class="fa fa-map-marker" *ngIf="log.action === 'LOCATION_UPDATED'"></i>
             </div>
+            <div class="fd-timeline-line" *ngIf="i < timelineLogs.length - 1"></div>
+          </div>
 
-            <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Action:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ log.action === 'STATUS_CHANGED' ? 'VERIFICATION' : (log.action || 'UPDATE') }}</span>
-            </div>
-
-            <ng-container *ngIf="log.action === 'VALUE_CHANGED'">
-              <ng-container *ngIf="log.fieldName === 'plotBoundries' || log.fieldName === 'plotBoundary'; else defaultValues">
-                <app-boundary-comparison [previousBoundary]="log.previousValue" [newBoundary]="log.newValue"></app-boundary-comparison>
-              </ng-container>
-              <ng-template #defaultValues>
-                <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-                  <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Old Value:</span>
-                  <span class="fd-audit-detail-value text-muted line-through" style="color: #999; text-decoration: line-through;">{{ getDisplayValue(log.previousValue) }}</span>
+          <div class="fd-timeline-content" (click)="toggleEventDetails(i)">
+            <div class="fd-timeline-grid">
+              
+              <div class="fd-timeline-col fd-timeline-col--meta">
+                <div class="fd-timeline-date">{{ formatDateTime(log.updatedAt) }}</div>
+                <div class="fd-timeline-user">
+                  by {{ log.updatedByName || 'System User' }}
+                  <span class="fd-user-role-badge">{{ getUserRole(log) }}</span>
                 </div>
-                <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-                  <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">New Value:</span>
-                  <span class="fd-audit-detail-value text-primary font-bold" style="color: #0056b3; font-weight: 600;">{{ getDisplayValue(log.newValue) }}</span>
-                </div>
-              </ng-template>
-            </ng-container>
+              </div>
 
-            <ng-container *ngIf="log.action === 'STATUS_CHANGED' || log.previousStatus || log.newStatus">
-              <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-                <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Previous Status:</span>
-                <span class="fd-audit-detail-value">
-                  <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.previousStatus || 'UNVERIFIED')" style="display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+              <div class="fd-timeline-col fd-timeline-col--field">
+                <div class="fd-timeline-col-label">FIELD</div>
+                <div class="fd-timeline-field-name">{{ getFieldLabel(log.fieldName) }}</div>
+                <span class="fd-category-badge" [ngClass]="'cat--' + getFieldCategory(log.fieldName).toLowerCase()">{{ getFieldCategory(log.fieldName) }}</span>
+              </div>
+
+              <div class="fd-timeline-col fd-timeline-col--action">
+                <div class="fd-timeline-col-label">ACTION</div>
+                <div class="fd-timeline-action-name">{{ getFriendlyAction(log.action) }}</div>
+              </div>
+
+              <div class="fd-timeline-col fd-timeline-col--status">
+                <div class="fd-timeline-col-label">STATUS CHANGE</div>
+                <div class="fd-timeline-status-transition" *ngIf="log.action === 'STATUS_CHANGED' || log.previousStatus || log.newStatus">
+                  <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.previousStatus || 'UNVERIFIED')">
+                    <i class="fa fa-clock-o" *ngIf="(log.previousStatus || 'UNVERIFIED') === 'PENDING'"></i>
+                    <i class="fa fa-times-circle" *ngIf="(log.previousStatus || 'UNVERIFIED') === 'UNVERIFIED'"></i>
+                    <i class="fa fa-check-circle" *ngIf="(log.previousStatus || 'UNVERIFIED') === 'VERIFIED'"></i>
                     {{ statusLabel(log.previousStatus || 'UNVERIFIED') }}
                   </span>
-                </span>
-              </div>
-              <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-                <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">New Status:</span>
-                <span class="fd-audit-detail-value">
-                  <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.newStatus)" style="display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                  <span class="fd-transition-arrow">→</span>
+                  <span class="fd-verify-badge" [ngClass]="getStatusBadgeClass(log.newStatus)">
+                    <i class="fa fa-clock-o" *ngIf="log.newStatus === 'PENDING'"></i>
+                    <i class="fa fa-times-circle" *ngIf="log.newStatus === 'UNVERIFIED'"></i>
+                    <i class="fa fa-check-circle" *ngIf="log.newStatus === 'VERIFIED'"></i>
                     {{ statusLabel(log.newStatus) }}
                   </span>
-                </span>
+                </div>
+                <div class="fd-timeline-status-transition" *ngIf="log.action === 'VALUE_CHANGED'">
+                   <span class="fd-transition-text">Value Updated</span>
+                </div>
               </div>
-            </ng-container>
 
-            <div class="fd-audit-detail-row" *ngIf="log.comments" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Comments:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ log.comments }}</span>
+              <div class="fd-timeline-col fd-timeline-col--comments">
+                <div class="fd-comment-bubble" *ngIf="log.comments">
+                  <i class="fa fa-comment-o"></i> 1 comment
+                </div>
+                <div class="fd-comment-empty" *ngIf="!log.comments">
+                  <i class="fa fa-comment-o"></i> No comments
+                </div>
+              </div>
             </div>
 
-            <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Updated By:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ log.updatedByName || 'System User' }}</span>
-            </div>
+            <!-- Expanded Details -->
+            <div class="fd-timeline-expanded" *ngIf="isEventExpanded(i)" (click)="$event.stopPropagation()">
+              <div class="fd-timeline-expanded-inner">
+                
+                <ng-container *ngIf="log.action === 'VALUE_CHANGED'">
+                  <ng-container *ngIf="log.fieldName === 'plotBoundries' || log.fieldName === 'plotBoundary'; else defaultValues">
+                    <app-boundary-comparison [previousBoundary]="log.previousValue" [newBoundary]="log.newValue"></app-boundary-comparison>
+                  </ng-container>
+                  <ng-template #defaultValues>
+                    <div class="fd-expanded-row">
+                      <div class="fd-expanded-label">Old Value</div>
+                      <div class="fd-expanded-value text-muted line-through">{{ getDisplayValue(log.previousValue) }}</div>
+                    </div>
+                    <div class="fd-expanded-row">
+                      <div class="fd-expanded-label">New Value</div>
+                      <div class="fd-expanded-value text-primary font-bold">{{ getDisplayValue(log.newValue) }}</div>
+                    </div>
+                  </ng-template>
+                </ng-container>
 
-            <div class="fd-audit-detail-row" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Updated At:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ formatDateTime(log.updatedAt) }}</span>
-            </div>
-            
-            <div class="fd-audit-detail-row" *ngIf="log.verifiedBy" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Verified By:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ log.verifiedBy }}</span>
-            </div>
+                <div class="fd-expanded-row" *ngIf="log.comments">
+                  <div class="fd-expanded-label">Comments</div>
+                  <div class="fd-expanded-value fd-comment-box">{{ log.comments }}</div>
+                </div>
 
-            <div class="fd-audit-detail-row" *ngIf="log.resource" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Resource:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ camelToTitle(log.resource) }}</span>
-            </div>
+                <div class="fd-expanded-row" *ngIf="log.verifiedBy">
+                  <div class="fd-expanded-label">Verified By</div>
+                  <div class="fd-expanded-value">{{ log.verifiedBy }}</div>
+                </div>
 
-            <div class="fd-audit-detail-row" *ngIf="log.subResource" style="margin-bottom: 8px; display: flex;">
-              <span class="fd-audit-detail-label" style="font-weight: 600; width: 150px; flex-shrink: 0; color: #555;">Sub Resource:</span>
-              <span class="fd-audit-detail-value" style="color: #333;">{{ camelToTitle(log.subResource) }}</span>
+                <div class="fd-expanded-row" *ngIf="log.resource">
+                  <div class="fd-expanded-label">Resource</div>
+                  <div class="fd-expanded-value">{{ camelToTitle(log.resource) }} <span *ngIf="log.subResource">/ {{ camelToTitle(log.subResource) }}</span></div>
+                </div>
+                
+              </div>
             </div>
-
           </div>
 
-          <div *ngIf="!group.logs || group.logs.length === 0" class="fd-audit-empty-details" style="padding: 16px; color: #999; text-align: center;">
-            No audit details available
-          </div>
         </div>
       </div>
+      
+      <!-- Pagination -->
+      <div class="fd-timeline-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; margin-top: 24px; padding-top: 16px;">
+        <span class="fd-timeline-count-text">Showing {{ timelineLogs.length }} events</span>
+      </div>
     </div>
-  </div>
 
-  <div class="fd-audit-empty" *ngIf="!groupedLogs.length">
-    <i class="fa fa-search-plus"></i>
-    <p>No changes found matching the filters or search term</p>
+    <div class="fd-audit-empty" *ngIf="!timelineLogs.length" style="padding: 48px 0; text-align: center; color: #94a3b8;">
+      <i class="fa fa-search-plus" style="font-size: 32px; margin-bottom: 12px; color: #cbd5e1;"></i>
+      <p style="font-size: 15px;">No changes found matching the filters or search term</p>
+    </div>
   </div>
 </div>

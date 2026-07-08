@@ -17,29 +17,21 @@
       <div class="stat-icon-bg stat-icon-bg--forest">
         <i class="fa fa-users"></i>
       </div>
-      <div class="stat-label">Total Farmers</div>
-      <div class="stat-value">{{ DashboardData?.farmer ?? '0' }}</div>
-      <div class="stat-footer">
-        <span class="stat-change positive">
-          <i class="fa fa-arrow-up"></i> 12.5%
-        </span>
-        <span class="stat-period">vs last month</span>
+      <div class="stat-label">TOTAL FARMERS</div>
+      <div class="stat-value">
+        <span>{{ DashboardData?.farmer ?? '0' }}</span>
       </div>
     </div>
 
-    <!-- Projects -->
+    <!-- Plots -->
     <div class="trayi-stat-card stat-sand" id="stat-projects">
       <div class="card-bg-overlay"></div>
       <div class="stat-icon-bg stat-icon-bg--sand">
         <i class="fa fa-briefcase"></i>
       </div>
-      <div class="stat-label">Total Projects</div>
-      <div class="stat-value">{{ DashboardData?.projects ?? '0' }}</div>
-      <div class="stat-footer">
-        <span class="stat-change negative">
-          <i class="fa fa-arrow-down"></i> 12.5%
-        </span>
-        <span class="stat-period">vs last month</span>
+      <div class="stat-label">TOTAL PLOTS</div>
+      <div class="stat-value">
+        <span>{{ DashboardData?.plots ?? '0' }}</span>
       </div>
     </div>
 
@@ -49,26 +41,66 @@
       <div class="stat-icon-bg stat-icon-bg--coral">
         <i class="fa fa-database"></i>
       </div>
-      <div class="stat-label">Data Collectors</div>
-      <div class="stat-value">{{ DashboardData?.dataCollector ?? '0' }}</div>
-      <div class="stat-footer">
-        <span class="stat-change positive">
-          <i class="fa fa-arrow-up"></i> 8.3%
-        </span>
-        <span class="stat-period">vs last month</span>
+      <div class="stat-label">DATA COLLECTORS</div>
+      <div class="stat-value">
+        <span>{{ DashboardData?.dataCollector ?? '0' }}</span>
       </div>
     </div>
 
-    <!-- Quote Card -->
-    <div class="quote-card" id="dashboard-quote-card">
-      <div class="quote-bg-overlay"></div>
-      <div class="quote-icon">
-        <i class="fa fa-leaf"></i>
+    <!-- Analytics Card -->
+    <div class="analytics-card" id="dashboard-analytics-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+      <h3 style="margin: 0 0 15px 0; font-size: 16px; color: var(--color-forest, #2d5a27); font-weight: 600;">Farmer Verification Analytics</h3>
+      
+      <div *ngIf="overviewLoading" style="text-align: center; padding: 20px;">
+        <i class="fa fa-spinner fa-spin" style="font-size: 24px; color: var(--color-forest, #2d5a27);"></i>
       </div>
-      <blockquote class="quote-text">
-        "Good farming is the foundation of good living."
-      </blockquote>
-      <cite class="quote-author">— Trayi Intelligence</cite>
+
+      <div *ngIf="!overviewLoading && dashboardOverviewData" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; font-size: 14px;">
+          <span style="font-weight: 500;">Total Farmers:</span>
+          <strong>{{ dashboardOverviewData?.farmerStatistics?.totalFarmers ?? '0' }}</strong>
+        </div>
+
+        <!-- Verified Progress -->
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+            <span>Verified</span>
+            <span>{{ calculatePercentage(dashboardOverviewData?.farmerStatistics?.verifiedFarmers, dashboardOverviewData?.farmerStatistics?.totalFarmers) }}%</span>
+          </div>
+          <div style="width: 100%; background: #e0e0e0; border-radius: 4px; height: 8px; overflow: hidden;">
+            <div [style.width.%]="calculatePercentage(dashboardOverviewData?.farmerStatistics?.verifiedFarmers, dashboardOverviewData?.farmerStatistics?.totalFarmers)" style="background: #28a745; height: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Pending Progress -->
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+            <span>Pending</span>
+            <span>{{ calculatePercentage(dashboardOverviewData?.farmerStatistics?.pendingFarmers, dashboardOverviewData?.farmerStatistics?.totalFarmers) }}%</span>
+          </div>
+          <div style="width: 100%; background: #e0e0e0; border-radius: 4px; height: 8px; overflow: hidden;">
+            <div [style.width.%]="calculatePercentage(dashboardOverviewData?.farmerStatistics?.pendingFarmers, dashboardOverviewData?.farmerStatistics?.totalFarmers)" style="background: #ffc107; height: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Unverified Progress -->
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+            <span>Unverified</span>
+            <span>{{ calculatePercentage(dashboardOverviewData?.farmerStatistics?.unverifiedFarmers, dashboardOverviewData?.farmerStatistics?.totalFarmers) }}%</span>
+          </div>
+          <div style="width: 100%; background: #e0e0e0; border-radius: 4px; height: 8px; overflow: hidden;">
+            <div [style.width.%]="calculatePercentage(dashboardOverviewData?.farmerStatistics?.unverifiedFarmers, dashboardOverviewData?.farmerStatistics?.totalFarmers)" style="background: #dc3545; height: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Chips -->
+        <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; font-size: 12px;">
+          <span style="background: rgba(40, 167, 69, 0.1); color: #28a745; padding: 4px 8px; border-radius: 12px;">🟢 {{ dashboardOverviewData?.farmerStatistics?.verifiedFarmers ?? '0' }}</span>
+          <span style="background: rgba(255, 193, 7, 0.1); color: #d39e00; padding: 4px 8px; border-radius: 12px;">🟡 {{ dashboardOverviewData?.farmerStatistics?.pendingFarmers ?? '0' }}</span>
+          <span style="background: rgba(220, 53, 69, 0.1); color: #dc3545; padding: 4px 8px; border-radius: 12px;">🔴 {{ dashboardOverviewData?.farmerStatistics?.unverifiedFarmers ?? '0' }}</span>
+        </div>
+      </div>
     </div>
 
   </div>

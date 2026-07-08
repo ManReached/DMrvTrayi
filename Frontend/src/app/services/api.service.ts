@@ -273,6 +273,19 @@ export class ApiService {
       );
   }
 
+  getDashboardOverview() {
+    let url = `${apiUrl}/dashboard-overview`;
+    return this.http
+      .post(url, {}, {
+        headers: { Authorization: 'Bearer ' + localStorage.getItem('Token') },
+      })
+      .pipe(
+        map((data) => {
+          return data;
+        })
+      );
+  }
+
   getSeasonIdData(id: any) {
     let url = `${apiUrl}/seasondetails?id=${id}`;
     return this.http.get(url);

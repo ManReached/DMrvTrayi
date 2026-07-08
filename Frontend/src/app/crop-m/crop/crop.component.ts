@@ -43,6 +43,8 @@ export class CropComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('crops_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.loadAllCropType();
     this.getData(this.FirstGetId);
   }
@@ -134,20 +136,35 @@ export class CropComponent implements AfterViewInit {
 
   // Apply Filter Data Function
   applybtn() {
+    this.pageIndex = 1;
     this.loadCropsearch(this.FirstGetId, 1, this.pageSize, this.filterData);
   }
 
   // Cancel Filter Data Function
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
   }
 
-  // Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadCropsearch(this.FirstGetId, this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('crops_page_size', String(size));
+    if (this.filterData) {
+      this.loadCropsearch(this.FirstGetId, this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadCrop(this.FirstGetId, this.pageIndex, this.pageSize);
+    }
   }
 
   // Open Model while Delete Crop Name Function

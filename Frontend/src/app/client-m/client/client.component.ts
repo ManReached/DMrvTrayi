@@ -53,8 +53,9 @@ export class ClientComponent implements AfterViewInit {
     private csv: CsvService
   ) {}
 
-  // ngOnInit Function
   ngOnInit(): void {
+    const cached = localStorage.getItem('clients_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -156,20 +157,35 @@ export class ClientComponent implements AfterViewInit {
 
   // Apply Filter Data Function
   applybtn() {
+    this.pageIndex = 1;
     this.loadClientsearch(1, this.pageSize, this.filterData);
   }
 
   // Cancel Filter Data Function
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadClient(this.pageIndex, this.pageSize);
   }
 
-  // Get Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadClient(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadClientsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadClient(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('clients_page_size', String(size));
+    if (this.filterData) {
+      this.loadClientsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadClient(this.pageIndex, this.pageSize);
+    }
   }
 
   startDatewithpopSeperatefunction(event: any) {

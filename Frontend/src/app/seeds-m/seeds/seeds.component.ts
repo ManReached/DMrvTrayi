@@ -54,6 +54,8 @@ export class SeedsComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('seeds_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.loadcrop();
     this.getData();
   }
@@ -72,12 +74,12 @@ export class SeedsComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dataSourceSeed.paginator = this.paginatorSectionRole;
   }
 
   changeFunction(event: any) {
     console.log(event.target.value);
     this.cropIds = event.target.value;
+    this.pageIndex = 1;
     this.loadSeed(this.cropIds,this.pageIndex, this.pageSize);
   }
 
@@ -126,10 +128,16 @@ export class SeedsComponent implements AfterViewInit {
     this.loadSeed(this.cropIds,this.pageIndex, this.pageSize);
   }
 
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadSeed(this.cropIds,this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    this.loadSeed(this.cropIds, this.pageIndex, this.pageSize);
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('seeds_page_size', String(size));
+    this.loadSeed(this.cropIds, this.pageIndex, this.pageSize);
   }
 
   openModal(template: TemplateRef<any>, id: any) {

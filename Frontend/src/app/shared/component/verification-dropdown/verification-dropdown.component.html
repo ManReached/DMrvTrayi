@@ -1,0 +1,126 @@
+<div class="fvs-container" (click)="$event.stopPropagation()">
+
+  <!-- ── History Button ── -->
+  <button
+    class="fvs-history-btn"
+    (click)="onHistoryClick($event)"
+    title="View field history"
+    type="button"
+  >
+    <i class="fa fa-history"></i>
+    <span>History</span>
+  </button>
+
+  <!-- ── Status Trigger + Panel ── -->
+  <div class="fvs-dropdown" [class.fvs-dropdown--open]="isDropdownOpen">
+
+    <!-- Trigger pill button -->
+    <button
+      class="fvs-trigger"
+      [class.fvs-trigger--verified]="currentStatus?.toUpperCase() === 'VERIFIED'"
+      [class.fvs-trigger--pending]="currentStatus?.toUpperCase() === 'PENDING'"
+      [class.fvs-trigger--unverified]="currentStatus?.toUpperCase() === 'UNVERIFIED'"
+      [class.fvs-trigger--loading]="loading"
+      [class.fvs-trigger--disabled]="!hasVerificationPermission"
+      (click)="toggleDropdown($event)"
+      [disabled]="loading"
+      type="button"
+      [title]="hasVerificationPermission ? 'Change verification status' : 'You do not have permission to verify'"
+    >
+      <!-- Loading spinner -->
+      <span class="fvs-trigger__spinner" *ngIf="loading">
+        <i class="fa fa-spinner fa-spin"></i>
+      </span>
+
+      <!-- Status icon + label -->
+      <ng-container *ngIf="!loading">
+        <i class="fa fvs-trigger__icon" [ngClass]="getStatusIcon(currentStatus)"></i>
+        <span class="fvs-trigger__label">{{ statusLabel(currentStatus) }}</span>
+        <i class="fa fa-chevron-down fvs-trigger__caret" *ngIf="hasVerificationPermission"></i>
+        <i class="fa fa-lock fvs-trigger__lock" *ngIf="!hasVerificationPermission"></i>
+      </ng-container>
+    </button>
+
+    <!-- Dropdown panel -->
+    <div class="fvs-panel" *ngIf="isDropdownOpen">
+      <div class="fvs-panel__header">Change Status</div>
+      <button
+        *ngFor="let opt of statusOptions"
+        class="fvs-option"
+        [class.fvs-option--verified]="opt.value === 'VERIFIED'"
+        [class.fvs-option--pending]="opt.value === 'PENDING'"
+        [class.fvs-option--unverified]="opt.value === 'UNVERIFIED'"
+        [class.fvs-option--active]="currentStatus?.toUpperCase() === opt.value"
+        (click)="onStatusSelected(opt.value)"
+        type="button"
+      >
+        <i class="fa fvs-option__icon" [ngClass]="opt.icon"></i>
+        <span class="fvs-option__label">{{ opt.label }}</span>
+        <i class="fa fa-check fvs-option__check"
+          *ngIf="currentStatus?.toUpperCase() === opt.value">
+        </i>
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ Unverified Comment Modal ══ -->
+<div class="fd-modal-overlay" *ngIf="showCommentModal" (click)="cancelUnverified()">
+  <div class="fd-modal fd-modal--sm fvs-modal" (click)="$event.stopPropagation()">
+    <div class="fd-modal__header">
+      <div class="fvs-modal__title-block">
+        <span class="fvs-modal__icon"><i class="fa fa-times-circle"></i></span>
+        <div>
+          <h2 class="fd-modal__title">Mark Field as Unverified</h2>
+          <p class="fd-modal__subtitle">Field: <strong>{{ camelToTitle(fieldName) }}</strong></p>
+        </div>
+      </div>
+      <button class="fd-modal__close" (click)="cancelUnverified()">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+    <div class="fd-modal__body fd-modal__body--column">
+      <div class="fd-comment-form">
+        <label class="fd-comment-label">Reason for unverification <span class="fvs-required">*</span></label>
+        <textarea
+          class="fd-comment-textarea"
+          rows="4"
+          [(ngModel)]="commentsText"
+          placeholder="Enter reason (minimum 5 characters)..."
+          autofocus
+        ></textarea>
+
+        <div class="fvs-char-hint" [class.fvs-char-hint--valid]="commentsText.trim().length >= 5">
+          <i class="fa" [class.fa-check-circle]="commentsText.trim().length >= 5" [class.fa-info-circle]="commentsText.trim().length < 5"></i>
+          {{ commentsText.trim().length }} / 5 characters minimum
+        </div>
+
+        <div class="fd-comment-hint">
+          <strong>Examples:</strong>
+          <ul>
+            <li>Incorrect value entered</li>
+            <li>Blurred or invalid image</li>
+            <li>Missing supporting documentation</li>
+            <li>Location or data mismatch</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="fd-modal-footer-actions">
+        <button type="button" class="btn-trayi btn-trayi--ghost" (click)="cancelUnverified()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-trayi btn-trayi--danger"
+          [disabled]="!commentsText || commentsText.trim().length < 5"
+          (click)="submitUnverified()"
+        >
+          <i class="fa fa-times-circle"></i> Mark Unverified
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

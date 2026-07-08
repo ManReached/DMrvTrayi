@@ -1,0 +1,359 @@
+/* =========================================================
+   AUDIT HISTORY TIMELINE DESIGN
+   ========================================================= */
+
+.fd-audit-timeline-container {
+  margin-top: 24px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px 0;
+}
+
+.fd-timeline {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.fd-timeline-item {
+  display: flex;
+  position: relative;
+  min-height: 80px;
+
+  &.expanded {
+    .fd-timeline-content {
+      border-color: #e2e8f0;
+      background: #f8fafc;
+    }
+  }
+}
+
+/* LEFT TRACK */
+.fd-timeline-track {
+  width: 64px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.fd-timeline-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-size: 16px;
+  color: #fff;
+  box-shadow: 0 0 0 4px #fff;
+  margin-top: 24px;
+  
+  &.badge--green { background-color: #22c55e; }
+  &.badge--orange { background-color: #f59e0b; }
+  &.badge--red { background-color: #ef4444; }
+  &.badge--blue { background-color: #3b82f6; }
+  &.badge--purple { background-color: #a855f7; }
+  &.badge--gray { background-color: #94a3b8; }
+}
+
+.fd-timeline-line {
+  position: absolute;
+  top: 64px;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background-color: #e2e8f0;
+  z-index: 1;
+}
+
+.fd-timeline-item:last-child .fd-timeline-line {
+  display: none;
+}
+
+/* CONTENT CARD */
+.fd-timeline-content {
+  flex-grow: 1;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  margin: 12px 24px 12px 0;
+  padding: 16px 24px;
+  background: #fff;
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  }
+}
+
+.fd-timeline-grid {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.fd-timeline-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  
+  &--meta {
+    width: 220px;
+    flex-shrink: 0;
+  }
+  
+  &--field {
+    width: 150px;
+    flex-shrink: 0;
+  }
+  
+  &--action {
+    width: 150px;
+    flex-shrink: 0;
+  }
+  
+  &--status {
+    flex-grow: 1;
+  }
+  
+  &--comments {
+    width: 140px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+}
+
+.fd-timeline-col-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #64748b;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* META COLUMN */
+.fd-timeline-date {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.fd-timeline-user {
+  font-size: 13px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fd-user-role-badge {
+  font-size: 11px;
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* FIELD & ACTION */
+.fd-timeline-field-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.fd-category-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-top: 4px;
+  display: inline-block;
+  width: fit-content;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  /* Colors are inherited from parent via cat-- classes */
+  background: #f1f5f9; /* fallback */
+  color: #475569;
+}
+
+.fd-timeline-action-name {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 500;
+}
+
+/* STATUS COLUMN */
+.fd-timeline-status-transition {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fd-transition-arrow {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.fd-transition-text {
+  font-size: 14px;
+  color: #64748b;
+  font-style: italic;
+}
+
+.fd-verify-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  
+  i {
+    font-size: 14px;
+  }
+
+  &.badge--verified {
+    background-color: #eafbf1;
+    color: #15803d;
+  }
+  
+  &.badge--pending {
+    background-color: #fff7e8;
+    color: #b45309;
+  }
+  
+  &.badge--unverified {
+    background-color: #fef2f2;
+    color: #b91c1c;
+  }
+
+  &.badge--review {
+    background-color: #f0f9ff;
+    color: #0369a1;
+  }
+
+  &.badge--edit, &.badge--clarify {
+    background-color: #fef2f2;
+    color: #b91c1c;
+  }
+}
+
+/* COMMENTS COLUMN */
+.fd-comment-bubble {
+  font-size: 13px;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  padding: 6px 12px;
+  border-radius: 100px;
+  border: 1px solid #e2e8f0;
+}
+
+.fd-comment-empty {
+  font-size: 13px;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* EXPANDED DETAILS */
+.fd-timeline-expanded {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #e2e8f0;
+  animation: fadeInDown 0.2s ease-out forwards;
+}
+
+.fd-timeline-expanded-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fd-expanded-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.fd-expanded-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  width: 140px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fd-expanded-value {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 500;
+  word-break: break-word;
+
+  &.line-through {
+    text-decoration: line-through;
+    color: #94a3b8;
+  }
+}
+
+.fd-comment-box {
+  background: #fffbeb;
+  border-left: 3px solid #f59e0b;
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  color: #92400e;
+  width: 100%;
+}
+
+.fd-timeline-footer {
+  padding: 16px 24px 0 64px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .fd-timeline-grid {
+    flex-wrap: wrap;
+  }
+  .fd-timeline-col--meta {
+    width: 100%;
+    order: -1;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 12px;
+  }
+  .fd-timeline-col--status {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .fd-timeline-col--comments {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

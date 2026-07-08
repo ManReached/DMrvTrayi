@@ -313,28 +313,7 @@
   </div>
 
   <!-- ── REDESIGNED AUDIT HISTORY ── -->
-  <div class="fd-section" id="fd-section-audit">
-    <div class="fd-section-header" (click)="sections['audit'] = !sections['audit']">
-      <div class="fd-section-title">
-        <i class="fa fa-clock-o"></i> Audit Dashboard
-        <span class="fd-section-count">{{ plot?.auditLogs?.length || 0 }}</span>
-      </div>
-      <div class="fd-audit-header-meta">
-        <span class="fd-header-meta-item">Unique Fields Changed: <strong>{{ uniqueFieldsChangedCount }}</strong></span>
-        <span class="fd-header-meta-divider">|</span>
-        <span class="fd-header-meta-item">Last Updated: <strong>{{ getLastUpdatedAuditDate() }}</strong></span>
-        <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['audit']"></i>
-      </div>
-    </div>
-
-    <div class="fd-section-body" *ngIf="sections['audit']">
-      <app-audit-log-modal
-        [logs]="plot?.auditLogs || []"
-        [title]="'Audit Dashboard'"
-        [isModal]="false"
-      ></app-audit-log-modal>
-    </div>
-  </div>
+  <app-audit-history [logs]="plot?.auditLogs || []"></app-audit-history>
 
 </div><!-- END fd-page -->
 
