@@ -276,6 +276,7 @@ class Service {
       for (const iv of selectedInterventions) {
         const intervention = await InterventionRepository.findOne({
           id: iv.interventionId,
+          status:true
         });
         interventionDetails.push({
           interventionId: intervention.id,

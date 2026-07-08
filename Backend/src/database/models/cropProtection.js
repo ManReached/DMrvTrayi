@@ -56,10 +56,7 @@ const objectSchema = new mongoose.Schema({
             fieldVerification: {
                 type: Map,
                 of: fieldVerificationSchema,
-                default: () =>
-                    buildInitialFieldVerification(
-                        "CropProtectionChemicals"
-                    )
+                default: function () { return buildInitialFieldVerification("CropProtectionChemicals", this); }
             },
             auditLogs: {
                 type: [auditLogSchema],
@@ -141,10 +138,7 @@ const objectSchema = new mongoose.Schema({
         fieldVerification: {
             type: Map,
             of: fieldVerificationSchema,
-            default: () =>
-                buildInitialFieldVerification(
-                    "CropProtectionOperations"
-                )
+            default: function () { return buildInitialFieldVerification("CropProtectionOperations", this); }
         },
         auditLogs: {
             type: [auditLogSchema],
@@ -200,10 +194,7 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "CropProtection"
-            )
+        default: function () { return buildInitialFieldVerification("CropProtection", this); }
     },
     auditLogs: {
         type: [auditLogSchema],
@@ -218,4 +209,12 @@ const schema = new mongoose.Schema({
     },
     timestamps: true,
 });
+require('../../utils/index').applyDynamicFieldVerification(
+  schema,
+  'CropProtection', [
+  { path: 'operations.operationItems.chemicals', modelName: 'CropProtectionChemicals' },
+  { path: 'operations.operationItems', modelName: 'CropProtectionOperations' },
+],
+);
+
 module.exports = mongoose.model('CropProtection', schema);

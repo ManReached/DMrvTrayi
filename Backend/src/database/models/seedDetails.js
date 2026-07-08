@@ -115,10 +115,7 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: () =>
-        buildInitialFieldVerification(
-          "SeedDetails"
-        )
+      default: function () { return buildInitialFieldVerification("SeedDetails", this); }
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -135,4 +132,9 @@ const schema = new mongoose.Schema(
     timestamps: true,
   }
 );
+require('../../utils/index').applyDynamicFieldVerification(
+  schema,
+  'SeedDetails',
+);
+
 module.exports = mongoose.model("SeedDetails", schema);

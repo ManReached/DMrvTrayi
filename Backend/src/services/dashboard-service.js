@@ -28,6 +28,7 @@ const moment = require("moment");
 const { cleanRiseApplications } = require("../api");
 const JSZip = require("jszip");
 const NotificationService =new (require("../services/dataCollectorNotification-service"))();
+
 // All Business logic will be here
 class Service {
   async Count(clientId) {
@@ -630,10 +631,14 @@ class Service {
             for (const f of farmersData) {
               // Remove sensitive fields from farmer document
               let farmer = removeFieldsFromObject(
-                { ...f._doc, plots: [] },
-                [],
-                false,
-              );
+  {
+    ...f.toJSON(),
+    plots: [],
+  },
+  [],
+  false,
+);
+              
               const plots = await PlotRepository.find({ farmerId: f.id });
 
               // Process each plot associated with the farmer
@@ -765,14 +770,16 @@ class Service {
           let plotIds = [];
           const projectStatisticsMap = {};
           for (const project of projectsData) {
-            const dashboardOverview = await this.getDashboardOverview({
+           const dashboardOverview = await this.getDashboardOverview({
               user: {
                 id,
                 role: "DataCollector",
               },
               query: {
                 projectId: project.id,
-              }
+              },
+              body: {
+              },
             });
 
             projectStatisticsMap[project.id] = dashboardOverview?.status
@@ -807,7 +814,8 @@ class Service {
                     unverifiedAreaInAcres: 0,
                   },
                   tasksStatistics: {
-                    unverifiedFields: 0,
+                    farmers:[],
+                    totalTasks:0
                   },
                 };
             for (const region of project.regions || []) {
@@ -822,29 +830,21 @@ class Service {
             }
           }
 
-          // Fetch villages, interventions, and farmers in parallel
-          const [villages, interventions, farmersData, notifications] =
-            await Promise.all([
-              VillageRepository.find({
-                blockId: { $in: blockIds },
-              }).lean(),
+          const [villages, interventions, farmersData] =
+          await Promise.all([
+            VillageRepository.find({
+              blockId: { $in: blockIds },
+            }).lean(),
 
-              InterventionRepository.find({
-                id: { $in: cropInterventionIds },
-              }).lean(),
+            InterventionRepository.find({
+              id: { $in: cropInterventionIds },
+            }).lean(),
 
-              FarmerRepository.find({
-                projectId: { $in: projectIds },
-                dcId: id,
-              }).lean(),
-
-              DataCollectorNotificationRepository.find({
-                dataCollectorId: id,
-                projectId: { $in: projectIds },
-                isRead: false,
-                fieldStatus: FIELD_STATUS.UNVERIFIED,
-              }).lean(),
-            ]);
+            FarmerRepository.find({
+              projectId: { $in: projectIds },
+              dcId: id,
+            }),
+          ]);
 
           const villageMap = {};
           villages.forEach((village) => {
@@ -865,55 +865,8 @@ class Service {
           farmersData.forEach((farmer) => {
             farmerIds.push(farmer.id);
           });
-          const projectTasksMap = {};
+          
 
-          for (const notif of notifications) {
-            const projectId = notif.projectId;
-
-            if (!projectTasksMap[projectId]) {
-              projectTasksMap[projectId] = {
-                totalTasks: 0,
-                farmers: {},
-              };
-            }
-
-            const farmerKey = notif.farmerId;
-
-            if (!projectTasksMap[projectId].farmers[farmerKey]) {
-              projectTasksMap[projectId].farmers[farmerKey] = {
-                farmerId: notif.farmerId,
-                farmerName: notif.farmerName,
-                noOfUnverifiedFields: 0,
-                unverifiedFields: [],
-              };
-            }
-
-            projectTasksMap[projectId].farmers[farmerKey].unverifiedFields.push(
-              {
-                id: notif.id,
-                fieldName: notif.fieldName,
-                fieldValue: notif.fieldValue,
-                resourceId: notif.resourceId,
-                operationId: notif.operationId,
-                resourceName: notif.resourceName,
-                fieldStatus: notif.fieldStatus,
-                isRead: notif.isRead,
-                createdAt: notif.createdAt,
-                updatedAt: notif.updatedAt,
-              },
-            );
-
-            projectTasksMap[projectId].farmers[farmerKey]
-              .noOfUnverifiedFields++;
-
-            projectTasksMap[projectId].totalTasks++;
-          }
-
-          Object.keys(projectTasksMap).forEach((projectId) => {
-            projectTasksMap[projectId].farmers = Object.values(
-              projectTasksMap[projectId].farmers,
-            );
-          });
           // Fetch all plots in one go
           const plots = await PlotRepository.find({
             farmerId: { $in: farmerIds },
@@ -979,46 +932,83 @@ class Service {
             // Process farmers and plots
             // Process farmers and plots
             // Process farmers and plots
-            projectData.farmers = farmersData
-              .filter((farmer) => farmer.projectId === project.id)
-              .map((farmer) => {
-                const farmerData = removeFieldsFromObject(farmer, [], false); // No _doc, just plain objects
-                farmerData.plots = (
-                  plots.filter((plot) => plot.farmerId === farmer.id) || []
-                ).map((plot) => {
-                  const plotData = removeFieldsFromObject(plot, [], false);
-                  plotData.soilInformations = soilInfoMap[plot.id] || [];
+            projectData.farmers = await Promise.all(
+  farmersData
+    .filter((farmer) => farmer.projectId === project.id)
+    .map(async (farmer) => {
+     const farmerData = removeFieldsFromObject(
+  farmer.toJSON(),
+  [],
+  false
+);
 
-                  // Add full farmer details to each season within plotData.seasons
-                  plotData.seasons =
-                    seasonMap[plot.id]?.map((season) => ({
-                      ...season,
-                      ...farmer, // Spread the entire farmer object here
-                      interventionDetails:
-                        seasonInterventionMap[season.interventionId] || {},
-                      popStatus: seasonInterventionMap[season.interventionId]
-                        ? seasonInterventionMap[season.interventionId].pop.map(
-                            (pop) => {
-                              return {
-                                status: true,
-                                name: pop.popName,
-                                msg: `${pop.popName} is submitted`,
-                              };
-                            },
-                          )
-                        : [],
-                    })) || [];
+      farmerData.plots = await Promise.all(
+        (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
+          async (plot) => {
+            const plotData = removeFieldsFromObject(plot, [], false);
+            plotData.soilInformations = soilInfoMap[plot.id] || [];
 
-                  return plotData;
-                });
-                return farmerData;
-              });
+            plotData.seasons = await Promise.all(
+              (seasonMap[plot.id] || []).map(async (season) => {
+                const intervention =
+                  seasonInterventionMap[season.interventionId] || {};
 
+                const popStatus = intervention.pop
+                  ? await Promise.all(
+                      intervention.pop.map(async (pop) => {
+                        try {
+                          const Database = require(
+                            `../database/models/${pop.popName}`
+                          );
+
+                          const submitted = await Database.findOne({
+                            seasonId: season.id,
+                          }).lean();
+
+                          return {
+                            status: !!submitted,
+                            name: pop.popName,
+                            msg: submitted
+                              ? `${pop.popName} is submitted`
+                              : `${pop.popName} is not submitted`,
+                          };
+                        } catch (error) {
+                          console.log(error);
+
+                          return {
+                            status: false,
+                            name: pop.popName,
+                            msg: `${pop.popName} model not found`,
+                          };
+                        }
+                      })
+                    )
+                  : [];
+
+                return {
+                  ...season,
+                  farmer,
+                  interventionDetails: intervention,
+                  popStatus,
+                };
+              })
+            );
+
+            return plotData;
+          }
+        )
+      );
+
+      return farmerData;
+    })
+);
             projectData.statistics = projectStatisticsMap[project.id];
-            projectData.tasks = projectTasksMap[project.id] || {
-              totalTasks: 0,
-              farmers: [],
-            };
+            projectData.tasks = {
+  farmers:
+    projectStatisticsMap[project.id]?.tasksStatistics?.farmers || [],
+  totalTasks:
+    projectStatisticsMap[project.id]?.tasksStatistics?.totalTasks || 0,
+};
             projects.push(projectData);
           }
 
@@ -1031,6 +1021,7 @@ class Service {
       return { status: true, msg: "Fetched successfully", data, seasonIds };
     } catch (error) {
       // Return error response if an error occurs
+      console.log(error);
       return { status: false, msg: "An error occurred", error };
     }
   }
@@ -1436,7 +1427,7 @@ class Service {
                 projectId: { $in: projectIds },
                 dcId: id,
                 villageId: { $in: validVillageIds },
-              }).lean(),
+              }),
 
             ]);
           const villageMap = {};
@@ -1525,45 +1516,76 @@ class Service {
             }));
 
             // Process farmers and plots
-            projectData.farmers = farmersData
-              .filter((farmer) => farmer.projectId === project.id)
-              .map((farmer) => {
-                const farmerData = removeFieldsFromObject(farmer, [], false); // No _doc, just plain objects
-                farmerData.aadhaarPhotoFront =
-                  farmer?.aadhaarPhotoFront?.url || "";
-                farmerData.aadhaarPhotoBack =
-                  farmer?.aadhaarPhotoBack?.url || "";
-                  farmerData.aadhaarPhoto = farmer?.aadhaarPhoto?.url || "";
-                farmerData.plots = (
-                  plots.filter((plot) => plot.farmerId === farmer.id) || []
-                ).map((plot) => {
-                  const plotData = removeFieldsFromObject(plot, [], false);
-                  plotData.soilInformations = soilInfoMap[plot.id] || [];
+            projectData.farmers = await Promise.all(
+  farmersData
+    .filter((farmer) => farmer.projectId === project.id)
+    .map(async (farmer) => {
+      const farmerData = removeFieldsFromObject(
+        farmer.toJSON(),
+        [],
+        false,
+      );
 
-                  // Add full farmer details to each season within plotData.seasons
-                  plotData.seasons =
-                    seasonMap[plot.id]?.map((season) => ({
-                      ...season,
-                      ...farmer, // Spread the entire farmer object here
-                      interventionDetails:
-                        seasonInterventionMap[season.interventionId] || {},
-                      popStatus: seasonInterventionMap[season.interventionId]
-                        ? seasonInterventionMap[season.interventionId].pop.map(
-                            (pop) => {
-                              return {
-                                status: true,
-                                name: pop.popName,
-                                msg: `${pop.popName} is submitted`,
-                              };
-                            },
-                          )
-                        : [],
-                    })) || [];
+      farmerData.plots = await Promise.all(
+        (plots.filter((plot) => plot.farmerId === farmer.id) || []).map(
+          async (plot) => {
+            const plotData = removeFieldsFromObject(plot, [], false);
+            plotData.soilInformations = soilInfoMap[plot.id] || [];
 
-                  return plotData;
-                });
-                return farmerData;
-              });
+            plotData.seasons = await Promise.all(
+              (seasonMap[plot.id] || []).map(async (season) => {
+                const intervention =
+                  seasonInterventionMap[season.interventionId] || {};
+
+                const popStatus = intervention.pop
+                  ? await Promise.all(
+                      intervention.pop.map(async (pop) => {
+                        try {
+                          const Database = require(
+                            `../database/models/${pop.popName}`
+                          );
+
+                          const submitted = await Database.findOne({
+                            seasonId: season.id,
+                          }).lean();
+
+                          return {
+                            status: !!submitted,
+                            name: pop.popName,
+                            msg: submitted
+                              ? `${pop.popName} is submitted`
+                              : `${pop.popName} is not submitted`,
+                          };
+                        } catch (error) {
+                          console.log(error);
+
+                          return {
+                            status: false,
+                            name: pop.popName,
+                            msg: `${pop.popName} model not found`,
+                          };
+                        }
+                      })
+                    )
+                  : [];
+
+                return {
+                  ...season,
+                  ...farmerData,
+                  interventionDetails: intervention,
+                  popStatus,
+                };
+              })
+            );
+
+            return plotData;
+          }
+        )
+      );
+
+      return farmerData;
+    })
+);
               projectData.statistics = projectStatisticsMap[project.id];
 
 projectData.tasks = {
@@ -1577,7 +1599,7 @@ projectData.tasks = {
           data.projects = projects;
         }
       }
-
+      
       // Return successful response with fetched data and season IDs
       return { status: true, msg: "Fetched successfully", data, seasonIds };
     } catch (error) {
@@ -4530,20 +4552,25 @@ projectData.tasks = {
           : villageId.split(",");
         query.villageId = { $in: villageArray };
       }
-      if (createdAfter) {
-        query.createdAt.$gte = new Date(createdAfter);
-      }
+      if (createdAfter || createdBefore) {
+  query.createdAt = {};
 
-      if (createdBefore) {
-        query.createdAt.$lte = new Date(createdBefore);
-      }
+  if (createdAfter) {
+    query.createdAt.$gte = new Date(createdAfter);
+  }
+
+  if (createdBefore) {
+    query.createdAt.$lte = new Date(createdBefore);
+  }
+}
     try {
       if (id && req.user.role === "DataCollector") {
         query.dcId = id;
       }
       if (projectId) query.projectId = projectId;
+      let project = null;
       if (projectId) {
-        const project = await ProjectRepository.findOne({ id: projectId });
+      project = await ProjectRepository.findOne({ id: projectId });
         if (!project) {
           return {
             status: false,
@@ -4552,7 +4579,7 @@ projectData.tasks = {
         }
       }
       const farmerIds = await FarmerRepository.distinct("id", query);
-      let projectName = null;
+      let projectName = project?.name || null;
       if (farmerIds.length > 0) {
         const firstFarmer = await FarmerRepository.findOne(query).select(
           "projectId projectName",

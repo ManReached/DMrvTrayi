@@ -108,15 +108,7 @@ class Service {
 
         if (data) {
           // Convert data to plain object and modify aadhaarPhoto
-          const responseData = data.toObject();
-          responseData.aadhaarPhotoFront =
-            data.aadhaarPhotoFront && data.aadhaarPhotoFront.url
-              ? data.aadhaarPhotoFront.url
-              : "";
-          responseData.aadhaarPhotoBack =
-            data.aadhaarPhotoBack && data.aadhaarPhotoBack.url
-              ? data.aadhaarPhotoBack.url
-              : "";
+          const responseData = data.toJSON();
           let msg = "Updated successfully";
           if (skippedFields.length > 0) {
             msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(
@@ -161,15 +153,7 @@ class Service {
       const data = await Repository.create(userInputs);
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
-        const responseData = data.toObject();
-        responseData.aadhaarPhotoFront =
-          data.aadhaarPhotoFront && data.aadhaarPhotoFront.url
-            ? data.aadhaarPhotoFront.url
-            : "";
-        responseData.aadhaarPhotoBack =
-          data.aadhaarPhotoBack && data.aadhaarPhotoBack.url
-            ? data.aadhaarPhotoBack.url
-            : "";
+        const responseData = data.toJSON();
         return { status: true, msg: "Added successfully", data: responseData };
       } else {
         return { status: false, msg: "Failed to add" };
@@ -326,37 +310,9 @@ class Service {
       .limit(limit)
       .skip(skip);
     if (data) {
-      let res = search ? removeDuplicateObjects(data, "id") : data;
-      res = res.map((item) => {
-        const itemDoc = item._doc || item;
-        return {
-          ...itemDoc,
-
-          aadhaarPhotoFront:
-            itemDoc.aadhaarPhotoFront == null ||
-            (typeof itemDoc.aadhaarPhotoFront === "object" &&
-              itemDoc.aadhaarPhotoFront.originalName === "" &&
-              itemDoc.aadhaarPhotoFront.blobName === "" &&
-              itemDoc.aadhaarPhotoFront.url === "")
-              ? ""
-              : typeof itemDoc.aadhaarPhotoFront === "object" &&
-                itemDoc.aadhaarPhotoFront.url
-              ? itemDoc.aadhaarPhotoFront.url
-              : itemDoc.aadhaarPhotoFront,
-
-          aadhaarPhotoBack:
-            itemDoc.aadhaarPhotoBack == null ||
-            (typeof itemDoc.aadhaarPhotoBack === "object" &&
-              itemDoc.aadhaarPhotoBack.originalName === "" &&
-              itemDoc.aadhaarPhotoBack.blobName === "" &&
-              itemDoc.aadhaarPhotoBack.url === "")
-              ? ""
-              : typeof itemDoc.aadhaarPhotoBack === "object" &&
-                itemDoc.aadhaarPhotoBack.url
-              ? itemDoc.aadhaarPhotoBack.url
-              : itemDoc.aadhaarPhotoBack,
-        };
-      });
+      let res = search
+  ? removeDuplicateObjects(data.map(doc => doc.toJSON()), "id")
+  : data.map(doc => doc.toJSON());
       const total = search ? res.length : count;
       return { status: true, msg: "Featched successfully", data: res, total };
     } else {
@@ -365,6 +321,9 @@ class Service {
   }
   async GetFilterFarmers(req) {
     const { size, page, search, dcId, createdAfter, createdBefore } = req.query;
+      
+
+    const query = {}; // Initialize query object
 
     if (createdAfter || createdBefore) {
       query.createdAt = {};
@@ -380,8 +339,6 @@ class Service {
     const { stateId, districtId, blockId, villageId, status } = req.body;
     const limit = parseInt(size);
     const skip = (page - 1) * size;
-
-    const query = {}; // Initialize query object
 
     if (size) delete req.query.size;
     if (page) delete req.query.page;
@@ -431,24 +388,10 @@ class Service {
       .skip(skip);
 
     if (data) {
-      let res = search ? removeDuplicateObjects(data, "id") : data;
-      res = res.map((item) => {
-        const itemDoc = item._doc || item;
-        return {
-          ...itemDoc,
-          aadhaarPhoto:
-            itemDoc.aadhaarPhoto == null ||
-            (typeof itemDoc.aadhaarPhoto === "object" &&
-              itemDoc.aadhaarPhoto.originalName === "" &&
-              itemDoc.aadhaarPhoto.blobName === "" &&
-              itemDoc.aadhaarPhoto.url === "")
-              ? ""
-              : typeof itemDoc.aadhaarPhoto === "object" &&
-                itemDoc.aadhaarPhoto.url
-              ? itemDoc.aadhaarPhoto.url
-              : itemDoc.aadhaarPhoto,
-        };
-      });
+      let res = search
+  ? removeDuplicateObjects(data.map((doc) => doc.toJSON()), "id")
+  : data.map((doc) => doc.toJSON());
+      
       const total = search ? res.length : count;
       return { status: true, msg: "Fetched successfully", data: res, total };
     } else {

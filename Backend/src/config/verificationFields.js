@@ -74,9 +74,9 @@ const MANDATORY_VERIFICATION_FIELDS =
          "land_owner_contact_number",
          "lease_expiry_date",
          "isLandUnderInterventionLeased",
-         "passBookPhotoFront",
-         "passBookPhotoBack",
-         "passBookNumber",
+         'pattaPassbookNumber',
+         'surveyDetails',
+         'passbookPhotos',
       ],
       SeasonDetails: [
          "cultivationYear",
@@ -489,9 +489,209 @@ const MANDATORY_VERIFICATION_FIELDS =
       ],
    });
 
+const isEnabled = (value) =>
+   value === true ||
+   value === 1 ||
+   ['true', 'yes', '1'].includes(String(value).toLowerCase());
+
+const MACHINE_FIELDS = ['machineType', 'brandOfMachine'];
+const MACHINE_HIRE_FIELDS = ['machineRentPerAcre'];
+const LABOUR_FIELDS = [
+   'hiredMaleLabours',
+   'hiredFemaleLabours',
+   'wagesPerDayPerMale',
+   'wagesPerDayPerFemale',
+   'domesticMaleLabours',
+   'domesticFemaleLabours',
+   'contractual',
+   'costPerAcre',
+];
+
+const commonOperationRules = [
+   { when: (data) => isEnabled(data.isMachine), fields: MACHINE_FIELDS },
+   { when: (data) => isEnabled(data.isMachineHired), fields: MACHINE_HIRE_FIELDS },
+   { when: (data) => isEnabled(data.isLabour), fields: LABOUR_FIELDS },
+   { when: (data) => isEnabled(data.isReferancePhotoAvailable), fields: ['referancePhoto'] },
+];
+
+const CONDITIONAL_VERIFICATION_RULES = {
+   FarmerDetails: [
+      {
+         when: (data) => isEnabled(data.optedForInstitutionalCropLoanInThisCroppingSeason),
+         fields: ['ifOptedFromTheCropLoanThenWhichBank'],
+      },
+      {
+         when: (data) => isEnabled(data.havingBankAccount),
+         fields: ['bankName', 'branchName', 'ifscCode', 'accountNumber', 'bankPassbookPhoto'],
+      },
+   ],
+   PlotDetails: [
+      {
+         when: (data) => isEnabled(data.leasedLand),
+         fields: [
+            'totalLeasedLandInAcres',
+            'leasedLandCostPerAcreForYear',
+            'leasedLandPeriod',
+            'land_owner_name',
+            'land_owner_contact_number',
+            'lease_expiry_date',
+         ],
+      },
+      {
+         when: (data) => isEnabled(data.isLandUnderInterventionLeased),
+         fields: ['pattaPassbookNumber', 'surveyDetails', 'passbookPhotos'],
+      },
+   ],
+   FarmInnerOperations: commonOperationRules,
+   Transplanting: commonOperationRules,
+   Sowing: commonOperationRules,
+   Weeding: commonOperationRules,
+   CropProtectionOperations: [
+      ...commonOperationRules,
+      { when: (data) => isEnabled(data.isMachine), fields: ['tankCapacity'] },
+   ],
+   Harvesting: commonOperationRules,
+   Threshing: commonOperationRules,
+   Drying: commonOperationRules,
+   Storage: [
+      { when: (data) => isEnabled(data.isLabour), fields: [...LABOUR_FIELDS, 'packingCostPerAcre'] },
+   ],
+   fertilizerApplicationsOperations: [
+      { when: (data) => isEnabled(data.isLabour), fields: LABOUR_FIELDS },
+   ],
+   IrrigationOperations: [
+      { when: (data) => isEnabled(data.isMachineHired), fields: MACHINE_HIRE_FIELDS },
+      { when: (data) => isEnabled(data.isLabour), fields: LABOUR_FIELDS },
+   ],
+   SeedDetails: [
+      {
+         when: (data) => isEnabled(data.seedTreatment),
+         fields: [
+            'typeOfSeedTreatment',
+            'nameOfTheChemicalOrBioagentUsedForSeedTreatment',
+            'seedBioChemicalQuantity',
+            'seedBioChemicalQuantityamountUsedForInKG',
+            'chemicalBioAgentUnit',
+            'chemicalBioAgentCostPerAcre',
+         ],
+      },
+   ],
+   OrganicInputs: [
+      {
+         when: (data) => isEnabled(data.isOrganicInputsApplied),
+         fields: ['organicInputType', 'quantityInKgPerAcre', 'dateOfApplication', 'referancePhoto'],
+      },
+   ],
+   Amendments: [
+      { when: (data) => isEnabled(data.haveYouUsedAmendments), fields: ['amendments_last_3yrs'] },
+   ],
+   FertilizerDetailsBaseline: [
+      {
+         when: (data) => isEnabled(data.isNitrogenFertilizerApplied),
+         fields: ['typeOfFertilizer', 'avgQunatityInKharifInKg', 'avgQunatityInRabiInKg'],
+      },
+   ],
+   OrganicAmendmentsBaseline: [
+      {
+         when: (data) => isEnabled(data.isOrganicAmendmentApplied),
+         fields: ['typeOfFertilizer', 'avgQunatityInKharifInKg', 'avgQunatityInRabiInKg'],
+      },
+   ],
+   IrrigationBaseline: [
+      {
+         when: (data) => isEnabled(data.isIrrigationFacilitiesAvailable),
+         fields: ['source', 'pumpTypeOfBore', 'pumpHP', 'diameterOfPump', 'kharifIrrigation', 'rabiIrrigation'],
+      },
+   ],
+   PostHarvestBaseline: [
+      {
+         when: (data) => isEnabled(data.isCropResidueBurnt),
+         fields: ['burntPercentage', 'leftPercentage'],
+      },
+   ],
+   FossilFuelsBaseline: [
+      {
+         when: (data) => isEnabled(data.isFossilFuelUsedForMachinery),
+         fields: ['typeOfFuel', 'kharifSeasonQuantityPerAcreLitres', 'rabiSeasonQuantityPerAcreLitres', 'referancePhoto'],
+      },
+   ],
+};
+
+const applyConditionalRules = (modelName, data, fields) => {
+   const rules = CONDITIONAL_VERIFICATION_RULES[modelName] || [];
+   const excludedFields = new Set();
+
+   for (const rule of rules) {
+      if (!rule.when(data)) {
+         rule.fields.forEach((field) => excludedFields.add(field));
+      }
+   }
+
+   return fields.filter((field) => !excludedFields.has(field));
+};
+
+const getApplicableVerificationFields = (modelName, data = {}) => {
+   switch (modelName) {
+      case 'Irrigation':
+         return [
+            'howManyDaysYouWillKeepLandUnderSubmergedCondition',
+            'isControlledIrrigationFaclitiesAvalible',
+            'isControlledDrainageFaclitiesAvalible',
+            'sourceOfIrrigation',
+            ...(data.sourceOfIrrigation === 'Borewell'
+               ? [
+                  'pumpType',
+                  'pumpCompanyName',
+                  'pumpHP',
+                  'diameterOfBoreOutletPipePumpInInches',
+                  'depthOfBorewell',
+               ]
+               : []),
+            'durationOfFloodingPrePlantationDays',
+            'typicalWaterLevelTopSurfaceCm',
+         ];
+
+      case 'IrrigationOperations':
+         return [
+            'dateOfOperation',
+            'totalNoOfIrrigationGiven',
+            'howManyHoursForIrrigation',
+            'averageIrrigationHours',
+            'unitCostPerAcre',
+            'fuelCostPerAcre',
+            'noOFLaboursForIrrigation',
+            'isMachineHired',
+            ...(isEnabled(data.isMachineHired)
+               ? ['machineRentPerAcre']
+               : []),
+            'isLabour',
+            ...(isEnabled(data.isLabour)
+               ? [
+                  'hiredMaleLabours',
+                  'hiredFemaleLabours',
+                  'wagesPerDayPerMale',
+                  'wagesPerDayPerFemale',
+                  'domesticMaleLabours',
+                  'domesticFemaleLabours',
+                  'contractual',
+                  'costPerAcre',
+               ]
+               : []),
+         ];
+
+      default:
+         return applyConditionalRules(
+            modelName,
+            data,
+            MANDATORY_VERIFICATION_FIELDS[modelName] || [],
+         );
+   }
+};
+
 
 module.exports = {
    FIELD_STATUS,
    OVERALL_STATUS,
-   MANDATORY_VERIFICATION_FIELDS
+   MANDATORY_VERIFICATION_FIELDS,
+   getApplicableVerificationFields,
 };
