@@ -63,7 +63,7 @@
             <button class="action-btn action-btn--edit" (click)="updateParticularCrop(row)" title="Edit Practice">
               <i class="fa fa-pencil"></i>
             </button>
-            <button class="action-btn action-btn--delete" (click)="openModal(template, row.id)" title="Delete Practice">
+            <button *ngIf="!isVerificationOfficer" class="action-btn action-btn--delete" (click)="openModal(template, row.id)" title="Delete Practice">
               <i class="fa fa-trash"></i>
             </button>
           </div>

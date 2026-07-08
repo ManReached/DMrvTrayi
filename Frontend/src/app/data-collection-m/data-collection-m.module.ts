@@ -21,7 +21,7 @@ import { CommentsModalComponent } from './farmer-details/shared/comments-modal/c
 import { HistoryModalComponent } from './farmer-details/shared/history-modal/history-modal.component';
 import { VerificationStatusComponent } from './farmer-details/shared/verification-status/verification-status.component';
 import { FieldCardComponent } from './farmer-details/shared/field-card/field-card.component';
-import { AuditLogModalComponent } from './farmer-details/shared/audit-log-modal/audit-log-modal.component';
+import { AuditHistoryDashboardComponent } from './farmer-details/shared/audit-log-modal/audit-log-modal.component';
 import { BaselinePopsContainerComponent } from './farmer-details/features/baseline-pops/baseline-pops-container.component';
 import { BoundaryComparisonComponent } from './farmer-details/shared/boundary-comparison/boundary-comparison.component';
 import { OverallVerificationStatusComponent } from './farmer-details/shared/overall-verification-status/overall-verification-status.component';
@@ -39,7 +39,7 @@ import { VerificationFieldFiltersComponent } from './farmer-details/shared/verif
     HistoryModalComponent,
     VerificationStatusComponent,
     FieldCardComponent,
-    AuditLogModalComponent,
+    AuditHistoryDashboardComponent,
     BaselinePopsContainerComponent,
     BoundaryComparisonComponent,
     OverallVerificationStatusComponent,

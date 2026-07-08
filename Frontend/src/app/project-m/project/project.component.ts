@@ -27,6 +27,10 @@ export class ProjectComponent implements AfterViewInit {
     'status',
     'actions',
   ];
+
+  get isVerificationOfficer(): boolean {
+    return localStorage.getItem('loginType') === 'verificationOfficer';
+  }
   dataSourceProjects: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;

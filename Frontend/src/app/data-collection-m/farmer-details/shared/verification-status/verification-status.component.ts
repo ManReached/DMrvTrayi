@@ -1,6 +1,4 @@
 import { Component, Input, ViewEncapsulation } from '@angular/core';
-import { VerificationService } from '../../services/verification.service';
-import { HistoryService } from '../../services/history.service';
 
 @Component({
   selector: 'app-verification-status',
@@ -17,47 +15,7 @@ export class VerificationStatusComponent {
   @Input() activeTab: string = '';
   @Input() activePopData: any = null;
 
-  constructor(
-    private verificationService: VerificationService,
-    private historyService: HistoryService
-  ) {}
-
   onStatusChanged(updatedData: any): void {
-    console.log('TAB', this.activeTab || this.resource);
-    console.log('RESOURCE', this.resource);
-    console.log('FIELD', this.fieldName);
-    console.log('RECORD ID', this.activePopData?.id || this.recordId);
-    console.log('FIELD VERIFICATION', this.activePopData?.fieldVerification);
-    console.log('AUDIT LOGS', this.activePopData?.auditLogs);
-
-    this.verificationService.notifyStatusChanged(
-      this.resource,
-      this.fieldName,
-      this.recordId,
-      updatedData
-    );
-  }
-
-  onViewHistory(): void {
-    console.log('TAB', this.activeTab || this.resource);
-    console.log('RESOURCE', this.resource);
-    console.log('FIELD', this.fieldName);
-    console.log('RECORD ID', this.activePopData?.id || this.recordId);
-    console.log('FIELD VERIFICATION', this.activePopData?.fieldVerification);
-    console.log('AUDIT LOGS', this.activePopData?.auditLogs);
-
-    this.historyService.openHistory(
-      this.fieldName,
-      this.camelToTitle(this.fieldName),
-      this.recordId,
-      this.customLogs,
-      this.resource
-    );
-  }
-
-  private camelToTitle(str: string): string {
-    if (!str) return '';
-    const result = str.replace(/([A-Z])/g, ' $1');
-    return result.charAt(0).toUpperCase() + result.slice(1);
+    // Status changes are handled inside VerificationDropdownComponent and broadcasted via VerificationService
   }
 }

@@ -26,6 +26,10 @@ export class DataCollectionComponent implements AfterViewInit {
     'districtName',
     'actions',
   ];
+  
+  get isVerificationOfficer(): boolean {
+    return localStorage.getItem('loginType') === 'verificationOfficer';
+  }
   dataSourceCollection: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   emptyData = new MatTableDataSource([{ empty: 'row' }]);

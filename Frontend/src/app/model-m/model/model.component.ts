@@ -20,6 +20,10 @@ import { AddModelComponent } from 'src/app/shared/component/add-model/add-model.
 })
 export class ModelComponent implements AfterViewInit {
   displayablePracticeColumns = ['name', 'shortName', 'status', 'actions'];
+
+  get isVerificationOfficer(): boolean {
+    return localStorage.getItem('loginType') === 'verificationOfficer';
+  }
   dataSourcepratice: MatTableDataSource<any>;
   @ViewChild(MatSort) sort: MatSort;
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;

@@ -1,9 +1,9 @@
-<app-field-verification-status
-  [resource]="resource"
+<app-verification-dropdown
+  [currentStatus]="verificationStatus"
   [fieldName]="fieldName"
   [recordId]="recordId"
+  [resource]="resource"
+  [customLogs]="customLogs"
   [objectId]="objectId"
-  [verificationStatus]="verificationStatus"
   (statusChanged)="onStatusChanged($event)"
-  (viewHistory)="onViewHistory()"
-></app-field-verification-status>
+></app-verification-dropdown>

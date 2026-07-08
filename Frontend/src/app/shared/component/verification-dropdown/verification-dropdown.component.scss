@@ -1,0 +1,308 @@
+// ─── Design Tokens ────────────────────────────────────────────────────────────
+$verified-bg:       #E8F7ED;
+$verified-color:    #166534;
+$verified-border:   #4ade80;
+$verified-hover-bg: #dcfce7;
+
+$pending-bg:        #FFF8E1;
+$pending-color:     #92400e;
+$pending-border:    #f59e0b;
+$pending-hover-bg:  #fef3c7;
+
+$unverified-bg:     #FDECEC;
+$unverified-color:  #991b1b;
+$unverified-border: #f87171;
+$unverified-hover:  #fee2e2;
+
+$panel-bg:     #ffffff;
+$panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+$panel-border: #e2e8f0;
+$radius-pill:  20px;
+$radius-card:  10px;
+
+// ─── Container ────────────────────────────────────────────────────────────────
+
+.fvs-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// ─── History Button ───────────────────────────────────────────────────────────
+
+.fvs-history-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: $radius-pill;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f8faff;
+  color: #1a73e8;
+  border: 1px solid #dadce0;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+
+  i { font-size: 12px; }
+
+  &:hover {
+    background: #e8f0fe;
+    border-color: #aecbfa;
+    color: #1558d6;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(26, 115, 232, 0.12);
+  }
+
+  &:active { transform: translateY(0); }
+}
+
+// ─── Dropdown wrapper ─────────────────────────────────────────────────────────
+
+.fvs-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+// ─── Trigger Button ───────────────────────────────────────────────────────────
+
+.fvs-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: $radius-pill;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  outline: none;
+  font-family: inherit;
+  transition: all 0.18s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+
+  &__icon { font-size: 12px; }
+  &__label { font-size: 11px; }
+  &__caret {
+    font-size: 9px;
+    margin-left: 2px;
+    opacity: 0.7;
+    transition: transform 0.2s ease;
+  }
+  &__lock { font-size: 10px; opacity: 0.6; }
+  &__spinner { font-size: 12px; }
+
+  // Status variants
+  &--verified {
+    background: $verified-bg;
+    color: $verified-color;
+    border-color: $verified-border;
+    &:hover:not(:disabled) { background: $verified-hover-bg; }
+  }
+
+  &--pending {
+    background: $pending-bg;
+    color: $pending-color;
+    border-color: $pending-border;
+    &:hover:not(:disabled) { background: $pending-hover-bg; }
+  }
+
+  &--unverified {
+    background: $unverified-bg;
+    color: $unverified-color;
+    border-color: $unverified-border;
+    &:hover:not(:disabled) { background: $unverified-hover; }
+  }
+
+  &--loading {
+    cursor: wait;
+    opacity: 0.8;
+  }
+
+  &--disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+
+  &:not(:disabled):not(.fvs-trigger--loading):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  &:active:not(:disabled) { transform: translateY(0); }
+}
+
+// Rotate caret when open
+.fvs-dropdown--open .fvs-trigger__caret {
+  transform: rotate(180deg);
+}
+
+// ─── Dropdown Panel ───────────────────────────────────────────────────────────
+
+.fvs-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2000;
+  background: $panel-bg;
+  border: 1px solid $panel-border;
+  border-radius: $radius-card;
+  box-shadow: $panel-shadow;
+  min-width: 160px;
+  padding: 6px;
+  animation: fvs-panel-in 0.15s cubic-bezier(0.2, 0, 0, 1);
+
+  &__header {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    padding: 4px 10px 8px;
+  }
+}
+
+@keyframes fvs-panel-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+// ─── Dropdown Options ─────────────────────────────────────────────────────────
+
+.fvs-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  color: #374151;
+  transition: all 0.12s ease;
+
+  &__icon { font-size: 13px; flex-shrink: 0; }
+  &__label { flex: 1; text-align: left; }
+  &__check { font-size: 11px; color: #10b981; }
+
+  &:hover { transform: none; }
+
+  // Status color accents
+  &--verified {
+    .fvs-option__icon { color: $verified-color; }
+    &:hover, &.fvs-option--active { background: $verified-bg; }
+  }
+
+  &--pending {
+    .fvs-option__icon { color: $pending-color; }
+    &:hover, &.fvs-option--active { background: $pending-bg; }
+  }
+
+  &--unverified {
+    .fvs-option__icon { color: $unverified-color; }
+    &:hover, &.fvs-option--active { background: $unverified-hover; }
+  }
+
+  &--active {
+    font-weight: 700;
+  }
+}
+
+// ─── Comment Modal Extras ─────────────────────────────────────────────────────
+
+.fvs-modal {
+  &__title-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $unverified-hover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+
+    i {
+      font-size: 18px;
+      color: $unverified-color;
+    }
+  }
+}
+
+.fvs-required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+.fvs-char-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 6px;
+  transition: color 0.2s;
+
+  i { font-size: 12px; }
+
+  &--valid {
+    color: #16a34a;
+    i { color: #16a34a; }
+  }
+}
+
+.fd-comment-hint {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #64748b;
+
+  strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 16px;
+    li {
+      margin-bottom: 3px;
+      line-height: 1.5;
+      &:last-child { margin-bottom: 0; }
+    }
+  }
+}
+
+.btn-trayi--danger {
+  background: $unverified-color;
+  color: #fff;
+  border: 1.5px solid $unverified-color;
+  &:hover:not(:disabled) {
+    background: #7f1d1d;
+    border-color: #7f1d1d;
+  }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
