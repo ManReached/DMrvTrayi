@@ -180,7 +180,7 @@ async   updateFieldVerification(req) {
         );
       }
     }
-
+    console.log("notification created successfully for unverified field");
     return {
       status: true,
       msg: "Field verification updated successfully",
