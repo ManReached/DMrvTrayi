@@ -1615,7 +1615,7 @@ projectData.tasks = {
 
     // Extract offlineData from request body
     const { offlineData } = req.body;
-
+    console.log("Offline Data Received: ", offlineData);
     let allSkippedFields = new Set();
 
     // Check if offlineData exists
@@ -1749,7 +1749,7 @@ projectData.tasks = {
                   updateQuery,
                   { new: true, useFindAndModify: false },
                 );
-
+                console.log("Updated Data: ", data);
                 // Handle successful update
                 if (data) {
                   // Handle operations associated with data
