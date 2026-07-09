@@ -3,7 +3,7 @@ const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVer
 const NotificationService = require("./dataCollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
 class Service {
-async updateFieldVerification(req) {
+async   updateFieldVerification(req) {
   const { resource, fieldName, id, objectId } = req.query;
   const { status, comments = "" } = req.body;
 
@@ -113,6 +113,7 @@ async updateFieldVerification(req) {
       try {
         let farmerId;
         let farmerName = "";
+        let farmerCode = "";
         let dcId = "";
         let projectId="";
         if (resource === "farmerDetails") {
