@@ -80,7 +80,7 @@
             <button class="action-btn action-btn--edit" (click)="plotDetailEye(row.id)" title="View Farmer Details">
               <i class="fa fa-eye"></i>
             </button>
-            <button class="action-btn action-btn--delete" (click)="openModal(template, row.id)" title="Delete Farmer">
+            <button *ngIf="!isVerificationOfficer" class="action-btn action-btn--delete" (click)="openModal(template, row.id)" title="Delete Farmer">
               <i class="fa fa-trash"></i>
             </button>
           </div>
@@ -104,10 +104,10 @@
           [style.cursor]="row.id ? 'pointer' : 'default'"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
-                   showFirstLastButtons hidePageSize="true" [length]="count"
-                   (page)="getPageDetails($event)"
-                   [hidden]="!(dataSourceCollection.data && dataSourceCollection.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceCollection.data && dataSourceCollection.data.length"></app-table-pagination>
   </div>
 </div>
 

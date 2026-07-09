@@ -38,6 +38,8 @@ export class DataCollectorComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('data_collector_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -135,19 +137,34 @@ export class DataCollectorComponent implements AfterViewInit {
 
   // Apply Filter Data Function
   applybtn() {
+    this.pageIndex = 1;
     this.loadDataCollectorsearch(1, this.pageSize, this.filterData);
   }
 
   // Cancel Filter Data Function
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadDataCollector(this.pageIndex, this.pageSize);
   }
 
-  // Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadDataCollector(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadDataCollectorsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadDataCollector(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('data_collector_page_size', String(size));
+    if (this.filterData) {
+      this.loadDataCollectorsearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadDataCollector(this.pageIndex, this.pageSize);
+    }
   }
 }

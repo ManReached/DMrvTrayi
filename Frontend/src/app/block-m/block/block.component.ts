@@ -43,6 +43,8 @@ export class BlockComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('block_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -137,25 +139,35 @@ export class BlockComponent implements AfterViewInit {
 
   // Apply Filter Data Function
   applybtn() {
+    this.pageIndex = 1;
     this.loadAllBlocksearch(1, this.pageSize,this.filterData);
   }
 
   // Cancel Filter Data Function
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadBlock(this.pageIndex, this.pageSize);
   }
 
-  // Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadBlock(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadAllBlocksearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadBlock(this.pageIndex, this.pageSize);
+    }
   }
-  getPageDetailsFilterData(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadAllBlocksearch(this.pageIndex, this.pageSize,this.filterData);
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('block_page_size', String(size));
+    if (this.filterData) {
+      this.loadAllBlocksearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadBlock(this.pageIndex, this.pageSize);
+    }
   }
   
 }

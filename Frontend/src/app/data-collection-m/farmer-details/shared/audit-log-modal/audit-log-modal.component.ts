@@ -1,18 +1,20 @@
 import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
 
 @Component({
-  selector: 'app-audit-log-modal',
+  selector: 'app-audit-history',
   templateUrl: './audit-log-modal.component.html',
+  styleUrls: ['./audit-log-modal.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class AuditLogModalComponent implements OnInit {
+export class AuditHistoryDashboardComponent implements OnInit {
   @Input() logs: any[] = [];
   @Input() title = 'Audit Dashboard';
-  @Input() isModal = false;
+
+  isExpanded: boolean = false;
 
   auditSearchQuery = '';
   auditQuickFilter = 'ALL';
-  expandedFields: { [key: string]: boolean } = {};
+  expandedEvents: { [key: number]: boolean } = {};
 
   quickFilters = [
     { key: 'ALL',           label: 'All' },
@@ -61,24 +63,26 @@ export class AuditLogModalComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  trackByFieldName(index: number, group: any): string {
-    return group.fieldName;
+  trackByIndex(index: number, item: any): number {
+    return index;
   }
 
-  toggleFieldAccordion(fieldName: string): void {
-    this.expandedFields[fieldName] = !this.expandedFields[fieldName];
+  toggleEventDetails(index: number): void {
+    this.expandedEvents[index] = !this.expandedEvents[index];
   }
 
-  isFieldExpanded(fieldName: string): boolean {
-    return !!this.expandedFields[fieldName];
+  isEventExpanded(index: number): boolean {
+    return !!this.expandedEvents[index];
   }
 
   getFieldLabel(fieldName: string): string {
+    if (!fieldName) return 'System';
     if (this.fieldMeta[fieldName]) return this.fieldMeta[fieldName].label;
     return this.camelToTitle(fieldName);
   }
 
   getFieldCategory(fieldName: string): string {
+    if (!fieldName) return 'SYSTEM';
     return this.fieldMeta[fieldName]?.category || 'POP_FIELDS';
   }
 
@@ -98,7 +102,7 @@ export class AuditLogModalComponent implements OnInit {
 
   get uniqueFieldsChangedCount(): number {
     const list = this.logs || [];
-    const fields = new Set(list.map((l: any) => l.fieldName));
+    const fields = new Set(list.filter((l: any) => l.fieldName).map((l: any) => l.fieldName));
     return fields.size;
   }
 
@@ -107,12 +111,14 @@ export class AuditLogModalComponent implements OnInit {
     if (!list.length) return '—';
     const dates = list.map((l: any) => new Date(l.updatedAt).getTime());
     const maxDate = new Date(Math.max(...dates));
-    return this.formatDate(maxDate.toISOString());
+    return this.formatDateTime(maxDate.toISOString());
   }
 
-  get groupedLogs(): any[] {
+  get timelineLogs(): any[] {
     const list = this.logs || [];
     const query = this.auditSearchQuery.trim().toLowerCase();
+    
+    // 1. Filter
     const filtered = list.filter((log: any) => {
       if (query) {
         const fieldLabel = this.getFieldLabel(log.fieldName).toLowerCase();
@@ -129,30 +135,28 @@ export class AuditLogModalComponent implements OnInit {
       return true;
     });
 
-    const groupsMap: { [f: string]: any[] } = {};
-    filtered.forEach((log: any) => {
-      if (!groupsMap[log.fieldName]) groupsMap[log.fieldName] = [];
-      groupsMap[log.fieldName].push(log);
+    // 2. Sort Chronologically (Newest First)
+    return filtered.sort((a: any, b: any) => {
+      const timeA = new Date(a.updatedAt || 0).getTime();
+      const timeB = new Date(b.updatedAt || 0).getTime();
+      return timeB - timeA;
     });
+  }
 
-    const groups = Object.keys(groupsMap).map(fieldName => {
-      const fieldLogs = groupsMap[fieldName].sort(
-        (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-      );
-      return {
-        fieldName,
-        label: this.getFieldLabel(fieldName),
-        category: this.getFieldCategory(fieldName),
-        logs: fieldLogs,
-        changeCount: fieldLogs.length,
-      };
-    });
+  getFriendlyAction(action: string): string {
+    if (action === 'STATUS_CHANGED') return 'Verification';
+    if (action === 'VALUE_CHANGED') return 'Field Update';
+    if (action === 'DOCUMENT_UPDATED') return 'Document Update';
+    if (action === 'LOCATION_UPDATED') return 'Location Update';
+    if (!action) return 'Update';
+    return this.camelToTitle(action);
+  }
 
-    return groups.sort((a, b) => {
-      const recentA = new Date(a.logs[0].updatedAt).getTime();
-      const recentB = new Date(b.logs[0].updatedAt).getTime();
-      return recentB - recentA;
-    });
+  getUserRole(log: any): string {
+    if (log.updatedByRole) return this.camelToTitle(log.updatedByRole);
+    if (log.userRole) return this.camelToTitle(log.userRole);
+    if (log.action === 'STATUS_CHANGED') return 'Verification Officer';
+    return 'Field Officer';
   }
 
   getEventBadgeClass(log: any): string {
@@ -168,26 +172,32 @@ export class AuditLogModalComponent implements OnInit {
   }
 
   getStatusBadgeClass(status: string): string {
+    if (!status) return 'badge--unverified';
+    const s = status.toUpperCase();
     const map: Record<string, string> = {
       VERIFIED:                'badge--verified',
       UNVERIFIED:              'badge--unverified',
+      PENDING:                 'badge--pending',
       EDIT_REQUESTED:          'badge--edit',
       CLARIFICATION_REQUESTED: 'badge--clarify',
       IN_REVIEW:               'badge--review',
     };
-    return map[status] || 'badge--unverified';
+    return map[s] || 'badge--unverified';
   }
 
   statusLabel(status: string): string {
+    if (!status) return '—';
+    const s = status.toUpperCase();
     const map: Record<string, string> = {
       VERIFIED:                'Verified',
       UNVERIFIED:              'Unverified',
+      PENDING:                 'Pending',
       EDIT_REQUESTED:          'Edit Requested',
       CLARIFICATION_REQUESTED: 'Clarification Requested',
       IN_REVIEW:               'In Review',
       PENDING_VERIFICATION:    'Pending Verification',
     };
-    return map[status] || status;
+    return map[s] || this.camelToTitle(status);
   }
 
   getInitials(name: string): string {
@@ -198,16 +208,16 @@ export class AuditLogModalComponent implements OnInit {
   formatDate(d: string): string {
     if (!d) return '—';
     try {
-      return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     } catch { return d; }
   }
 
   formatDateTime(d: string): string {
     if (!d) return '—';
     try {
-      return new Date(d).toLocaleString('en-IN', {
+      return new Date(d).toLocaleString('en-GB', {
         day: '2-digit', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: true
       });
     } catch { return d; }
   }

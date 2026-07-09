@@ -44,6 +44,8 @@ export class RoleComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('role_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -140,19 +142,34 @@ export class RoleComponent implements AfterViewInit {
 
   // Apply Function //
   applybtn() {
+    this.pageIndex = 1;
     this.loadsearchRoles(1, this.pageSize, this.filterData);
   }
 
   // Cancel Function //
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadRoles(this.pageIndex, this.pageSize);
   }
 
-  // Pagination Next Page Function //
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadRoles(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadsearchRoles(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadRoles(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('role_page_size', String(size));
+    if (this.filterData) {
+      this.loadsearchRoles(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadRoles(this.pageIndex, this.pageSize);
+    }
   }
 }

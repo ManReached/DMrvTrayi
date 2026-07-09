@@ -67,13 +67,7 @@
       </div>
     </div>
     <div class="fd-hero__actions">
-      <app-overall-verification-status
-        [status]="farmer?.status || 'PENDING'"
-        [farmerId]="farmer?.id"
-        [resource]="'farmerDetails'"
-        [canEdit]="canEditOverallStatus"
-        (onStatusUpdated)="refetchFarmer()"
-      ></app-overall-verification-status>
+      <span class="fd-overall-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
       <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="goBack()">
         <i class="fa fa-arrow-left"></i> Back
       </button>
@@ -108,13 +102,7 @@
       <div class="fd-summary-body">
         <div class="fd-summary-label">Verification</div>
         <div class="fd-summary-value">
-          <app-overall-verification-status
-            [status]="farmer?.status || 'PENDING'"
-            [farmerId]="farmer?.id"
-            [resource]="'farmerDetails'"
-            [canEdit]="false"
-            (onStatusUpdated)="refetchFarmer()"
-          ></app-overall-verification-status>
+          <span class="fd-mini-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
         </div>
       </div>
     </div>
@@ -188,27 +176,8 @@
          ╚══════════════════════════════════════╝ -->
     <ng-container *ngIf="activeTab === 'farmers'">
 
-      <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
-      <app-verification-field-filters
-        [fields]="getVerifiableFieldsList()"
-        [activeFilter]="activeFieldFilter"
-        (filterChange)="setFieldFilter($event)">
-      </app-verification-field-filters>
-
-      <!-- Friendly Empty State Card -->
-      <div class="fd-verif-empty-state-card" *ngIf="isFilterResultEmpty()">
-        <div class="fd-verif-empty-state-icon">
-          <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
-        </div>
-        <h4>{{ getEmptyStateTitle() }}</h4>
-        <p>{{ getEmptyStateDescription() }}</p>
-        <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="setFieldFilter('ALL')">
-          <i class="fa fa-refresh"></i> Clear Filters
-        </button>
-      </div>
-
       <!-- ── FARMER ADDRESS ── -->
-      <div class="fd-section" id="fd-section-address" *ngIf="hasSectionFieldsMatchingFilter('address')">
+      <div class="fd-section" id="fd-section-address">
         <div class="fd-section-header" (click)="sections['address'] = !sections['address']">
           <div class="fd-section-title"><i class="fa fa-map-marker"></i> Farmer Address</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['address']"></i>
@@ -217,7 +186,7 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of addressFields">
               <app-field-card
-                *ngIf="(farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== '') && shouldShowField(f.key)"
+                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -231,7 +200,7 @@
       </div>
 
       <!-- ── PRIMARY INFORMATION ── -->
-      <div class="fd-section" id="fd-section-primary" *ngIf="hasSectionFieldsMatchingFilter('primary')">
+      <div class="fd-section" id="fd-section-primary">
         <div class="fd-section-header" (click)="sections['primary'] = !sections['primary']">
           <div class="fd-section-title"><i class="fa fa-user-circle-o"></i> Primary Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['primary']"></i>
@@ -240,7 +209,6 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of primaryFields">
               <app-field-card
-                *ngIf="shouldShowField(f.key)"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -254,13 +222,13 @@
       </div>
 
       <!-- ── IDENTITY DOCUMENTS ── -->
-      <div class="fd-section" id="fd-section-identity" *ngIf="hasSectionFieldsMatchingFilter('identity')">
+      <div class="fd-section" id="fd-section-identity">
         <div class="fd-section-header" (click)="sections['identity'] = !sections['identity']">
           <div class="fd-section-title"><i class="fa fa-id-card-o"></i> Identity Documents</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['identity']"></i>
         </div>
         <div class="fd-section-body" *ngIf="sections['identity']">
-          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem" *ngIf="shouldShowField('aadhaarNumber')">
+          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
             <app-field-card
               [label]="'Aadhaar Number'"
               [value]="farmer?.aadhaarNumber ? '****-****-' + (farmer.aadhaarNumber+'').slice(-4) : '—'"
@@ -273,7 +241,7 @@
 
           <div class="fd-doc-row">
             <!-- Aadhaar Front -->
-            <div class="fd-doc-card" *ngIf="shouldShowField('aadhaarPhotoFront')">
+            <div class="fd-doc-card">
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Front</span>
                 <div class="fd-field-actions">
@@ -304,7 +272,7 @@
             </div>
 
             <!-- Aadhaar Back -->
-            <div class="fd-doc-card" *ngIf="shouldShowField('aadhaarPhotoBack')">
+            <div class="fd-doc-card">
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-file-image-o"></i> Aadhaar Back</span>
                 <div class="fd-field-actions">
@@ -333,7 +301,7 @@
             </div>
 
             <!-- Bank Passbook -->
-            <div class="fd-doc-card" *ngIf="shouldShowField('bankPassbookPhoto')">
+            <div class="fd-doc-card">
               <div class="fd-doc-card__header">
                 <span class="fd-field-label"><i class="fa fa-book"></i> Bank Passbook</span>
                 <div class="fd-field-actions">
@@ -365,7 +333,7 @@
       </div>
 
       <!-- ── BANK DETAILS ── -->
-      <div class="fd-section" id="fd-section-bank" *ngIf="hasSectionFieldsMatchingFilter('bank')">
+      <div class="fd-section" id="fd-section-bank">
         <div class="fd-section-header" (click)="sections['bank'] = !sections['bank']">
           <div class="fd-section-title"><i class="fa fa-university"></i> Bank Details</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['bank']"></i>
@@ -374,7 +342,7 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of bankFields">
               <app-field-card
-                *ngIf="shouldShowField(f.key)"
+                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -388,19 +356,22 @@
       </div>
 
       <!-- ── AGRICULTURE INFO ── -->
-      <div class="fd-section" id="fd-section-agriculture" *ngIf="hasSectionFieldsMatchingFilter('agriculture')">
+      <div class="fd-section" id="fd-section-agriculture">
         <div class="fd-section-header" (click)="sections['agriculture'] = !sections['agriculture']">
           <div class="fd-section-title"><i class="fa fa-leaf"></i> Agriculture Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['agriculture']"></i>
         </div>
         <div class="fd-section-body" *ngIf="sections['agriculture']">
           <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
-            <div class="fd-field-card" *ngFor="let f of agriTextFields">
-              <div class="fd-field-card__header">
-                <span class="fd-field-label">{{ f.label }}</span>
+            <ng-container *ngFor="let f of agriTextFields">
+              <div class="fd-field-card"
+                   *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
               </div>
-              <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
-            </div>
+            </ng-container>
           </div>
           <div class="fd-bool-grid">
             <div class="fd-bool-item" *ngFor="let f of agriFields">
@@ -412,28 +383,7 @@
       </div>
 
       <!-- ── REDESIGNED AUDIT HISTORY ── -->
-      <div class="fd-section" id="fd-section-audit" *ngIf="hasSectionFieldsMatchingFilter('audit')">
-        <div class="fd-section-header" (click)="sections['audit'] = !sections['audit']">
-          <div class="fd-section-title">
-            <i class="fa fa-clock-o"></i> Audit Dashboard
-            <span class="fd-section-count">{{ farmer?.auditLogs?.length || 0 }}</span>
-          </div>
-          <div class="fd-audit-header-meta">
-            <span class="fd-header-meta-item">Unique Fields Changed: <strong>{{ uniqueFieldsChangedCount }}</strong></span>
-            <span class="fd-header-meta-divider">|</span>
-            <span class="fd-header-meta-item">Last Updated: <strong>{{ getLastUpdatedAuditDate() }}</strong></span>
-            <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['audit']"></i>
-          </div>
-        </div>
-
-        <div class="fd-section-body" *ngIf="sections['audit']">
-          <app-audit-log-modal
-            [logs]="farmer?.auditLogs || []"
-            [title]="'Audit Dashboard'"
-            [isModal]="false"
-          ></app-audit-log-modal>
-        </div>
-      </div>
+      <app-audit-history [logs]="farmer?.auditLogs || []"></app-audit-history>
 
     </ng-container>
     <!-- END TAB: FARMERS -->
@@ -442,31 +392,10 @@
          ║  TAB: FARM (Plot List)               ║
          ╚══════════════════════════════════════╝ -->
     <ng-container *ngIf="activeTab === 'farm'">
-
-      <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
-      <app-verification-field-filters
-        *ngIf="!plotsLoading && plots.length"
-        [fields]="getVerifiableFieldsList()"
-        [activeFilter]="activeFieldFilter"
-        (filterChange)="setFieldFilter($event)">
-      </app-verification-field-filters>
-
-      <!-- Friendly Empty State Card -->
-      <div class="fd-verif-empty-state-card" *ngIf="!plotsLoading && plots.length && isFilterResultEmpty()">
-        <div class="fd-verif-empty-state-icon">
-          <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
-        </div>
-        <h4>{{ getEmptyStateTitle() }}</h4>
-        <p>{{ getEmptyStateDescription() }}</p>
-        <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="setFieldFilter('ALL')">
-          <i class="fa fa-refresh"></i> Clear Filters
-        </button>
-      </div>
-
-      <div class="fd-section fd-section--no-collapse" *ngIf="!isFilterResultEmpty() || plotsLoading">
+      <div class="fd-section fd-section--no-collapse">
         <div class="fd-section-header-static">
           <div class="fd-section-title"><i class="fa fa-map"></i> Farm List</div>
-          <span class="fd-section-count">{{ filteredPlots.length }} plot(s)</span>
+          <span class="fd-section-count">{{ plots.length }} plot(s)</span>
         </div>
         <div class="fd-section-body">
           <div class="fd-plot-loading" *ngIf="plotsLoading">
@@ -476,7 +405,7 @@
             <i class="fa fa-map-o"></i>
             <p>No plots found for this farmer</p>
           </div>
-          <div class="fd-plot-table-wrapper" *ngIf="!plotsLoading && plots.length && !isFilterResultEmpty()">
+          <div class="fd-plot-table-wrapper" *ngIf="!plotsLoading && plots.length">
             <table class="fd-plot-table">
               <thead>
                 <tr>
@@ -492,7 +421,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let plot of filteredPlots" class="fd-plot-row" (click)="openPlotDetails(plot)">
+                <tr *ngFor="let plot of plots" class="fd-plot-row" (click)="openPlotDetails(plot)">
                   <td><span class="fd-plot-code">{{ plot.plotCode || '—' }}</span></td>
                   <td>{{ plot.villageName || '—' }}</td>
                   <td>{{ plot.blockName || '—' }}</td>
@@ -539,8 +468,8 @@
       </div>
 
       <app-farmer-plot-overview-map
-        *ngIf="!plotsLoading && plots.length && !isFilterResultEmpty()"
-        [plots]="filteredPlots"
+        *ngIf="!plotsLoading"
+        [plots]="plots"
       ></app-farmer-plot-overview-map>
     </ng-container>
 
@@ -564,9 +493,6 @@
         [baselinePopTabs]="baselinePopTabs"
         [popLoading]="isPopLoading()"
         [popError]="isPopError()"
-        [activeFieldFilter]="activeFieldFilter"
-        [fields]="getVerifiableFieldsList()"
-        (filterChange)="setFieldFilter($event)"
         (refreshRequested)="reloadActivePop()"
       ></app-baseline-pops-container>
 
@@ -644,30 +570,10 @@
         </div>
 
         <!-- ── POP Data Renderer ── -->
-        <div class="fd-pop-content" [class]="'fd-pop-content active-filter-' + activeFieldFilter" *ngIf="!isPopLoading() && !isPopError() && activePopData">
+        <div class="fd-pop-content" *ngIf="!isPopLoading() && !isPopError() && activePopData">
 
-          <!-- ── FIELD VERIFICATION FILTERS & SUMMARY ── -->
-          <app-verification-field-filters
-            [fields]="getVerifiableFieldsList()"
-            [activeFilter]="activeFieldFilter"
-            (filterChange)="setFieldFilter($event)">
-          </app-verification-field-filters>
-
-          <!-- Friendly Empty State Card -->
-          <div class="fd-verif-empty-state-card" *ngIf="isFilterResultEmpty()">
-            <div class="fd-verif-empty-state-icon">
-              <i class="fa" [ngClass]="getEmptyStateIcon()"></i>
-            </div>
-            <h4>{{ getEmptyStateTitle() }}</h4>
-            <p>{{ getEmptyStateDescription() }}</p>
-            <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="setFieldFilter('ALL')">
-              <i class="fa fa-refresh"></i> Clear Filters
-            </button>
-          </div>
-
-          <ng-container *ngIf="!isFilterResultEmpty()">
-            <!-- Meta Row: Created / Updated / Status -->
-            <div class="fd-pop-meta-strip">
+          <!-- Meta Row: Created / Updated / Status -->
+          <div class="fd-pop-meta-strip">
             <div class="fd-pop-meta-card">
               <div class="fd-pop-meta-icon fd-icon--blue"><i class="fa fa-calendar-o"></i></div>
               <div class="fd-pop-meta-body">
@@ -885,52 +791,8 @@
             </ng-container>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="isVerificationEnabled(activeTab) && activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <!-- Summary Stats -->
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                    <div class="fd-stat-label">Total Events</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-green">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                    <div class="fd-stat-label">Verification Actions</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-blue-light">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                    <div class="fd-stat-label">Field Updates</div>
-                  </div>
-                </div>
-                <!-- POP-specific Audit Controls (isolated from farmer tab filters) -->
-                <div class="fd-audit-controls">
-                  <div class="fd-audit-search-wrapper">
-                    <i class="fa fa-search fd-search-icon"></i>
-                    <input type="text" class="fd-audit-search-input" [(ngModel)]="auditSearchQuery"
-                           placeholder="Search by field name, user, or comments..." />
-                    <button class="fd-search-clear" *ngIf="auditSearchQuery" (click)="auditSearchQuery = ''">
-                      <i class="fa fa-times"></i>
-                    </button>
-                  </div>
-                  <div class="fd-quick-filters-scroll">
-                    <button *ngFor="let filter of quickFilters" class="fd-quick-filter-btn"
-                            [class.active]="auditQuickFilter === filter.key"
-                            (click)="auditQuickFilter = filter.key">
-                      {{ filter.label }}
-                    </button>
-                  </div>
-                </div>
-                                <!-- Grouped Logs -->
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <!-- Audit History Section -->
+            <app-audit-history *ngIf="isVerificationEnabled(activeTab) && activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -1353,46 +1215,8 @@
                 </div>
 
                 <!-- SECTION 8: AUDIT HISTORY (Operation Level) -->
-                <div class="fd-op-audit-section mt-24">
-                  <div class="fd-section-header" (click)="sections['opAudit_' + op._id] = !sections['opAudit_' + op._id]" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Operation Audit History
-                      <span class="fd-section-count">{{ op.operationItems?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['opAudit_' + op._id]"></i>
-                  </div>
-                  
-                  <div class="fd-section-body p-16" *ngIf="sections['opAudit_' + op._id]">
-                    <div *ngIf="!op.operationItems?.auditLogs?.length" class="text-center text-gray-500 text-sm py-12">
-                      No audit history available
-                    </div>
-                    <div class="fd-audit-list" *ngIf="op.operationItems?.auditLogs?.length">
-                      <div class="fd-timeline-item" *ngFor="let log of op.operationItems.auditLogs">
-                        <div class="fd-timeline-dot dot--blue"></div>
-                        <div class="fd-timeline-card p-12">
-                          <div class="fd-timeline-event-type mb-4">
-                            <i class="fa fa-pencil"></i> {{ log.fieldName }} updated
-                          </div>
-                          <div class="text-xs text-gray-600 mb-8">
-                            <span class="fd-change-value fd-change-value--old">{{ log.oldValue || '—' }}</span>
-                            <i class="fa fa-arrow-right mx-2 text-gray-400"></i>
-                            <span class="fd-change-value fd-change-value--new">{{ log.newValue || '—' }}</span>
-                          </div>
-                          <div class="fd-timeline-meta">
-                            <div class="fd-meta-by">
-                              <div class="fd-meta-avatar">{{ (log.updatedByName || '?').charAt(0).toUpperCase() }}</div>
-                              {{ log.updatedByName || 'Unknown' }}
-                            </div>
-                            <div class="text-gray-400"><i class="fa fa-calendar-o mr-4"></i>{{ formatDate(log.updatedAt) }}</div>
-                          </div>
-                          <div class="fd-timeline-comment" *ngIf="log.comments">
-                            <i class="fa fa-comment-o"></i> "{{ log.comments }}"
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <!-- SECTION 8: AUDIT HISTORY (Operation Level) -->
+                <app-audit-history *ngIf="op.operationItems?.auditLogs?.length" [logs]="op.operationItems?.auditLogs || []"></app-audit-history>
 
               </div>
             </div>
@@ -1701,35 +1525,8 @@
                 </div>
 
                 <!-- SECTION 6: AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="activePopData?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['seedDetailsAudit'] = !sections['seedDetailsAudit']" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['seedDetailsAudit']"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['seedDetailsAudit'] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-                  </div>
-                </div>
+                <!-- SECTION 6: AUDIT HISTORY -->
+                <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
                 <div *ngIf="!activePopData?.auditLogs?.length" class="text-center text-gray-500 text-sm mt-24 p-16 border rounded bg-gray-50">
                   No audit history available
                 </div>
@@ -2192,35 +1989,8 @@
                 </div>
 
                 <!-- SECTION 6: AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="activePopData?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['sowingAudit'] = !sections['sowingAudit']" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['sowingAudit']"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['sowingAudit'] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-                  </div>
-                </div>
+                <!-- SECTION 6: AUDIT HISTORY -->
+                <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
                 <div *ngIf="!activePopData?.auditLogs?.length" class="text-center text-gray-500 text-sm mt-24 p-16 border rounded bg-gray-50">
                   No audit history available
                 </div>
@@ -2568,35 +2338,8 @@
                 </div>
 
                 <!-- SECTION 6: AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="activePopData?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['transplantingAudit'] = !sections['transplantingAudit']" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['transplantingAudit']"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['transplantingAudit'] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-                  </div>
-                </div>
+                <!-- SECTION 6: AUDIT HISTORY -->
+                <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
                 <div *ngIf="!activePopData?.auditLogs?.length" class="text-center text-gray-500 text-sm mt-24 p-16 border rounded bg-gray-50">
                   No audit history available
                 </div>
@@ -2995,35 +2738,7 @@
                 </div>
 
                 <!-- SECTION 6: AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="activePopData?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['weedingAudit'] = !sections['weedingAudit']" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['weedingAudit']"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['weedingAudit'] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-                  </div>
-                </div>
+                <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
                 <div *ngIf="!activePopData?.auditLogs?.length" class="text-center text-gray-500 text-sm mt-24 p-16 border rounded bg-gray-50">
                   No audit history available
                 </div>
@@ -3183,35 +2898,7 @@
                 </div>
 
                 <!-- AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="activePopData?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['organicInputsAudit'] = !sections['organicInputsAudit']" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['organicInputsAudit']"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['organicInputsAudit'] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-                  </div>
-                </div>
+                <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
               </div>
             </div>
           </ng-container>
@@ -3251,35 +2938,7 @@
                 </div>
 
                 <!-- AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="activePopData?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['amendmentsAudit'] = !sections['amendmentsAudit']" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['amendmentsAudit']"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['amendmentsAudit'] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-                  </div>
-                </div>
+                <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
                 <div *ngIf="!activePopData?.auditLogs?.length" class="text-center text-gray-500 text-sm mt-24 p-16 border rounded bg-gray-50">
                   No audit history available
                 </div>
@@ -3543,35 +3202,7 @@
                 </div>
 
                 <!-- AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="op.operationItems?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['fertilizerOpAudit_' + i] = !sections['fertilizerOpAudit_' + i]" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ op.operationItems?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['fertilizerOpAudit_' + i]"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['fertilizerOpAudit_' + i] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: op.operationItems?.auditLogs || [] }"></ng-container>
-                  </div>
-                </div>
+                <app-audit-history *ngIf="op.operationItems?.auditLogs?.length" [logs]="op.operationItems?.auditLogs || []"></app-audit-history>
               </div>
             </div>
           </ng-container>
@@ -3697,35 +3328,7 @@
                 </div>
 
                 <!-- AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="op.operationItems?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['nitrogenOpAudit_' + i] = !sections['nitrogenOpAudit_' + i]" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ op.operationItems?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['nitrogenOpAudit_' + i]"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['nitrogenOpAudit_' + i] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: op.operationItems?.auditLogs || [] }"></ng-container>
-                  </div>
-                </div>
+                <app-audit-history *ngIf="op.operationItems?.auditLogs?.length" [logs]="op.operationItems?.auditLogs || []"></app-audit-history>
               </div>
             </div>
           </ng-container>
@@ -4297,35 +3900,7 @@
                 </div>
 
                 <!-- AUDIT HISTORY -->
-                <div class="fd-section fd-pop-audit-section mt-24" *ngIf="op.operationItems?.auditLogs?.length">
-                  <div class="fd-section-header" (click)="sections['irrigationOpAudit_' + i] = !sections['irrigationOpAudit_' + i]" style="background: #f1f5f9; border-radius: 8px;">
-                    <div class="fd-section-title text-sm">
-                      <i class="fa fa-clock-o"></i> Audit History
-                      <span class="fd-section-count">{{ op.operationItems?.auditLogs?.length || 0 }}</span>
-                    </div>
-                    <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['irrigationOpAudit_' + i]"></i>
-                  </div>
-                  
-                  <div class="fd-section-body" *ngIf="sections['irrigationOpAudit_' + i] !== false">
-                    <!-- Summary Stats -->
-                    <div class="fd-audit-summary-panel">
-                      <div class="fd-audit-stat-card border-left-blue">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).total }}</div>
-                        <div class="fd-stat-label">Total Events</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-green">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).verificationActions }}</div>
-                        <div class="fd-stat-label">Verification Actions</div>
-                      </div>
-                      <div class="fd-audit-stat-card border-left-blue-light">
-                        <div class="fd-stat-value">{{ getOpAuditSummaryStats(op.operationItems?.auditLogs).fieldUpdates }}</div>
-                        <div class="fd-stat-label">Field Updates</div>
-                      </div>
-                    </div>
-                    <!-- Grouped Logs -->
-                    <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: op.operationItems?.auditLogs || [] }"></ng-container>
-                  </div>
-                </div>
+                <app-audit-history *ngIf="op.operationItems?.auditLogs?.length" [logs]="op.operationItems?.auditLogs || []"></app-audit-history>
               </div>
             </div>
           </ng-container>
@@ -4435,23 +4010,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -4528,23 +4087,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -4615,23 +4158,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -4702,23 +4229,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -4789,23 +4300,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -4877,23 +4372,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -4929,23 +4408,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -5000,23 +4463,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue"><div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div><div class="fd-stat-label">Total Events</div></div>
-                  <div class="fd-audit-stat-card border-left-green"><div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div><div class="fd-stat-label">Verification Actions</div></div>
-                  <div class="fd-audit-stat-card border-left-blue-light"><div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div><div class="fd-stat-label">Field Updates</div></div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -5188,32 +4635,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                    <div class="fd-stat-label">Total Events</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-green">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                    <div class="fd-stat-label">Verification Actions</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-blue-light">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                    <div class="fd-stat-label">Field Updates</div>
-                  </div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -5421,32 +4843,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                    <div class="fd-stat-label">Total Events</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-green">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                    <div class="fd-stat-label">Verification Actions</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-blue-light">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                    <div class="fd-stat-label">Field Updates</div>
-                  </div>
-                </div>
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -5584,34 +4981,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <!-- Summary Stats -->
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                    <div class="fd-stat-label">Total Events</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-green">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                    <div class="fd-stat-label">Verification Actions</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-blue-light">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                    <div class="fd-stat-label">Field Updates</div>
-                  </div>
-                </div>
-                <!-- Grouped Logs -->
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
           <!-- =========================================================
@@ -5753,35 +5123,7 @@
             </div>
 
             <!-- POP Audit History Section -->
-            <div class="fd-section fd-pop-audit-section" *ngIf="activePopData?.auditLogs?.length">
-              <div class="fd-section-header" (click)="sections['popAudit_' + activeTab] = !sections['popAudit_' + activeTab]">
-                <div class="fd-section-title">
-                  <i class="fa fa-clock-o"></i> Audit History
-                  <span class="fd-section-count">{{ activePopData?.auditLogs?.length || 0 }}</span>
-                </div>
-                <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['popAudit_' + activeTab]"></i>
-              </div>
-              <div class="fd-section-body" *ngIf="sections['popAudit_' + activeTab]">
-                <!-- Summary Stats -->
-                <div class="fd-audit-summary-panel">
-                  <div class="fd-audit-stat-card border-left-blue">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.total }}</div>
-                    <div class="fd-stat-label">Total Events</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-green">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.verificationActions }}</div>
-                    <div class="fd-stat-label">Verification Actions</div>
-                  </div>
-                  <div class="fd-audit-stat-card border-left-blue-light">
-                    <div class="fd-stat-value">{{ popAuditSummaryStats.fieldUpdates }}</div>
-                    <div class="fd-stat-label">Field Updates</div>
-                  </div>
-                </div>
-                <!-- Grouped Logs -->
-                <ng-container *ngTemplateOutlet="auditAccordion; context: { logs: groupedPopAuditLogs }"></ng-container>
-              </div>
-            </div>
-          </ng-container>
+            <app-audit-history *ngIf="activePopData?.auditLogs?.length" [logs]="activePopData?.auditLogs || []"></app-audit-history>
           </ng-container>
 
 
@@ -5799,11 +5141,3 @@
 <!-- Service-driven Reusable Modals -->
 <app-history-modal></app-history-modal>
 <app-comments-modal></app-comments-modal>
-
-<!-- Reusable Audit Accordion Template Delegate -->
-<ng-template #auditAccordion let-logs="logs">
-  <app-audit-log-modal
-    [logs]="logs"
-    [isModal]="true"
-  ></app-audit-log-modal>
-</ng-template>

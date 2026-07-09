@@ -38,6 +38,8 @@ export class QaComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('qa_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -47,7 +49,6 @@ export class QaComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dataSourceFaq.paginator = this.paginatorSectionRole;
   }
 
   // Load All FAQ APIs Function
@@ -99,10 +100,15 @@ export class QaComponent implements AfterViewInit {
     }
   }
 
-  // Pagination Function
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    this.loadFAQ(this.pageIndex, this.pageSize);
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('qa_page_size', String(size));
     this.loadFAQ(this.pageIndex, this.pageSize);
   }
 }

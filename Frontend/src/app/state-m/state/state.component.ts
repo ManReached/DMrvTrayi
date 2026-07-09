@@ -38,6 +38,8 @@ export class StateComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('states_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -132,6 +134,7 @@ export class StateComponent implements AfterViewInit {
 
   // Apply Filter Function
   applybtn() {
+    this.pageIndex = 1;
     this.loadsearchStates(1 ,this.pageSize,this.filterData);
   }
 
@@ -139,19 +142,28 @@ export class StateComponent implements AfterViewInit {
   cancelfilter() {
     console.log(this.filterData);
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadState(this.pageIndex, this.pageSize);
   }
 
-  // Pagination Fcuntion Integrate
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadState(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadsearchStates(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadState(this.pageIndex, this.pageSize);
+    }
   }
-  getPageDetailsFilterData(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadsearchStates(this.pageIndex, this.pageSize,this.filterData);
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('states_page_size', String(size));
+    if (this.filterData) {
+      this.loadsearchStates(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadState(this.pageIndex, this.pageSize);
+    }
   }
   
 }

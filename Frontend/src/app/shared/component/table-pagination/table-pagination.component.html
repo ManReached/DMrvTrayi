@@ -1,0 +1,23 @@
+<div class="trayi-modern-paginator-custom">
+  <div class="paginator-left">
+    <app-rows-per-page-selector [value]="pageSize" (onChange)="onPageSizeSelect($event)"></app-rows-per-page-selector>
+    <div class="paginator-range">
+      {{ getRangeText() }}
+    </div>
+  </div>
+  <div class="paginator-buttons">
+    <button class="paginator-btn" [disabled]="page === 1" (click)="goToPage(1)" title="First Page">
+      <i class="fa fa-angle-double-left"></i>
+    </button>
+    <button class="paginator-btn" [disabled]="page === 1" (click)="goToPage(page - 1)" title="Previous Page">
+      <i class="fa fa-angle-left"></i>
+    </button>
+    <span class="paginator-page-indicator">Page {{ page }} of {{ totalPages || 1 }}</span>
+    <button class="paginator-btn" [disabled]="page >= totalPages || totalRecords === 0" (click)="goToPage(page + 1)" title="Next Page">
+      <i class="fa fa-angle-right"></i>
+    </button>
+    <button class="paginator-btn" [disabled]="page >= totalPages || totalRecords === 0" (click)="goToPage(totalPages)" title="Last Page">
+      <i class="fa fa-angle-double-right"></i>
+    </button>
+  </div>
+</div>

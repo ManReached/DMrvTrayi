@@ -123,9 +123,10 @@
       <tr mat-row *matRowDef="let row; columns: dataSourceIntervention.data.length > 0 && dataSourceIntervention.filteredData.length > 0 ? displayableInterColumns : ['empty-row'];"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" #paginatorSectionInter [pageSize]="pageSize" [length]="count"
-                   showFirstLastButtons hidePageSize="true"
-                   [hidden]="!(dataSourceIntervention.data && dataSourceIntervention.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceIntervention.data && dataSourceIntervention.data.length"></app-table-pagination>
   </div>
 </div>
 

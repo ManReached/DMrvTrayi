@@ -270,47 +270,14 @@
                 </table>
               </div>
             </div>
-            <div class="farmer_verification_pagination">
-              <div class="farmer_verification_pagination_info">
-                Showing {{ (farmer_verification_current_page - 1) * farmer_verification_page_size + 1 }} – 
-                {{ Math.min(farmer_verification_current_page * farmer_verification_page_size, farmer_verification_filtered_results.length) }} 
-                of {{ farmer_verification_filtered_results.length }} records
-              </div>
-              <div class="farmer_verification_pagination_controls">
-                <select 
-                  class="farmer_verification_page_size_selector"
-                  [(ngModel)]="farmer_verification_page_size"
-                  (change)="farmer_verification_current_page = 1; farmer_verification_update_pagination()"
-                >
-                  <option *ngFor="let size of farmer_verification_page_size_options" [value]="size">
-                    {{ size }} per page
-                  </option>
-                </select>
-                <button 
-                  class="farmer_verification_pagination_button"
-                  [disabled]="farmer_verification_current_page === 1"
-                  (click)="farmer_verification_prev_page()"
-                >
-                  <i class="fas fa-chevron-left"></i>
-                </button>
-                <div class="farmer_verification_page_numbers">
-                  <button 
-                    *ngFor="let page of farmer_verification_get_page_numbers()"
-                    class="farmer_verification_page_number"
-                    [class.active]="page === farmer_verification_current_page"
-                    (click)="farmer_verification_go_to_page(page)"
-                  >
-                    {{ page }}
-                  </button>
-                </div>
-                <button 
-                  class="farmer_verification_pagination_button"
-                  [disabled]="farmer_verification_current_page === farmer_verification_get_total_pages()"
-                  (click)="farmer_verification_next_page()"
-                >
-                  <i class="fas fa-chevron-right"></i>
-                </button>
-              </div>
+            <div class="farmer_verification_pagination_new">
+              <app-table-pagination 
+                [page]="farmer_verification_current_page" 
+                [pageSize]="farmer_verification_page_size" 
+                [totalRecords]="farmer_verification_filtered_results.length"
+                (onPageChange)="handlePageChange($event)"
+                (onPageSizeChange)="handlePageSizeChange($event)">
+              </app-table-pagination>
             </div>
           </div>
 

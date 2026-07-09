@@ -22,55 +22,12 @@ export class BaselinePopsContainerComponent {
   @Input() baselinePopTabs: any[] = [];
   @Input() popLoading = false;
   @Input() popError = false;
-  @Input() activeFieldFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
-  @Input() fields: Array<{ key: string, status: string }> = [];
 
   @Output() refreshRequested = new EventEmitter<void>();
-  @Output() filterChange = new EventEmitter<'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED'>();
 
   sections: { [key: string]: boolean } = {};
   auditSearchQuery = '';
   auditQuickFilter = 'ALL';
-
-  isFilterResultEmpty(): boolean {
-    if (this.activeFieldFilter === 'ALL') return false;
-    return this.getVerifiableFieldsCount(this.activeFieldFilter) === 0;
-  }
-
-  getVerifiableFieldsCount(status: string): number {
-    if (!this.fields) return 0;
-    if (status === 'ALL') {
-      return this.fields.length;
-    }
-    return this.fields.filter(f => f.status === status).length;
-  }
-
-  getEmptyStateIcon(): string {
-    if (this.activeFieldFilter === 'VERIFIED') return 'fa-check-circle-o';
-    if (this.activeFieldFilter === 'PENDING') return 'fa-clock-o';
-    if (this.activeFieldFilter === 'UNVERIFIED') return 'fa-times-circle-o';
-    return 'fa-search';
-  }
-
-  getEmptyStateTitle(): string {
-    if (this.activeFieldFilter === 'VERIFIED') return 'No verified fields found';
-    if (this.activeFieldFilter === 'PENDING') return 'No pending fields found';
-    if (this.activeFieldFilter === 'UNVERIFIED') return 'No unverified fields found';
-    return 'No fields found';
-  }
-
-  getEmptyStateDescription(): string {
-    if (this.activeFieldFilter === 'VERIFIED') {
-      return 'There are currently no verified fields for this record.';
-    }
-    if (this.activeFieldFilter === 'PENDING') {
-      return 'All fields have been processed! No pending verification fields are remaining.';
-    }
-    if (this.activeFieldFilter === 'UNVERIFIED') {
-      return 'Excellent! No unverified fields are left on this record.';
-    }
-    return 'No fields match the selected filter criteria.';
-  }
 
   constructor(
     private imageViewer: ImageViewerService,

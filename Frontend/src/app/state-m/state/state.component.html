@@ -76,10 +76,10 @@
       <tr mat-row *matRowDef="let row; columns: dataSourceState.data.length > 0 && dataSourceState.filteredData.length > 0 ? displayableStateColumns : ['empty-row'];"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
-                   showFirstLastButtons hidePageSize="true" [length]="count"
-                   (page)="getPageDetails($event)"
-                   [hidden]="!(dataSourceState.data && dataSourceState.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceState.data && dataSourceState.data.length"></app-table-pagination>
   </div>
 </div>
 

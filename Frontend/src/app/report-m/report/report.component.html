@@ -248,8 +248,10 @@
         <tr mat-header-row *matHeaderRowDef="displayableDataColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: dataSourceDataCollectDC.data.length > 0 && dataSourceDataCollectDC.filteredData.length > 0 ? displayableDataColumns : ['empty-row'];"></tr>
       </table>
-      <mat-paginator #paginatorSectionRoleDc class="trayi-modern-paginator" [pageSize]="10" showFirstLastButtons hidePageSize="true" [length]="pagination.dataCollector.count" (page)="onPageChange($event, 'dataCollector')"
-                     [hidden]="!(dataSourceDataCollectDC.data && dataSourceDataCollectDC.data.length)"></mat-paginator>
+      <app-table-pagination [page]="pagination.dataCollector.pageIndex" [pageSize]="pagination.dataCollector.pageSize" [totalRecords]="pagination.dataCollector.count"
+                             (onPageChange)="handlePageChange($event, 'dataCollector')"
+                             (onPageSizeChange)="handlePageSizeChange($event, 'dataCollector')"
+                             *ngIf="dataSourceDataCollectDC.data && dataSourceDataCollectDC.data.length"></app-table-pagination>
     </div>
 
     <!-- Farmer Report Table -->
@@ -304,8 +306,10 @@
         <tr mat-header-row *matHeaderRowDef="displayableFarmerColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: dataSourceDataCollectFarmer.data.length > 0 && dataSourceDataCollectFarmer.filteredData.length > 0 ? displayableFarmerColumns : ['empty-row'];"></tr>
       </table>
-      <mat-paginator #paginatorSectionRoleFarmer class="trayi-modern-paginator" [pageSize]="pageSize" showFirstLastButtons hidePageSize="true" [length]="pagination.farmerDetails.count" (page)="onPageChange($event, 'farmerDetails')"
-                     [hidden]="!(dataSourceDataCollectFarmer.data && dataSourceDataCollectFarmer.data.length)"></mat-paginator>
+      <app-table-pagination [page]="pagination.farmerDetails.pageIndex" [pageSize]="pagination.farmerDetails.pageSize" [totalRecords]="pagination.farmerDetails.count"
+                             (onPageChange)="handlePageChange($event, 'farmerDetails')"
+                             (onPageSizeChange)="handlePageSizeChange($event, 'farmerDetails')"
+                             *ngIf="dataSourceDataCollectFarmer.data && dataSourceDataCollectFarmer.data.length"></app-table-pagination>
     </div>
 
     <!-- Project Report Table -->
@@ -362,8 +366,10 @@
         <tr mat-header-row *matHeaderRowDef="displayableProjectColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: dataSourceDataCollectPro.data.length > 0 && dataSourceDataCollectPro.filteredData.length > 0 ? displayableProjectColumns : ['empty-row-pro'];"></tr>
       </table>
-      <mat-paginator #paginatorSectionRolePro class="trayi-modern-paginator" [pageSize]="pageSize" showFirstLastButtons hidePageSize="true" [length]="pagination.projects.count" (page)="onPageChange($event, 'projects')"
-                     [hidden]="!(dataSourceDataCollectPro.data && dataSourceDataCollectPro.data.length)"></mat-paginator>
+      <app-table-pagination [page]="pagination.projects.pageIndex" [pageSize]="pagination.projects.pageSize" [totalRecords]="pagination.projects.count"
+                             (onPageChange)="handlePageChange($event, 'projects')"
+                             (onPageSizeChange)="handlePageSizeChange($event, 'projects')"
+                             *ngIf="dataSourceDataCollectPro.data && dataSourceDataCollectPro.data.length"></app-table-pagination>
     </div>
   </div>
 

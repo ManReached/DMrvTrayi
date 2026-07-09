@@ -103,10 +103,10 @@
       <tr mat-row *matRowDef="let row; columns: dataSourceVillage.data.length > 0 && dataSourceVillage.filteredData.length > 0 ? displayableVillageColumns : ['empty-row'];"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
-                   showFirstLastButtons hidePageSize="true" [length]="count"
-                   (page)="getPageDetails($event)"
-                   [hidden]="!(dataSourceVillage.data && dataSourceVillage.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceVillage.data && dataSourceVillage.data.length"></app-table-pagination>
   </div>
 
   <!-- Village Loader -->

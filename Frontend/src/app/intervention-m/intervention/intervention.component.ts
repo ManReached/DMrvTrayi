@@ -76,6 +76,8 @@ export class InterventionComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('interventions_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     // this.getData(this.indexId);
     this.getData();
     this.loadAllCropType();
@@ -90,6 +92,7 @@ export class InterventionComponent implements AfterViewInit {
   changCropevent(event: any) {
     this.CropSelectId = event.target.value.split(',')[0];
     this.CropSelectName = event.target.value.split(',')[1];
+    this.pageIndex = 1;
     this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
   }
 
@@ -135,7 +138,6 @@ export class InterventionComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dataSourceIntervention.paginator = this.paginatorSectionInter;
   }
 
   getData() {
@@ -152,18 +154,34 @@ export class InterventionComponent implements AfterViewInit {
   }
 
   applybtn() {
+    this.pageIndex = 1;
     this.loadInterventionsearch(this.CropTypeSelectId,this.CropSelectName,1,this.pageSize,this.filterData);
   }
 
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadIntervention(this.CropTypeSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
   }
 
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadIntervention(this.CropSelectId,this.CropSelectName,this.pageIndex,this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadInterventionsearch(this.CropTypeSelectId, this.CropSelectName, this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadIntervention(this.CropTypeSelectId, this.CropSelectName, this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('interventions_page_size', String(size));
+    if (this.filterData) {
+      this.loadInterventionsearch(this.CropTypeSelectId, this.CropSelectName, this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadIntervention(this.CropTypeSelectId, this.CropSelectName, this.pageIndex, this.pageSize);
+    }
   }
 
   updateParticularIntervention(data: any) {

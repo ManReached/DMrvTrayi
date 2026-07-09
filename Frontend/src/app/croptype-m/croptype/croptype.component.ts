@@ -38,6 +38,8 @@ export class CropTypeComponent implements AfterViewInit {
   ) {}
 
   ngOnInit(): void {
+    const cached = localStorage.getItem('crop_type_page_size');
+    this.pageSize = cached ? parseInt(cached, 10) : 10;
     this.getData();
   }
 
@@ -136,19 +138,34 @@ export class CropTypeComponent implements AfterViewInit {
 
   // Apply Filter with data Fcuntion //
   applybtn() {
+    this.pageIndex = 1;
     this.loadcroptypesearch(1, this.pageSize, this.filterData);
   }
 
   // Cancel Filter with data Fcuntion //
   cancelfilter() {
     this.filterData = '';
+    this.pageIndex = 1;
     this.loadcroptype(this.pageIndex, this.pageSize);
   }
 
-  // Pagination Fcuntion //
-  getPageDetails(event: any) {
-    this.pageIndex = event.pageIndex + 1;
-    this.pageSize = event.pageSize;
-    this.loadcroptype(this.pageIndex, this.pageSize);
+  handlePageChange(page: number) {
+    this.pageIndex = page;
+    if (this.filterData) {
+      this.loadcroptypesearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadcroptype(this.pageIndex, this.pageSize);
+    }
+  }
+
+  handlePageSizeChange(size: number) {
+    this.pageSize = size;
+    this.pageIndex = 1;
+    localStorage.setItem('crop_type_page_size', String(size));
+    if (this.filterData) {
+      this.loadcroptypesearch(this.pageIndex, this.pageSize, this.filterData);
+    } else {
+      this.loadcroptype(this.pageIndex, this.pageSize);
+    }
   }
 }

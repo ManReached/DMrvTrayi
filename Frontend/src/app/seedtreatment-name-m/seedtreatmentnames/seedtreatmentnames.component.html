@@ -84,10 +84,10 @@
       <tr mat-row *matRowDef="let row; columns: dataSourceSeedName.data.length > 0 && dataSourceSeedName.filteredData.length > 0 ? displayableSeedNamesColumns : ['empty-row'];"></tr>
     </table>
 
-    <mat-paginator class="trayi-modern-paginator" [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 30]"
-                   showFirstLastButtons hidePageSize="true" [length]="count"
-                   (page)="getPageDetails($event)"
-                   [hidden]="!(dataSourceSeedName.data && dataSourceSeedName.data.length)"></mat-paginator>
+    <app-table-pagination [page]="pageIndex" [pageSize]="pageSize" [totalRecords]="count"
+                           (onPageChange)="handlePageChange($event)"
+                           (onPageSizeChange)="handlePageSizeChange($event)"
+                           *ngIf="dataSourceSeedName.data && dataSourceSeedName.data.length"></app-table-pagination>
   </div>
 </div>
 
