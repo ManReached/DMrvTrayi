@@ -166,7 +166,10 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: function () { return buildInitialFieldVerification("CropAttributes", this); }
+        default: () =>
+            buildInitialFieldVerification(
+                "CropAttributes"
+            )
     },
     auditLogs: {
         type: [auditLogSchema],
@@ -181,9 +184,4 @@ const schema = new mongoose.Schema({
     },
     timestamps: true,
 });
-require('../../utils/index').applyDynamicFieldVerification(
-  schema,
-  'CropAttributes',
-);
-
 module.exports = mongoose.model('CropAttributes', schema);

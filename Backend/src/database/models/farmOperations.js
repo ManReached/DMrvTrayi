@@ -107,7 +107,10 @@ const objectSchema = new mongoose.Schema({
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: function () { return buildInitialFieldVerification("FarmInnerOperations", this); }
+      default: () =>
+        buildInitialFieldVerification(
+          "FarmInnerOperations"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -165,7 +168,10 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: function () { return buildInitialFieldVerification("FarmOperations", this); }
+      default: () =>
+        buildInitialFieldVerification(
+          "FarmOperations"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -183,11 +189,4 @@ const schema = new mongoose.Schema(
     timestamps: true,
   }
 );
-require('../../utils/index').applyDynamicFieldVerification(
-  schema,
-  'FarmOperations', [
-  { path: 'operations.operationItems', modelName: 'FarmInnerOperations' },
-],
-);
-
 module.exports = mongoose.model("FarmOperations", schema);

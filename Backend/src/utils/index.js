@@ -6,11 +6,7 @@ const algorithm = "aes-256-ctr";
 const key = "d6F3Efeqabcdefghij1234567890ABCD";
 const iv = crypto.randomBytes(16);
 const { APP_SECRET } = require("../config");
-const {
-  FIELD_STATUS,
-  OVERALL_STATUS,
-  getApplicableVerificationFields,
-} = require("../config/verificationFields");
+const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS, } = require("../config/verificationFields");
 const turf = require("@turf/turf");
 //Utility functions
 module.exports.generateRandomNumber = (size = 4) => {
@@ -294,61 +290,6 @@ function getFieldVerification(resource, fieldName) {
   return resource.fieldVerification[fieldName];
 }
 
-const MODEL_NAME_ALIASES = {
-  Farmerdetails: "FarmerDetails",
-  farmerdetails: "FarmerDetails",
-  fertilizerapplications: "fertilizerApplications",
-  fertilizerapplicationsoperations: "fertilizerApplicationsOperations",
-  irrigationfieldobservation: "IrrigationFieldObservation",
-  irrigationfieldobservationoperations: "IrrigationFieldObservationOperations",
-  irrigationoperations: "IrrigationOperations",
-  cropprotectionoperations: "CropProtectionOperations",
-  farminneroperations: "FarmInnerOperations",
-  pesticidesoperations: "PesticidesOperations",
-};
-
-const normalizeVerificationModelName = (modelName) => {
-  if (!modelName) return modelName;
-  return MODEL_NAME_ALIASES[modelName] || modelName;
-};
-
-const getApplicableFieldSet = (resource, fallbackModelName) => {
-  const modelName = normalizeVerificationModelName(
-    resource?.constructor?.modelName || fallbackModelName,
-  );
-  if (!modelName) return null;
-
-  try {
-    const fields = getApplicableVerificationFields(
-      modelName,
-      resource?.toObject ? resource.toObject() : resource,
-    );
-    return new Set(fields || []);
-  } catch (error) {
-    return null;
-  }
-};
-
-const getOperationModelName = (modelName) => {
-  const normalized = normalizeVerificationModelName(modelName);
-  switch (normalized) {
-    case "Irrigation":
-      return "IrrigationOperations";
-    case "FarmOperations":
-      return "FarmInnerOperations";
-    case "CropProtection":
-      return "CropProtectionOperations";
-    case "fertilizerApplications":
-      return "fertilizerApplicationsOperations";
-    case "Pesticides":
-      return "PesticidesOperations";
-    case "IrrigationFieldObservation":
-      return "IrrigationFieldObservationOperations";
-    default:
-      return modelName;
-  }
-};
-
 module.exports.isValidFieldVerificationKey = (fieldName) => {
   return (
     typeof fieldName === "string" &&
@@ -367,10 +308,6 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
   }
 
   const invalidFields = [];
-  const rootModelName = normalizeVerificationModelName(
-    resource?.constructor?.modelName,
-  );
-  const applicableRootFields = getApplicableFieldSet(resource, rootModelName);
 
   // Check root level fieldVerification
   const fieldVerification = resource.fieldVerification;
@@ -390,10 +327,6 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
         : Object.entries(fieldVerification);
 
     for (const [fieldName, verification] of entries) {
-      if (applicableRootFields && !applicableRootFields.has(fieldName)) {
-        continue;
-      }
-
       if (verification?.status !== FIELD_STATUS.VERIFIED) {
         invalidFields.push({
           fieldName,
@@ -405,14 +338,9 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
 
   // Check operation level fieldVerification
   if (Array.isArray(resource?.operations)) {
-    const operationModelName = getOperationModelName(rootModelName);
     for (const operation of resource.operations) {
       const operationVerification =
         operation?.operationItems?.fieldVerification;
-      const applicableOperationFields = getApplicableFieldSet(
-        operation?.operationItems,
-        operationModelName,
-      );
 
       if (
         !operationVerification ||
@@ -432,13 +360,6 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
           : Object.entries(operationVerification);
 
       for (const [fieldName, verification] of operationEntries) {
-        if (
-          applicableOperationFields &&
-          !applicableOperationFields.has(fieldName)
-        ) {
-          continue;
-        }
-
         if (verification?.status !== FIELD_STATUS.VERIFIED) {
           invalidFields.push({
             operationId: operation.objectId,
@@ -483,8 +404,8 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
   };
 };
 
-module.exports.buildInitialFieldVerification = (modelName, data = {}) => {
-  const fields = getApplicableVerificationFields(modelName, data);
+module.exports.buildInitialFieldVerification = (modelName) => {
+  const fields = MANDATORY_VERIFICATION_FIELDS[modelName] || [];
   const verification = {};
   for (const field of fields) {
     verification[field] = {
@@ -498,136 +419,6 @@ module.exports.buildInitialFieldVerification = (modelName, data = {}) => {
   }
 
   return verification;
-};
-
-module.exports.syncApplicableFieldVerification = (
-  modelName,
-  data = {},
-  existingVerification = {},
-) => {
-  const verification = module.exports.buildInitialFieldVerification(
-    modelName,
-    data,
-  );
-  const existingEntries =
-    typeof existingVerification?.entries === 'function'
-      ? Array.from(existingVerification.entries())
-      : Object.entries(existingVerification || {});
-
-  for (const [fieldName, fieldVerification] of existingEntries) {
-    if (verification[fieldName]) {
-      verification[fieldName] =
-        typeof fieldVerification?.toObject === 'function'
-          ? fieldVerification.toObject()
-          : fieldVerification;
-    }
-  }
-
-  return verification;
-};
-
-const getValuesAtPath = (value, pathSegments) => {
-  if (!pathSegments.length) return [value];
-  if (value == null) return [];
-  if (Array.isArray(value)) {
-    return value.flatMap((item) => getValuesAtPath(item, pathSegments));
-  }
-
-  const [segment, ...remainingSegments] = pathSegments;
-  return getValuesAtPath(value[segment], remainingSegments);
-};
-
-module.exports.applyDynamicFieldVerification = (
-  schema,
-  rootModelName,
-  nestedVerification = [],
-) => {
-  const syncVerificationForDocument = (document, existingVerification) => {
-    if (!document) return document;
-
-    if (typeof document === "object") {
-      document.fieldVerification = module.exports.syncApplicableFieldVerification(
-        rootModelName,
-        document,
-        existingVerification || document.fieldVerification,
-      );
-    }
-
-    return document;
-  };
-
-  schema.pre('validate', function (next) {
-    syncVerificationForDocument(this, this.fieldVerification);
-
-    for (const { path, modelName } of nestedVerification) {
-      const nestedDocuments = getValuesAtPath(this, path.split('.'));
-      for (const nestedDocument of nestedDocuments) {
-        if (!nestedDocument) continue;
-        nestedDocument.fieldVerification =
-          module.exports.syncApplicableFieldVerification(
-            modelName,
-            nestedDocument,
-            nestedDocument.fieldVerification,
-          );
-      }
-    }
-
-    next();
-  });
-
-  schema.pre('findOneAndUpdate', async function (next) {
-    try {
-      const update = this.getUpdate?.() || {};
-      const query = this.getQuery?.() || {};
-      const model = this.model;
-
-      if (!model || !update) {
-        return next();
-      }
-
-      const existingDoc = await model.findOne(query).lean();
-      const normalizedUpdate = { ...update };
-      normalizedUpdate.$set = { ...(normalizedUpdate.$set || {}) };
-
-      const hasExplicitFieldVerificationPathUpdate = Object.keys(normalizedUpdate.$set).some((key) =>
-        key === 'fieldVerification' ||
-        key.startsWith('fieldVerification.') ||
-        key.startsWith('operations.$.operationItems.fieldVerification')
-      );
-
-      if (!hasExplicitFieldVerificationPathUpdate && !normalizedUpdate.$set.fieldVerification) {
-        normalizedUpdate.$set.fieldVerification = module.exports.syncApplicableFieldVerification(
-          rootModelName,
-          { ...(existingDoc || {}), ...normalizedUpdate.$set },
-          existingDoc?.fieldVerification,
-        );
-      }
-
-      if (normalizedUpdate.$set['operations.$']) {
-        const operationUpdate = normalizedUpdate.$set['operations.$'];
-        if (operationUpdate?.operationItems) {
-          const operationItems = operationUpdate.operationItems;
-          const existingOperation = (existingDoc?.operations || []).find(
-            (operation) =>
-              operation?.objectId === operationUpdate.objectId ||
-              operation?._id?.toString() === operationUpdate.objectId,
-          );
-          if (!hasExplicitFieldVerificationPathUpdate) {
-            operationItems.fieldVerification = module.exports.syncApplicableFieldVerification(
-              getOperationModelName(rootModelName),
-              operationItems,
-              existingOperation?.operationItems?.fieldVerification,
-            );
-          }
-        }
-      }
-
-      this.setUpdate(normalizedUpdate);
-      next();
-    } catch (error) {
-      next(error);
-    }
-  });
 };
 
 module.exports.buildVerificationUpdate = (

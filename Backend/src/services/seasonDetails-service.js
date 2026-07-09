@@ -3,7 +3,7 @@ const PlotRepository = require("../database/models/plotDetails");
 const FarmerRepository = require("../database/models/farmerDetails");
 const InterventionRepository = require("../database/models/intervention");
 const DateRepository = require("../database/models/operationDates");
-const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS } = require("../config/index");
+const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const { v4: uuidv4 } = require("uuid");
 
 class Service {
@@ -189,14 +189,6 @@ class Service {
     if (isSubmit) {
       const season = await Repository.findOne({ id });
       if (season) {
-        if (season.status !== OVERALL_STATUS.VERIFIED) {
-          return {
-            status: false,
-            msg: "Season final submission requires Verification Officer approval",
-            data: season,
-          };
-        }
-
         const intervention = await InterventionRepository.findOne({
           id: season.interventionId,
         });
