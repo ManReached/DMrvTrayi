@@ -589,7 +589,13 @@ module.exports.applyDynamicFieldVerification = (
       const normalizedUpdate = { ...update };
       normalizedUpdate.$set = { ...(normalizedUpdate.$set || {}) };
 
-      if (!normalizedUpdate.$set.fieldVerification) {
+      const hasExplicitFieldVerificationPathUpdate = Object.keys(normalizedUpdate.$set).some((key) =>
+        key === 'fieldVerification' ||
+        key.startsWith('fieldVerification.') ||
+        key.startsWith('operations.$.operationItems.fieldVerification')
+      );
+
+      if (!hasExplicitFieldVerificationPathUpdate && !normalizedUpdate.$set.fieldVerification) {
         normalizedUpdate.$set.fieldVerification = module.exports.syncApplicableFieldVerification(
           rootModelName,
           { ...(existingDoc || {}), ...normalizedUpdate.$set },
@@ -606,11 +612,13 @@ module.exports.applyDynamicFieldVerification = (
               operation?.objectId === operationUpdate.objectId ||
               operation?._id?.toString() === operationUpdate.objectId,
           );
-          operationItems.fieldVerification = module.exports.syncApplicableFieldVerification(
-            getOperationModelName(rootModelName),
-            operationItems,
-            existingOperation?.operationItems?.fieldVerification,
-          );
+          if (!hasExplicitFieldVerificationPathUpdate) {
+            operationItems.fieldVerification = module.exports.syncApplicableFieldVerification(
+              getOperationModelName(rootModelName),
+              operationItems,
+              existingOperation?.operationItems?.fieldVerification,
+            );
+          }
         }
       }
 
