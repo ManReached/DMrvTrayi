@@ -198,6 +198,15 @@ class Service {
       if (userInputs.photo && userInputs.photo === "") {
         userInputs.photo = {};
       }
+      if (userInputs.roleId && !userInputs.roleName) {
+        const role = await RolesRepository.findOne({ id: userInputs.roleId });
+        if (role) {
+          userInputs.roleName = role.name || "DataCollector";
+          userInputs.userPermissions = role.userPermissions || [];
+        } else {
+          userInputs.roleName = userInputs.roleName || "DataCollector";
+        }
+      }
       const data = await Repository.findOneAndUpdate(
         { id },
         { $set: userInputs },
@@ -218,6 +227,9 @@ class Service {
       }
       const roles = await RolesRepository.findOne({ id: userInputs.roleId });
       userInputs.userPermissions = roles ? roles.userPermissions : [];
+      if (!userInputs.roleName) {
+        userInputs.roleName = roles?.name || "DataCollector";
+      }
       const otp = await generateRandomNumber(4);
       // await sendSMS(removePrefix(phone), otp)
       // userInputs.password = userPassword;
