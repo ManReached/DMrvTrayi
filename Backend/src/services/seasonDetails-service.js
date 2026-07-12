@@ -1,4 +1,5 @@
 const Repository = require("../database/models/seasonDetails");
+const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
 const PlotRepository = require("../database/models/plotDetails");
 const FarmerRepository = require("../database/models/farmerDetails");
 const InterventionRepository = require("../database/models/intervention");

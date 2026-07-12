@@ -1,5 +1,6 @@
 const Repository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
+const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");

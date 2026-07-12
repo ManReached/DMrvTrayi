@@ -1,4 +1,5 @@
 const Repository = require("../database/models/fossilFuelsBaseline");
+const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
 const {
     removePrefix,
     addPrefix,
