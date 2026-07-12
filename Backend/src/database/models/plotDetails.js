@@ -231,7 +231,11 @@ surveyDetails: [
     surveyNumber: String,
     landUnderSurveyInAcres: Number
   }
-]
+],
+  totalLandUnderSurveyInAcres: {
+    type: Number,
+    default: 0
+  }
 
 }, {
     toJSON: {

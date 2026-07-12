@@ -15,7 +15,11 @@ module.exports.generateRandomNumber = (size = 4) => {
   const otp = Math.floor(min + Math.random() * (max - min + 1));
   return otp;
 };
-
+module.exports.calculateTotalSurveyArea = (surveyDetails = []) => {
+  return surveyDetails.reduce((total, survey) => {
+    return total + (Number(survey.landUnderSurveyInAcres) || 0);
+  }, 0);
+};
 module.exports.removeDuplicateObjects = (arr, prop = "id") => {
   return arr.filter((obj, index, array) => {
     const firstIndex = array.findIndex((item) => item[prop] === obj[prop]);

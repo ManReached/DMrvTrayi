@@ -3,7 +3,7 @@ const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
-const { buildEditAuditLogs,calculatePlotArea} = require("../utils");
+const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea} = require("../utils");
 
 class Service {
   async Create(userInputs, id, user) {
@@ -35,6 +35,10 @@ class Service {
 
           userInputs.calculatedAreaUnderProjectInAcres =
             areaData.acres;
+        }
+        if (Array.isArray(userInputs.surveyDetails)) {
+          userInputs.totalLandUnderSurveyInAcres =
+            calculateTotalSurveyArea(userInputs.surveyDetails);
         }
 
         let updateQuery = {
@@ -136,7 +140,10 @@ class Service {
       userInputs.calculatedAreaUnderProjectInAcres =
         areaData.acres;
     }
-
+    if (Array.isArray(userInputs.surveyDetails)) {
+        userInputs.totalLandUnderSurveyInAcres =
+          calculateTotalSurveyArea(userInputs.surveyDetails);
+      }
     userInputs.plotCode = `plot-${plots + 1}(${userInputs.totalAreaUnderProjectInAcres})`;
 
     const data = await Repository.create(userInputs);
