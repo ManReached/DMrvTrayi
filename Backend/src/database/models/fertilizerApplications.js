@@ -50,10 +50,6 @@ const objectSchema = new mongoose.Schema({
             fieldVerification: {
                 type: Map,
                 of: fieldVerificationSchema,
-                default: () =>
-                    buildInitialFieldVerification(
-                        "Fertilizers"
-                    )
             },
             auditLogs: {
                 type: [auditLogSchema],
@@ -67,35 +63,27 @@ const objectSchema = new mongoose.Schema({
         },
         hiredMaleLabours: {
             type: Number,
-            default: 0,
         },
         hiredFemaleLabours: {
             type: Number,
-            default: 0,
         },
         wagesPerDayPerMale: {
             type: Number,
-            default: 0,
         },
         wagesPerDayPerFemale: {
             type: Number,
-            default: 0,
         },
         domesticMaleLabours: {
             type: Number,
-            default: 0,
         },
         domesticFemaleLabours: {
             type: Number,
-            default: 0,
         },
         contractual: {
             type: Boolean,
-            default: false,
         },
         costPerAcre: {
             type: Number,
-            default: 0,
         },
         isReferancePhotoAvailable: {
             type: Boolean,
@@ -111,10 +99,6 @@ const objectSchema = new mongoose.Schema({
         fieldVerification: {
             type: Map,
             of: fieldVerificationSchema,
-            default: () =>
-                buildInitialFieldVerification(
-                    "fertilizerApplicationsOperations"
-                )
         },
         auditLogs: {
             type: [auditLogSchema],
@@ -170,10 +154,6 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "fertilizerApplications"
-            )
     },
     auditLogs: {
         type: [auditLogSchema],

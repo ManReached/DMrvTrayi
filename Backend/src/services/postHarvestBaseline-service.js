@@ -20,6 +20,26 @@ class Service {
             let updateQuery = { $set: userInputs };
             let skippedFields = [];
             if (existingRecord) {
+                const mergedData = {
+          ...exist.toObject(),
+          ...userInputs,
+        };
+
+        if (mergedData.isCropResidueBurnt) {
+          if (mergedData.burntPercentage == null) {
+            return {
+              status: false,
+              msg: "Burnt percentage is required.",
+            };
+          }
+
+          if (mergedData.leftPercentage == null) {
+            return {
+              status: false,
+              msg: "Left percentage is required.",
+            };
+          }
+        }
                 const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
                 skippedFields = verifiedFields || [];
                 if (auditLogs.length > 0) {
@@ -61,6 +81,20 @@ class Service {
             }
         }
         else {
+                  if (userInputs.isCropResidueBurnt) {
+                    if (userInputs.burntPercentage == null) {
+                      return {
+                        status: false,
+                        msg: "Burnt percentage is required.",
+                      };
+                    }
+                    if (userInputs.leftPercentage == null) {
+                      return {
+                        status: false,
+                        msg: "Left percentage is required.",
+                      };
+                    }
+                  }
             const data = await Repository.create(userInputs);
             if (data) {
                 return { status: true, msg: 'Added successfully', data };

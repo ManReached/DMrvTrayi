@@ -16,11 +16,30 @@ class Service {
 
     async Create(userInputs, id,user) {
         if (id) {
-                console.log(user)
                 const existingRecord = await Repository.findOne({ id });
                 let updateQuery = { $set: userInputs };
                 let skippedFields = [];
+              
+
                 if (existingRecord) {
+                      const mergedData = {
+    ...existingRecord.toObject(),
+    ...userInputs,
+};
+                    if (mergedData.isOrganicAmendmentApplied) {
+
+    if (!mergedData.typeOfFertilizer) {
+        return { status: false, msg: "Type of fertilizer is required" };
+    }
+
+    if (mergedData.avgQunatityInKharifInKg == null) {
+        return { status: false, msg: "Kharif quantity is required" };
+    }
+
+    if (mergedData.avgQunatityInRabiInKg == null) {
+        return { status: false, msg: "Rabi quantity is required" };
+    }
+}
                     const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
                     skippedFields = verifiedFields || [];
                     if (auditLogs.length > 0) {
@@ -68,6 +87,28 @@ class Service {
 
                 }
             } else {
+                if (userInputs.isOrganicAmendmentApplied) {
+                    if (!userInputs.typeOfFertilizer) {
+                        return {
+                        status: false,
+                        msg: "Type of fertilizer is required.",
+                        };
+                    }
+
+                    if (userInputs.avgQunatityInKharifInKg == null) {
+                        return {
+                        status: false,
+                        msg: "Kharif quantity is required.",
+                        };
+                    }
+
+                    if (userInputs.avgQunatityInRabiInKg == null) {
+                        return {
+                        status: false,
+                        msg: "Rabi quantity is required.",
+                        };
+                    }
+                    }
                 const data = await Repository.create(userInputs);
                 if (data) {
                     if (data.dateOfApplication) {

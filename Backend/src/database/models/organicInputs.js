@@ -34,21 +34,12 @@ const schema = new mongoose.Schema(
     },
     organicInputType: {
       type: String,
-      required: function () {
-        return this.isOrganicInputsApplied === true;
-      }
     },
     quantityInKgPerAcre: {
       type: Number,
-      required: function () {
-        return this.isOrganicInputsApplied === true;
-      }
     },
     dateOfApplication: {
       type: String,
-      required: function () {
-        return this.isOrganicInputsApplied === true;
-      }
     },
     addedByName: {
       type: String,
@@ -83,10 +74,6 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: () =>
-        buildInitialFieldVerification(
-          "OrganicInputs"
-        )
     },
     auditLogs: {
       type: [auditLogSchema],
