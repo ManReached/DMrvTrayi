@@ -81,7 +81,7 @@ const CONDITIONAL_VERIFICATION_FIELDS = {
     },
   },
 
-  FarmOperationsInner: {
+  FarmInnerOperations: {
     isMachine: {
       true: MACHINE_FIELDS,
     },
