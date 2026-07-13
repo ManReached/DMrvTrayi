@@ -419,11 +419,20 @@ module.exports.buildInitialFieldVerification = (
   const verification = {};
 
   for (const field of fields) {
-
     let shouldSkip = false;
 
-    for (const [parent, children] of Object.entries(conditionalGroups)) {
-      if (children.includes(field) && !data[parent]) {
+    for (const [parent, rules] of Object.entries(conditionalGroups)) {
+      const allFields = Object.values(rules).flat();
+
+      // Field doesn't belong to this conditional group
+      if (!allFields.includes(field)) {
+        continue;
+      }
+
+      // Fields applicable for the current parent value
+      const allowedFields = rules[String(data[parent])] || [];
+
+      if (!allowedFields.includes(field)) {
         shouldSkip = true;
         break;
       }
@@ -444,76 +453,93 @@ module.exports.buildInitialFieldVerification = (
   return verification;
 };
 module.exports.buildConditionalFieldUpdates = (
-    modelName,
-    existingData,
-    newData
+  modelName,
+  existingData = {},
+  newData = {}
 ) => {
+  const groups = CONDITIONAL_VERIFICATION_FIELDS[modelName] || {};
 
-    const groups = CONDITIONAL_VERIFICATION_FIELDS[modelName] || {};
+  const cleanedData = { ...newData };
 
-    const cleanedData = { ...newData };
+  const $set = {};
+  const $unset = {};
 
-    const $set = {};
-    const $unset = {};
+  const EMPTY_VERIFICATION = {
+    status: FIELD_STATUS.PENDING,
+    verifiedById: "",
+    verifiedByName: "",
+    verifiedByRole: "",
+    verifiedAt: null,
+    comments: "",
+  };
 
-    for (const [parent, children] of Object.entries(groups)) {
+  for (const [parent, rules] of Object.entries(groups)) {
 
-        if (!Object.prototype.hasOwnProperty.call(cleanedData, parent))
-            continue;
+    // CREATE
+    if (!Object.keys(existingData).length) {
 
-        // TRUE -> FALSE
-        if (
-            existingData[parent] === true &&
-            cleanedData[parent] === false
-        ) {
+      const activeFields =
+        rules[String(cleanedData[parent])] || [];
 
-            for (const child of children) {
+      const allFields =
+        Object.values(rules).flat();
 
-                delete cleanedData[child];
-
-                $unset[child] = "";
-                $unset[`fieldVerification.${child}`] = "";
-            }
+      for (const field of allFields) {
+        if (!activeFields.includes(field)) {
+          delete cleanedData[field];
         }
+      }
 
-        // FALSE -> TRUE
-        if (
-            existingData[parent] === false &&
-            cleanedData[parent] === true
-        ) {
-
-            for (const child of children) {
-
-                delete cleanedData[`fieldVerification.${child}`];
-
-                $set[`fieldVerification.${child}`] = {
-                    status: FIELD_STATUS.PENDING,
-                    verifiedById: "",
-                    verifiedByName: "",
-                    verifiedByRole: "",
-                    verifiedAt: null,
-                    comments: "",
-                };
-            }
-        }
-
-        // FALSE -> FALSE
-        if (
-            cleanedData[parent] === false
-        ) {
-            for (const child of children) {
-                delete cleanedData[child];
-            }
-        }
-
+      continue;
     }
 
-    return {
-        cleanedData,
-        $set,
-        $unset,
-    };
+    // Parent not updated
+    if (!Object.prototype.hasOwnProperty.call(cleanedData, parent))
+      continue;
 
+    const oldFields =
+      rules[String(existingData[parent])] || [];
+
+    const newFields =
+      rules[String(cleanedData[parent])] || [];
+
+    const allFields =
+      Object.values(rules).flat();
+
+    // Remove fields that don't belong to new branch
+    for (const field of allFields) {
+      if (!newFields.includes(field)) {
+        delete cleanedData[field];
+      }
+    }
+
+    // Fields to remove
+    const fieldsToRemove =
+      oldFields.filter(field => !newFields.includes(field));
+
+    for (const field of fieldsToRemove) {
+
+      $unset[field] = "";
+
+      $unset[`fieldVerification.${field}`] = "";
+    }
+
+    // Fields to add
+    const fieldsToAdd =
+      newFields.filter(field => !oldFields.includes(field));
+
+    for (const field of fieldsToAdd) {
+
+      $set[`fieldVerification.${field}`] =
+        { ...EMPTY_VERIFICATION };
+    }
+  }
+
+  return {
+    cleanedData,
+    $set,
+    $unset,
+  };
 };
 module.exports.buildVerificationUpdate = (
   { resource, fieldName, status, comments },

@@ -10,46 +10,101 @@ const OVERALL_STATUS = {
    "PENDING": "PENDING"
 };
 
+const MACHINE_FIELDS = [
+  "machineType",
+  "machineTypeId",
+  "isMachineHired",
+  "machineRentPerAcre",
+  "brandOfMachine",
+  "brandOfMachineId",
+];
+
+const LABOUR_FIELDS = [
+  "hiredMaleLabours",
+  "hiredFemaleLabours",
+  "wagesPerDayPerMale",
+  "wagesPerDayPerFemale",
+  "domesticMaleLabours",
+  "domesticFemaleLabours",
+];
+
+const CONTRACTUAL_FIELDS = [
+   "costPerAcre",
+   "contractual"
+]
+
+const MACHINE_FIELDS_WITHOUT_IDS = [
+  "machineType",
+  "isMachineHired",
+  "machineRentPerAcre",
+  "brandOfMachine",
+];
+
 const CONDITIONAL_VERIFICATION_FIELDS = {
   FarmerDetails: {
-    havingBankAccount: [
-      "bankName",
-      "branchName",
-      "ifscCode",
-      "accountNumber",
-      "bankPassbookPhoto",
-    ],
+    havingBankAccount: {
+      true: [
+        "bankName",
+        "branchName",
+        "ifscCode",
+        "accountNumber",
+        "bankPassbookPhoto",
+      ],
+    },
 
-    optedForInstitutionalCropLoanInThisCroppingSeason: [
-      "ifOptedFromTheCropLoanThenWhichBank",
-    ],
+    optedForInstitutionalCropLoanInThisCroppingSeason: {
+      true: [
+        "ifOptedFromTheCropLoanThenWhichBank",
+      ],
+    },
   },
+
 
   Threshing: {
-    isMachine: [
-      "machineType",
-      "machineTypeId",
-      "isMachineHired",
-      "machineRentPerAcre",
-      "brandOfMachine",
-      "brandOfMachineId",
-    ],
+    isMachine: {
+      true: MACHINE_FIELDS,
+    },
 
-    isLabour: [
-      "hiredMaleLabours",
-      "hiredFemaleLabours",
-      "wagesPerDayPerMale",
-      "wagesPerDayPerFemale",
-      "domesticMaleLabours",
-      "domesticFemaleLabours",
-      "contractual",
-      "costPerAcre",
-    ],
-
-    isReferancePhotoAvailable: [
-      "referancePhoto",
-    ],
+    isLabour: {
+      true: LABOUR_FIELDS,
+      false: CONTRACTUAL_FIELDS,
+    }
   },
+
+  PlotDetails: {
+    leasedLand: {
+      true: [
+        "totalLeasedLandInAcres",
+        "leasedLandCostPerAcreForYear",
+        "leasedLandPeriod",
+        "land_owner_name",
+        "land_owner_contact_number",
+        "lease_expiry_date",
+        "isLandUnderInterventionLeased",
+      ],
+    },
+  },
+
+  FarmOperationsInner:{
+      isMachine: {
+      true: MACHINE_FIELDS,
+    },
+
+    isLabour: {
+      true: LABOUR_FIELDS,
+      false: CONTRACTUAL_FIELDS,
+    }
+  },
+
+  Transplanting: {
+      isMachine:{
+         true: MACHINE_FIELDS_WITHOUT_IDS,
+      },
+      isLabour: {
+         true : LABOUR_FIELDS,
+         false: CONTRACTUAL_FIELDS,
+      }
+  }
 };
 
 const MANDATORY_VERIFICATION_FIELDS =
