@@ -6,7 +6,7 @@ const algorithm = "aes-256-ctr";
 const key = "d6F3Efeqabcdefghij1234567890ABCD";
 const iv = crypto.randomBytes(16);
 const { APP_SECRET } = require("../config");
-const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS, } = require("../config/verificationFields");
+const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS,CONDITIONAL_VERIFICATION_FIELDS} = require("../config/verificationFields");
 const turf = require("@turf/turf");
 //Utility functions
 module.exports.generateRandomNumber = (size = 4) => {
@@ -408,10 +408,29 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
   };
 };
 
-module.exports.buildInitialFieldVerification = (modelName) => {
+module.exports.buildInitialFieldVerification = (
+  modelName,
+  data = {}
+) => {
   const fields = MANDATORY_VERIFICATION_FIELDS[modelName] || [];
+  const conditionalGroups =
+    CONDITIONAL_VERIFICATION_FIELDS[modelName] || {};
+
   const verification = {};
+
   for (const field of fields) {
+
+    let shouldSkip = false;
+
+    for (const [parent, children] of Object.entries(conditionalGroups)) {
+      if (children.includes(field) && !data[parent]) {
+        shouldSkip = true;
+        break;
+      }
+    }
+
+    if (shouldSkip) continue;
+
     verification[field] = {
       status: FIELD_STATUS.PENDING,
       verifiedById: "",
@@ -424,7 +443,78 @@ module.exports.buildInitialFieldVerification = (modelName) => {
 
   return verification;
 };
+module.exports.buildConditionalFieldUpdates = (
+    modelName,
+    existingData,
+    newData
+) => {
 
+    const groups = CONDITIONAL_VERIFICATION_FIELDS[modelName] || {};
+
+    const cleanedData = { ...newData };
+
+    const $set = {};
+    const $unset = {};
+
+    for (const [parent, children] of Object.entries(groups)) {
+
+        if (!Object.prototype.hasOwnProperty.call(cleanedData, parent))
+            continue;
+
+        // TRUE -> FALSE
+        if (
+            existingData[parent] === true &&
+            cleanedData[parent] === false
+        ) {
+
+            for (const child of children) {
+
+                delete cleanedData[child];
+
+                $unset[child] = "";
+                $unset[`fieldVerification.${child}`] = "";
+            }
+        }
+
+        // FALSE -> TRUE
+        if (
+            existingData[parent] === false &&
+            cleanedData[parent] === true
+        ) {
+
+            for (const child of children) {
+
+                delete cleanedData[`fieldVerification.${child}`];
+
+                $set[`fieldVerification.${child}`] = {
+                    status: FIELD_STATUS.PENDING,
+                    verifiedById: "",
+                    verifiedByName: "",
+                    verifiedByRole: "",
+                    verifiedAt: null,
+                    comments: "",
+                };
+            }
+        }
+
+        // FALSE -> FALSE
+        if (
+            cleanedData[parent] === false
+        ) {
+            for (const child of children) {
+                delete cleanedData[child];
+            }
+        }
+
+    }
+
+    return {
+        cleanedData,
+        $set,
+        $unset,
+    };
+
+};
 module.exports.buildVerificationUpdate = (
   { resource, fieldName, status, comments },
   user,

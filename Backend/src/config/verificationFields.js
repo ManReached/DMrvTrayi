@@ -10,6 +10,48 @@ const OVERALL_STATUS = {
    "PENDING": "PENDING"
 };
 
+const CONDITIONAL_VERIFICATION_FIELDS = {
+  FarmerDetails: {
+    havingBankAccount: [
+      "bankName",
+      "branchName",
+      "ifscCode",
+      "accountNumber",
+      "bankPassbookPhoto",
+    ],
+
+    optedForInstitutionalCropLoanInThisCroppingSeason: [
+      "ifOptedFromTheCropLoanThenWhichBank",
+    ],
+  },
+
+  Threshing: {
+    isMachine: [
+      "machineType",
+      "machineTypeId",
+      "isMachineHired",
+      "machineRentPerAcre",
+      "brandOfMachine",
+      "brandOfMachineId",
+    ],
+
+    isLabour: [
+      "hiredMaleLabours",
+      "hiredFemaleLabours",
+      "wagesPerDayPerMale",
+      "wagesPerDayPerFemale",
+      "domesticMaleLabours",
+      "domesticFemaleLabours",
+      "contractual",
+      "costPerAcre",
+    ],
+
+    isReferancePhotoAvailable: [
+      "referancePhoto",
+    ],
+  },
+};
+
 const MANDATORY_VERIFICATION_FIELDS =
    Object.freeze({
 
@@ -493,5 +535,6 @@ const MANDATORY_VERIFICATION_FIELDS =
 module.exports = {
    FIELD_STATUS,
    OVERALL_STATUS,
-   MANDATORY_VERIFICATION_FIELDS
+   MANDATORY_VERIFICATION_FIELDS,
+   CONDITIONAL_VERIFICATION_FIELDS,
 };

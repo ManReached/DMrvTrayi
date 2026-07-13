@@ -43,10 +43,6 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: () =>
-        buildInitialFieldVerification(
-          "FarmerDetails"
-        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -181,7 +177,6 @@ const schema = new mongoose.Schema(
     },
     ifOptedFromTheCropLoanThenWhichBank: {
       type: String,
-      default: "",
     },
     optedForCropInsurance: {
       type: Boolean,
@@ -217,26 +212,22 @@ const schema = new mongoose.Schema(
     },
     bankName: {
       type: String,
-      default: "",
     },
     branchName: {
       type: String,
-      default: "",
     },
     ifscCode: {
       type: String,
-      default: "",
     },
     accountNumber: {
       type: String,
-      default: "",
     },
     bankPassbookPhoto: {
-      originalName: { type: String, default: "" },
-      blobName: { type: String, default: "" },
-      url: { type: String, default: "" },
-      timeStamp: { type: String, default: "" },
-      coords: { type: Array, default: "" },
+      originalName: { type: String,},
+      blobName: { type: String,  },
+      url: { type: String,  },
+      timeStamp: { type: String, },
+      coords: { type: Array, },
     },
     otp: { type: Number, default: 1234 },
     phoneVerification: { type: Boolean, default: false },
