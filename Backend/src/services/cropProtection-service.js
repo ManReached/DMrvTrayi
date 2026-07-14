@@ -3,7 +3,7 @@ const Repository = require("../database/models/cropProtection");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
 const { v4: uuidv4 } = require('uuid');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead, buildConditionalFieldUpdates, buildInitialFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -58,6 +58,27 @@ class Service {
                 let skippedFields = [], resubmittedFields = [];
                 const exist = await Repository.findOne({ id });
                 if (exist) {
+                    const {
+                      cleanedData,
+                      $set: conditionalSet,
+                      $unset,
+                    } = buildConditionalFieldUpdates(
+                      "CropProtectionOperations",
+                      exist,
+                      userInputs
+                    );
+
+                    updateQuery = {
+                      $set: {
+                        ...cleanedData,
+                        ...conditionalSet,
+                      },
+                    };
+
+                    if (Object.keys($unset).length > 0) {
+                      updateQuery.$unset = $unset;
+                    }
+
                     const result = buildEditAuditLogs(exist, userInputs, user);
                     skippedFields = result.verifiedFields || [];
                     resubmittedFields = result.resubmittedFields || [];
@@ -89,7 +110,20 @@ class Service {
             }
 
             // Create new item using `userInputs`
-            const data = await Repository.create(userInputs);
+            const {
+              cleanedData
+            } = buildConditionalFieldUpdates(
+              "CropProtectionOperations",
+              {},
+              userInputs
+            );
+
+            cleanedData.fieldVerification = buildInitialFieldVerification(
+              "CropProtectionOperations",
+              cleanedData
+            );
+
+            const data = await Repository.create(cleanedData);
 
             // Check if creation was successful
             if (data) {

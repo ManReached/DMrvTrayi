@@ -10,6 +10,8 @@ const {
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
+  buildConditionalFieldUpdates,
+  buildInitialFieldVerification,
 } = require("../utils");
 const {
   RESOURCES_DATA,
@@ -47,6 +49,27 @@ class Service {
             msg: "All soil amendment details are required.",
           };
         }
+        const {
+          cleanedData,
+          $set: conditionalSet,
+          $unset,
+        } = buildConditionalFieldUpdates(
+          "SoilAmendmentsBaseline",
+          existingRecord,
+          userInputs
+        );
+
+        updateQuery = {
+          $set: {
+            ...cleanedData,
+            ...conditionalSet,
+          },
+        };
+
+        if (Object.keys($unset).length > 0) {
+          updateQuery.$unset = $unset;
+        }
+
         const { resubmittedFields, auditLogs, verifiedFields } =
           buildEditAuditLogs(existingRecord, userInputs, user);
         skippedFields = verifiedFields || [];
@@ -101,7 +124,20 @@ class Service {
           msg: "All soil amendment details are required.",
         };
       }
-      const data = await Repository.create(userInputs);
+      const {
+        cleanedData
+      } = buildConditionalFieldUpdates(
+        "SoilAmendmentsBaseline",
+        {},
+        userInputs
+      );
+
+      cleanedData.fieldVerification = buildInitialFieldVerification(
+        "SoilAmendmentsBaseline",
+        cleanedData
+      );
+
+      const data = await Repository.create(cleanedData);
       if (data) {
         result = { status: true, msg: "Added successfully", data };
       } else {

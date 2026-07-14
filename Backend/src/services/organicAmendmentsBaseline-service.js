@@ -9,7 +9,9 @@ const {
   removeDuplicateObjects,
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
-  markNotificationsAsRead
+  markNotificationsAsRead,
+  buildConditionalFieldUpdates,
+  buildInitialFieldVerification
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
@@ -40,6 +42,27 @@ class Service {
         return { status: false, msg: "Rabi quantity is required" };
     }
 }
+                    const {
+                      cleanedData,
+                      $set: conditionalSet,
+                      $unset,
+                    } = buildConditionalFieldUpdates(
+                      "OrganicAmendmentsBaseline",
+                      existingRecord,
+                      userInputs
+                    );
+
+                    updateQuery = {
+                      $set: {
+                        ...cleanedData,
+                        ...conditionalSet,
+                      },
+                    };
+
+                    if (Object.keys($unset).length > 0) {
+                      updateQuery.$unset = $unset;
+                    }
+
                     const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
                     skippedFields = verifiedFields || [];
                     if (auditLogs.length > 0) {
@@ -109,7 +132,20 @@ class Service {
                         };
                     }
                     }
-                const data = await Repository.create(userInputs);
+                const {
+                  cleanedData
+                } = buildConditionalFieldUpdates(
+                  "OrganicAmendmentsBaseline",
+                  {},
+                  userInputs
+                );
+
+                cleanedData.fieldVerification = buildInitialFieldVerification(
+                  "OrganicAmendmentsBaseline",
+                  cleanedData
+                );
+
+                const data = await Repository.create(cleanedData);
                 if (data) {
                     if (data.dateOfApplication) {
                         const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.organicAmendmentsBaseline)
