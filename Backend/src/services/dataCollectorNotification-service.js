@@ -67,6 +67,14 @@ class Service {
       }
 
       const notifications = await Repository.find(filter)
+        .populate({
+            path: "plot",
+            select: "plotCode -_id"
+        })
+        .populate({
+            path: "season",
+            select: "seasonName cultivationYear seasonType -_id"
+        })
         .select("-_id -__v")
         .sort({ createdAt: -1 })
         .lean();
