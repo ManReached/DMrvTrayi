@@ -41,8 +41,15 @@ class Service {
                     name: {
                         $regex: search,
                         $options: 'i',
-                    },
+                    }
                 },
+                {
+                    
+                    code: {
+                        $regex: search,
+                        $options: 'i',
+                    }
+                }
             ];
             delete query.search;
         }

@@ -27,6 +27,7 @@ module.exports = {
     user: 'Users',
     clients: 'Clients',
     dataCollector: 'Data Collectors',
+    warehouseManager: 'Warehouse Manager',
     farmerDetails: 'Farmers',
     projects: 'Projects',
     seasonDetails: 'Seasons',
@@ -45,6 +46,10 @@ module.exports = {
     seedVarity: 'Seed Varity',
     pratice: 'Pratice',
     notification: 'Notifications',
+  },
+  PRODUCT_RESOURCES_DATA: {
+    productCategory: 'Product Category',
+    productSubCategory: 'Product Sub Category',
   },
   POP_RESOURCES_DATA: {
     farmOperations: 'Farm Operations',
