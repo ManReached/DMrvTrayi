@@ -1,5 +1,5 @@
 const Repository = require("../database/models/product");
-//const ProductVariant = require("../database/models/productVariant");
+const ProductVariant = require("../database/models/productVariant");
 const {
   removeDuplicateObjects,
   ValidateDuplicateExistence,
@@ -67,16 +67,16 @@ class Service {
   }
 
   async HardDelete(id) {
-    // const count = await ProductCategory.countDocuments({
-    //   categoryId: id,
-    // });
+    const count = await ProductVariant.countDocuments({
+      categoryId: id,
+    });
 
-    // if (count > 0) {
-    //   return {
-    //     status: false,
-    //     msg: "Cannot delete category. Subcategories exist.",
-    //   };
-    // }
+    if (count > 0) {
+      return {
+        status: false,
+        msg: "Cannot delete Product. Product Variants exist.",
+      };
+    }
 
     const data = await Repository.findOneAndDelete({ id });
     if (data) {

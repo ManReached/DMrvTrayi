@@ -1,3 +1,4 @@
+const regionalPrice = require('./regionalPrice');
 
 module.exports = {
     roles: require('./roles'),
@@ -67,5 +68,7 @@ module.exports = {
     productCategory: require('./productCategory'),
     productSubCategory: require('./productSubCategory'),
     productBrand: require('./productBrand'),
-    product: require('./product')
+    product: require('./product'),
+    productVariant : require('./productVariant'),
+    regionalPrice : require('./regionalPrice') ,
 }

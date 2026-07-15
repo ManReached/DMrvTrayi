@@ -51,7 +51,9 @@ module.exports = {
     productCategory: 'Product Category',
     productSubCategory: 'Product Sub Category',
     productBrand : 'Product Brand',
-    product : 'Product'
+    product : 'Product',
+    productVariant : 'Product Variant',
+    regionalPrice : 'Regional Price'
   },
   POP_RESOURCES_DATA: {
     farmOperations: 'Farm Operations',
