@@ -8,7 +8,9 @@ const {
     removeDuplicateObjects,
     buildEditAuditLogs,
     buildFieldVerificationStatusUpdate,
-    markNotificationsAsRead
+    markNotificationsAsRead,
+    buildConditionalFieldUpdates,
+    buildInitialFieldVerification,
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
@@ -17,7 +19,9 @@ class Service {
         if (id) {
             console.log(user)
             const existingRecord = await Repository.findOne({ id });
-            let updateQuery = { $set: userInputs };
+            let updateQuery = {
+                $set: {}
+            };
             let skippedFields = [];
             if (existingRecord) {
                 const mergedData = {
@@ -41,6 +45,19 @@ class Service {
           }
         }
                 const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
+                const {
+                    cleanedData,
+                    $set: conditionalSet,
+                    $unset,
+                } = buildConditionalFieldUpdates(
+                    "PostHarvestBaseline",
+                    exist,
+                    userInputs
+                );
+                updateQuery.$set = {
+                    ...cleanedData,
+                    ...conditionalSet,
+                };
                 skippedFields = verifiedFields || [];
                 if (auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: auditLogs } };
@@ -57,6 +74,9 @@ class Service {
                         ...updateQuery.$set,
                         ...fieldVerificationUpdates
                     };
+                }
+                 if (Object.keys($unset).length > 0) {
+                    updateQuery.$unset = $unset;
                 }
 
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
@@ -95,7 +115,20 @@ class Service {
                       };
                     }
                   }
-            const data = await Repository.create(userInputs);
+            const { cleanedData } =
+                buildConditionalFieldUpdates(
+                    "PostHarvestBaseline",
+                    {},
+                    userInputs
+                );
+
+            cleanedData.fieldVerification =
+                buildInitialFieldVerification(
+                    "PostHarvestBaseline",
+                    cleanedData
+                );
+
+            const data = await Repository.create(cleanedData);
             if (data) {
                 return { status: true, msg: 'Added successfully', data };
             } else {

@@ -10,6 +10,8 @@ const {
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
+  buildConditionalFieldUpdates,
+  buildInitialFieldVerification,
 } = require("../utils");
 const {
   RESOURCES_DATA,
@@ -22,7 +24,9 @@ class Service {
     if (id) {
       console.log(user);
       const existingRecord = await Repository.findOne({ id });
-      let updateQuery = { $set: userInputs };
+      let updateQuery = {
+        $set: {}
+      };
       let skippedFields = [];
       if (existingRecord) {
         const mergedData = {
@@ -44,6 +48,19 @@ class Service {
         }
         const { resubmittedFields, auditLogs, verifiedFields } =
           buildEditAuditLogs(existingRecord, userInputs, user);
+        const {
+          cleanedData,
+          $set: conditionalSet,
+          $unset,
+        } = buildConditionalFieldUpdates(
+          "LandPreparationBaseline",
+          exist,
+          userInputs
+        );
+        updateQuery.$set = {
+          ...cleanedData,
+          ...conditionalSet,
+        };
         skippedFields = verifiedFields || [];
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
@@ -59,6 +76,9 @@ class Service {
             ...fieldVerificationUpdates,
           };
         }
+         if (Object.keys($unset).length > 0) {
+                    updateQuery.$unset = $unset;
+                }
         const data = await Repository.findOneAndUpdate({ id }, updateQuery, {
           new: true,
           useFindAndModify: false,
@@ -105,7 +125,21 @@ class Service {
           };
         }
       }
-      const data = await Repository.create(userInputs);
+
+      const { cleanedData } =
+        buildConditionalFieldUpdates(
+          "LandPreparationBaseline",
+          {},
+          userInputs
+        );
+
+      cleanedData.fieldVerification =
+        buildInitialFieldVerification(
+          "LandPreparationBaseline",
+          cleanedData
+        );
+
+      const data = await Repository.create(cleanedData);
       if (data) {
         console.log("data", data);
         if (data.dateOfApplication) {
