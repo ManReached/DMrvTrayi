@@ -92,6 +92,18 @@ module.exports = {
       addedByName: 'Admin',
     },
     {
+      name: 'WarehouseManager',
+      description: 'He is the warehouse manager for the MRV Project.',
+      userPermissions: [
+        'WarehouseManager'
+      ],
+      defaultPages: [
+        'all pages'
+      ],
+      status: true,
+      addedByName: 'Admin',
+    },
+    {
       name: 'DataCollector',
       description: 'He is the data collector for the MRV Project.',
       userPermissions: [
