@@ -72,6 +72,7 @@ const {
   irrigationBaseline,
   productCategory,
   productSubCategory,
+  productBrand,
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
@@ -202,4 +203,5 @@ module.exports = async (app) => {
   payment(app);
   productCategory(app);
   productSubCategory(app);
+  productBrand(app);
 };

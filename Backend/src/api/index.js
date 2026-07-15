@@ -66,4 +66,5 @@ module.exports = {
     warehouseManager: require('./warehouseManager'),
     productCategory: require('./productCategory'),
     productSubCategory: require('./productSubCategory'),
+    productBrand: require('./productBrand'),
 }
