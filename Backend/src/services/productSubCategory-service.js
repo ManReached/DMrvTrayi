@@ -6,7 +6,10 @@ class Service {
       const exist = await ValidateDuplicateExistence(Repository, id, {
         name: userInputs.name,
         code: userInputs.code,
-      });
+      },
+    {
+        categoryId: userInputs.categoryId
+    });
 
       if (exist) {
         return {
@@ -32,7 +35,10 @@ class Service {
       const exist = await ValidateDuplicateExistence(Repository, id, {
         name: userInputs.name,
         code: userInputs.code,
-      });
+      },
+    {
+        categoryId: userInputs.categoryId
+    });
 
       if (exist) {
         return {

@@ -73,6 +73,7 @@ const {
   productCategory,
   productSubCategory,
   productBrand,
+  product,
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
@@ -204,4 +205,5 @@ module.exports = async (app) => {
   productCategory(app);
   productSubCategory(app);
   productBrand(app);
+  product(app);
 };

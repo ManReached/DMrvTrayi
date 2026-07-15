@@ -83,7 +83,7 @@ module.exports.ValidatePassword = async (enteredPassword, savedPassword) => {
   return bcrypt.compareSync(enteredPassword, savedPassword);
 };
 
-module.exports.ValidateDuplicateExistence = async(Repository, id, fields) => {
+module.exports.ValidateDuplicateExistence = async(Repository, id, fields, filter = {}) => {
   const conditions = [];
 
   for (const [key, value] of Object.entries(fields)) {
@@ -95,6 +95,7 @@ module.exports.ValidateDuplicateExistence = async(Repository, id, fields) => {
   if (!conditions.length) return null;
 
   return await Repository.findOne({
+     ...filter,
     ...(id && { id: { $ne: id } }),
     $or: conditions,
   });

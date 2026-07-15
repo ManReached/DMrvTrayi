@@ -50,7 +50,8 @@ module.exports = {
   PRODUCT_RESOURCES_DATA: {
     productCategory: 'Product Category',
     productSubCategory: 'Product Sub Category',
-    productBrand : 'Product Brand'
+    productBrand : 'Product Brand',
+    product : 'Product'
   },
   POP_RESOURCES_DATA: {
     farmOperations: 'Farm Operations',

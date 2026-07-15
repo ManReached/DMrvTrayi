@@ -67,4 +67,5 @@ module.exports = {
     productCategory: require('./productCategory'),
     productSubCategory: require('./productSubCategory'),
     productBrand: require('./productBrand'),
+    product: require('./product')
 }
