@@ -83,6 +83,22 @@ module.exports.ValidatePassword = async (enteredPassword, savedPassword) => {
   return bcrypt.compareSync(enteredPassword, savedPassword);
 };
 
+module.exports.ValidateDuplicateExistence = async(Repository, id, fields) => {
+  const conditions = [];
+
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== null && value !== "") {
+      conditions.push({ [key]: value });
+    }
+  }
+
+  if (!conditions.length) return null;
+
+  return await Repository.findOne({
+    ...(id && { id: { $ne: id } }),
+    $or: conditions,
+  });
+}
 module.exports.GenerateSignature = async (payload) => {
   try {
     return jwt.sign(payload, APP_SECRET, { expiresIn: "30d" });
