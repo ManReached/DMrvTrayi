@@ -53,7 +53,9 @@ module.exports = {
     productBrand : 'Product Brand',
     product : 'Product',
     productVariant : 'Product Variant',
-    regionalPrice : 'Regional Price'
+    regionalPrice : 'Regional Price',
+    warehouse : 'Warehouse',
+    productInventory : 'Product Inventory'
   },
   POP_RESOURCES_DATA: {
     farmOperations: 'Farm Operations',
