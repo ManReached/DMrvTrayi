@@ -73,4 +73,5 @@ module.exports = {
     regionalPrice : require('./regionalPrice') ,
     warehouse : require('./warehouse'),
     productInventory : require('./productInventory'),
+stockReceipt : require('./stockReceipt'),
 }
