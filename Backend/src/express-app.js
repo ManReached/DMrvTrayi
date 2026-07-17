@@ -79,6 +79,7 @@ const {
   warehouse,
   productInventory,
   stockReceipt,
+  stockReceiptItem,
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
@@ -216,4 +217,5 @@ module.exports = async (app) => {
   warehouse(app);
   productInventory(app); 
   stockReceipt(app);
+  stockReceiptItem(app);
 };

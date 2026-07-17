@@ -43,7 +43,6 @@ const stockReceiptSchema = new mongoose.Schema(
     warehouseId: {
       type: String,
       required: true,
-      ref: "Warehouse",
     },
 
     remarks: {
