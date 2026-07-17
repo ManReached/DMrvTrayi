@@ -1,4 +1,4 @@
-const RegionalPrice = require("../database/models/RegionalPrice");
+const RegionalPrice = require("../database/models/regionalPrice");
 const Repository = require("../database/models/productVariant");
 const {
   removeDuplicateObjects,
