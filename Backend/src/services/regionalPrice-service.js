@@ -1,4 +1,4 @@
-const Repository = require("../database/models/RegionalPrice");
+const Repository = require("../database/models/regionalPrice");
 
 class Service {
   async Create(userInputs, id) {
