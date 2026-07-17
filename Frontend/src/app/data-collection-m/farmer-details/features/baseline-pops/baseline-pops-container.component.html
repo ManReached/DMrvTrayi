@@ -1,8 +1,13 @@
-<!-- Case B1: Baseline — no baselineSeasonId at all -->
+<!-- Case B1: Baseline — no baselineSeasonId for selected plot -->
 <div class="fd-pop-no-season" *ngIf="!baselineSeasonLoading && !baselineSeasonId">
   <div class="fd-pop-no-season__icon"><i class="fa fa-anchor"></i></div>
-  <h3>No Baseline Season Available</h3>
-  <p>No baseline season was found for this farmer's plots.</p>
+  <h3>No Baseline POPs</h3>
+  <p *ngIf="selectedPlotCode">
+    Baseline POPs not created for <strong>{{ selectedPlotCode }}</strong>.
+  </p>
+  <p *ngIf="!selectedPlotCode">
+    Baseline POPs not created for this plot.
+  </p>
 </div>
 
 <!-- Case B2: Baseline — loading season details -->
@@ -87,7 +92,7 @@
   </div>
 
   <!-- POP Data Renderer -->
-  <div class="fd-pop-content" *ngIf="!popLoading && !popError && activePopData">
+  <div class="fd-pop-content" *ngIf="!popLoading && !popError && activePopData" [appVerificationFilterSection]="popFilter" [appVerificationEnabled]="isVerificationEnabled(activeTab)">
 
     <!-- Meta Row: Created / Updated / Status -->
     <div class="fd-pop-meta-strip">
@@ -124,6 +129,14 @@
         </div>
       </div>
     </div>
+
+    <!-- Verification Summary + Filters -->
+    <app-verification-field-filters
+      *ngIf="isVerificationEnabled(activeTab)"
+      [fields]="getPopVerifiableFieldsList()"
+      [activeFilter]="popFilter"
+      (filterChange)="popFilter = $event">
+    </app-verification-field-filters>
 
     <!-- Scalar Fields Section -->
     <div class="fd-pop-section" *ngIf="![

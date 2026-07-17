@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener, ViewChild, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ViewChild, TemplateRef, ViewEncapsulation, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
@@ -132,11 +132,28 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   error = false;
   errorMessage = '';
 
+  /* ─── Selected Plot (for plot-based POP selection) ──── */
+  selectedPlot: any = null;
+
+  @ViewChild('plotScrollContainer') plotScrollContainer!: ElementRef;
+  isPlotSectionExpanded = true;
+  showPlotLeftArrow = false;
+  showPlotRightArrow = false;
+
+  @ViewChild('navScrollContainer') navScrollContainer!: ElementRef;
+  showLeftArrow = false;
+  showRightArrow = false;
+  navigationScrollPosition = 0;
+
   /* ─── Season / POPs ─────────────────────────── */
   dynamicSeasonId: string | null = null;
   seasonData: any = null;
   seasonLoading = false;
   seasonError = false;
+
+  /* ─── Per-section loading flags (POP sections only) ─── */
+  loadingSeasonal = false;
+  loadingBaseline = false;
 
   /* ─── POP Type Toggle ─────────────────────────── */
   popType: PopType = 'seasonal';
@@ -241,6 +258,13 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     passBookPhoto:                  { label: 'Passbook Document',     category: 'DOCUMENTS'       },
     status:                         { label: 'Overall Status',        category: 'STATUS'          },
   };
+
+  /* ─── Verification Field Filters ────────────────── */
+  addressFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  primaryFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  identityFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  bankFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  popFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
 
   /* ─── Collapsible sections (farmer tab) ───────── */
   sections: { [key: string]: boolean } = {
@@ -362,7 +386,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   }
 
   /* ════════════════════════════════════════════════
-     DATA LOADING — PLOTS → SEASON → POP TABS
+     DATA LOADING — PLOTS → SELECT FIRST → SEASON → POP TABS
   ════════════════════════════════════════════════ */
   loadPlots(farmerId: string): void {
     this.plotsLoading = true;
@@ -370,22 +394,227 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         if (res?.status && res.data) {
           this.plots = res.data;
-          // Find the first plot that has an active dynamic season
-          const plotWithSeason = this.plots.find((p: any) => p.dynamicSeasonId);
-          if (plotWithSeason?.dynamicSeasonId) {
-            this.dynamicSeasonId = plotWithSeason.dynamicSeasonId;
-            this.loadSeasonAndBuildTabs(this.dynamicSeasonId!);
-          }
-          // Find the first plot that has a baseline season
-          const plotWithBaseline = this.plots.find((p: any) => p.baselineSeasonId);
-          if (plotWithBaseline?.baselineSeasonId) {
-            this.baselineSeasonId = plotWithBaseline.baselineSeasonId;
+          // Auto-select the first plot; selectPlot() drives all POP loading
+          if (this.plots.length) {
+            this.selectPlot(this.plots[0]);
           }
         }
         this.plotsLoading = false;
+        setTimeout(() => this.updateScrollArrows(), 300);
       },
       error: () => { this.plotsLoading = false; },
     });
+  }
+
+  /* ════════════════════════════════════════════════
+     PLOT SELECTION — drives per-plot POP data
+  ════════════════════════════════════════════════ */
+  selectPlot(plot: any): void {
+    if (!plot) return;
+    // Avoid re-selecting the same plot unless it's the initial load
+    if (this.selectedPlot?.id === plot.id) return;
+    this.selectedPlot = plot;
+    this.popFilter = 'ALL';
+
+    // ── Seasonal POPs ──────────────────────────────────────────────
+    const seasonalId: string | null = plot.dynamicSeasonId || null;
+    if (seasonalId !== this.dynamicSeasonId) {
+      this.dynamicSeasonId = seasonalId;
+      // Clear seasonal caches so stale data from a previous plot is not shown
+      this.popDataCache.clear();
+      this.popLoadingMap.clear();
+      this.popErrorMap.clear();
+      this.popTabs = [];
+      this.seasonData = null;
+      this.seasonError = false;
+      this.activePopData = null;
+
+      if (seasonalId) {
+        this.loadingSeasonal = true;
+        this.loadSeasonAndBuildTabs(seasonalId);
+      } else {
+        this.loadingSeasonal = false;
+        this.seasonLoading = false;
+      }
+    }
+
+    // ── Baseline POPs ──────────────────────────────────────────────
+    const baselineId: string | null = plot.baselineSeasonId || null;
+    if (baselineId !== this.baselineSeasonId) {
+      this.baselineSeasonId = baselineId;
+      // Clear baseline caches
+      this.baselineSeasonLoaded = false;
+      this.baselineSeasonData = null;
+      this.baselineSeasonError = false;
+      this.baselinePopTabs = [];
+      this.baselinePopDataCache.clear();
+      this.baselinePopLoadingMap.clear();
+      this.baselinePopErrorMap.clear();
+
+      if (!baselineId) {
+        // Mark as loaded so switchPopType doesn't try to fetch
+        this.baselineSeasonLoaded = true;
+        this.loadingBaseline = false;
+      }
+
+      // If user is currently on the Baseline POPs tab, reload immediately
+      if (this.popType === 'baseline') {
+        this.activePopData = null;
+        if (baselineId) {
+          this.loadingBaseline = true;
+          this.loadBaselineSeasonAndBuildTabs();
+        } else {
+          this.loadingBaseline = false;
+        }
+      }
+    }
+
+    // If user is currently viewing a seasonal POP tab, stay on the same tab key
+    // (tabs will be rebuilt by loadSeasonAndBuildTabs → buildPopTabs → setTab)
+    if (this.popType === 'seasonal' && this.isPopTab(this.activeTab) && seasonalId) {
+      // tabs will auto-select first after rebuild — let it happen naturally
+    }
+
+    setTimeout(() => {
+      this.scrollSelectedPlotIntoView();
+      this.updateScrollArrows();
+    }, 200);
+  }
+
+  /* ════════════════════════════════════════════════
+     PLOT CAROUSEL & TOGGLE ACTIONS
+  ════════════════════════════════════════════════ */
+  togglePlotSection(): void {
+    this.isPlotSectionExpanded = !this.isPlotSectionExpanded;
+    if (this.isPlotSectionExpanded) {
+      setTimeout(() => {
+        this.updateScrollArrows();
+        this.scrollSelectedPlotIntoView();
+      }, 360); // wait for collapse animation duration
+    }
+  }
+
+  updateScrollArrows(): void {
+    if (this.plotScrollContainer) {
+      const container = this.plotScrollContainer.nativeElement;
+      const scrollWidth = container.scrollWidth;
+      const clientWidth = container.clientWidth;
+      const scrollLeft = container.scrollLeft;
+
+      this.showPlotLeftArrow = scrollLeft > 5;
+      this.showPlotRightArrow = scrollLeft + clientWidth < scrollWidth - 5;
+    } else {
+      this.showPlotLeftArrow = false;
+      this.showPlotRightArrow = false;
+    }
+  }
+
+  scrollCarousel(direction: 'left' | 'right'): void {
+    if (this.plotScrollContainer) {
+      const container = this.plotScrollContainer.nativeElement;
+      const scrollAmount = container.clientWidth * 0.75;
+      container.scrollTo({
+        left: container.scrollLeft + (direction === 'left' ? -scrollAmount : scrollAmount),
+        behavior: 'smooth'
+      });
+      setTimeout(() => this.updateScrollArrows(), 300);
+    }
+  }
+
+  onWheel(event: WheelEvent): void {
+    if (this.plotScrollContainer) {
+      const container = this.plotScrollContainer.nativeElement;
+      if (container.scrollWidth > container.clientWidth) {
+        event.preventDefault();
+        container.scrollLeft += event.deltaY + event.deltaX;
+        this.updateScrollArrows();
+      }
+    }
+  }
+
+  scrollSelectedPlotIntoView(): void {
+    if (!this.plotScrollContainer || !this.selectedPlot) return;
+    const container = this.plotScrollContainer.nativeElement;
+    const activeEl = container.querySelector('.fd-plot-card--active') as HTMLElement;
+    if (activeEl) {
+      const elOffsetLeft = activeEl.offsetLeft;
+      const elWidth = activeEl.offsetWidth;
+      const containerWidth = container.clientWidth;
+      const containerScrollLeft = container.scrollLeft;
+
+      if (elOffsetLeft < containerScrollLeft) {
+        container.scrollTo({ left: elOffsetLeft - 12, behavior: 'smooth' });
+      } else if (elOffsetLeft + elWidth > containerScrollLeft + containerWidth) {
+        container.scrollTo({ left: elOffsetLeft + elWidth - containerWidth + 12, behavior: 'smooth' });
+      }
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.updateScrollArrows();
+    this.updateNavScrollArrows();
+  }
+
+  /* ════════════════════════════════════════════════
+     TOP NAVIGATION CAROUSEL ACTIONS
+  ════════════════════════════════════════════════ */
+  updateNavScrollArrows(): void {
+    if (this.navScrollContainer) {
+      const container = this.navScrollContainer.nativeElement;
+      const scrollWidth = container.scrollWidth;
+      const clientWidth = container.clientWidth;
+      const scrollLeft = container.scrollLeft;
+
+      this.navigationScrollPosition = scrollLeft;
+
+      this.showLeftArrow = scrollLeft > 5;
+      this.showRightArrow = scrollLeft + clientWidth < scrollWidth - 5;
+    } else {
+      this.showLeftArrow = false;
+      this.showRightArrow = false;
+    }
+  }
+
+  scrollNav(direction: 'left' | 'right'): void {
+    if (this.navScrollContainer) {
+      const container = this.navScrollContainer.nativeElement;
+      const scrollAmount = container.clientWidth * 0.75;
+      container.scrollTo({
+        left: container.scrollLeft + (direction === 'left' ? -scrollAmount : scrollAmount),
+        behavior: 'smooth'
+      });
+      setTimeout(() => this.updateNavScrollArrows(), 300);
+    }
+  }
+
+  onNavWheel(event: WheelEvent): void {
+    if (this.navScrollContainer) {
+      const container = this.navScrollContainer.nativeElement;
+      if (container.scrollWidth > container.clientWidth) {
+        event.preventDefault();
+        container.scrollLeft += event.deltaY + event.deltaX;
+        this.updateNavScrollArrows();
+      }
+    }
+  }
+
+  scrollActiveTabIntoView(): void {
+    if (!this.navScrollContainer) return;
+    const container = this.navScrollContainer.nativeElement;
+    const activeEl = container.querySelector('.fd-tab-btn--active') as HTMLElement;
+    if (activeEl) {
+      const elOffsetLeft = activeEl.offsetLeft;
+      const elWidth = activeEl.offsetWidth;
+      const containerWidth = container.clientWidth;
+      const containerScrollLeft = container.scrollLeft;
+
+      if (elOffsetLeft < containerScrollLeft) {
+        container.scrollTo({ left: elOffsetLeft - 12, behavior: 'smooth' });
+      } else if (elOffsetLeft + elWidth > containerScrollLeft + containerWidth) {
+        container.scrollTo({ left: elOffsetLeft + elWidth - containerWidth + 12, behavior: 'smooth' });
+      }
+    }
   }
 
   loadSeasonAndBuildTabs(seasonId: string): void {
@@ -400,10 +629,12 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           this.buildPopTabs(seasonDoc);
         }
         this.seasonLoading = false;
+        this.loadingSeasonal = false;
       },
       error: () => {
         this.seasonError = true;
         this.seasonLoading = false;
+        this.loadingSeasonal = false;
       },
     });
   }
@@ -420,6 +651,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         sno:   parseInt(p.sno || '0'),
       }));
     this.popTabs = tabs;
+    setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
   /* ════════════════════════════════════════════════
@@ -480,16 +712,26 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   setTab(key: TabKey): void {
     this.activeTab = key;
     this.openMenuField = null;
+    this.popFilter = 'ALL';
     // Trigger lazy load for POP tabs
     if (key !== 'farmers' && key !== 'farm') {
       this.loadPopDataIfNeeded(key as string);
     }
+    setTimeout(() => {
+      this.scrollActiveTabIntoView();
+      this.updateNavScrollArrows();
+    }, 150);
   }
 
   setBaselineTab(key: string): void {
     this.activeTab = key;
     this.openMenuField = null;
+    this.popFilter = 'ALL';
     this.loadBaselinePopDataIfNeeded(key);
+    setTimeout(() => {
+      this.scrollActiveTabIntoView();
+      this.updateNavScrollArrows();
+    }, 150);
   }
 
   /** Switch between Seasonal and Baseline POP modes */
@@ -512,6 +754,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         this.setBaselineTab(this.baselinePopTabs[0].key);
       }
     }
+    setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
   isPopTab(key: TabKey): boolean {
@@ -675,11 +918,13 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           }
         }
         this.baselineSeasonLoading = false;
+        this.loadingBaseline = false;
       },
       error: () => {
         this.baselineSeasonLoaded = true;
         this.baselineSeasonError = true;
         this.baselineSeasonLoading = false;
+        this.loadingBaseline = false;
       },
     });
   }
@@ -694,6 +939,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         icon:  BASELINE_POP_ICON_MAP[p.popName]  || 'fa-file-text-o',
         sno:   parseInt(p.sno || '0'),
       }));
+    setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
   loadBaselinePopDataIfNeeded(popName: string): void {
@@ -1165,6 +1411,80 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   getInitials(name: string): string {
     if (!name) return 'U';
     return name.charAt(0).toUpperCase();
+  }
+
+  /* ─── Verification Filter Helpers ───────────────── */
+  getAddressVerifiableFields(): Array<{ key: string, status: string }> {
+    return this.addressFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
+  }
+
+  getPrimaryVerifiableFields(): Array<{ key: string, status: string }> {
+    return this.primaryFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
+  }
+
+  getIdentityVerifiableFields(): Array<{ key: string, status: string }> {
+    const keys = ['aadhaarNumber', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto'];
+    return keys.map(key => ({ key, status: this.getFieldStatus(key) }));
+  }
+
+  getBankVerifiableFields(): Array<{ key: string, status: string }> {
+    return this.bankFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
+  }
+
+  shouldShowFarmerField(section: string, fieldName: string): boolean {
+    let filter = 'ALL';
+    if (section === 'address') filter = this.addressFilter;
+    else if (section === 'primary') filter = this.primaryFilter;
+    else if (section === 'identity') filter = this.identityFilter;
+    else if (section === 'bank') filter = this.bankFilter;
+
+    if (filter === 'ALL') return true;
+    return this.getFieldStatus(fieldName) === filter;
+  }
+
+  shouldShowPopField(fieldName: string, operationItems?: any): boolean {
+    if (this.popFilter === 'ALL') return true;
+    return this.getFieldStatus(fieldName, operationItems) === this.popFilter;
+  }
+
+  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.activePopData) return [];
+    
+    const fields: Array<{ key: string, status: string }> = [];
+    const keys = new Set<string>();
+
+    this.getPopScalarFields(this.activePopData).forEach(f => {
+      if (!keys.has(f.key)) {
+        keys.add(f.key);
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      }
+    });
+
+    this.getPopImageFields(this.activePopData).forEach(f => {
+      if (!keys.has(f.key)) {
+        keys.add(f.key);
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      }
+    });
+
+    this.getPopArrayFields(this.activePopData).forEach(arr => {
+      if (!keys.has(arr.key)) {
+        keys.add(arr.key);
+        fields.push({ key: arr.key, status: this.getFieldStatus(arr.key) });
+      }
+      
+      arr.items.forEach(item => {
+        this.getSubItemFields(item).forEach(sf => {
+          if (!keys.has(sf.key)) {
+            keys.add(sf.key);
+            const status = this.getFieldStatus(sf.key, item.operationItems || item);
+            fields.push({ key: sf.key, status });
+          }
+        });
+      });
+    });
+
+    return fields;
   }
 
   /** Convert camelCase to Title Case with spaces */

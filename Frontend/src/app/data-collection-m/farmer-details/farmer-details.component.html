@@ -108,9 +108,132 @@
     </div>
   </div>
 
+  <!-- ══ PLOT SELECTOR SECTION ════════════════════════════════ -->
+  <div class="fd-plot-section" *ngIf="plots.length > 0 || plotsLoading">
+    
+    <!-- Section Header (always visible) -->
+    <div class="fd-plot-section__header" (click)="togglePlotSection()">
+      <div class="fd-plot-section__title">
+        <i class="fa fa-map"></i>
+        <span>Plots</span>
+      </div>
+      <button 
+        class="fd-plot-section__toggle" 
+        type="button" 
+        [title]="isPlotSectionExpanded ? 'Collapse plots' : 'Expand plots'"
+        [attr.aria-expanded]="isPlotSectionExpanded"
+      >
+        <i class="fa" [ngClass]="isPlotSectionExpanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+      </button>
+    </div>
+
+    <!-- Section Body (collapsible) -->
+    <div 
+      class="fd-plot-section__body" 
+      [class.fd-plot-section__body--collapsed]="!isPlotSectionExpanded"
+    >
+      <div>
+        <div class="fd-plot-carousel-wrapper">
+          
+          <!-- Left Carousel Arrow -->
+          <button 
+            *ngIf="showPlotLeftArrow && isPlotSectionExpanded && !plotsLoading" 
+            class="fd-carousel-arrow fd-carousel-arrow--left" 
+            type="button" 
+            (click)="scrollCarousel('left')"
+            title="Scroll Left"
+          >
+            <i class="fa fa-chevron-left"></i>
+          </button>
+
+          <!-- Skeleton while plots load -->
+          <div class="fd-plot-selector fd-plot-selector--skeleton" *ngIf="plotsLoading">
+            <div class="fd-plot-selector__track">
+              <div class="fd-plot-card-sk sk" *ngFor="let i of [1,2,3,4,5]"></div>
+            </div>
+          </div>
+
+          <!-- Plot cards (shown once plots are loaded) -->
+          <div 
+            #plotScrollContainer
+            class="fd-plot-selector" 
+            *ngIf="!plotsLoading && plots.length > 0"
+            (scroll)="updateScrollArrows()"
+            (wheel)="onWheel($event)"
+          >
+            <div class="fd-plot-selector__track">
+              <button
+                *ngFor="let plot of plots"
+                class="fd-plot-card"
+                [class.fd-plot-card--active]="selectedPlot?.id === plot.id"
+                [class.fd-plot-card--loading]="selectedPlot?.id === plot.id && (loadingSeasonal || loadingBaseline)"
+                (click)="selectPlot(plot)"
+                [id]="'plot-card-' + plot.id"
+                [attr.aria-pressed]="selectedPlot?.id === plot.id"
+              >
+                <div class="fd-plot-card__header">
+                  <span class="fd-plot-card__code">{{ plot.plotCode || '—' }}</span>
+                  <i class="fa fa-check-circle fd-plot-card__check"
+                     *ngIf="selectedPlot?.id === plot.id && !(loadingSeasonal || loadingBaseline)"></i>
+                  <i class="fa fa-spinner fa-spin fd-plot-card__spinner"
+                     *ngIf="selectedPlot?.id === plot.id && (loadingSeasonal || loadingBaseline)"></i>
+                </div>
+
+                <div class="fd-plot-card__meta">
+                  {{ plot.totalAreaUnderProjectInAcres || '—' }} Acres
+                </div>
+
+                <div class="fd-plot-card__loc" [title]="plot.villageName + ', ' + plot.blockName">
+                  {{ plot.villageName }}, {{ plot.blockName }}
+                </div>
+
+                <div class="fd-plot-card__status">
+                  <span class="fd-plot-status-dot"
+                        [class.fd-plot-status-dot--active]="plot.isDynamicStatus === 'ONGOING' || plot.isDynamicStatus === 'COMPLETED'">
+                  </span>
+                  {{ plotStatusLabel(plot.isDynamicStatus) }}
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Carousel Arrow -->
+          <button 
+            *ngIf="showPlotRightArrow && isPlotSectionExpanded && !plotsLoading" 
+            class="fd-carousel-arrow fd-carousel-arrow--right" 
+            type="button" 
+            (click)="scrollCarousel('right')"
+            title="Scroll Right"
+          >
+            <i class="fa fa-chevron-right"></i>
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
   <!-- ══ STICKY TAB BAR ═══════════════════════════════════════ -->
   <div class="fd-tab-bar">
-    <div class="fd-tab-bar__inner">
+
+    <!-- Left Navigation Arrow -->
+    <button
+      *ngIf="showLeftArrow"
+      class="fd-nav-arrow fd-nav-arrow--left"
+      type="button"
+      (click)="scrollNav('left')"
+      title="Scroll Left"
+    >
+      <i class="fa fa-chevron-left"></i>
+    </button>
+
+    <div 
+      #navScrollContainer
+      class="fd-tab-bar__inner"
+      (scroll)="updateNavScrollArrows()"
+      (wheel)="onNavWheel($event)"
+    >
 
       <!-- Fixed Tabs: Farmers + Farm -->
       <button
@@ -166,6 +289,18 @@
       </button>
 
     </div>
+
+    <!-- Right Navigation Arrow -->
+    <button
+      *ngIf="showRightArrow"
+      class="fd-nav-arrow fd-nav-arrow--right"
+      type="button"
+      (click)="scrollNav('right')"
+      title="Scroll Right"
+    >
+      <i class="fa fa-chevron-right"></i>
+    </button>
+
   </div>
 
   <!-- ══ TAB CONTENT ══════════════════════════════════════════ -->
@@ -182,7 +317,14 @@
           <div class="fd-section-title"><i class="fa fa-map-marker"></i> Farmer Address</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['address']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['address']">
+        <div class="fd-section-body" *ngIf="sections['address']" [appVerificationFilterSection]="addressFilter">
+          <!-- Verification Summary + Filters -->
+          <app-verification-field-filters
+            [fields]="getAddressVerifiableFields()"
+            [activeFilter]="addressFilter"
+            (filterChange)="addressFilter = $event">
+          </app-verification-field-filters>
+
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of addressFields">
               <app-field-card
@@ -205,7 +347,14 @@
           <div class="fd-section-title"><i class="fa fa-user-circle-o"></i> Primary Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['primary']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['primary']">
+        <div class="fd-section-body" *ngIf="sections['primary']" [appVerificationFilterSection]="primaryFilter">
+          <!-- Verification Summary + Filters -->
+          <app-verification-field-filters
+            [fields]="getPrimaryVerifiableFields()"
+            [activeFilter]="primaryFilter"
+            (filterChange)="primaryFilter = $event">
+          </app-verification-field-filters>
+
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of primaryFields">
               <app-field-card
@@ -227,7 +376,14 @@
           <div class="fd-section-title"><i class="fa fa-id-card-o"></i> Identity Documents</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['identity']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['identity']">
+        <div class="fd-section-body" *ngIf="sections['identity']" [appVerificationFilterSection]="identityFilter">
+          <!-- Verification Summary + Filters -->
+          <app-verification-field-filters
+            [fields]="getIdentityVerifiableFields()"
+            [activeFilter]="identityFilter"
+            (filterChange)="identityFilter = $event">
+          </app-verification-field-filters>
+
           <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
             <app-field-card
               [label]="'Aadhaar Number'"
@@ -338,11 +494,18 @@
           <div class="fd-section-title"><i class="fa fa-university"></i> Bank Details</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['bank']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['bank']">
+        <div class="fd-section-body" *ngIf="sections['bank']" [appVerificationFilterSection]="bankFilter">
+          <!-- Verification Summary + Filters -->
+          <app-verification-field-filters
+            [fields]="getBankVerifiableFields()"
+            [activeFilter]="bankFilter"
+            (filterChange)="bankFilter = $event">
+          </app-verification-field-filters>
+
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of bankFields">
               <app-field-card
-                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''"
+                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== '' && shouldShowFarmerField('bank', f.key)"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -486,6 +649,7 @@
         [season]="baselineSeasonData?.seasonName"
         [crop]="baselineSeasonData?.cropName"
         [recordId]="activePopData?.id || activePopData?._id"
+        [selectedPlotCode]="selectedPlot?.plotCode || ''"
         [baselineSeasonLoading]="baselineSeasonLoading"
         [baselineSeasonId]="baselineSeasonId"
         [baselineSeasonError]="baselineSeasonError"
@@ -499,11 +663,17 @@
       <!-- SEASONAL POPs -->
       <ng-container *ngIf="popType === 'seasonal'">
 
-        <!-- Case S1: Seasonal — no dynamic season found -->
+        <!-- Case S1: Seasonal — no dynamic season for the selected plot -->
         <div class="fd-pop-no-season" *ngIf="!seasonLoading && !dynamicSeasonId">
           <div class="fd-pop-no-season__icon"><i class="fa fa-calendar-times-o"></i></div>
-          <h3>No Active Season</h3>
-          <p>No active dynamic season was found for this farmer's plots. POP data requires an ongoing season.</p>
+          <h3>No Seasonal POPs</h3>
+          <p *ngIf="selectedPlot">
+            Seasonal POPs not created for
+            <strong>{{ selectedPlot.plotCode || 'this plot' }}</strong>.
+          </p>
+          <p *ngIf="!selectedPlot">
+            Seasonal POPs not created for this plot.
+          </p>
         </div>
 
         <!-- Case S2: Seasonal — season is loading -->
@@ -570,7 +740,7 @@
         </div>
 
         <!-- ── POP Data Renderer ── -->
-        <div class="fd-pop-content" *ngIf="!isPopLoading() && !isPopError() && activePopData">
+        <div class="fd-pop-content" *ngIf="!isPopLoading() && !isPopError() && activePopData" [appVerificationFilterSection]="popFilter" [appVerificationEnabled]="isVerificationEnabled(activeTab)">
 
           <!-- Meta Row: Created / Updated / Status -->
           <div class="fd-pop-meta-strip">
@@ -607,6 +777,14 @@
               </div>
             </div>
           </div>
+
+          <!-- Verification Summary + Filters -->
+          <app-verification-field-filters
+            *ngIf="isVerificationEnabled(activeTab)"
+            [fields]="getPopVerifiableFieldsList()"
+            [activeFilter]="popFilter"
+            (filterChange)="popFilter = $event">
+          </app-verification-field-filters>
 
           <!-- =========================================================
                GENERIC POP RENDERER (For all POPs except Farm Operations & Seed Details)
