@@ -57,7 +57,8 @@ module.exports = {
     warehouse : 'Warehouse',
     productInventory : 'Product Inventory',
     stockReceipt : 'Stock Receipt',
-    stockReceiptItem : 'Stock Receipt Item'
+    stockReceiptItem : 'Stock Receipt Item',
+    productBatch : 'Product Batch',
   },
   POP_RESOURCES_DATA: {
     farmOperations: 'Farm Operations',
