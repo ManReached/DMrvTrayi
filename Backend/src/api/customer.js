@@ -10,7 +10,7 @@ module.exports = (app) => {
 
   // To listen
 
-  app.post("/customer", AuthRole(['WarehouseManager']), async (req, res, next) => {
+  app.post("/customer", UserAuth, async (req, res, next) => {
     try {
       const { id } = req.query;
       const { _id, fullName } = req.user;
@@ -37,7 +37,7 @@ module.exports = (app) => {
     }
   });
 
-  app.delete("/customer", AuthRole(['WarehouseManager']), async (req, res, next) => {
+  app.delete("/customer", UserAuth, async (req, res, next) => {
     try {
       const { id } = req.query;
       const data = await service.HardDelete(id);
@@ -47,7 +47,7 @@ module.exports = (app) => {
     }
   });
 
-  app.get("/customer", AuthRole(['WarehouseManager']), async (req, res, next) => {
+  app.get("/customer", UserAuth, async (req, res, next) => {
     try {
       const data = await service.Get(req.query);
       return res.json(data);
