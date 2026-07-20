@@ -51,7 +51,7 @@ class Service {
                     $unset,
                 } = buildConditionalFieldUpdates(
                     "OrganicAmendmentsBaseline",
-                    exist,
+                    existingRecord,
                     userInputs
                 );
                 updateQuery.$set = {

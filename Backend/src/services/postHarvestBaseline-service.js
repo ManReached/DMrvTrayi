@@ -25,7 +25,7 @@ class Service {
             let skippedFields = [];
             if (existingRecord) {
                 const mergedData = {
-          ...exist.toObject(),
+          ...existingRecord.toObject(),
           ...userInputs,
         };
 
@@ -51,7 +51,7 @@ class Service {
                     $unset,
                 } = buildConditionalFieldUpdates(
                     "PostHarvestBaseline",
-                    exist,
+                    existingRecord,
                     userInputs
                 );
                 updateQuery.$set = {

@@ -7,6 +7,7 @@ const {
     GenerateSignature,
     removeDuplicateObjects,
     buildEditAuditLogs,
+    buildConditionalFieldUpdates,
     buildFieldVerificationStatusUpdate,
     markNotificationsAsRead,
     buildInitialFieldVerification,
@@ -38,7 +39,7 @@ class Service {
                                   $unset,
                               } = buildConditionalFieldUpdates(
                                   "FertilizerDetailsBaseline",
-                                  exist,
+                                  existingRecord,
                                   userInputs
                               );
                               updateQuery.$set = {

@@ -75,9 +75,9 @@ class Service {
                         conditionalResult.$unset;
                     userInputs.operationItems = {
                         ...cleanedData,
-                        fieldVerification: {
-                            ...(existingOperation.operationItems.fieldVerification || {})
-                        }
+                        fieldVerification: existingOperation.operationItems.fieldVerification
+                            ? JSON.parse(JSON.stringify(existingOperation.operationItems.fieldVerification))
+                            : {}
                     };
                     if (result.verifiedFields.length > 0) userInputs._skippedFields = result.verifiedFields;
                     if (result.resubmittedFields.length > 0) {

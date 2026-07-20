@@ -69,6 +69,7 @@ class Service {
                             existingOperation.operationItems,
                             fakeNewData.operations[0].operationItems
                         );
+                   
 
                     const cleanedData =
                         conditionalResult.cleanedData;
@@ -80,9 +81,9 @@ class Service {
                         conditionalResult.$unset;
                    userInputs.operationItems = {
                         ...cleanedData,
-                        fieldVerification: {
-                            ...(existingOperation.operationItems.fieldVerification || {})
-                        }
+                        fieldVerification: existingOperation.operationItems.fieldVerification
+                            ? JSON.parse(JSON.stringify(existingOperation.operationItems.fieldVerification))
+                            : {}
                     };
                     if (result.verifiedFields.length > 0) userInputs._skippedFields = result.verifiedFields;
                     if (result.resubmittedFields.length > 0) {
@@ -94,6 +95,33 @@ class Service {
                                 verifiedByRole: '', verifiedAt: null, comments: ''
                             };
                         }
+                    }
+                }
+                for (const [path, value] of Object.entries(conditionalSet)) {
+
+                    if (!path.startsWith("fieldVerification.")) {
+                        continue;
+                    }
+
+                    const field =
+                        path.replace("fieldVerification.", "");
+
+                    userInputs.operationItems.fieldVerification[field] =
+                        value;
+                }
+                for (const path of Object.keys(conditionalUnset)) {
+
+                    if (path.startsWith("fieldVerification.")) {
+
+                        const field =
+                            path.replace("fieldVerification.", "");
+
+                        delete userInputs.operationItems.fieldVerification[field];
+
+                    } else {
+
+                        delete userInputs.operationItems[path];
+
                     }
                 }
                 const data = await Repository.findOneAndUpdate(
@@ -128,33 +156,7 @@ class Service {
                         updateQuery.$set = { ...updateQuery.$set, ...buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING) };
                     }
                 }
-                for (const [path, value] of Object.entries(conditionalSet)) {
 
-                    if (!path.startsWith("fieldVerification.")) {
-                        continue;
-                    }
-
-                    const field =
-                        path.replace("fieldVerification.", "");
-
-                    userInputs.operationItems.fieldVerification[field] =
-                        value;
-                }
-                for (const path of Object.keys(conditionalUnset)) {
-
-                    if (path.startsWith("fieldVerification.")) {
-
-                        const field =
-                            path.replace("fieldVerification.", "");
-
-                        delete userInputs.operationItems.fieldVerification[field];
-
-                    } else {
-
-                        delete userInputs.operationItems[path];
-
-                    }
-                }
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
                 if (data) {
                     if (resubmittedFields.length > 0) {

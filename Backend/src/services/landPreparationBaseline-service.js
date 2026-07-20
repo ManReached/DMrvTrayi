@@ -54,7 +54,7 @@ class Service {
           $unset,
         } = buildConditionalFieldUpdates(
           "LandPreparationBaseline",
-          exist,
+          existingRecord,
           userInputs
         );
         updateQuery.$set = {

@@ -93,11 +93,24 @@ class Service {
                     conditionalUnset =
                         conditionalResult.$unset;
                    
+                    let fieldVerifPlain = {};
+                    if (existingOperation.operationItems.fieldVerification) {
+                        if (typeof existingOperation.operationItems.fieldVerification.toJSON === 'function') {
+                            fieldVerifPlain = existingOperation.operationItems.fieldVerification.toJSON();
+                        } else if (existingOperation.operationItems.fieldVerification instanceof Map) {
+                            fieldVerifPlain = Object.fromEntries(existingOperation.operationItems.fieldVerification);
+                        } else {
+                            fieldVerifPlain = { ...existingOperation.operationItems.fieldVerification };
+                        }
+                        // Remove any remaining Mongoose internal keys
+                        Object.keys(fieldVerifPlain).forEach(key => {
+                            if (key.startsWith('$')) delete fieldVerifPlain[key];
+                        });
+                    }
+
                     userInputs.operationItems = {
                         ...cleanedData,
-                        fieldVerification: {
-                            ...(existingOperation.operationItems.fieldVerification || {})
-                        }
+                        fieldVerification: fieldVerifPlain
                     };
 
                     if (verifiedFields.length > 0) {

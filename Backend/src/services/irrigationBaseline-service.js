@@ -53,7 +53,7 @@ class Service {
           $unset,
         } = buildConditionalFieldUpdates(
           "IrrigationBaseline",
-          exist,
+          existingRecord,
           userInputs
         );
         updateQuery.$set = {
