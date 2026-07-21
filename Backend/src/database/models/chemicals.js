@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { fieldVerificationSchema } = require("./fieldVerification");
+const { buildInitialFieldVerification } = require("../../utils/index");
 const { auditLogSchema } = require("./auditLog");
 const {
     OVERALL_STATUS, FIELD_STATUS,
@@ -41,6 +42,10 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
+        default: () =>
+            buildInitialFieldVerification(
+                "Chemicals"
+            )
     },
     auditLogs: {
         type: [auditLogSchema],

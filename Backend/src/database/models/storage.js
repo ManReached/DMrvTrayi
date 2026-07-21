@@ -35,15 +35,19 @@ const schema = new mongoose.Schema({
     },
     dateOfOperation: {
         type: String,
+        default: '',
     },
     materialUsed: {
         type: String,
+        default: '',
     },
     totalAmountForPurchasingTheMaterialPerAcre: {
         type: Number,
+        default: 0,
     },
     transportationCostForUsingVehicle: {
         type: Number,
+        default: 0,
     },
     doYouUseAnyChemicalTreatmentForTheStoragePurpose: {
         type: Boolean,
@@ -51,12 +55,15 @@ const schema = new mongoose.Schema({
     },
     transportationCostFromHarvestToStorage: {
         type: Number,
+        default: 0,
     },
     netEconomicYieldAfterDrying: {
         type: Number,
+        default: 0,
     },
     sellingPriceOfQuintal: {
         type: Number,
+        default: 0,
     },
     isLabour: {
         type: Boolean,
@@ -64,18 +71,23 @@ const schema = new mongoose.Schema({
     },
     hiredMaleLabours: {
         type: Number,
+        default: 0,
     },
     hiredFemaleLabours: {
         type: Number,
+        default: 0,
     },
     wagesPerDayPerMale: {
         type: Number,
+        default: 0,
     },
     wagesPerDayPerFemale: {
         type: Number,
+        default: 0,
     },
     packingCostPerAcre: {
         type: Number,
+        default: 0,
     },
     domesticMaleLabours: {
         type: Number,
@@ -83,12 +95,15 @@ const schema = new mongoose.Schema({
     },
     domesticFemaleLabours: {
         type: Number,
+        default: 0,
     },
     contractual: {
         type: Boolean,
+        default: false,
     },
     costPerAcre: {
         type: Number,
+        default: 0,
     },
     isReferancePhotoAvailable: {
         type: Boolean,
@@ -125,6 +140,10 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
+        default: () =>
+            buildInitialFieldVerification(
+                "Storage"
+            )
     },
     auditLogs: {
         type: [auditLogSchema],

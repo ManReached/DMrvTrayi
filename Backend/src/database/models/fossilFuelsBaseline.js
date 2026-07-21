@@ -31,12 +31,21 @@ const schema = new mongoose.Schema({
   },
   typeOfFuel: {
     type: String,
+    required: function () {
+      return this.isFossilFuelUsedForMachinery === true
+    },
   },
   kharifSeasonQuantityPerAcreLitres: {
     type: Number,
+    required: function () {
+      return this.isFossilFuelUsedForMachinery === true
+    }
   },
   rabiSeasonQuantityPerAcreLitres: {
     type: Number,
+    required: function () {
+      return this.isFossilFuelUsedForMachinery === true
+    }
   },
   isReferancePhotoAvailable: {
     type: Boolean,
@@ -71,6 +80,10 @@ const schema = new mongoose.Schema({
   fieldVerification: {
     type: Map,
     of: fieldVerificationSchema,
+    default: () =>
+      buildInitialFieldVerification(
+        "FossilFuelsBaseline"
+      )
   },
   auditLogs: {
     type: [auditLogSchema],

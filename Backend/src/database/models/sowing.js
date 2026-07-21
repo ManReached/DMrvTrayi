@@ -59,12 +59,15 @@ const schema = new mongoose.Schema(
     },
     machineTypeId: {
       type: String,
+      default: "",
     },
     brandOfMachineId: {
       type: String,
+      default: "",
     },
     machineType: {
       type: String,
+      default: "",
     },
     isMachineHired: {
       type: Boolean,
@@ -72,9 +75,11 @@ const schema = new mongoose.Schema(
     },
     machineRentPerAcre: {
       type: Number,
+      default: 0,
     },
     brandOfMachine: {
       type: String,
+      default: "",
     },
     isLabour: {
       type: Boolean,
@@ -82,27 +87,35 @@ const schema = new mongoose.Schema(
     },
     hiredMaleLabours: {
       type: Number,
+      default: 0,
     },
     hiredFemaleLabours: {
       type: Number,
+      default: 0,
     },
     wagesPerDayPerMale: {
       type: Number,
+      default: 0,
     },
     wagesPerDayPerFemale: {
       type: Number,
+      default: 0,
     },
     domesticMaleLabours: {
       type: Number,
+      default: 0,
     },
     domesticFemaleLabours: {
       type: Number,
+      default: 0,
     },
     contractual: {
       type: Boolean,
+      default: false,
     },
     costPerAcre: {
       type: Number,
+      default: 0,
     },
     isReferancePhotoAvailable: {
       type: Boolean,
@@ -137,6 +150,10 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
+      default: () =>
+        buildInitialFieldVerification(
+          "Sowing"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],

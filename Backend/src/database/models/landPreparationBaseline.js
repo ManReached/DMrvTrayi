@@ -31,12 +31,21 @@ const schema = new mongoose.Schema(
     },
     averageTillageDepthinKharifInCm: {
       type: Number,
+      required: function () {
+        return this.isTillageDoneInLast3Years === true;
+      },
     },
     averageTillageDepthinRabiInCm: {
       type: Number,
+      required: function () {
+        return this.isTillageDoneInLast3Years === true;
+      }
     },
     numberOfTillageOperations: {
       type: Number,
+      required: function () {
+        return this.isTillageDoneInLast3Years === true;
+      }
     },
     addedByName: {
       type: String,
@@ -60,6 +69,10 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
+      default: () =>
+        buildInitialFieldVerification(
+          "LandPreparationBaseline"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
