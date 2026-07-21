@@ -2,6 +2,8 @@ const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS, } = re
 const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVerificationEligibility } = require("../utils/index");
 const NotificationService = require("./dataCollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
+const PlotRepository = require("../database/models/plotDetails");
+const SeasonRepository = require("../database/models/seasonDetails");
 class Service {
 async   updateFieldVerification(req) {
   const { resource, fieldName, id, objectId } = req.query;
@@ -116,20 +118,21 @@ async   updateFieldVerification(req) {
         let farmerCode = "";
         let dcId = "";
         let projectId="";
+        let plotId= "";
+        let seasonId="";
         if (resource === "farmerDetails") {
           farmerCode = rootDocument.farmerCode || "";
           farmerId = rootDocument.id;
           farmerName = rootDocument.farmerName || "";
           dcId = rootDocument.dcId || "";
           projectId = rootDocument.projectId || "";
-        } else {
+        }
+        else {
           farmerId = rootDocument.farmerId;
 
-          const FarmerModel = require(
-            "../database/models/farmerDetails"
-          );
+          
 
-          const farmer = await FarmerModel.findOne({
+          const farmer = await FarmerRepository.findOne({
             id: farmerId,
           });
 
@@ -140,7 +143,14 @@ async   updateFieldVerification(req) {
             dcId = farmer.dcId || "";
           }
         }
-
+        const plot = await PlotRepository.findOne({ farmerId });
+        if(plot){
+          plotId = plot?.id || "";
+        }
+        const season = await SeasonRepository.findOne({ id: rootDocument.seasonId });
+        if(season){
+          seasonId = season?.id || "";
+        }
         if (dcId) {
           let fieldValue;
 
@@ -164,6 +174,8 @@ async   updateFieldVerification(req) {
             farmerCode,
             projectId,
             farmerName: farmerName || "Unknown",
+            plotId,
+            seasonId,
             fieldName,
             fieldValue:
               fieldValue?.toString?.() ?? "",

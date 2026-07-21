@@ -37,6 +37,9 @@ const {
   roles,
   clients,
   dataCollector,
+  verificationOfficer,
+  verification,
+  warehouseManager,
   dashBoard,
   district,
   state,
@@ -67,8 +70,16 @@ const {
   amendments,
   irrigationFieldObservations,
   irrigationBaseline,
-  verificationOfficer,
-  verification,
+  productCategory,
+  productSubCategory,
+  productBrand,
+  product,
+  productVariant,
+  regionalPrice,
+  warehouse,
+  productInventory,
+  stockReceipt,
+  stockReceiptItem,
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
@@ -195,5 +206,16 @@ module.exports = async (app) => {
   irrigationFieldObservations(app);
   verificationOfficer(app);
   verification(app);
+  warehouseManager(app);
   payment(app);
+  productCategory(app);
+  productSubCategory(app);
+  productBrand(app);
+  product(app);
+  productVariant(app);
+  regionalPrice(app);
+  warehouse(app);
+  productInventory(app); 
+  stockReceipt(app);
+  stockReceiptItem(app);
 };

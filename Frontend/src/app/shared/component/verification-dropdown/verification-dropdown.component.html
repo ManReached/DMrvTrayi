@@ -17,9 +17,9 @@
     <!-- Trigger pill button -->
     <button
       class="fvs-trigger"
-      [class.fvs-trigger--verified]="currentStatus?.toUpperCase() === 'VERIFIED'"
-      [class.fvs-trigger--pending]="currentStatus?.toUpperCase() === 'PENDING'"
-      [class.fvs-trigger--unverified]="currentStatus?.toUpperCase() === 'UNVERIFIED'"
+      [class.fvs-trigger--verified]="currentStatus.toUpperCase() === 'VERIFIED'"
+      [class.fvs-trigger--pending]="currentStatus.toUpperCase() === 'PENDING'"
+      [class.fvs-trigger--unverified]="currentStatus.toUpperCase() === 'UNVERIFIED'"
       [class.fvs-trigger--loading]="loading"
       [class.fvs-trigger--disabled]="!hasVerificationPermission"
       (click)="toggleDropdown($event)"
@@ -50,14 +50,14 @@
         [class.fvs-option--verified]="opt.value === 'VERIFIED'"
         [class.fvs-option--pending]="opt.value === 'PENDING'"
         [class.fvs-option--unverified]="opt.value === 'UNVERIFIED'"
-        [class.fvs-option--active]="currentStatus?.toUpperCase() === opt.value"
+        [class.fvs-option--active]="currentStatus.toUpperCase() === opt.value"
         (click)="onStatusSelected(opt.value)"
         type="button"
       >
         <i class="fa fvs-option__icon" [ngClass]="opt.icon"></i>
         <span class="fvs-option__label">{{ opt.label }}</span>
         <i class="fa fa-check fvs-option__check"
-          *ngIf="currentStatus?.toUpperCase() === opt.value">
+          *ngIf="currentStatus.toUpperCase() === opt.value">
         </i>
       </button>
     </div>

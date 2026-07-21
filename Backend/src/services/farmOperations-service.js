@@ -3,7 +3,13 @@ const Repository = require("../database/models/farmOperations");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
 const { v4: uuidv4 } = require('uuid');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const {
+    buildEditAuditLogs,
+    buildFieldVerificationStatusUpdate,
+    markNotificationsAsRead,
+    buildConditionalFieldUpdates,
+    buildInitialFieldVerification,
+} = require("../utils");
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -15,8 +21,22 @@ class Service {
             if (newItem) {
                 const data = await Repository.findOne({ id });
                 userInputs.objectId = uuidv4();
+                const { cleanedData } =
+                    buildConditionalFieldUpdates(
+                        "FarmInnerOperations",
+                        {},
+                        userInputs.operationItems
+                    );
+
+                cleanedData.fieldVerification =
+                    buildInitialFieldVerification(
+                        "FarmInnerOperations",
+                        cleanedData
+                    );
+
+                userInputs.operationItems = cleanedData;
                 data.operations.push(userInputs)
-                data.save();
+                await data.save();
                 results = { status: true, msg: 'New Item successfully', data };
             } else if (objectId) {
                 // Try matching by objectId field first, then fall back to _id (for legacy clients)
@@ -24,7 +44,8 @@ class Service {
                 let updateFilter = { id, 'operations.objectId': objectId };
 
                 let existingDoc = await Repository.findOne(matchFilter);
-
+                 let conditionalSet = {};
+                 let conditionalUnset = {};
                 // Fallback: client may be sending MongoDB _id as objectId param
                 if (!existingDoc) {
                     matchFilter = { id, 'operations._id': objectId };
@@ -46,8 +67,51 @@ class Service {
                     // Wrap incoming changes as a fake top-level doc for buildEditAuditLogs
                     const fakeNewData = { operations: [{ objectId: resolvedObjectId, operationName: userInputs.operationName, operationItems: userInputs.operationItems || {} }] };
                     const { verifiedFields, resubmittedFields } = buildEditAuditLogs(existingDoc, fakeNewData, user);
-                    const updatedItems = fakeNewData.operations[0].operationItems;
-                    userInputs.operationItems = updatedItems;
+                    const existingOperation =
+                        existingDoc.operations.find(
+                            op => op.objectId === resolvedObjectId
+                        );
+                    if (!existingOperation) {
+                        return {
+                            status: false,
+                            msg: "Operation not found"
+                        };
+                    }
+                    const conditionalResult =
+                        buildConditionalFieldUpdates(
+                            "FarmInnerOperations",
+                            existingOperation.operationItems,
+                            fakeNewData.operations[0].operationItems
+                        );
+
+                    const cleanedData =
+                        conditionalResult.cleanedData;
+
+                    conditionalSet =
+                        conditionalResult.$set;
+
+                    conditionalUnset =
+                        conditionalResult.$unset;
+                   
+                    let fieldVerifPlain = {};
+                    if (existingOperation.operationItems.fieldVerification) {
+                        if (typeof existingOperation.operationItems.fieldVerification.toJSON === 'function') {
+                            fieldVerifPlain = existingOperation.operationItems.fieldVerification.toJSON();
+                        } else if (existingOperation.operationItems.fieldVerification instanceof Map) {
+                            fieldVerifPlain = Object.fromEntries(existingOperation.operationItems.fieldVerification);
+                        } else {
+                            fieldVerifPlain = { ...existingOperation.operationItems.fieldVerification };
+                        }
+                        // Remove any remaining Mongoose internal keys
+                        Object.keys(fieldVerifPlain).forEach(key => {
+                            if (key.startsWith('$')) delete fieldVerifPlain[key];
+                        });
+                    }
+
+                    userInputs.operationItems = {
+                        ...cleanedData,
+                        fieldVerification: fieldVerifPlain
+                    };
 
                     if (verifiedFields.length > 0) {
                         userInputs._skippedFields = verifiedFields;
@@ -71,7 +135,33 @@ class Service {
                         }
                     }
                 }
+                for (const [path, value] of Object.entries(conditionalSet)) {
 
+                    if (!path.startsWith("fieldVerification.")) {
+                        continue;
+                    }
+
+                    const field =
+                        path.replace("fieldVerification.", "");
+
+                    userInputs.operationItems.fieldVerification[field] =
+                        value;
+                }
+                for (const path of Object.keys(conditionalUnset)) {
+
+                    if (path.startsWith("fieldVerification.")) {
+
+                        const field =
+                            path.replace("fieldVerification.", "");
+
+                        delete userInputs.operationItems.fieldVerification[field];
+
+                    } else {
+
+                        delete userInputs.operationItems[path];
+
+                    }
+                }
                 const data = await Repository.findOneAndUpdate(
                     updateFilter,
                     { $set: { 'operations.$': userInputs } },
@@ -82,6 +172,7 @@ class Service {
                         await markNotificationsAsRead({
                             resourceName: 'farmOperations',
                             resourceId: id,
+                            operationId: userInputs.objectId,
                             fieldNames: userInputs._resubmittedFields.map(f => f.fieldName),
                             NotificationRepository: DataCollectorNotificationRepository,
                         });
@@ -101,9 +192,25 @@ class Service {
             }
         } else {
             if (userInputs.operations.length > 0) {
-                userInputs.operations.map(operation => {
+                userInputs.operations.forEach(operation => {
+
                     operation.objectId = uuidv4();
-                })
+
+                    const { cleanedData } =
+                        buildConditionalFieldUpdates(
+                            "FarmInnerOperations",
+                            {},
+                            operation.operationItems
+                        );
+
+                    cleanedData.fieldVerification =
+                        buildInitialFieldVerification(
+                            "FarmInnerOperations",
+                            cleanedData
+                        );
+
+                    operation.operationItems = cleanedData;
+                });
             }
             const data = await Repository.create(userInputs);
             if (data) {

@@ -6,9 +6,11 @@ const {
   generateRandomNumber,
   GenerateSignature,
   removeDuplicateObjects,
-  buildEditAuditLogs,
-  buildFieldVerificationStatusUpdate,
-  markNotificationsAsRead,
+    buildEditAuditLogs,
+    buildFieldVerificationStatusUpdate,
+    markNotificationsAsRead,
+    buildConditionalFieldUpdates,
+    buildInitialFieldVerification,
 } = require("../utils");
 const {
   RESOURCES_DATA,
@@ -20,7 +22,9 @@ class Service {
   async Create(userInputs, id, user) {
     if (id) {
       const existingRecord = await Repository.findOne({ id });
-      let updateQuery = { $set: userInputs };
+      let updateQuery = {
+        $set: {}
+      };
       let skippedFields = [];
       if (existingRecord) {
         const mergedData = { ...existingRecord.toObject(), ...userInputs };
@@ -43,6 +47,19 @@ class Service {
         }
         const { resubmittedFields, auditLogs, verifiedFields } =
           buildEditAuditLogs(existingRecord, userInputs, user);
+        const {
+          cleanedData,
+          $set: conditionalSet,
+          $unset,
+        } = buildConditionalFieldUpdates(
+          "IrrigationBaseline",
+          existingRecord,
+          userInputs
+        );
+        updateQuery.$set = {
+          ...cleanedData,
+          ...conditionalSet,
+        };
         skippedFields = verifiedFields || [];
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
@@ -58,6 +75,9 @@ class Service {
             ...fieldVerificationUpdates,
           };
         }
+         if (Object.keys($unset).length > 0) {
+                    updateQuery.$unset = $unset;
+                }
         const data = await Repository.findOneAndUpdate({ id }, updateQuery, {
           new: true,
           useFindAndModify: false,
@@ -95,7 +115,21 @@ class Service {
           };
         }
       }
-      const data = await Repository.create(userInputs);
+      const { cleanedData } =
+        buildConditionalFieldUpdates(
+          "IrrigationBaseline",
+          {},
+          userInputs
+        );
+
+      cleanedData.fieldVerification =
+        buildInitialFieldVerification(
+          "IrrigationBaseline",
+          cleanedData
+        );
+
+      const data = await Repository.create(cleanedData);
+      
       if (data) {
         return { status: true, msg: "Added successfully", data };
       } else {

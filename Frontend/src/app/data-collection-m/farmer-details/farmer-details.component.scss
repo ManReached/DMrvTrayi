@@ -257,6 +257,267 @@ $text-muted:     #94a3b8;
   letter-spacing: 0.4px;
 }
 
+/* ── PLOT SELECTOR SECTION ───────────────────────────────── */
+.fd-plot-section {
+  background: $surface;
+  border-radius: 16px;
+  margin-top: 20px;
+  border: 1px solid $border;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+.fd-plot-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  cursor: pointer;
+  background: $surface;
+  border-radius: 16px;
+  transition: background 0.15s;
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+.fd-plot-section__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: $text-primary;
+
+  i {
+    color: $green;
+    font-size: 18px;
+  }
+}
+
+.fd-plot-section__toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #bbf7d0; // light green border
+  background: #f0fdf4;       // light green background
+  color: $green;             // green chevron
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #15803d;
+    transform: scale(1.05);
+  }
+}
+
+.fd-plot-section__body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, padding 0.35s ease;
+  opacity: 1;
+  padding: 0 24px 20px;
+  border-top: 1px solid $border;
+  background: $surface;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+
+  &--collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-color: transparent;
+  }
+
+  & > div {
+    overflow: hidden;
+  }
+}
+
+/* ── HORIZONTAL CAROUSEL ────────────────────────────────── */
+.fd-plot-carousel-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.fd-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s ease;
+  color: #475569;
+
+  &:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  &--left {
+    left: -16px;
+  }
+
+  &--right {
+    right: -16px;
+  }
+}
+
+.fd-plot-selector {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none; // Firefox
+  -ms-overflow-style: none; // IE/Edge
+  
+  &::-webkit-scrollbar {
+    display: none; // Chrome/Safari/Webkit
+  }
+
+  &__track {
+    display: flex;
+    gap: 12px;
+    padding: 4px 2px;
+  }
+
+  // Skeleton variant
+  &--skeleton .fd-plot-card-sk {
+    min-width: 170px;
+    height: 96px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+}
+
+.fd-plot-card {
+  min-width: 170px;
+  max-width: 210px;
+  flex-shrink: 0;
+  background: $surface;
+  border: 2px solid $border;
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.15s, background 0.18s;
+  position: relative;
+
+  &:hover:not(.fd-plot-card--active) {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 20px rgba(37,99,235,0.10);
+    transform: translateY(-2px);
+  }
+
+  // Active (selected) state — green highlight
+  &--active {
+    border-color: $green;
+    background: #f0fdf4;
+    box-shadow: 0 4px 20px rgba(22,163,74,0.15);
+    transform: translateY(-1px);
+  }
+
+  // Loading state on active card — subtle pulse
+  &--loading {
+    border-color: #34d399;
+    animation: plot-card-pulse 1.2s ease-in-out infinite;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  &__code {
+    font-size: 13px;
+    font-weight: 700;
+    color: $text-primary;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__check {
+    color: $green;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  &__spinner {
+    color: $green;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  &__meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-secondary;
+    margin-bottom: 3px;
+  }
+
+  &__loc {
+    font-size: 11px;
+    color: $text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 7px;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: $text-muted;
+  }
+}
+
+.fd-plot-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  flex-shrink: 0;
+  transition: background 0.2s;
+
+  &--active { background: $green; box-shadow: 0 0 4px rgba(22,163,74,0.4); }
+}
+
+@keyframes plot-card-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0.15); }
+  50%       { box-shadow: 0 0 0 6px rgba(22,163,74,0.05); }
+}
+
 /* ── STICKY TAB BAR (Exact Equilibrium Match) ────────────── */
 .fd-tab-bar {
   position: sticky;
@@ -268,6 +529,41 @@ $text-muted:     #94a3b8;
   padding: 8px;
   box-shadow: 0 4px 24px rgba(0,0,0,0.15);
   overflow: hidden;
+}
+
+.fd-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(30, 41, 59, 0.9); // dark navy/slate
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 102;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+  font-size: 11px;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  &--left {
+    left: 8px;
+  }
+
+  &--right {
+    right: 8px;
+  }
 }
 
 .fd-tab-bar__inner {

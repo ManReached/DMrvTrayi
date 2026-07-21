@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewEncapsulation, OnChanges, SimpleChanges } from '@angular/core';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { FarmerDetailsService } from '../../services/farmer-details.service';
 import { VerificationService } from '../../services/verification.service';
@@ -6,14 +6,22 @@ import { VerificationService } from '../../services/verification.service';
 @Component({
   selector: 'app-baseline-pops-container',
   templateUrl: './baseline-pops-container.component.html',
+  styleUrls: [], // Optional
   encapsulation: ViewEncapsulation.None
 })
-export class BaselinePopsContainerComponent {
+export class BaselinePopsContainerComponent implements OnChanges {
   @Input() activePopData: any = null;
   @Input() activeTab: string = '';
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['activeTab'] || changes['activePopData']) {
+      this.popFilter = 'ALL';
+    }
+  }
   @Input() season: string = '';
   @Input() crop: string = '';
   @Input() recordId: string = '';
+  @Input() selectedPlotCode: string = '';
 
   @Input() baselineSeasonLoading = false;
   @Input() baselineSeasonId: string | null = null;
@@ -28,6 +36,7 @@ export class BaselinePopsContainerComponent {
   sections: { [key: string]: boolean } = {};
   auditSearchQuery = '';
   auditQuickFilter = 'ALL';
+  popFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
 
   constructor(
     private imageViewer: ImageViewerService,
@@ -65,8 +74,8 @@ export class BaselinePopsContainerComponent {
     return this.farmerDetailsService.getSubResourceName(tab);
   }
 
-  getFieldStatus(key: string): string {
-    return this.verificationService.getFieldStatus(key, this.activeTab, this.activePopData, null);
+  getFieldStatus(key: string, operationItems?: any): string {
+    return this.verificationService.getFieldStatus(key, this.activeTab, this.activePopData, null, operationItems);
   }
 
   getPopScalarFields(data: any): Array<{ key: string; label: string; value: string }> {
@@ -222,5 +231,45 @@ export class BaselinePopsContainerComponent {
       startIndex = 0;
     }
     this.imageViewer.open(allImages, startIndex);
+  }
+
+  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.activePopData) return [];
+    
+    const fields: Array<{ key: string, status: string }> = [];
+    const keys = new Set<string>();
+
+    this.getPopScalarFields(this.activePopData).forEach(f => {
+      if (!keys.has(f.key)) {
+        keys.add(f.key);
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      }
+    });
+
+    this.getPopImageFields(this.activePopData).forEach(f => {
+      if (!keys.has(f.key)) {
+        keys.add(f.key);
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      }
+    });
+
+    this.getPopArrayFields(this.activePopData).forEach(arr => {
+      if (!keys.has(arr.key)) {
+        keys.add(arr.key);
+        fields.push({ key: arr.key, status: this.getFieldStatus(arr.key) });
+      }
+      
+      arr.items.forEach(item => {
+        this.getSubItemFields(item).forEach(sf => {
+          if (!keys.has(sf.key)) {
+            keys.add(sf.key);
+            const status = this.getFieldStatus(sf.key, item.operationItems || item);
+            fields.push({ key: sf.key, status });
+          }
+        });
+      });
+    });
+
+    return fields;
   }
 }

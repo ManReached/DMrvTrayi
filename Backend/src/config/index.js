@@ -29,6 +29,7 @@ module.exports = {
     user: 'Users',
     clients: 'Clients',
     dataCollector: 'Data Collectors',
+    warehouseManager: 'Warehouse Manager',
     farmerDetails: 'Farmers',
     projects: 'Projects',
     seasonDetails: 'Seasons',
@@ -47,6 +48,18 @@ module.exports = {
     seedVarity: 'Seed Varity',
     pratice: 'Pratice',
     notification: 'Notifications',
+  },
+  PRODUCT_RESOURCES_DATA: {
+    productCategory: 'Product Category',
+    productSubCategory: 'Product Sub Category',
+    productBrand : 'Product Brand',
+    product : 'Product',
+    productVariant : 'Product Variant',
+    regionalPrice : 'Regional Price',
+    warehouse : 'Warehouse',
+    productInventory : 'Product Inventory',
+    stockReceipt : 'Stock Receipt',
+    stockReceiptItem : 'Stock Receipt Item'
   },
   POP_RESOURCES_DATA: {
     farmOperations: 'Farm Operations',
@@ -86,6 +99,18 @@ module.exports = {
       description: 'He is the super admin for the MRV Project.',
       userPermissions: [
         'SuperAdmin'
+      ],
+      defaultPages: [
+        'all pages'
+      ],
+      status: true,
+      addedByName: 'Admin',
+    },
+    {
+      name: 'WarehouseManager',
+      description: 'He is the warehouse manager for the MRV Project.',
+      userPermissions: [
+        'WarehouseManager'
       ],
       defaultPages: [
         'all pages'

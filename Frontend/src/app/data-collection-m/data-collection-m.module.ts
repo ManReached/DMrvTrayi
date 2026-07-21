@@ -26,6 +26,7 @@ import { BaselinePopsContainerComponent } from './farmer-details/features/baseli
 import { BoundaryComparisonComponent } from './farmer-details/shared/boundary-comparison/boundary-comparison.component';
 import { OverallVerificationStatusComponent } from './farmer-details/shared/overall-verification-status/overall-verification-status.component';
 import { VerificationFieldFiltersComponent } from './farmer-details/shared/verification-field-filters/verification-field-filters.component';
+import { VerificationFilterSectionDirective } from './farmer-details/shared/verification-field-filters/verification-filter-section.directive';
 
 @NgModule({
   declarations: [
@@ -43,7 +44,8 @@ import { VerificationFieldFiltersComponent } from './farmer-details/shared/verif
     BaselinePopsContainerComponent,
     BoundaryComparisonComponent,
     OverallVerificationStatusComponent,
-    VerificationFieldFiltersComponent
+    VerificationFieldFiltersComponent,
+    VerificationFilterSectionDirective
   ],
   imports: [
     CommonModule,

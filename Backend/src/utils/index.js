@@ -83,6 +83,23 @@ module.exports.ValidatePassword = async (enteredPassword, savedPassword) => {
   return bcrypt.compareSync(enteredPassword, savedPassword);
 };
 
+module.exports.ValidateDuplicateExistence = async(Repository, id, fields, filter = {}) => {
+  const conditions = [];
+
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== null && value !== "") {
+      conditions.push({ [key]: value });
+    }
+  }
+
+  if (!conditions.length) return null;
+
+  return await Repository.findOne({
+     ...filter,
+    ...(id && { id: { $ne: id } }),
+    $or: conditions,
+  });
+}
 module.exports.GenerateSignature = async (payload) => {
   try {
     return jwt.sign(payload, APP_SECRET, { expiresIn: "30d" });
@@ -510,6 +527,21 @@ module.exports.buildConditionalFieldUpdates = (
     for (const field of allFields) {
       if (!newFields.includes(field)) {
         delete cleanedData[field];
+        if (field.includes('.')) {
+          const parts = field.split('.');
+          let current = cleanedData;
+          for (let i = 0; i < parts.length - 1; i++) {
+            if (current[parts[i]]) {
+              current = current[parts[i]];
+            } else {
+              current = null;
+              break;
+            }
+          }
+          if (current) {
+            delete current[parts[parts.length - 1]];
+          }
+        }
       }
     }
 
@@ -533,6 +565,19 @@ module.exports.buildConditionalFieldUpdates = (
       $set[`fieldVerification.${field}`] =
         { ...EMPTY_VERIFICATION };
     }
+  }
+
+  // Resolve MongoDB conflicts where $set and $unset target the same path hierarchy
+  const conflictingUnsets = [];
+  for (const unsetKey of Object.keys($unset)) {
+    for (const setKey of Object.keys(cleanedData)) {
+      if (unsetKey.startsWith(setKey + ".")) {
+        conflictingUnsets.push(unsetKey);
+      }
+    }
+  }
+  for (const unsetKey of conflictingUnsets) {
+    delete $unset[unsetKey];
   }
 
   return {

@@ -296,6 +296,10 @@ const CONDITIONAL_VERIFICATION_FIELDS = {
       true: ["amendments_last_3yrs"],
     },
   },
+  WaterManagementOperations : {},
+  PesticidesOperations : {},
+  HarvestBaseline:{},
+  FertilizerDetailsBaseline:{}
 };
 
 const MANDATORY_VERIFICATION_FIELDS = Object.freeze({
