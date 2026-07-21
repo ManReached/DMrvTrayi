@@ -3,6 +3,7 @@
   <!-- ── History Button ── -->
   <button
     class="fvs-history-btn"
+    [disabled]="!resource || !recordId || !fieldName || loading"
     (click)="onHistoryClick($event)"
     title="View field history"
     type="button"

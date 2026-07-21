@@ -30,12 +30,6 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   /* ─── 3-Dot Menu ─────────────────────────────── */
   openMenuField: string | null = null;
 
-  /* ─── History Modal ──────────────────────────── */
-  historyModalOpen = false;
-  historyField: string | null = null;
-  historyFieldLabel = '';
-  historyLogs: any[] = [];
-
   /* ─── Comments modal (for action that needs comment) ─── */
   commentModalOpen = false;
   commentModalAction = '';
@@ -50,6 +44,8 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     location: true,
     landInfo: true,
     leaseInfo: true,
+    survey: true,
+    projectStatus: true,
     document: true,
     map: true,
     audit: true,
@@ -57,19 +53,68 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
 
   /* ─── Field configurations ───────────────────── */
   locationFields = [
-    { key: 'villageName',   label: 'Village Name'   },
-    { key: 'blockName',     label: 'Block Name'     },
-    { key: 'districtName',  label: 'District Name'  },
-    { key: 'stateName',     label: 'State Name'     },
-    { key: 'landmarkOrAddress', label: 'Landmark / Address' }
+    { key: 'plotCode',          label: 'Plot Code'            },
+    { key: 'landmarkOrAddress', label: 'Landmark / Address'   },
+    { key: 'stateName',         label: 'State Name'           },
+    { key: 'districtName',      label: 'District Name'        },
+    { key: 'blockName',         label: 'Block Name'           },
+    { key: 'villageName',       label: 'Village Name'         },
+    { key: 'latitude',          label: 'Latitude'             },
+    { key: 'longitude',         label: 'Longitude'            }
+  ];
+
+  landFields = [
+    { key: 'totalLandOwnedInAcres',             label: 'Total Land Owned (Acres)' },
+    { key: 'totalAreaUnderProjectInAcres',      label: 'Area Under Project (Acres)' },
+    { key: 'calculatedAreaUnderProjectInAcres', label: 'Calculated Project Area (Acres)' }
+  ];
+
+  leaseFields = [
+    { key: 'leasedLand',                  label: 'Leased Land' },
+    { key: 'totalLeasedLandInAcres',      label: 'Total Leased Area (Acres)' },
+    { key: 'leasedLandCostPerAcreForYear',label: 'Lease Cost Per Year (Rs.)' },
+    { key: 'leasedLandPeriod',            label: 'Lease Period (Months)' },
+    { key: 'isLandUnderInterventionLeased',label: 'Is Land Under Intervention Leased' },
+    { key: 'land_owner_name',             label: 'Land Owner Name' },
+    { key: 'land_owner_contact_number',    label: 'Land Owner Contact' },
+    { key: 'lease_expiry_date',           label: 'Lease Expiry Date' }
+  ];
+
+  surveyFields = [
+    { key: 'pattaPassbookNumber',          label: 'Patta Passbook Number' },
+    { key: 'totalLandUnderSurveyInAcres',  label: 'Total Land Under Survey (Acres)' }
+  ];
+
+  projectStatusFields = [
+    { key: 'isBaselineCompleted', label: 'Baseline Completed' },
+    { key: 'isBaselineStatus',    label: 'Baseline Status' },
+    { key: 'isDynamicOngoing',    label: 'Dynamic Ongoing' },
+    { key: 'isDynamicStatus',     label: 'Dynamic Status' },
+    { key: 'isSoliTestCompleted', label: 'Soil Test Completed' }
   ];
 
   verifiableFieldsList = [
-    'villageName',
-    'blockName',
+    'plotCode',
+    'landmarkOrAddress',
+    'stateName',
     'districtName',
+    'blockName',
+    'villageName',
+    'latitude',
+    'longitude',
+    'totalLandOwnedInAcres',
     'totalAreaUnderProjectInAcres',
-    'totalLandOwnedInAcres'
+    'leasedLand',
+    'totalLeasedLandInAcres',
+    'leasedLandCostPerAcreForYear',
+    'leasedLandPeriod',
+    'isLandUnderInterventionLeased',
+    'land_owner_name',
+    'land_owner_contact_number',
+    'lease_expiry_date',
+    'pattaPassbookNumber',
+    'surveyDetails',
+    'passbookPhotos'
   ];
 
   activeFieldFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
@@ -95,11 +140,7 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   hasSectionFieldsMatchingFilter(section: string): boolean {
     if (!this.plot) return false;
     
-    if (section === 'audit') {
-      return this.activeFieldFilter === 'ALL';
-    }
-    
-    if (section === 'map') {
+    if (section === 'audit' || section === 'map') {
       return this.activeFieldFilter === 'ALL';
     }
 
@@ -109,11 +150,15 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     if (section === 'location') {
       fieldsToCheck = this.locationFields.map(f => f.key);
     } else if (section === 'landInfo') {
-      fieldsToCheck = ['totalAreaUnderProjectInAcres', 'totalLandOwnedInAcres'];
+      fieldsToCheck = this.landFields.map(f => f.key);
     } else if (section === 'leaseInfo') {
-      fieldsToCheck = [];
+      fieldsToCheck = this.leaseFields.map(f => f.key);
+    } else if (section === 'survey') {
+      fieldsToCheck = [...this.surveyFields.map(f => f.key), 'surveyDetails'];
+    } else if (section === 'projectStatus') {
+      fieldsToCheck = this.projectStatusFields.map(f => f.key);
     } else if (section === 'document') {
-      fieldsToCheck = [];
+      fieldsToCheck = ['passbookPhotos'];
     }
 
     return fieldsToCheck.some(key => this.isVerifiable(key) && this.getFieldStatus(key) === this.activeFieldFilter);
@@ -263,6 +308,16 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     let zoom = 5;
     let paths: any[] = [];
 
+    // Parse center from plot latitude/longitude first (use latitude/longitude as map center)
+    if (this.plot?.latitude && this.plot?.longitude) {
+      const lat = parseFloat(this.plot.latitude);
+      const lng = parseFloat(this.plot.longitude);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        center = { lat, lng };
+        zoom = 16;
+      }
+    }
+
     // Parse plot boundaries
     if (this.plot?.plotBoundries && this.plot.plotBoundries.length > 0) {
       paths = this.plot.plotBoundries.map((b: any) => ({
@@ -270,7 +325,8 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
         lng: parseFloat(b.longitude)
       })).filter((p: any) => !isNaN(p.lat) && !isNaN(p.lng));
 
-      if (paths.length > 0) {
+      // Fallback calculation for center if latitude/longitude is not explicitly available
+      if ((!this.plot?.latitude || !this.plot?.longitude) && paths.length > 0) {
         let sumLat = 0;
         let sumLng = 0;
         paths.forEach(p => {
@@ -280,10 +336,6 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
         center = { lat: sumLat / paths.length, lng: sumLng / paths.length };
         zoom = 16;
       }
-    } else if (this.plot?.latitude && this.plot?.longitude) {
-      const lat = parseFloat(this.plot.latitude);
-      const lng = parseFloat(this.plot.longitude);
-      if (!isNaN(lat) && !isNaN(lng)) { center = { lat, lng }; zoom = 15; }
     }
 
     try {
@@ -343,51 +395,11 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   @HostListener('document:click')
   closeMenu(): void { this.openMenuField = null; }
 
-  /* ────────────────────────────────────────────────
-     VIEW HISTORY MODAL
-  ─────────────────────────────────────────────── */
   openHistory(fieldKey: string, fieldLabel: string): void {
-    this.openMenuField = null;
-    this.historyField = fieldKey;
-    this.historyFieldLabel = fieldLabel;
-    
-    if (this.plot?.id) {
-      this.apiService.getVerificationStatus('plotDetails', this.plot.id).subscribe({
-        next: (res: any) => {
-          if (res?.status && res.data) {
-            const fieldData = res.data.fields?.find((f: any) => f.fieldName === fieldKey);
-            this.historyLogs = fieldData?.audits || [];
-          } else {
-            this.historyLogs = [];
-          }
-          this.historyModalOpen = true;
-        },
-        error: () => {
-          this.historyLogs = [];
-          this.historyModalOpen = true;
-        }
-      });
-    } else {
-      if (!this.plot?.auditLogs) {
-        this.historyLogs = [];
-      } else {
-        this.historyLogs = [...this.plot.auditLogs]
-          .filter((l: any) => l.fieldName === fieldKey)
-          .sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-      }
-      this.historyModalOpen = true;
-    }
+    // Reusable verification dropdown directly calls HistoryService.openHistory()
   }
 
-  closeHistory(): void { this.historyModalOpen = false; }
 
-  get historyStats() {
-    const total = this.historyLogs.length;
-    const statusChanges = this.historyLogs.filter(l => l.action === 'STATUS_CHANGED').length;
-    const dataUpdates   = this.historyLogs.filter(l => l.action === 'VALUE_CHANGED').length;
-    const editRequests  = this.historyLogs.filter(l => l.action === 'EDIT_REQUESTED').length;
-    return { total, statusChanges, dataUpdates, editRequests };
-  }
 
   /* ────────────────────────────────────────────────
      VERIFICATION ACTION (3-dot)
@@ -533,13 +545,18 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
 
   hasDoc(obj: any): boolean { return !!(obj?.url); }
 
+  getValidPassbookPhotos(): string[] {
+    if (!this.plot?.passbookPhotos) return [];
+    return this.plot.passbookPhotos.filter((url: string) => url && url.trim() !== '');
+  }
+
   openImage(url: string): void {
     if (!url) return;
     
-    const allImages: { url: string; label: string }[] = [];
-    if (this.hasDoc(this.plot?.passBookPhoto)) {
-      allImages.push({ url: this.plot.passBookPhoto.url, label: 'Bank Passbook Photo' });
-    }
+    const allImages: { url: string; label: string }[] = this.getValidPassbookPhotos().map((photo, index) => ({
+      url: photo,
+      label: `Passbook Photo #${index + 1}`
+    }));
     
     if (allImages.length === 0) {
       allImages.push({ url, label: 'Image Preview' });
@@ -558,6 +575,7 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     if (!this.plot) return '—';
     const v = this.plot[key];
     if (v === null || v === undefined || v === '') return '—';
+    if (typeof v === 'boolean') return v ? 'Yes' : 'No';
     return String(v);
   }
 }
