@@ -6,6 +6,8 @@ const {
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
+  buildConditionalFieldUpdates,
+  buildInitialFieldVerification
 } = require("../utils");
 const { FIELD_STATUS } = require("../config/verificationFields");
 const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
@@ -20,7 +22,7 @@ class Service {
 
       if (exist) {
         const mergedData = {
-          ...existingRecord.toObject(),
+          ...exist.toObject(),
           ...userInputs,
         };
 
@@ -33,6 +35,27 @@ class Service {
             msg: "Biomass residue details are required.",
           };
         }
+        const {
+          cleanedData,
+          $set: conditionalSet,
+          $unset,
+        } = buildConditionalFieldUpdates(
+          "PostHarvest",
+          exist,
+          userInputs
+        );
+
+        updateQuery = {
+          $set: {
+            ...cleanedData,
+            ...conditionalSet,
+          },
+        };
+
+        if (Object.keys($unset).length > 0) {
+          updateQuery.$unset = $unset;
+        }
+
         const result = buildEditAuditLogs(exist, userInputs, user);
         skippedFields = result.verifiedFields || [];
         resubmittedFields = result.resubmittedFields || [];
@@ -101,7 +124,20 @@ class Service {
           msg: "Biomass residue details are required.",
         };
       }
-      const data = await Repository.create(userInputs);
+      const {
+        cleanedData
+      } = buildConditionalFieldUpdates(
+        "PostHarvest",
+        {},
+        userInputs
+      );
+
+      cleanedData.fieldVerification = buildInitialFieldVerification(
+        "PostHarvest",
+        cleanedData
+      );
+
+      const data = await Repository.create(cleanedData);
       if (data) {
         if (data.dateOfHarvest) {
           const { status, msg } = await operationDate(

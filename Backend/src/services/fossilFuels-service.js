@@ -1,5 +1,5 @@
 const Repository = require("../database/models/fossilFuels");
-const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead, buildConditionalFieldUpdates, buildInitialFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 class Service {
@@ -12,6 +12,27 @@ class Service {
             let resubmittedFields = [];
 
             if (exist) {
+                const {
+                  cleanedData,
+                  $set: conditionalSet,
+                  $unset,
+                } = buildConditionalFieldUpdates(
+                  "FossilFuels",
+                  exist,
+                  userInputs
+                );
+
+                updateQuery = {
+                  $set: {
+                    ...cleanedData,
+                    ...conditionalSet,
+                  },
+                };
+
+                if (Object.keys($unset).length > 0) {
+                  updateQuery.$unset = $unset;
+                }
+
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 const auditLogs = result.auditLogs;
                 skippedFields = result.verifiedFields || [];
@@ -52,7 +73,20 @@ class Service {
                 return { status: false, msg: 'Failed to Update' };
             }
         } else {
-            const data = await Repository.create(userInputs);
+            const {
+              cleanedData
+            } = buildConditionalFieldUpdates(
+              "FossilFuels",
+              {},
+              userInputs
+            );
+
+            cleanedData.fieldVerification = buildInitialFieldVerification(
+              "FossilFuels",
+              cleanedData
+            );
+
+            const data = await Repository.create(cleanedData);
             if (data) {
                 return { status: true, msg: 'Added successfully', data };
             } else {

@@ -2,38 +2,71 @@ const Repository = require("../database/models/organicAmendmentsBaseline");
 const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
 const operationDate = require('../utils/functions/updateOperationDates');
 const {
-    removePrefix,
-    addPrefix,
-    generateRandomNumber,
-    GenerateSignature,
-    removeDuplicateObjects,
-    buildEditAuditLogs,
-    buildFieldVerificationStatusUpdate,
-    markNotificationsAsRead,
-    buildConditionalFieldUpdates,
-    buildInitialFieldVerification,
+  removePrefix,
+  addPrefix,
+  generateRandomNumber,
+  GenerateSignature,
+  removeDuplicateObjects,
+  buildEditAuditLogs,
+  buildFieldVerificationStatusUpdate,
+  markNotificationsAsRead,
+  buildConditionalFieldUpdates,
+  buildInitialFieldVerification
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
 
     async Create(userInputs, id, user) {
         if (id) {
-            const existingRecord = await Repository.findOne({ id });
-            let updateQuery = {
-                $set: {}
-            };
-            let skippedFields = [];
+                const existingRecord = await Repository.findOne({ id });
+                let updateQuery = { $set: userInputs };
+                let skippedFields = [];
+              
 
+                if (existingRecord) {
+                      const mergedData = {
+    ...existingRecord.toObject(),
+    ...userInputs,
+};
+                    if (mergedData.isOrganicAmendmentApplied) {
 
-            if (existingRecord) {
-                const mergedData = {
-                    ...existingRecord.toObject(),
-                    ...userInputs,
-                };
-                if (mergedData.isOrganicAmendmentApplied) {
+    if (!mergedData.typeOfFertilizer) {
+        return { status: false, msg: "Type of fertilizer is required" };
+    }
 
-                    if (!mergedData.typeOfFertilizer) {
-                        return { status: false, msg: "Type of fertilizer is required" };
+    if (mergedData.avgQunatityInKharifInKg == null) {
+        return { status: false, msg: "Kharif quantity is required" };
+    }
+
+    if (mergedData.avgQunatityInRabiInKg == null) {
+        return { status: false, msg: "Rabi quantity is required" };
+    }
+}
+                    const {
+                      cleanedData,
+                      $set: conditionalSet,
+                      $unset,
+                    } = buildConditionalFieldUpdates(
+                      "OrganicAmendmentsBaseline",
+                      existingRecord,
+                      userInputs
+                    );
+
+                    updateQuery = {
+                      $set: {
+                        ...cleanedData,
+                        ...conditionalSet,
+                      },
+                    };
+
+                    if (Object.keys($unset).length > 0) {
+                      updateQuery.$unset = $unset;
+                    }
+
+                    const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
+                    skippedFields = verifiedFields || [];
+                    if (auditLogs.length > 0) {
+                        updateQuery.$push = { auditLogs: { $each: auditLogs } };
                     }
 
                     if (mergedData.avgQunatityInKharifInKg == null) {
@@ -126,7 +159,33 @@ class Service {
                     return {
                         status: false,
                         msg: "Rabi quantity is required.",
-                    };
+                        };
+                    }
+                    }
+                const {
+                  cleanedData
+                } = buildConditionalFieldUpdates(
+                  "OrganicAmendmentsBaseline",
+                  {},
+                  userInputs
+                );
+
+                cleanedData.fieldVerification = buildInitialFieldVerification(
+                  "OrganicAmendmentsBaseline",
+                  cleanedData
+                );
+
+                const data = await Repository.create(cleanedData);
+                if (data) {
+                    if (data.dateOfApplication) {
+                        const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.organicAmendmentsBaseline)
+                        if (!status) {
+                            return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
+                        }
+                    }
+                    return { status: true, msg: 'Added successfully', data };
+                } else {
+                    return { status: false, msg: 'Failed to add' };
                 }
             }
             const { cleanedData } =
