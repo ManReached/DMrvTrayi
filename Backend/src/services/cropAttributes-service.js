@@ -2,7 +2,7 @@
 const Repository = require("../database/models/cropAttributes");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead, buildConditionalFieldUpdates, buildInitialFieldVerification } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -16,27 +16,6 @@ class Service {
             const exist = await Repository.findOne({ id });
 
             if (exist) {
-                const {
-                  cleanedData,
-                  $set: conditionalSet,
-                  $unset,
-                } = buildConditionalFieldUpdates(
-                  "CropAttributes",
-                  exist,
-                  userInputs
-                );
-
-                updateQuery = {
-                  $set: {
-                    ...cleanedData,
-                    ...conditionalSet,
-                  },
-                };
-
-                if (Object.keys($unset).length > 0) {
-                  updateQuery.$unset = $unset;
-                }
-
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
@@ -72,20 +51,7 @@ class Service {
                 return { status: false, msg: 'Failed to update' };
             }
         } else {
-            const {
-              cleanedData
-            } = buildConditionalFieldUpdates(
-              "CropAttributes",
-              {},
-              userInputs
-            );
-
-            cleanedData.fieldVerification = buildInitialFieldVerification(
-              "CropAttributes",
-              cleanedData
-            );
-
-            const data = await Repository.create(cleanedData);
+            const data = await Repository.create(userInputs);
             if (data) {
                 if (data.dateOfOperation) {
                     const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.cropAttributes)

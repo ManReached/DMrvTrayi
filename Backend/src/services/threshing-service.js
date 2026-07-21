@@ -2,7 +2,7 @@
 const Repository = require("../database/models/threshing");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead, buildConditionalFieldUpdates, buildInitialFieldVerification } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -15,27 +15,6 @@ class Service {
             let skippedFields = [], resubmittedFields = [];
             const exist = await Repository.findOne({ id });
             if (exist) {
-                const {
-                  cleanedData,
-                  $set: conditionalSet,
-                  $unset,
-                } = buildConditionalFieldUpdates(
-                  "Threshing",
-                  exist,
-                  userInputs
-                );
-
-                updateQuery = {
-                  $set: {
-                    ...cleanedData,
-                    ...conditionalSet,
-                  },
-                };
-
-                if (Object.keys($unset).length > 0) {
-                  updateQuery.$unset = $unset;
-                }
-
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
@@ -58,20 +37,7 @@ class Service {
                 return { status: false, msg: 'Failed to update' };
             }
         } else {
-            const {
-              cleanedData
-            } = buildConditionalFieldUpdates(
-              "Threshing",
-              {},
-              userInputs
-            );
-
-            cleanedData.fieldVerification = buildInitialFieldVerification(
-              "Threshing",
-              cleanedData
-            );
-
-            const data = await Repository.create(cleanedData);
+            const data = await Repository.create(userInputs);
             if (data) {
                 const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.threshing)
                 if (!status) return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };

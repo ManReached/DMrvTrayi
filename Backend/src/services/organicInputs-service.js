@@ -6,8 +6,6 @@ const {
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
-  buildConditionalFieldUpdates,
-  buildInitialFieldVerification,
 } = require("../utils");
 const { FIELD_STATUS } = require("../config/verificationFields");
 const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
@@ -37,27 +35,6 @@ class Service {
             msg: "All organic input details are required.",
           };
         }
-        const {
-          cleanedData,
-          $set: conditionalSet,
-          $unset,
-        } = buildConditionalFieldUpdates(
-          "OrganicInputs",
-          exist,
-          userInputs
-        );
-
-        updateQuery = {
-          $set: {
-            ...cleanedData,
-            ...conditionalSet,
-          },
-        };
-
-        if (Object.keys($unset).length > 0) {
-          updateQuery.$unset = $unset;
-        }
-
         const result = buildEditAuditLogs(exist, userInputs, user);
         skippedFields = result.verifiedFields || [];
         resubmittedFields = result.resubmittedFields || [];
@@ -124,20 +101,7 @@ class Service {
           msg: "All organic input details are required.",
         };
       }
-      const {
-        cleanedData
-      } = buildConditionalFieldUpdates(
-        "OrganicInputs",
-        {},
-        userInputs
-      );
-
-      cleanedData.fieldVerification = buildInitialFieldVerification(
-        "OrganicInputs",
-        cleanedData
-      );
-
-      const data = await Repository.create(cleanedData);
+      const data = await Repository.create(userInputs);
       if (data) {
         if (data.dateOfApplication) {
           const { status, msg } = await operationDate(

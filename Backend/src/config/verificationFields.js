@@ -36,7 +36,7 @@ const MACHINE_FIELDS_WITHOUT_IDS = [
   "brandOfMachine",
 ];
 
-const CONDITIONAL_VERIFICATION_FIELDS = { 
+const CONDITIONAL_VERIFICATION_FIELDS = {
   FarmerDetails: {
     havingBankAccount: {
       true: [

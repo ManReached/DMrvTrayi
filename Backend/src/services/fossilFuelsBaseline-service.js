@@ -9,8 +9,6 @@ const {
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
-  buildConditionalFieldUpdates,
-  buildInitialFieldVerification,
 } = require("../utils");
 const {
   RESOURCES_DATA,
@@ -42,27 +40,6 @@ class Service {
             msg: "All fossil fuel details are required.",
           };
         }
-        const {
-          cleanedData,
-          $set: conditionalSet,
-          $unset,
-        } = buildConditionalFieldUpdates(
-          "FossilFuelsBaseline",
-          existingRecord,
-          userInputs
-        );
-
-        updateQuery = {
-          $set: {
-            ...cleanedData,
-            ...conditionalSet,
-          },
-        };
-
-        if (Object.keys($unset).length > 0) {
-          updateQuery.$unset = $unset;
-        }
-
         const { resubmittedFields, auditLogs, verifiedFields } =
           buildEditAuditLogs(existingRecord, userInputs, user);
         skippedFields = verifiedFields || [];
@@ -111,20 +88,7 @@ class Service {
           msg: "All fossil fuel details are required.",
         };
       }
-      const {
-        cleanedData
-      } = buildConditionalFieldUpdates(
-        "FossilFuelsBaseline",
-        {},
-        userInputs
-      );
-
-      cleanedData.fieldVerification = buildInitialFieldVerification(
-        "FossilFuelsBaseline",
-        cleanedData
-      );
-
-      const data = await Repository.create(cleanedData);
+      const data = await Repository.create(userInputs);
       if (data) {
         return { status: true, msg: "Added successfully", data };
       } else {
