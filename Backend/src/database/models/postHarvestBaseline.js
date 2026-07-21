@@ -39,19 +39,12 @@ const schema = new mongoose.Schema({
     },
     burntPercentage: {
         type: Number,
-        required: function () {
-            return this.isCropResidueBurnt === true
-        }
     },
     leftPercentage: {
         type: Number,
-        required: function () {
-            return this.isCropResidueBurnt === true
-        }
     },
     finalUse: {
         type: String,
-        default: ""
     },
     addedByName: {
         type: String,
@@ -75,10 +68,6 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "PostHarvestBaseline"
-            )
     },
     auditLogs: {
         type: [auditLogSchema],

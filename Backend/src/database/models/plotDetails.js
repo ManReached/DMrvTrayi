@@ -118,10 +118,6 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "PlotDetails"
-            )
     },
     auditLogs: {
         type: [auditLogSchema],
@@ -159,15 +155,12 @@ const schema = new mongoose.Schema({
     },
     totalLeasedLandInAcres: {
         type: String,
-        default: '',
     },
     leasedLandCostPerAcreForYear: {
         type: Number,
-        default: 0,
     },
     leasedLandPeriod: {
         type: String,
-        default: '',
     },
     // methodOfCultivation: {
     //     type: String,
@@ -208,19 +201,15 @@ const schema = new mongoose.Schema({
     },
     land_owner_name: {
         type: String,
-        default: ''
     },
     land_owner_contact_number: {
         type: String,
-        default: ''
     },
     lease_expiry_date: {
         type: String,
-        default: ''
     },
     isLandUnderInterventionLeased: {
         type: Boolean,
-        default: false
     },
  passbookPhotos: [String],
 

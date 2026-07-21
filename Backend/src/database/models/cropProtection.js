@@ -56,10 +56,6 @@ const objectSchema = new mongoose.Schema({
             fieldVerification: {
                 type: Map,
                 of: fieldVerificationSchema,
-                default: () =>
-                    buildInitialFieldVerification(
-                        "CropProtectionChemicals"
-                    )
             },
             auditLogs: {
                 type: [auditLogSchema],
@@ -72,16 +68,13 @@ const objectSchema = new mongoose.Schema({
         },
         machineType: {
             type: String,
-            default: '',
         },
         machineTypeId: {
             type: String,
-            default: '',
         },
 
         tankCapacity: {
             type: String,
-            default: '',
         },
         isMachineHired: {
             type: Boolean,
@@ -89,7 +82,6 @@ const objectSchema = new mongoose.Schema({
         },
         machineRentPerAcre: {
             type: Number,
-            default: 0,
         },
         isLabour: {
             type: Boolean,
@@ -97,35 +89,27 @@ const objectSchema = new mongoose.Schema({
         },
         hiredMaleLabours: {
             type: Number,
-            default: 0,
         },
         hiredFemaleLabours: {
             type: Number,
-            default: 0,
         },
         wagesPerDayPerMale: {
             type: Number,
-            default: 0,
         },
         wagesPerDayPerFemale: {
             type: Number,
-            default: 0,
         },
         domesticMaleLabours: {
             type: Number,
-            default: 0,
         },
         domesticFemaleLabours: {
             type: Number,
-            default: 0,
         },
         contractual: {
             type: Boolean,
-            default: false,
         },
         costPerAcre: {
             type: Number,
-            default: 0,
         },
         isReferancePhotoAvailable: {
             type: Boolean,
@@ -141,10 +125,6 @@ const objectSchema = new mongoose.Schema({
         fieldVerification: {
             type: Map,
             of: fieldVerificationSchema,
-            default: () =>
-                buildInitialFieldVerification(
-                    "CropProtectionOperations"
-                )
         },
         auditLogs: {
             type: [auditLogSchema],
@@ -200,10 +180,6 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "CropProtection"
-            )
     },
     auditLogs: {
         type: [auditLogSchema],

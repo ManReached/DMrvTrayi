@@ -166,10 +166,6 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "CropAttributes"
-            )
     },
     auditLogs: {
         type: [auditLogSchema],
