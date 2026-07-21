@@ -169,6 +169,22 @@
 
                 </div>
                 <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+
+                <!-- Verification Info -->
+                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                    <span class="fd-verif-label">Comment:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                    <span class="fd-verif-label">Verified By:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                    <span class="fd-verif-label">Verified Time:</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                  </div>
+                </div>
               </div>
             </ng-container>
           </div>
@@ -183,118 +199,283 @@
         </div>
         <div class="fd-section-body" *ngIf="sections['landInfo']">
           <div class="fd-field-grid fd-field-grid--2">
-            
-            <!-- Project Area -->
-            <div class="fd-field-card" *ngIf="shouldShowField('totalAreaUnderProjectInAcres')">
-              <div class="fd-field-card__header">
-                <span class="fd-field-label">Area Under Project (Acres)</span>
-                <div class="fd-field-actions">
-                  <app-field-verification-status
-                    [resource]="'plotDetails'"
-                    [fieldName]="'totalAreaUnderProjectInAcres'"
-                    [recordId]="plot.id"
-                    [verificationStatus]="getFieldStatus('totalAreaUnderProjectInAcres')"
-                    (statusChanged)="plot = $event"
-                    (viewHistory)="openHistory('totalAreaUnderProjectInAcres', 'Project Area')"
-                  ></app-field-verification-status>
+            <ng-container *ngFor="let f of landFields">
+              <div class="fd-field-card" *ngIf="shouldShowField(f.key)">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                  <div class="fd-field-actions" *ngIf="isVerifiable(f.key)">
+                    <app-field-verification-status
+                      [resource]="'plotDetails'"
+                      [fieldName]="f.key"
+                      [recordId]="plot.id"
+                      [verificationStatus]="getFieldStatus(f.key)"
+                      (statusChanged)="plot = $event"
+                      (viewHistory)="openHistory(f.key, f.label)"
+                    ></app-field-verification-status>
+                  </div>
+                  <div class="fd-field-actions" *ngIf="!isVerifiable(f.key)">
+                    <span class="fd-non-verifiable-badge">Read-only</span>
+                  </div>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+
+                <!-- Verification Info -->
+                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                    <span class="fd-verif-label">Comment:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                    <span class="fd-verif-label">Verified By:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                    <span class="fd-verif-label">Verified Time:</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                  </div>
                 </div>
               </div>
-              <div class="fd-field-value">{{ getFieldValue('totalAreaUnderProjectInAcres') }}</div>
-            </div>
- 
-            <!-- Total Land Owned -->
-            <div class="fd-field-card" *ngIf="shouldShowField('totalLandOwnedInAcres')">
-              <div class="fd-field-card__header">
-                <span class="fd-field-label">Total Land Owned (Acres)</span>
-                <div class="fd-field-actions">
-                  <app-field-verification-status
-                    [resource]="'plotDetails'"
-                    [fieldName]="'totalLandOwnedInAcres'"
-                    [recordId]="plot.id"
-                    [verificationStatus]="getFieldStatus('totalLandOwnedInAcres')"
-                    (statusChanged)="plot = $event"
-                    (viewHistory)="openHistory('totalLandOwnedInAcres', 'Total Land Owned')"
-                  ></app-field-verification-status>
-                </div>
-              </div>
-              <div class="fd-field-value">{{ getFieldValue('totalLandOwnedInAcres') }}</div>
-            </div>
- 
-            <!-- Other attributes -->
-            <div class="fd-field-card" *ngIf="shouldShowField('isSoliTestCompleted')">
-              <div class="fd-field-card__header"><span class="fd-field-label">Soil Test Completed</span></div>
-              <div class="fd-field-value">
-                <span class="fd-bool-badge" [ngClass]="boolClass(plot.isSoliTestCompleted)">
-                  {{ boolBadge(plot.isSoliTestCompleted) }}
-                </span>
-              </div>
-            </div>
- 
-            <div class="fd-field-card" *ngIf="shouldShowField('isBaselineStatus')">
-              <div class="fd-field-card__header"><span class="fd-field-label">Baseline Season Status</span></div>
-              <div class="fd-field-value">{{ plot.isBaselineStatus || 'NOT_CREATED' }}</div>
-            </div>
- 
+            </ng-container>
           </div>
         </div>
       </div>
  
       <!-- LEASE DETAILS -->
-      <div class="fd-section" id="fd-section-lease" *ngIf="(plot.leasedLand || plot.isLandUnderInterventionLeased) && hasSectionFieldsMatchingFilter('leaseInfo')">
+      <div class="fd-section" id="fd-section-lease" *ngIf="hasSectionFieldsMatchingFilter('leaseInfo')">
         <div class="fd-section-header" (click)="sections['leaseInfo'] = !sections['leaseInfo']">
           <div class="fd-section-title"><i class="fa fa-handshake-o"></i> Lease Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['leaseInfo']"></i>
         </div>
         <div class="fd-section-body" *ngIf="sections['leaseInfo']">
           <div class="fd-field-grid fd-field-grid--2">
-            <div class="fd-field-card">
-              <div class="fd-field-card__header"><span class="fd-field-label">Total Leased Area</span></div>
-              <div class="fd-field-value">{{ getFieldValue('totalLeasedLandInAcres') }} Acres</div>
+            <ng-container *ngFor="let f of leaseFields">
+              <div class="fd-field-card" *ngIf="shouldShowField(f.key)">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                  <div class="fd-field-actions" *ngIf="isVerifiable(f.key)">
+                    <app-field-verification-status
+                      [resource]="'plotDetails'"
+                      [fieldName]="f.key"
+                      [recordId]="plot.id"
+                      [verificationStatus]="getFieldStatus(f.key)"
+                      (statusChanged)="plot = $event"
+                      (viewHistory)="openHistory(f.key, f.label)"
+                    ></app-field-verification-status>
+                  </div>
+                  <div class="fd-field-actions" *ngIf="!isVerifiable(f.key)">
+                    <span class="fd-non-verifiable-badge">Read-only</span>
+                  </div>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+
+                <!-- Verification Info -->
+                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                    <span class="fd-verif-label">Comment:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                    <span class="fd-verif-label">Verified By:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                    <span class="fd-verif-label">Verified Time:</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECT STATUS -->
+      <div class="fd-section" id="fd-section-project-status" *ngIf="hasSectionFieldsMatchingFilter('projectStatus')">
+        <div class="fd-section-header" (click)="sections['projectStatus'] = !sections['projectStatus']">
+          <div class="fd-section-title"><i class="fa fa-info-circle"></i> Project Status</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['projectStatus']"></i>
+        </div>
+        <div class="fd-section-body" *ngIf="sections['projectStatus']">
+          <div class="fd-field-grid fd-field-grid--2">
+            <ng-container *ngFor="let f of projectStatusFields">
+              <div class="fd-field-card" *ngIf="shouldShowField(f.key)">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                  <div class="fd-field-actions" *ngIf="isVerifiable(f.key)">
+                    <app-field-verification-status
+                      [resource]="'plotDetails'"
+                      [fieldName]="f.key"
+                      [recordId]="plot.id"
+                      [verificationStatus]="getFieldStatus(f.key)"
+                      (statusChanged)="plot = $event"
+                      (viewHistory)="openHistory(f.key, f.label)"
+                    ></app-field-verification-status>
+                  </div>
+                  <div class="fd-field-actions" *ngIf="!isVerifiable(f.key)">
+                    <span class="fd-non-verifiable-badge">Read-only</span>
+                  </div>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+
+                <!-- Verification Info -->
+                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                    <span class="fd-verif-label">Comment:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                    <span class="fd-verif-label">Verified By:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                    <span class="fd-verif-label">Verified Time:</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- SURVEY DETAILS -->
+      <div class="fd-section" id="fd-section-survey" *ngIf="hasSectionFieldsMatchingFilter('survey')">
+        <div class="fd-section-header" (click)="sections['survey'] = !sections['survey']">
+          <div class="fd-section-title"><i class="fa fa-list-alt"></i> Survey Details</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['survey']"></i>
+        </div>
+        <div class="fd-section-body" *ngIf="sections['survey']">
+          <div class="fd-field-grid fd-field-grid--2" style="margin-bottom: 1.5rem;">
+            <ng-container *ngFor="let f of surveyFields">
+              <div class="fd-field-card" *ngIf="shouldShowField(f.key)">
+                <div class="fd-field-card__header">
+                  <span class="fd-field-label">{{ f.label }}</span>
+                  <div class="fd-field-actions" *ngIf="isVerifiable(f.key)">
+                    <app-field-verification-status
+                      [resource]="'plotDetails'"
+                      [fieldName]="f.key"
+                      [recordId]="plot.id"
+                      [verificationStatus]="getFieldStatus(f.key)"
+                      (statusChanged)="plot = $event"
+                      (viewHistory)="openHistory(f.key, f.label)"
+                    ></app-field-verification-status>
+                  </div>
+                  <div class="fd-field-actions" *ngIf="!isVerifiable(f.key)">
+                    <span class="fd-non-verifiable-badge">Read-only</span>
+                  </div>
+                </div>
+                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
+
+                <!-- Verification Info -->
+                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                    <span class="fd-verif-label">Comment:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                    <span class="fd-verif-label">Verified By:</span>
+                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                  </div>
+                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                    <span class="fd-verif-label">Verified Time:</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- Dynamic surveyDetails rows -->
+          <div class="fd-field-card" style="width: 100%;" *ngIf="shouldShowField('surveyDetails')">
+            <div class="fd-field-card__header">
+              <span class="fd-field-label">Survey Numbers List</span>
+              <div class="fd-field-actions">
+                <app-field-verification-status
+                  [resource]="'plotDetails'"
+                  [fieldName]="'surveyDetails'"
+                  [recordId]="plot.id"
+                  [verificationStatus]="getFieldStatus('surveyDetails')"
+                  (statusChanged)="plot = $event"
+                  (viewHistory)="openHistory('surveyDetails', 'Survey Details')"
+                ></app-field-verification-status>
+              </div>
             </div>
-            <div class="fd-field-card">
-              <div class="fd-field-card__header"><span class="fd-field-label">Lease Cost Per Year</span></div>
-              <div class="fd-field-value">Rs. {{ getFieldValue('leasedLandCostPerAcreForYear') }}</div>
-            </div>
-            <div class="fd-field-card">
-              <div class="fd-field-card__header"><span class="fd-field-label">Lease Period (Months)</span></div>
-              <div class="fd-field-value">{{ getFieldValue('leasedLandPeriod') }}</div>
-            </div>
-            <div class="fd-field-card">
-              <div class="fd-field-card__header"><span class="fd-field-label">Lease Expiry Date</span></div>
-              <div class="fd-field-value">{{ formatDate(plot.lease_expiry_date) }}</div>
-            </div>
-            <div class="fd-field-card">
-              <div class="fd-field-card__header"><span class="fd-field-label">Land Owner Name</span></div>
-              <div class="fd-field-value">{{ getFieldValue('land_owner_name') }}</div>
-            </div>
-            <div class="fd-field-card">
-              <div class="fd-field-card__header"><span class="fd-field-label">Land Owner Contact</span></div>
-              <div class="fd-field-value">{{ getFieldValue('land_owner_contact_number') }}</div>
+            <div class="fd-doc-body" style="padding: 12px;">
+              <ng-container *ngIf="plot.surveyDetails && plot.surveyDetails.length > 0; else noSurveys">
+                <table class="fd-plot-table" style="width: 100%; margin-top: 0;">
+                  <thead>
+                    <tr>
+                      <th>Survey Number</th>
+                      <th>Land Under Survey (Acres)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let s of plot.surveyDetails">
+                      <td>{{ s.surveyNumber || '—' }}</td>
+                      <td>{{ s.landUnderSurveyInAcres !== undefined && s.landUnderSurveyInAcres !== null ? s.landUnderSurveyInAcres : '—' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </ng-container>
+              <ng-template #noSurveys>
+                <div class="fd-audit-empty" style="padding: 1rem;">
+                  <i class="fa fa-list"></i>
+                  <p>No survey numbers recorded</p>
+                </div>
+              </ng-template>
             </div>
           </div>
         </div>
       </div>
- 
-      <!-- BANK PASSBOOK PHOTO DOCUMENT -->
-      <div class="fd-section" id="fd-section-doc" *ngIf="hasDoc(plot.passBookPhoto) && hasSectionFieldsMatchingFilter('document')">
+
+      <!-- DOCUMENTS -->
+      <div class="fd-section" id="fd-section-doc" *ngIf="hasSectionFieldsMatchingFilter('document')">
         <div class="fd-section-header" (click)="sections['document'] = !sections['document']">
-          <div class="fd-section-title"><i class="fa fa-file-image-o"></i> Bank Passbook Photo</div>
+          <div class="fd-section-title"><i class="fa fa-file-image-o"></i> Passbook Photos</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['document']"></i>
         </div>
         <div class="fd-section-body" *ngIf="sections['document']">
-          <div class="fd-doc-row">
-            <div class="fd-doc-card fd-doc-card--full">
-              <div class="fd-doc-body">
-                <div class="fd-doc-thumb" (click)="openImage(plot.passBookPhoto.url)">
-                  <img [src]="plot.passBookPhoto.url" alt="Bank Passbook" />
-                  <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
-                </div>
-                <div class="fd-doc-actions">
-                  <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="openImage(plot.passBookPhoto.url)">
-                    <i class="fa fa-eye"></i> Preview in New Tab
-                  </button>
+          <div class="fd-doc-row" *ngIf="shouldShowField('passbookPhotos')" style="width: 100%;">
+            <div class="fd-doc-card fd-doc-card--full" style="width: 100%;">
+              <div class="fd-doc-card__header" style="border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <span style="font-size: 16px; font-weight: 700; color: #0f172a;">Passbook Photos</span>
+                <div class="fd-field-actions">
+                  <app-field-verification-status
+                    [resource]="'plotDetails'"
+                    [fieldName]="'passbookPhotos'"
+                    [recordId]="plot.id"
+                    [verificationStatus]="getFieldStatus('passbookPhotos')"
+                    (statusChanged)="plot = $event"
+                    (viewHistory)="openHistory('passbookPhotos', 'Passbook Photos')"
+                  ></app-field-verification-status>
                 </div>
               </div>
+              
+              <div class="fd-passbook-gallery" *ngIf="getValidPassbookPhotos().length > 0; else noPassbookDocs">
+                <div class="fd-passbook-item" *ngFor="let photo of getValidPassbookPhotos(); let idx = index">
+                  <div class="fd-passbook-card">
+                    <div class="fd-passbook-thumb-wrapper" (click)="openImage(photo)">
+                      <img [src]="photo" alt="Passbook Photo" loading="lazy" />
+                      <div class="fd-passbook-overlay">
+                        <i class="fa fa-search-plus"></i>
+                      </div>
+                    </div>
+                    <div class="fd-passbook-card-footer">
+                      <span class="fd-passbook-photo-label">Photo #{{ idx + 1 }}</span>
+                      <button class="btn-trayi btn-trayi--ghost btn-trayi--xs" (click)="openImage(photo)">
+                        <i class="fa fa-eye"></i> Preview
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <ng-template #noPassbookDocs>
+                <div class="fd-no-documents-placeholder">
+                  <i class="fa fa-ban"></i>
+                  <span>No Documents Available</span>
+                </div>
+              </ng-template>
             </div>
           </div>
         </div>
@@ -317,80 +498,7 @@
 
 </div><!-- END fd-page -->
 
-<!-- ══════════════════════════════════════════════════════════
-     HISTORY MODAL
-     ══════════════════════════════════════════════════════════ -->
-<div class="fd-modal-overlay" *ngIf="historyModalOpen" (click)="closeHistory()">
-  <div class="fd-modal" (click)="$event.stopPropagation()">
-    <div class="fd-modal__header">
-      <div>
-        <h2 class="fd-modal__title">Comments History</h2>
-        <p class="fd-modal__subtitle">Audit trail for: <strong>{{ historyFieldLabel }}</strong></p>
-      </div>
-      <button class="fd-modal__close" (click)="closeHistory()"><i class="fa fa-times"></i></button>
-    </div>
-    <div class="fd-modal__body">
-      <div class="fd-modal__left">
-        <div class="fd-qs-card">
-          <h4>Quick summary</h4>
-          <div class="fd-qs-row"><span>Total events</span><span>{{ historyStats.total }}</span></div>
-        </div>
-        <div class="fd-legend-card">
-          <h4>Legend</h4>
-          <div class="fd-legend-item fd-legend-item--blue">
-            <span class="fd-legend-dot"></span> Status change <span class="fd-legend-count">{{ historyStats.statusChanges }}</span>
-          </div>
-          <div class="fd-legend-item fd-legend-item--green">
-            <span class="fd-legend-dot"></span> Data update <span class="fd-legend-count">{{ historyStats.dataUpdates }}</span>
-          </div>
-          <div class="fd-legend-item fd-legend-item--amber">
-            <span class="fd-legend-dot"></span> Edit requests <span class="fd-legend-count">{{ historyStats.editRequests }}</span>
-          </div>
-        </div>
-      </div>
-      <div class="fd-modal__right">
-        <div class="fd-modal-timeline-header">
-          <i class="fa fa-clock-o"></i> Timeline of changes (most recent first)
-        </div>
-        <div class="fd-audit-empty" *ngIf="!historyLogs.length">
-          <i class="fa fa-list-alt"></i>
-          <p>No history for this field</p>
-        </div>
-        <div class="fd-modal-timeline" *ngIf="historyLogs.length">
-          <div class="fd-modal-event" *ngFor="let log of historyLogs">
-            <div class="fd-modal-event__dot" [ngClass]="log.action === 'STATUS_CHANGED' ? 'dot--blue' : 'dot--green'"></div>
-            <div class="fd-modal-event__card">
-              <div class="fd-modal-event__type">
-                <i class="fa" [ngClass]="log.action === 'STATUS_CHANGED' ? 'fa-refresh' : 'fa-pencil'"></i>
-                {{ log.action === 'STATUS_CHANGED' ? 'Status Changed' : 'Data Updated' }}
-              </div>
-              <div class="fd-modal-status-row" *ngIf="log.action === 'STATUS_CHANGED'">
-                <span class="fd-status-pill fd-status-pill--prev">{{ log.previousStatus || 'N/A' }}</span>
-                <i class="fa fa-arrow-right"></i>
-                <span class="fd-status-pill" [ngClass]="getStatusBadgeClass(log.newStatus)">{{ log.newStatus }}</span>
-              </div>
-              <div class="fd-modal-value-row" *ngIf="log.action === 'VALUE_CHANGED'">
-                <span class="fd-change-label">Before:</span> <span class="fd-change-value--old">{{ log.previousValue || '—' }}</span>
-                <i class="fa fa-arrow-right"></i>
-                <span class="fd-change-label">After:</span> <span class="fd-change-value--new">{{ log.newValue || '—' }}</span>
-              </div>
-              <div class="fd-modal-event__meta">
-                <i class="fa fa-clock-o"></i> {{ formatDateTime(log.updatedAt) }}
-                <span class="fd-meta-user">
-                  <span class="fd-meta-avatar">{{ (log.updatedByName || 'U').charAt(0).toUpperCase() }}</span>
-                  Updated by <strong>{{ log.updatedByName || '—' }}</strong>
-                </span>
-              </div>
-              <div class="fd-modal-comment" *ngIf="log.comments">
-                <i class="fa fa-comment"></i> {{ log.comments }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+
 
 <!-- ══════════════════════════════════════════════════════════
      COMMENT / VERIFICATION ACTION MODAL
@@ -420,3 +528,6 @@
     </div>
   </div>
 </div>
+
+<!-- Service-driven Reusable Modals -->
+<app-history-modal></app-history-modal>

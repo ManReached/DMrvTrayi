@@ -75,5 +75,11 @@ module.exports = {
   productInventory: require("./productInventory"),
   stockReceipt: require("./stockReceipt"),
   stockReceiptItem: require("./stockReceiptItem"),
+  productBatch: require('./productBatch'),
+  customer: require('./customer'),
+  cart: require('./cart'),
+  cartItem: require('./cartItem'),
+  salesOrder: require('./salesOrder'),
+  salesOrderItem: require('./salesOrderItem'),
 };
  

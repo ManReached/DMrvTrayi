@@ -126,6 +126,12 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
   /* ─── Data ─────────────────────────────────── */
   farmer: any = null;
+  parsedConsentDoc: any = null;
+  isStatusUpdating = false;
+  statusConfirmModalOpen = false;
+  pendingNewStatus = '';
+  statusConfirmError = '';
+  previousSelectElement: any = null;
   plots: any[] = [];
   loading = true;
   plotsLoading = false;
@@ -227,36 +233,61 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   ];
 
   fieldMeta: { [key: string]: { label: string; category: string } } = {
-    villageName:                    { label: 'Village Name',          category: 'LOCATION'        },
-    blockName:                      { label: 'Block Name',            category: 'LOCATION'        },
-    districtName:                   { label: 'District Name',         category: 'LOCATION'        },
-    stateName:                      { label: 'State Name',            category: 'LOCATION'        },
-    landmarkOrAddress:              { label: 'Landmark / Address',    category: 'LOCATION'        },
-    pincode:                        { label: 'Pincode',               category: 'LOCATION'        },
-    bankName:                       { label: 'Bank Name',             category: 'BANK_DETAILS'    },
-    branchName:                     { label: 'Branch Name',           category: 'BANK_DETAILS'    },
-    ifscCode:                       { label: 'IFSC Code',             category: 'BANK_DETAILS'    },
-    accountNumber:                  { label: 'Account Number',        category: 'BANK_DETAILS'    },
-    accountType:                    { label: 'Account Type',          category: 'BANK_DETAILS'    },
-    accountHolderName:              { label: 'Account Holder Name',   category: 'BANK_DETAILS'    },
-    farmerName:                     { label: 'Farmer Name',           category: 'FARMER_DETAILS'  },
-    farmerMobile:                   { label: 'Farmer Mobile',         category: 'FARMER_DETAILS'  },
-    gender:                         { label: 'Gender',                category: 'FARMER_DETAILS'  },
-    age:                            { label: 'Age',                   category: 'FARMER_DETAILS'  },
-    maritalStatus:                  { label: 'Marital Status',        category: 'FARMER_DETAILS'  },
-    familySize:                     { label: 'Family Size',           category: 'FARMER_DETAILS'  },
-    educationLevel:                 { label: 'Education Level',       category: 'FARMER_DETAILS'  },
-    farmingExperience:              { label: 'Farming Experience',    category: 'FARMER_DETAILS'  },
-    projectName:                    { label: 'Project Name',          category: 'FARMER_DETAILS'  },
-    dcName:                         { label: 'Data Collector Name',   category: 'FARMER_DETAILS'  },
-    totalLandOwnedInAcres:          { label: 'Total Land Owned',      category: 'FARMER_DETAILS'  },
-    totalAreaUnderProjectInAcres:   { label: 'Total Area Under Project', category: 'FARMER_DETAILS' },
-    aadhaarNumber:                  { label: 'Aadhaar Number',        category: 'DOCUMENTS'       },
-    aadhaarPhotoFront:              { label: 'Aadhaar Front',         category: 'DOCUMENTS'       },
-    aadhaarPhotoBack:               { label: 'Aadhaar Back',          category: 'DOCUMENTS'       },
-    bankPassbookPhoto:              { label: 'Bank Passbook',         category: 'DOCUMENTS'       },
-    passBookPhoto:                  { label: 'Passbook Document',     category: 'DOCUMENTS'       },
-    status:                         { label: 'Overall Status',        category: 'STATUS'          },
+    villageName:                                        { label: 'Village Name',                          category: 'LOCATION'        },
+    villageCode:                                        { label: 'Village Code',                          category: 'LOCATION'        },
+    blockName:                                          { label: 'Block Name',                            category: 'LOCATION'        },
+    districtName:                                       { label: 'District Name',                         category: 'LOCATION'        },
+    stateName:                                          { label: 'State Name',                            category: 'LOCATION'        },
+    landmarkOrAddress:                                  { label: 'Landmark / Address',                    category: 'LOCATION'        },
+    pincode:                                            { label: 'Pincode',                               category: 'LOCATION'        },
+    bankName:                                           { label: 'Bank Name',                             category: 'BANK_DETAILS'    },
+    branchName:                                         { label: 'Branch Name',                           category: 'BANK_DETAILS'    },
+    ifscCode:                                           { label: 'IFSC Code',                             category: 'BANK_DETAILS'    },
+    accountNumber:                                      { label: 'Account Number',                        category: 'BANK_DETAILS'    },
+    accountType:                                        { label: 'Account Type',                          category: 'BANK_DETAILS'    },
+    accountHolderName:                                  { label: 'Account Holder Name',                   category: 'BANK_DETAILS'    },
+    havingBankAccount:                                  { label: 'Having Bank Account',                   category: 'BANK_DETAILS'    },
+    farmerName:                                         { label: 'Farmer Name',                           category: 'FARMER_DETAILS'  },
+    farmerMobile:                                       { label: 'Farmer Mobile',                         category: 'FARMER_DETAILS'  },
+    gender:                                             { label: 'Gender',                                category: 'FARMER_DETAILS'  },
+    age:                                                { label: 'Age',                                   category: 'FARMER_DETAILS'  },
+    maritalStatus:                                      { label: 'Marital Status',                        category: 'FARMER_DETAILS'  },
+    familySize:                                         { label: 'Family Size',                           category: 'FARMER_DETAILS'  },
+    projectName:                                        { label: 'Project Name',                          category: 'FARMER_DETAILS'  },
+    dcName:                                             { label: 'Data Collector Name',                   category: 'FARMER_DETAILS'  },
+    totalLandOwnedInAcres:                              { label: 'Total Land Owned',                      category: 'FARMER_DETAILS'  },
+    totalAreaUnderProjectInAcres:                       { label: 'Total Area Under Project',              category: 'FARMER_DETAILS'  },
+    aadhaarNumber:                                      { label: 'Aadhaar Number',                        category: 'DOCUMENTS'       },
+    aadhaarPhotoFront:                                  { label: 'Aadhaar Front',                         category: 'DOCUMENTS'       },
+    aadhaarPhotoBack:                                   { label: 'Aadhaar Back',                          category: 'DOCUMENTS'       },
+    bankPassbookPhoto:                                  { label: 'Bank Passbook',                         category: 'DOCUMENTS'       },
+    passBookPhoto:                                      { label: 'Passbook Document',                     category: 'DOCUMENTS'       },
+    status:                                             { label: 'Overall Status',                        category: 'STATUS'          },
+    dateOfRegistration:                                 { label: 'Date of Registration',                  category: 'FARMER_DETAILS'  },
+    farmerCategory:                                     { label: 'Farmer Category',                       category: 'FARMER_DETAILS'  },
+    farmerCode:                                         { label: 'Farmer Code',                           category: 'FARMER_DETAILS'  },
+    fieldLevelFarmerId:                                 { label: 'Field Level Farmer ID',                 category: 'FARMER_DETAILS'  },
+    educationInYears:                                   { label: 'Education Level',                       category: 'FARMER_DETAILS'  },
+    membershipInFamilysOriganization:                  { label: 'Membership in Family\'s Organisation',  category: 'FARMER_DETAILS'  },
+    farmExperience:                                     { label: 'Farm Experience',                       category: 'FARMER_DETAILS'  },
+    distanceToTheMainMarketYard:                       { label: 'Distance to Main Market Yard',          category: 'FARMER_DETAILS'  },
+    distanceToTheMainRoad:                             { label: 'Distance to Main Road',                 category: 'FARMER_DETAILS'  },
+    havingKisanCreditCard:                             { label: 'Having Kisan Credit Card',              category: 'FARMER_DETAILS'  },
+    optedForInstitutionalCropLoanInThisCroppingSeason: { label: 'Opted for Institutional Crop Loan',     category: 'FARMER_DETAILS'  },
+    ifOptedFromTheCropLoanThenWhichBank:               { label: 'Which Bank Crop Loan Opted From',       category: 'FARMER_DETAILS'  },
+    optedForCropInsurance:                             { label: 'Opted for Crop Insurance',              category: 'FARMER_DETAILS'  },
+    havingAssuredIrrigation:                           { label: 'Having Assured Irrigation',             category: 'FARMER_DETAILS'  },
+    havingLiveStock:                                   { label: 'Having Livestock',                      category: 'FARMER_DETAILS'  },
+    addOffFarmIncome:                                   { label: 'Add Off Farm Income',                   category: 'FARMER_DETAILS'  },
+    havingAJobCardUnderMGNREGA:                         { label: 'Having Job Card Under MGNREGA',         category: 'FARMER_DETAILS'  },
+    havingTelevision:                                   { label: 'Having Television',                     category: 'FARMER_DETAILS'  },
+    havingSmartPhone:                                   { label: 'Having Smartphone',                     category: 'FARMER_DETAILS'  },
+    addedByName:                                        { label: 'Added By Name',                         category: 'FARMER_DETAILS'  },
+    isTermsAccepted:                                    { label: 'Terms & Conditions Accepted',           category: 'FARMER_DETAILS'  },
+    consent_accept_terms_conditions:                    { label: 'Consent Terms Accepted',                category: 'FARMER_DETAILS'  },
+    farmer_accept_terms_conditions:                     { label: 'Farmer Terms Accepted',                 category: 'FARMER_DETAILS'  },
+    farmer_agreement_url:                               { label: 'Farmer Agreement URL',                  category: 'FARMER_DETAILS'  },
+    consent_document:                                   { label: 'Consent Document',                      category: 'FARMER_DETAILS'  },
   };
 
   /* ─── Verification Field Filters ────────────────── */
@@ -264,61 +295,69 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   primaryFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
   identityFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
   bankFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  consentFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
   popFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
 
   /* ─── Collapsible sections (farmer tab) ───────── */
   sections: { [key: string]: boolean } = {
     address: true, primary: true, identity: true,
-    bank: true, agriculture: true, audit: true,
+    bank: true, consent: true, audit: true,
   };
 
   /* ─── Field-label maps (farmer tab) ─────────────── */
   addressFields = [
-    { key: 'villageName',  label: 'Village'       },
-    { key: 'pincode',      label: 'Pincode'       },
+    { key: 'villageName',  label: 'Village Name'  },
+    { key: 'villageCode',  label: 'Village Code'  },
     { key: 'stateName',    label: 'State Name'    },
     { key: 'districtName', label: 'District Name' },
     { key: 'blockName',    label: 'Block Name'    },
   ];
 
   primaryFields = [
-    { key: 'farmerName',        label: 'Farmer Name'     },
-    { key: 'farmerMobile',      label: 'Mobile Number'   },
-    { key: 'gender',            label: 'Gender'          },
-    { key: 'age',               label: 'Age'             },
-    { key: 'maritalStatus',     label: 'Marital Status'  },
-    { key: 'familySize',        label: 'Family Size'     },
-    { key: 'educationLevel',    label: 'Education Level' },
-    { key: 'farmingExperience', label: 'Farm Experience' },
-    { key: 'dcName',            label: 'Data Collector'  },
-    { key: 'projectName',       label: 'Project'         },
+    { key: 'dateOfRegistration',                            label: 'Date of Registration' },
+    { key: 'farmerCategory',                                label: 'Farmer Category' },
+    { key: 'farmerCode',                                    label: 'Farmer Code' },
+    { key: 'fieldLevelFarmerId',                            label: 'Field Level Farmer ID' },
+    { key: 'farmerName',                                    label: 'Farmer Name' },
+    { key: 'gender',                                        label: 'Gender' },
+    { key: 'age',                                           label: 'Age' },
+    { key: 'farmerMobile',                                  label: 'Mobile Number' },
+    { key: 'educationInYears',                              label: 'Education Level' },
+    { key: 'maritalStatus',                                 label: 'Marital Status' },
+    { key: 'familySize',                                    label: 'Family Size' },
+    { key: 'membershipInFamilysOriganization',             label: 'Membership in Family\'s Organisation' },
+    { key: 'farmExperience',                                label: 'Farm Experience' },
+    { key: 'distanceToTheMainMarketYard',                  label: 'Distance to Main Market Yard' },
+    { key: 'distanceToTheMainRoad',                        label: 'Distance to Main Road' },
+    { key: 'havingKisanCreditCard',                        label: 'Having Kisan Credit Card' },
+    { key: 'optedForInstitutionalCropLoanInThisCroppingSeason', label: 'Opted for Institutional Crop Loan' },
+    { key: 'ifOptedFromTheCropLoanThenWhichBank',          label: 'Which Bank Crop Loan Opted From' },
+    { key: 'optedForCropInsurance',                        label: 'Opted for Crop Insurance' },
+    { key: 'havingAssuredIrrigation',                      label: 'Having Assured Irrigation' },
+    { key: 'havingLiveStock',                              label: 'Having Livestock' },
+    { key: 'addOffFarmIncome',                              label: 'Add Off Farm Income' },
+    { key: 'havingAJobCardUnderMGNREGA',                    label: 'Having Job Card Under MGNREGA' },
+    { key: 'havingTelevision',                              label: 'Having Television' },
+    { key: 'havingSmartPhone',                              label: 'Having Smartphone' },
+    { key: 'addedByName',                                   label: 'Added By Name' },
+    { key: 'dcName',                                        label: 'Data Collector Name' },
+    { key: 'projectName',                                   label: 'Project Name' }
   ];
 
   bankFields = [
-    { key: 'bankName',      label: 'Bank Name'      },
-    { key: 'branchName',    label: 'Branch Name'    },
-    { key: 'ifscCode',      label: 'IFSC Code'      },
-    { key: 'accountNumber', label: 'Account Number' },
+    { key: 'havingBankAccount', label: 'Having Bank Account' },
+    { key: 'bankName',          label: 'Bank Name'            },
+    { key: 'branchName',        label: 'Branch Name'          },
+    { key: 'ifscCode',          label: 'IFSC Code'            },
+    { key: 'accountNumber',     label: 'Account Number'       },
   ];
 
-  agriFields = [
-    { key: 'isSoliTestCompleted',            label: 'Soil Test Completed' },
-    { key: 'isOrganicFarming',               label: 'Organic Farming'     },
-    { key: 'isIrrigated',                    label: 'Irrigated'           },
-    { key: 'isLandOwned',                    label: 'Land Owned'          },
-    { key: 'farmer_accept_terms_conditions', label: 'Terms Accepted'      },
-    { key: 'isGroupMember',                  label: 'Group Member'        },
-    { key: 'isMicro',                        label: 'Micro Farmer'        },
-    { key: 'isSmall',                        label: 'Small Farmer'        },
-    { key: 'isMarginal',                     label: 'Marginal Farmer'     },
-    { key: 'isWoman',                        label: 'Woman Farmer'        },
-  ];
-
-  agriTextFields = [
-    { key: 'totalLandOwnedInAcres',         label: 'Total Land Owned (Acres)' },
-    { key: 'totalAreaUnderProjectInAcres',  label: 'Project Area (Acres)'     },
-    { key: 'cropName',                      label: 'Crop Name'                },
-    { key: 'seasonName',                    label: 'Season Name'              },
+  consentFields = [
+    { key: 'isTermsAccepted',                  label: 'Terms & Conditions Accepted' },
+    { key: 'consent_accept_terms_conditions', label: 'Consent Terms Accepted' },
+    { key: 'farmer_accept_terms_conditions',  label: 'Farmer Terms Accepted' },
+    { key: 'farmer_agreement_url',             label: 'Farmer Agreement URL' },
+    { key: 'consent_document',                 label: 'Consent Document' }
   ];
 
   private verificationSub!: Subscription;
@@ -348,6 +387,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     this.verificationSub = this.verificationService.statusChanged$.subscribe(({ resource, fieldName, entityId, data }) => {
       if (resource === 'farmerDetails') {
         this.farmer = Array.isArray(data) ? data[0] : data;
+        this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
       } else {
         this.reloadActivePop();
       }
@@ -370,6 +410,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         if (res?.status && res.data) {
           this.farmer = Array.isArray(res.data) ? res.data[0] : res.data;
+          this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
           this.loadPlots(this.farmer.id);
         } else {
           this.error = true;
@@ -1139,6 +1180,106 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   overallStatusLabel(): string { return this.statusLabel(this.farmer?.status || ''); }
   overallStatusClass(): string { return this.getStatusBadgeClass(this.farmer?.status || ''); }
 
+  get isVerificationOfficer(): boolean {
+    const details = localStorage.getItem('userDetails');
+    if (details) {
+      try {
+        const parsed = JSON.parse(details);
+        const role = parsed?.data?.role || parsed?.data?.roleName;
+        return role === 'VerificationOfficer';
+      } catch {}
+    }
+    return false;
+  }
+
+  getOverallStatusSelectClass(): string {
+    const status = this.farmer?.status || 'PENDING';
+    if (status === 'VERIFIED') return 'status--verified';
+    if (status === 'UNVERIFIED') return 'status--unverified';
+    return 'status--pending';
+  }
+
+  getNewStatusBadgeClass(status: string): string {
+    if (status === 'VERIFIED') return 'badge--verified status--verified';
+    if (status === 'UNVERIFIED') return 'badge--unverified status--unverified';
+    return 'badge--pending status--pending';
+  }
+
+  getNewStatusBtnClass(status: string): string {
+    if (status === 'VERIFIED') return 'btn-status-update status--verified';
+    if (status === 'UNVERIFIED') return 'btn-status-update status--unverified';
+    return 'btn-status-update status--pending';
+  }
+
+  getOverallStatusConfirmIconClass(): string {
+    const status = this.pendingNewStatus;
+    if (status === 'VERIFIED') return 'status--verified';
+    if (status === 'UNVERIFIED') return 'status--unverified';
+    return 'status--pending';
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscapeKey(event: KeyboardEvent): void {
+    if (this.statusConfirmModalOpen && !this.isStatusUpdating) {
+      this.cancelStatusChange();
+    }
+  }
+
+  onStatusChange(event: any): void {
+    const newStatus = event.target.value;
+    const oldStatus = this.farmer?.status;
+    if (newStatus === oldStatus) return;
+
+    this.pendingNewStatus = newStatus;
+    this.previousSelectElement = event.target;
+    this.statusConfirmError = '';
+    this.statusConfirmModalOpen = true;
+  }
+
+  cancelStatusChange(): void {
+    this.statusConfirmModalOpen = false;
+    this.statusConfirmError = '';
+    if (this.previousSelectElement && this.farmer) {
+      this.previousSelectElement.value = this.farmer.status;
+    }
+    this.pendingNewStatus = '';
+  }
+
+  onStatusConfirmBackdropClick(): void {
+    if (!this.isStatusUpdating) {
+      this.cancelStatusChange();
+    }
+  }
+
+  confirmStatusChange(): void {
+    if (!this.farmer) return;
+    const newStatus = this.pendingNewStatus;
+    const oldStatus = this.farmer.status;
+    this.isStatusUpdating = true;
+    this.statusConfirmError = '';
+    
+    this.apiService.updateResourceStatus('farmerDetails', this.farmer.id, newStatus).subscribe({
+      next: (res: any) => {
+        this.isStatusUpdating = false;
+        if (res?.status) {
+          this.statusConfirmModalOpen = false;
+          this.toastr.success(`Status updated to ${newStatus} successfully.`);
+          this.loadFarmer(this.farmer.id);
+        } else {
+          const errorMsg = res?.msg || 'Failed to update status.';
+          this.statusConfirmError = errorMsg;
+          this.toastr.error(errorMsg);
+        }
+      },
+      error: (err: any) => {
+        this.isStatusUpdating = false;
+        const errorMsg = err?.error?.message || err?.error?.msg || 'Error updating status.';
+        this.statusConfirmError = errorMsg;
+        this.toastr.error(errorMsg);
+      }
+    });
+  }
+
   /* ════════════════════════════════════════════════
      AUDIT HISTORY (global redesigned)
   ════════════════════════════════════════════════ */
@@ -1397,8 +1538,22 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     if (!this.farmer) return '—';
     const v = this.farmer[key];
     if (v === null || v === undefined || v === '') return '—';
+    if (typeof v === 'boolean') return v ? 'Yes' : 'No';
     if (key === 'farmerMobile') return this.formatPhone(v);
     if (key === 'accountNumber') return this.maskAccount(v);
+    if (key === 'dateOfRegistration') return this.formatDate(v);
+    if (key === 'consent_document') {
+      if (typeof v === 'string') {
+        const match = v.match(/url=([^,\s}]+)/);
+        if (match && match[1]) {
+          return match[1];
+        }
+        return v;
+      }
+      if (typeof v === 'object') {
+        return v.url || JSON.stringify(v);
+      }
+    }
     return String(v);
   }
 
@@ -1431,15 +1586,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return this.bankFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
-  shouldShowFarmerField(section: string, fieldName: string): boolean {
-    let filter = 'ALL';
-    if (section === 'address') filter = this.addressFilter;
-    else if (section === 'primary') filter = this.primaryFilter;
-    else if (section === 'identity') filter = this.identityFilter;
-    else if (section === 'bank') filter = this.bankFilter;
-
-    if (filter === 'ALL') return true;
-    return this.getFieldStatus(fieldName) === filter;
+  getConsentVerifiableFields(): Array<{ key: string, status: string }> {
+    return this.consentFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
   shouldShowPopField(fieldName: string, operationItems?: any): boolean {
@@ -1485,6 +1633,43 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     });
 
     return fields;
+  }
+
+  parseConsentDocument(str: string): any {
+    if (!str || typeof str !== 'string') return null;
+    let content = str.trim();
+    if (content.startsWith('{') && content.endsWith('}')) {
+      content = content.slice(1, -1);
+    }
+    const result: any = {
+      originalName: '',
+      blobName: '',
+      url: '',
+      timeStamp: '',
+      coords: []
+    };
+    const regex = /(\w+)=([^,]*?|\[[^\]]*?\])(?=\s*(?:,\s*\w+=|$))/g;
+    let match;
+    while ((match = regex.exec(content)) !== null) {
+      const key = match[1];
+      let val = match[2].trim();
+      if (key === 'coords') {
+        if (val.startsWith('[') && val.endsWith(']')) {
+          const inner = val.slice(1, -1).trim();
+          if (inner) {
+            result.coords = inner.split(',').map(numStr => parseFloat(numStr.trim())).filter(n => !isNaN(n));
+          }
+        }
+      } else {
+        result[key] = val;
+      }
+    }
+    return result;
+  }
+
+  shouldShowConsentDocCard(): boolean {
+    if (this.consentFilter === 'ALL') return true;
+    return this.getFieldStatus('consent_document') === this.consentFilter;
   }
 
   /** Convert camelCase to Title Case with spaces */

@@ -58,6 +58,15 @@ $radius-card:  10px;
   }
 
   &:active { transform: translateY(0); }
+
+  &:disabled {
+    background: #f1f3f4;
+    color: #9aa0a6;
+    border-color: #e8eaed;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
 }
 
 // ─── Dropdown wrapper ─────────────────────────────────────────────────────────

@@ -186,6 +186,50 @@ $text-muted:     #94a3b8;
   text-transform: uppercase;
 }
 
+.fd-overall-status-select {
+  padding: 6px 32px 6px 16px;
+  border-radius: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  color: white;
+  transition: all 0.2s ease;
+  outline: none;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+    background-image: none;
+    padding-right: 16px;
+  }
+
+  &.status--verified {
+    background-color: #16a34a !important;
+  }
+
+  &.status--pending {
+    background-color: #ea580c !important;
+  }
+
+  &.status--unverified {
+    background-color: #dc2626 !important;
+  }
+}
+
+.fd-status-spinner {
+  color: #ea580c;
+  font-size: 14px;
+}
+
 /* ── SUMMARY STRIP ───────────────────────────────────────── */
 .fd-summary-strip {
   display: grid;
@@ -2861,6 +2905,57 @@ $text-muted:     #94a3b8;
 
   @media (max-width: 1024px) {
     grid-template-columns: 1fr;
+  }
+}
+
+.fd-status-confirm-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+
+  &.status--verified {
+    background: #ecfdf5;
+    color: #10b981;
+  }
+  &.status--pending {
+    background: #fff7ed;
+    color: #f97316;
+  }
+  &.status--unverified {
+    background: #fef2f2;
+    color: #ef4444;
+  }
+}
+
+.btn-status-update {
+  color: white !important;
+  border: none !important;
+  transition: all 0.2s ease;
+
+  &.status--verified {
+    background-color: #16a34a !important;
+    &:hover:not(:disabled) {
+      background-color: #15803d !important;
+    }
+  }
+
+  &.status--pending {
+    background-color: #ea580c !important;
+    &:hover:not(:disabled) {
+      background-color: #c2410c !important;
+    }
+  }
+
+  &.status--unverified {
+    background-color: #dc2626 !important;
+    &:hover:not(:disabled) {
+      background-color: #b91c1c !important;
+    }
   }
 }
 
