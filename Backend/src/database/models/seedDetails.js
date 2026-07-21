@@ -115,10 +115,6 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: () =>
-        buildInitialFieldVerification(
-          "SeedDetails"
-        )
     },
     auditLogs: {
       type: [auditLogSchema],

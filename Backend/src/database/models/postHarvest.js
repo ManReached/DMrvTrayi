@@ -46,9 +46,6 @@ const schema = new mongoose.Schema({
     },
     biomassResidueUsedFor: {
         type: String,
-        required: function () {
-            return this.burningBiomassResidue === true;
-        },
         maxlength: 500
     },
     addedByName: {
@@ -73,10 +70,6 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "PostHarvest"
-            )
     },
     auditLogs: {
         type: [auditLogSchema],

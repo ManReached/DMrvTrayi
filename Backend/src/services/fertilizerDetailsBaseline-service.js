@@ -1,14 +1,16 @@
 const Repository = require("../database/models/fertilizerDetailsBaseline");
 const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
 const {
-  removePrefix,
-  addPrefix,
-  generateRandomNumber,
-  GenerateSignature,
-  removeDuplicateObjects,
-  buildEditAuditLogs,
-  buildFieldVerificationStatusUpdate,
-  markNotificationsAsRead
+    removePrefix,
+    addPrefix,
+    generateRandomNumber,
+    GenerateSignature,
+    removeDuplicateObjects,
+    buildEditAuditLogs,
+    buildConditionalFieldUpdates,
+    buildFieldVerificationStatusUpdate,
+    markNotificationsAsRead,
+    buildInitialFieldVerification,
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
@@ -17,10 +19,33 @@ class Service {
         if (id) {
                   console.log(user)
              const existingRecord = await Repository.findOne({ id });
-              let updateQuery = {$set: userInputs};
+              let updateQuery = {
+                $set: {}
+            };
                let skippedFields = [];
+            if (!existingRecord) {
+
+                return {
+                    status: false,
+                    msg: "Record not found"
+                };
+
+            }
                 if (existingRecord) {
               const {resubmittedFields,auditLogs,verifiedFields } = buildEditAuditLogs(existingRecord,userInputs,user);
+               const {
+                                  cleanedData,
+                                  $set: conditionalSet,
+                                  $unset,
+                              } = buildConditionalFieldUpdates(
+                                  "FertilizerDetailsBaseline",
+                                  existingRecord,
+                                  userInputs
+                              );
+                              updateQuery.$set = {
+                                  ...cleanedData,
+                                  ...conditionalSet,
+                              };
               skippedFields = verifiedFields || [];
               if (auditLogs.length > 0) {
                 updateQuery.$push = { auditLogs: { $each: auditLogs } };
@@ -38,6 +63,9 @@ class Service {
                     ...fieldVerificationUpdates
                 };
             }
+             if (Object.keys($unset).length > 0) {
+                    updateQuery.$unset = $unset;
+                }
         
         const data = await Repository.findOneAndUpdate({ id },  updateQuery,{ new: true, useFindAndModify: false });
         if (
@@ -60,7 +88,20 @@ class Service {
             }
                 }
         } else {
-            const data = await Repository.create(userInputs);
+           const { cleanedData } =
+                           buildConditionalFieldUpdates(
+                               "FertilizerDetailsBaseline",
+                               {},
+                               userInputs
+                           );
+           
+                       cleanedData.fieldVerification =
+                           buildInitialFieldVerification(
+                               "FertilizerDetailsBaseline",
+                               cleanedData
+                           );
+           
+                       const data = await Repository.create(cleanedData);
             if (data) {
                 return { status: true, msg: 'Added successfully', data };
             } else {
