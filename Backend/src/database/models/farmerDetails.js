@@ -98,6 +98,13 @@ const schema = new mongoose.Schema(
       type: String,
       length: 12,
     },
+    aadhaarPhoto: {
+      originalName: { type: String, default: "" },
+      blobName: { type: String, default: "" },
+      url: { type: String, default: "" },
+      timeStamp: { type: String, default: "" },
+      coords: { type: Array, default: "" },
+    },
     aadhaarPhotoFront: {
       originalName: { type: String, default: "" },
       blobName: { type: String, default: "" },

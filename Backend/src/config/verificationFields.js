@@ -24,6 +24,7 @@ const MANDATORY_VERIFICATION_FIELDS =
          "villageName",
          "stateName",
          "aadhaarNumber",
+         "aadhaarPhoto",
          "aadhaarPhotoFront",
          "aadhaarPhotoBack",
          "districtName",
