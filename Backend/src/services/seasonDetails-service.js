@@ -9,10 +9,10 @@ const { v4: uuidv4 } = require("uuid");
 
 class Service {
   async Create(userInputs, id, user) {
+    console.log(userInputs)
     const { seasonType, plotId, cultivationYear, seasonName } = userInputs;
 
     if (id) {
-      console.log(user)
       const existingRecord = await Repository.findOne({ id });
       let updateQuery = { $set: userInputs };
       let skippedFields = [];
@@ -45,7 +45,6 @@ class Service {
           data &&
           resubmittedFields?.length > 0
         ) {
-          console.log('Resubmitted Fields', resubmittedFields)
           await markNotificationsAsRead({
             resourceName: 'seasonDetails',
             resourceId: id,
