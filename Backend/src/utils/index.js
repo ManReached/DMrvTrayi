@@ -730,7 +730,7 @@ module.exports.buildFieldVerificationStatusUpdate = (
       `fieldVerification.${fieldName}.comments`
     ] = "";
   }
-
+  console.log(updates);
   return updates;
 };
 
