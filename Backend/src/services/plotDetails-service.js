@@ -5,6 +5,7 @@ const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,buildFieldVerificationStatusUpdate} = require("../utils");
+const { FIELD_STATUS } = require('../config/verificationFields');
 
 class Service {
   async Create(userInputs, id, user) {
@@ -23,7 +24,6 @@ class Service {
         } = buildEditAuditLogs(exist, userInputs, user);
 
         skippedFields = verifiedFields || [];
-        console.log(skippedFields)
         // Prevent updating verified fields
         skippedFields.forEach((field) => {
           delete userInputs[field];
@@ -45,7 +45,6 @@ class Service {
         let updateQuery = {
           $set: userInputs,
         };
-        console.log(updateQuery);
         if (auditLogs?.length > 0) {
           updateQuery.$push = {
             auditLogs: {
@@ -53,7 +52,6 @@ class Service {
             },
           };
         }
-        console.log(resubmittedFields)
         if (resubmittedFields.length > 0) {
           const fieldVerificationUpdates =
             buildFieldVerificationStatusUpdate(
