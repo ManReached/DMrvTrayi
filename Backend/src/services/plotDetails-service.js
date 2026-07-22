@@ -4,13 +4,12 @@ const DataCollectorNotificationRepository = require("../database/models/dataColl
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
-const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea} = require("../utils");
+const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,buildFieldVerificationStatusUpdate} = require("../utils");
 
 class Service {
   async Create(userInputs, id, user) {
   try {
     if (id) {
-      console.log("PlotDetails--->",userInputs)
       const exist = await Repository.findOne({ id });
 
       let resubmittedFields = [];
@@ -22,8 +21,6 @@ class Service {
           auditLogs,
           verifiedFields,
         } = buildEditAuditLogs(exist, userInputs, user);
-        console.log('skipped Fields->',skippedFields);
-        console.log('Verified Fields', verifiedFields);
 
         skippedFields = verifiedFields || [];
 
@@ -69,7 +66,6 @@ class Service {
             ...fieldVerificationUpdates,
           };
         }
-        console.log('Update Query-->',updateQuery);
         const data = await Repository.findOneAndUpdate(
           { id },
           updateQuery,
