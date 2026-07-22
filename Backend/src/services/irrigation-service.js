@@ -57,6 +57,9 @@ class Service {
                     results = { status: false, msg: 'Failed to update' };
                 }
             } else {
+                if(userInputs.durationOfFloodingPrePlantationDays){
+                userInputs.typicalWaterLevelTopSurfaceCm = userInputs.durationOfFloodingPrePlantationDays;
+            }
                 let updateQuery = { $set: userInputs };
                 let skippedFields = [], resubmittedFields = [];
                 const exist = await Repository.findOne({ id });
@@ -86,6 +89,9 @@ class Service {
                 userInputs.operations.map(operation => {
                     operation.objectId = uuidv4();
                 })
+            }
+            if(userInputs.durationOfFloodingPrePlantationDays){
+                userInputs.typicalWaterLevelTopSurfaceCm = userInputs.durationOfFloodingPrePlantationDays;
             }
             const data = await Repository.create(userInputs);
             if (data) {
