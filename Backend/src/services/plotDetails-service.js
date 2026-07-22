@@ -22,6 +22,8 @@ class Service {
           auditLogs,
           verifiedFields,
         } = buildEditAuditLogs(exist, userInputs, user);
+        console.log('skipped Fields->',skippedFields);
+        console.log('Verified Fields', verifiedFields);
 
         skippedFields = verifiedFields || [];
 
@@ -67,7 +69,7 @@ class Service {
             ...fieldVerificationUpdates,
           };
         }
-
+        console.log('Update Query-->',updateQuery);
         const data = await Repository.findOneAndUpdate(
           { id },
           updateQuery,
