@@ -5,11 +5,11 @@ const FarmerRepository = require("../database/models/farmerDetails");
 const InterventionRepository = require("../database/models/intervention");
 const DateRepository = require("../database/models/operationDates");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
+const { OVERALL_STATUS } = require("../config/verificationFields");
 const { v4: uuidv4 } = require("uuid");
 
 class Service {
   async Create(userInputs, id, user) {
-    console.log(userInputs)
     const { seasonType, plotId, cultivationYear, seasonName } = userInputs;
 
     if (id) {
@@ -196,21 +196,25 @@ class Service {
           if (pop.status === true) {
             const Database = require(`../database/models/${pop.popName}`);
             const find = await Database.findOne({ seasonId: id });
-            if (find) {
-              return { status: true, msg: `${pop.popName} is created` };
+            if (!find) {
+              return { status: false, msg: `${pop.popName} is not created` };
             }
-            return { status: false, msg: `${pop.popName} is not created` };
+            if (find.status !== OVERALL_STATUS.VERIFIED) {
+              return {
+                status: false,
+                msg: `${pop.popName} is created but not VERIFIED`,
+              };
+            }
+            return { status: true, msg: `${pop.popName} is created and VERIFIED` };
           }
           return {
             status: true,
             msg: `${pop.popName} is skipped`,
             skipped: true,
           };
-        }
-        );
+        });
         const popResults = await Promise.all(popPromises);
         const msg = popResults.find((error) => error.status == false);
-        console.log("msg", msg);
         if (!msg) {
           let params = {};
           if (season.seasonType === 1) {

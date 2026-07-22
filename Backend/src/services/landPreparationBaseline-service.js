@@ -16,7 +16,6 @@ class Service {
 
     async Create(userInputs, id, user) {
         if (id) {
-            console.log(user)
             const existingRecord = await Repository.findOne({ id });
             let updateQuery = { $set: userInputs };
             let skippedFields = [];
@@ -44,7 +43,6 @@ class Service {
                     data &&
                     resubmittedFields?.length > 0
                 ) {
-                    console.log('Resubmitted Fields', resubmittedFields)
                     await markNotificationsAsRead({
                         resourceName: 'landPreparationBaseline',
                         resourceId: id,
@@ -68,9 +66,7 @@ class Service {
         } else {
             const data = await Repository.create(userInputs);
             if (data) {
-                console.log('data', data)
                 if (data.dateOfApplication) {
-                    console.log('hello',)
                     const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.landPreparationBaseline)
                     if (!status) {
                         return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };

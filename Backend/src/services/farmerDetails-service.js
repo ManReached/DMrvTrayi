@@ -97,7 +97,6 @@ class Service {
         });
 
         if (data && resubmittedFields?.length > 0) {
-          console.log("Resubmitted Fields", resubmittedFields);
           await markNotificationsAsRead({
             resourceName: "farmerDetails",
             resourceId: id,

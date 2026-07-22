@@ -5,7 +5,6 @@ const { removeDuplicateObjects } = require("../utils");
 
 class Service {
   async Create(userInputs, id) {
-    console.log(userInputs, "===userInputs");
     const exist = await DcRepository.findOne({
       id: userInputs.dc_transfer_from_id,
     });
@@ -33,7 +32,6 @@ class Service {
             },
           }
         );
-        console.log("Update result:", updateFarmers);
         if (updateFarmers.modifiedCount > 0) {
           const data = await Repository.create(userInputs);
           if (data) {
