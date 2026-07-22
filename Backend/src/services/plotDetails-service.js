@@ -10,6 +10,7 @@ class Service {
   async Create(userInputs, id, user) {
   try {
     if (id) {
+      console.log("PlotDetails--->",userInputs)
       const exist = await Repository.findOne({ id });
 
       let resubmittedFields = [];
