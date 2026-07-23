@@ -21,11 +21,11 @@ const objectSchema = new mongoose.Schema({
 
     dryDate: {
       type: Date,
-      default: null
+      default: ""
     },
     wetDate: {
       type: Date,
-      default: null
+      default: ""
     },
     wetPhotograph: {
       originalName: {
@@ -45,7 +45,7 @@ const objectSchema = new mongoose.Schema({
 
       timeStamp: {
         type: Date,
-        default: null
+        default: ""
       },
 
       coords: {
@@ -71,7 +71,7 @@ const objectSchema = new mongoose.Schema({
 
       timeStamp: {
         type: Date,
-        default: null
+        default: ""
       },
 
       coords: {
@@ -97,7 +97,7 @@ const objectSchema = new mongoose.Schema({
 
       timeStamp: {
         type: Date,
-        default: null
+        default: ""
       },
 
       coords: {
@@ -108,7 +108,7 @@ const objectSchema = new mongoose.Schema({
     water_depth_cm: {
       type: Number,
       min: 0,
-      default: null
+      default: 0
     },
 
     fieldVerification: {
