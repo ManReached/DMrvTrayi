@@ -30,14 +30,14 @@ class Service {
                 }
                 let msg = 'Updated successfully';
                 if (skippedFields.length > 0) msg = `Updated successfully. Verified fields skipped: ${skippedFields.join(', ')}`;
-                return { status: true, msg, data };
+                return { status: true, msg, data:[data] };
             } else {
                 return { status: false, msg: 'Failed to update' };
             }
         } else {
             const data = await Repository.create(userInputs);
             if (data)
-                return { status: true, msg: 'Added successfully', data };
+                return { status: true, msg: 'Added successfully', data:[data] };
             else
                 return { status: false, msg: 'Failed to add' };
         }
