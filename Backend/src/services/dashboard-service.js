@@ -1276,8 +1276,6 @@ class Service {
         districtId,
         blockId,
         villageId,
-        cultivationYear,
-        seasonName,
       } = req.body; // Expecting villageId to be an array
       const id = req.query.id ? req.query.id : req.user.id;
 
@@ -1294,9 +1292,7 @@ class Service {
         !districtId ||
         !blockId ||
         !villageId ||
-        !Array.isArray(villageId) ||
-        !cultivationYear ||
-        !seasonName
+        !Array.isArray(villageId)
       ) {
         return {
           status: false,
@@ -1345,6 +1341,7 @@ class Service {
           let cropInterventionIds = [];
           let farmerIds = [];
           let plotIds = [];
+          let filterSeasonIds =[];
           const projectStatisticsMap = {};
           for (const project of projectsData) {
             const dashboardOverview = await this.getDashboardOverview({
@@ -1455,6 +1452,12 @@ class Service {
           }).lean();
           plots.forEach((plot) => {
             plotIds.push(plot.id);
+            if(plot.isBaselineStatus === 'ONGOING' && plot.baselineSeasonId){
+              filterSeasonIds.push(plot.baselineSeasonId)
+            } 
+            if(plot.isDynamicStatus === 'ONGOING' && plot.dynamicSeasonId){
+              filterSeasonIds.push(plot.dynamicSeasonId)
+            }
           });
 
           // Fetch soil information and seasons in parallel
@@ -1462,8 +1465,7 @@ class Service {
             SoilInformationRepository.find({ plotId: { $in: plotIds } }).lean(),
             SeasonRepository.find({
               plotId: { $in: plotIds },
-              cultivationYear: cultivationYear,
-              seasonName: seasonName,
+              id: { $in:filterSeasonIds}
             }).lean(),
           ]);
 
