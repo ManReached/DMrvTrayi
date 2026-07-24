@@ -1570,10 +1570,10 @@ class Service {
                       })
                     )
                   : [];
-
+                const { id, ...farmerDataWithoutId } = farmerData;
                 return {
                   ...season,
-                  ...farmerData,
+                  ...farmerDataWithoutId,
                   interventionDetails: intervention,
                   popStatus,
                 };
