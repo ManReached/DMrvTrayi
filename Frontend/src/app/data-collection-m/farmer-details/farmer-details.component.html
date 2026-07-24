@@ -904,15 +904,6 @@
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
-                              <button
-                                class="fvs-history-btn"
-                                (click)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                                title="View field history"
-                                type="button"
-                              >
-                                <i class="fa fa-history"></i>
-                                <span>History</span>
-                              </button>
                               <span class="fvs-badge-readonly">READ ONLY</span>
                             </ng-container>
                           </div>
@@ -966,15 +957,6 @@
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
-                              <button
-                                class="fvs-history-btn"
-                                (click)="openHistory(field.key, field.label, field.recordId || activePopData?.id, field.auditLogs)"
-                                title="View field history"
-                                type="button"
-                              >
-                                <i class="fa fa-history"></i>
-                                <span>History</span>
-                              </button>
                               <span class="fvs-badge-readonly">READ ONLY</span>
                             </ng-container>
                           </div>
@@ -1021,15 +1003,6 @@
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
-                              <button
-                                class="fvs-history-btn"
-                                (click)="openHistory(field.key, field.label, field.recordId || activePopData?.id, field.auditLogs)"
-                                title="View field history"
-                                type="button"
-                              >
-                                <i class="fa fa-history"></i>
-                                <span>History</span>
-                              </button>
                               <span class="fvs-badge-readonly">READ ONLY</span>
                             </ng-container>
                           </div>
@@ -1059,20 +1032,11 @@
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
-                              <button
-                                class="fvs-history-btn"
-                                (click)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                                title="View field history"
-                                type="button"
-                              >
-                                <i class="fa fa-history"></i>
-                                <span>History</span>
-                              </button>
                               <span class="fvs-badge-readonly">READ ONLY</span>
                             </ng-container>
                           </div>
                         </div>
-                        <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided'">
+                        <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided' || field.formattedValue === '—'">
                           {{ field.formattedValue }}
                         </div>
                       </div>
@@ -1107,15 +1071,6 @@
                                   ></app-field-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
-                                  <button
-                                    class="fvs-history-btn"
-                                    (click)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                                    title="View field history"
-                                    type="button"
-                                  >
-                                    <i class="fa fa-history"></i>
-                                    <span>History</span>
-                                  </button>
                                   <span class="fvs-badge-readonly">READ ONLY</span>
                                 </ng-container>
                               </div>
@@ -1165,20 +1120,11 @@
                                   ></app-field-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
-                                  <button
-                                    class="fvs-history-btn"
-                                    (click)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                                    title="View field history"
-                                    type="button"
-                                  >
-                                    <i class="fa fa-history"></i>
-                                    <span>History</span>
-                                  </button>
                                   <span class="fvs-badge-readonly">READ ONLY</span>
                                 </ng-container>
                               </div>
                             </div>
-                            <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided'">
+                            <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided' || field.formattedValue === '—'">
                               {{ field.formattedValue }}
                             </div>
                           </div>
@@ -1233,15 +1179,6 @@
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
-                              <button
-                                class="fvs-history-btn"
-                                (click)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                                title="View field history"
-                                type="button"
-                              >
-                                <i class="fa fa-history"></i>
-                                <span>History</span>
-                              </button>
                               <span class="fvs-badge-readonly">READ ONLY</span>
                             </ng-container>
                           </div>
@@ -1292,20 +1229,11 @@
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
-                              <button
-                                class="fvs-history-btn"
-                                (click)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                                title="View field history"
-                                type="button"
-                              >
-                                <i class="fa fa-history"></i>
-                                <span>History</span>
-                              </button>
                               <span class="fvs-badge-readonly">READ ONLY</span>
                             </ng-container>
                           </div>
                         </div>
-                        <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided'">
+                        <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided' || field.formattedValue === '—'">
                           {{ field.formattedValue }}
                         </div>
                       </div>
@@ -1341,15 +1269,6 @@
                                   ></app-field-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
-                                  <button
-                                    class="fvs-history-btn"
-                                    (click)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                                    title="View field history"
-                                    type="button"
-                                  >
-                                    <i class="fa fa-history"></i>
-                                    <span>History</span>
-                                  </button>
                                   <span class="fvs-badge-readonly">READ ONLY</span>
                                 </ng-container>
                               </div>
@@ -1400,20 +1319,11 @@
                                   ></app-field-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
-                                  <button
-                                    class="fvs-history-btn"
-                                    (click)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                                    title="View field history"
-                                    type="button"
-                                  >
-                                    <i class="fa fa-history"></i>
-                                    <span>History</span>
-                                  </button>
                                   <span class="fvs-badge-readonly">READ ONLY</span>
                                 </ng-container>
                               </div>
                             </div>
-                            <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided'">
+                            <div class="fd-field-value" [class.text-muted]="field.formattedValue === 'Not Provided' || field.formattedValue === '—'">
                               {{ field.formattedValue }}
                             </div>
                           </div>

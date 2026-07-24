@@ -1226,6 +1226,25 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   }
 
   /* ════════════════════════════════════════════════
+     FIELD VERIFICATION READ-ONLY HELPER METHODS
+  ════════════════════════════════════════════════ */
+  isReadOnly(field: PopFieldDescriptor): boolean {
+    return !field.hasVerification || field.status === 'READ_ONLY';
+  }
+
+  canVerify(field: PopFieldDescriptor): boolean {
+    return !!field.hasVerification && field.status !== 'READ_ONLY';
+  }
+
+  canShowHistory(field: PopFieldDescriptor): boolean {
+    return !!field.hasVerification && field.status !== 'READ_ONLY';
+  }
+
+  canEditStatus(field: PopFieldDescriptor): boolean {
+    return !!field.hasVerification && field.status !== 'READ_ONLY';
+  }
+
+  /* ════════════════════════════════════════════════
      DYNAMIC RESOURCE STATUS (Centralized Config)
   ════════════════════════════════════════════════ */
   get currentResourceKey(): string {
@@ -2039,12 +2058,12 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
             const groupItems = itemKeys.map(ik => {
               const itemVal = rawVal[ik];
               const itemLabel = customLabels[ik] || this.camelToTitle(ik);
-              let formattedVal = 'Not Provided';
+              let formattedVal = '—';
               if (itemVal !== null && itemVal !== undefined && String(itemVal).trim() !== '') {
                 if (typeof itemVal === 'boolean') {
                   formattedVal = itemVal ? 'Yes' : 'No';
                 } else if (ik.toLowerCase().includes('date')) {
-                  formattedVal = this.formatDate(itemVal) || 'Not Provided';
+                  formattedVal = this.formatDate(itemVal) || '—';
                 } else {
                   formattedVal = String(itemVal);
                 }
@@ -2084,7 +2103,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           key.toLowerCase().includes('amountacurred') || key.toLowerCase().includes('amountusedfor');
 
         if (isCurrency) {
-          let formattedValue = 'Not Provided';
+          let formattedValue = '—';
           if (rawVal !== null && rawVal !== undefined && String(rawVal).trim() !== '' && String(rawVal).trim().toLowerCase() !== 'select') {
             formattedValue = '₹' + rawVal;
           }
@@ -2101,9 +2120,9 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         // E. Date field detection
         const isDate = key.toLowerCase().includes('date') || (typeof rawVal === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawVal));
         if (isDate) {
-          let formattedValue = 'Not Provided';
+          let formattedValue = '—';
           if (rawVal !== null && rawVal !== undefined && String(rawVal).trim() !== '' && String(rawVal).trim().toLowerCase() !== 'select') {
-            formattedValue = this.formatDate(rawVal) || 'Not Provided';
+            formattedValue = this.formatDate(rawVal) || '—';
           }
           fields.push({
             key, label, rawValue: rawVal, formattedValue, isPhoto: false,
@@ -2142,7 +2161,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         }
 
         // H. Text / Fallback
-        let formattedValue = 'Not Provided';
+        let formattedValue = '—';
         if (rawVal !== null && rawVal !== undefined && String(rawVal).trim() !== '' && String(rawVal).trim().toLowerCase() !== 'select') {
           formattedValue = String(rawVal);
         }
