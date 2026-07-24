@@ -30,6 +30,13 @@
         <div class="fd-verif-summary-value text-danger">{{ countUnverified }}</div>
       </div>
     </div>
+    <div class="fd-verif-summary-card fd-verif-summary-card--readonly">
+      <div class="fd-verif-summary-icon fd-icon-verif--readonly"><i class="fa fa-eye"></i></div>
+      <div class="fd-verif-summary-body">
+        <div class="fd-verif-summary-label">Read Only Fields</div>
+        <div class="fd-verif-summary-value text-secondary">{{ countReadOnly }}</div>
+      </div>
+    </div>
   </div>
 
   <!-- Filter Chips -->
@@ -63,6 +70,13 @@
         (click)="setFilter('UNVERIFIED')"
         id="filter-chip-unverified">
         <i class="fa fa-times-circle"></i> Unverified ({{ countUnverified }})
+      </button>
+      <button 
+        class="fd-filter-chip fd-filter-chip--readonly" 
+        [class.active]="activeFilter === 'READ_ONLY'"
+        (click)="setFilter('READ_ONLY')"
+        id="filter-chip-readonly">
+        <i class="fa fa-eye"></i> Read Only ({{ countReadOnly }})
       </button>
     </div>
   </div>
