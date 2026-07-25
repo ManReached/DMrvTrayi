@@ -926,7 +926,7 @@
                           </div>
                           <div class="fd-map-meta-row" *ngIf="field.photoCoords?.length">
                             <span class="fd-map-meta-label">Coordinates</span>
-                            <span class="fd-map-meta-value">Lat: {{ field.photoCoords?.[0] }}, Lng: {{ field.photoCoords?.[1] }}</span>
+                            <span class="fd-map-meta-value">Lat: {{ field.photoCoords[0] }}, Lng: {{ field.photoCoords[1] }}</span>
                           </div>
                           <div class="fd-map-meta-row" *ngIf="!field.photoCoords?.length">
                             <span class="fd-map-meta-label">Coordinates</span>
@@ -1093,7 +1093,7 @@
                               </div>
                               <div class="fd-map-meta-row" *ngIf="field.photoCoords?.length">
                                 <span class="fd-map-meta-label">Coordinates</span>
-                                <span class="fd-map-meta-value">Lat: {{ field.photoCoords?.[0] }}, Lng: {{ field.photoCoords?.[1] }}</span>
+                                <span class="fd-map-meta-value">Lat: {{ field.photoCoords[0] }}, Lng: {{ field.photoCoords[1] }}</span>
                               </div>
                             </div>
                             <ng-template #noMainGroupPhoto>
@@ -1175,7 +1175,7 @@
                                 [objectId]="field.objectId || op.objectId"
                                 [verificationStatus]="field.status || 'READ_ONLY'"
                                 (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
+                                (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
@@ -1201,7 +1201,7 @@
                           </div>
                           <div class="fd-map-meta-row" *ngIf="field.photoCoords?.length">
                             <span class="fd-map-meta-label">Coordinates</span>
-                            <span class="fd-map-meta-value">Lat: {{ field.photoCoords?.[0] }}, Lng: {{ field.photoCoords?.[1] }}</span>
+                            <span class="fd-map-meta-value">Lat: {{ field.photoCoords[0] }}, Lng: {{ field.photoCoords[1] }}</span>
                           </div>
                         </div>
                         <ng-template #noOpPhoto>
@@ -1225,7 +1225,7 @@
                                 [objectId]="field.objectId || op.objectId"
                                 [verificationStatus]="field.status || 'READ_ONLY'"
                                 (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
+                                (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
                               ></app-field-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
@@ -1265,7 +1265,7 @@
                                     [objectId]="field.objectId || op.objectId"
                                     [verificationStatus]="field.status || 'READ_ONLY'"
                                     (statusChanged)="reloadActivePop()"
-                                    (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
+                                    (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
                                   ></app-field-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
@@ -1291,7 +1291,7 @@
                               </div>
                               <div class="fd-map-meta-row" *ngIf="field.photoCoords?.length">
                                 <span class="fd-map-meta-label">Coordinates</span>
-                                <span class="fd-map-meta-value">Lat: {{ field.photoCoords?.[0] }}, Lng: {{ field.photoCoords?.[1] }}</span>
+                                <span class="fd-map-meta-value">Lat: {{ field.photoCoords[0] }}, Lng: {{ field.photoCoords[1] }}</span>
                               </div>
                             </div>
                             <ng-template #noSubPhoto>
@@ -1315,7 +1315,7 @@
                                     [objectId]="field.objectId || op.objectId"
                                     [verificationStatus]="field.status || 'READ_ONLY'"
                                     (statusChanged)="reloadActivePop()"
-                                    (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs?.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
+                                    (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
                                   ></app-field-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
