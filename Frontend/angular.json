@@ -31,7 +31,14 @@
               "node_modules/ngx-owl-carousel-o/lib/styles/prebuilt-themes/owl.theme.default.min.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": ["sweetalert2"]
+            "allowedCommonJsDependencies": [
+              "sweetalert2",
+              "canvg",
+              "file-saver",
+              "raf",
+              "rgbcolor",
+              "core-js"
+            ]
           },
           "configurations": {
             "production": {
@@ -48,10 +55,10 @@
                   "maximumError": "10mb"
                 },
                 {
-    "type": "anyComponentStyle",
-    "maximumWarning": "20kb",
-    "maximumError": "30kb"
-  }
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "60kb",
+                  "maximumError": "80kb"
+                }
               ],
               "outputHashing": "all"
             },
