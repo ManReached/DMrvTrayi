@@ -117,9 +117,9 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     'passbookPhotos'
   ];
 
-  activeFieldFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  activeFieldFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
 
-  setFieldFilter(filter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED'): void {
+  setFieldFilter(filter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY'): void {
     this.activeFieldFilter = filter;
   }
 
