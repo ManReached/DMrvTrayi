@@ -9,96 +9,52 @@ const {
   removeDuplicateObjects,
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
-  markNotificationsAsRead,
-  buildConditionalFieldUpdates,
-  buildInitialFieldVerification,
+  markNotificationsAsRead
 } = require("../utils");
-const {
-  RESOURCES_DATA,
-  POP_RESOURCES_DATA,
-  OVERALL_STATUS,
-  FIELD_STATUS,
-} = require("../config/index");
+const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
   async Create(userInputs, id, user) {
     let result;
     if (id) {
-      console.log(user);
       const existingRecord = await Repository.findOne({ id });
       let updateQuery = { $set: userInputs };
       let skippedFields = [];
       if (existingRecord) {
-        const mergedData = {
-          ...existingRecord.toObject(),
-          ...userInputs,
-        };
-
-        if (
-          (mergedData.calciticLimestoneDolomite?.isApplied &&
-            (mergedData.calciticLimestoneDolomite?.quantityInKg == null ||
-              !mergedData.calciticLimestoneDolomite?.dateOfApplication)) ||
-          (mergedData.biochar?.isApplied &&
-            (mergedData.biochar?.quantityInKg == null ||
-              !mergedData.biochar?.dateOfApplication)) ||
-          (mergedData.methanotrophs?.isApplied &&
-            (mergedData.methanotrophs?.quantityInKg == null ||
-              !mergedData.methanotrophs?.dateOfApplication))
-        ) {
-          return {
-            status: false,
-            msg: "All soil amendment details are required.",
-          };
-        }
-        const {
-          cleanedData,
-          $set: conditionalSet,
-          $unset,
-        } = buildConditionalFieldUpdates(
-          "SoilAmendmentsBaseline",
-          existingRecord,
-          userInputs
-        );
-
-        updateQuery = {
-          $set: {
-            ...cleanedData,
-            ...conditionalSet,
-          },
-        };
-
-        if (Object.keys($unset).length > 0) {
-          updateQuery.$unset = $unset;
-        }
-
-        const { resubmittedFields, auditLogs, verifiedFields } =
-          buildEditAuditLogs(existingRecord, userInputs, user);
+        const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
         skippedFields = verifiedFields || [];
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
         if (resubmittedFields?.length > 0) {
-          const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
-            resubmittedFields,
-            FIELD_STATUS.PENDING,
-          );
+
+          const fieldVerificationUpdates =
+            buildFieldVerificationStatusUpdate(
+              resubmittedFields,
+              FIELD_STATUS.PENDING
+            );
 
           updateQuery.$set = {
             ...updateQuery.$set,
-            ...fieldVerificationUpdates,
+            ...fieldVerificationUpdates
           };
         }
 
-        const data = await Repository.findOneAndUpdate({ id }, updateQuery, {
-          new: true,
-          useFindAndModify: false,
-        });
-        if (data && resubmittedFields?.length > 0) {
-          console.log("Resubmitted Fields", resubmittedFields);
+
+        const data = await Repository.findOneAndUpdate(
+          { id },
+          updateQuery,
+          { new: true, useFindAndModify: false },
+        );
+        if (
+          data &&
+          resubmittedFields?.length > 0
+        ) {
           await markNotificationsAsRead({
-            resourceName: "soilAmendmentsBaseline",
+            resourceName: 'soilAmendmentsBaseline',
             resourceId: id,
             fieldNames: resubmittedFields,
-            NotificationRepository: DataCollectorNotificationRepository,
+            NotificationRepository:
+              DataCollectorNotificationRepository,
           });
         }
         if (data) {
@@ -108,36 +64,7 @@ class Service {
         }
       }
     } else {
-      if (
-        (userInputs.calciticLimestoneDolomite?.isApplied &&
-          (userInputs.calciticLimestoneDolomite?.quantityInKg == null ||
-            !userInputs.calciticLimestoneDolomite?.dateOfApplication)) ||
-        (userInputs.biochar?.isApplied &&
-          (userInputs.biochar?.quantityInKg == null ||
-            !userInputs.biochar?.dateOfApplication)) ||
-        (userInputs.methanotrophs?.isApplied &&
-          (userInputs.methanotrophs?.quantityInKg == null ||
-            !userInputs.methanotrophs?.dateOfApplication))
-      ) {
-        return {
-          status: false,
-          msg: "All soil amendment details are required.",
-        };
-      }
-      const {
-        cleanedData
-      } = buildConditionalFieldUpdates(
-        "SoilAmendmentsBaseline",
-        {},
-        userInputs
-      );
-
-      cleanedData.fieldVerification = buildInitialFieldVerification(
-        "SoilAmendmentsBaseline",
-        cleanedData
-      );
-
-      const data = await Repository.create(cleanedData);
+      const data = await Repository.create(userInputs);
       if (data) {
         result = { status: true, msg: "Added successfully", data };
       } else {
@@ -190,18 +117,18 @@ class Service {
   }
 
   async Get(query) {
-    const { size = 20, page = 1, search, createdAfter, createdBefore } = query;
-    if (createdAfter || createdBefore) {
-      query.createdAt = {};
+    const { size = 20, page = 1, search ,createdAfter,createdBefore} = query;
+     if (createdAfter || createdBefore) {
+    query.createdAt = {};
 
-      if (createdAfter) {
+    if (createdAfter) {
         query.createdAt.$gte = new Date(createdAfter);
-      }
-
-      if (createdBefore) {
-        query.createdAt.$lte = new Date(createdBefore);
-      }
     }
+
+    if (createdBefore) {
+        query.createdAt.$lte = new Date(createdBefore);
+    }
+}
     const limit = parseInt(size);
     const skip = (page - 1) * size;
     if (size) delete query.size;

@@ -2,47 +2,20 @@ const Repository = require("../database/models/seedDetails");
 const PlotDetailsRepository = require("../database/models/plotDetails");
 const operationDate = require("../utils/functions/updateOperationDates");
 const { POP_RESOURCES_DATA } = require("../config/index");
-const {
-    buildEditAuditLogs,
-    buildFieldVerificationStatusUpdate,
-    markNotificationsAsRead,
-    buildConditionalFieldUpdates,
-    buildInitialFieldVerification,
-} = require("../utils");
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
 class Service {
   async Create(userInputs, id, user) {
     if (id) {
-    let updateQuery = {
-    $set: {}
-};
+      let updateQuery = { $set: userInputs };
       let skippedFields = [];
       let resubmittedFields = [];
       const exist = await Repository.findOne({ id });
-      if (!exist) {
-    return {
-        status: false,
-        msg: "Record not found"
-    };
-}
 
       if (exist) {
         const result = buildEditAuditLogs(exist, userInputs, user);
-        const {
-          cleanedData,
-          $set: conditionalSet,
-          $unset,
-        } = buildConditionalFieldUpdates(
-          "SeedDetails",
-          exist,
-          userInputs
-        );  
-        updateQuery.$set = {
-          ...cleanedData,
-          ...conditionalSet,
-        };
         skippedFields = result.verifiedFields || [];
         resubmittedFields = result.resubmittedFields || [];
         if (result.auditLogs.length > 0) {
@@ -51,9 +24,6 @@ class Service {
         if (resubmittedFields.length > 0) {
           const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING);
           updateQuery.$set = { ...updateQuery.$set, ...fieldVerificationUpdates };
-        }
-        if (Object.keys($unset).length > 0) {
-          updateQuery.$unset = $unset;
         }
       }
 
@@ -78,19 +48,7 @@ class Service {
         return { status: false, msg: "Failed to update" };
       }
     } else {
-      const { cleanedData } =
-    buildConditionalFieldUpdates(
-        "SeedDetails",
-        {},
-        userInputs
-    );
-
-cleanedData.fieldVerification =
-    buildInitialFieldVerification(
-        "SeedDetails",
-        cleanedData
-    );
-      const data = await Repository.create(cleanedData);
+      const data = await Repository.create(userInputs);
       if (data) {
         const { status, msg } = await operationDate(
           data,

@@ -31,12 +31,21 @@ const schema = new mongoose.Schema({
   },
   typeOfFertilizer: {
     type: String,
+    required: function () {
+      return this.isOrganicAmendmentApplied === true;
+    },
   },
   avgQunatityInKharifInKg: {
     type: Number,
+    required: function () {
+      return this.isOrganicAmendmentApplied === true;
+    },
   },
   avgQunatityInRabiInKg: {
     type: Number,
+    required: function () {
+      return this.isOrganicAmendmentApplied === true;
+    }
   },
   addedByName: {
     type: String,
@@ -60,6 +69,10 @@ const schema = new mongoose.Schema({
   fieldVerification: {
     type: Map,
     of: fieldVerificationSchema,
+    default: () =>
+      buildInitialFieldVerification(
+        "OrganicAmendmentsBaseline"
+      )
   },
   auditLogs: {
     type: [auditLogSchema],

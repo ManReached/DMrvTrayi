@@ -3,13 +3,7 @@ const Repository = require("../database/models/waterManagement");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
 const { v4: uuidv4 } = require('uuid');
-const {
-    buildEditAuditLogs,
-    buildFieldVerificationStatusUpdate,
-    markNotificationsAsRead,
-    buildConditionalFieldUpdates,
-    buildInitialFieldVerification,
-} = require("../utils");
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -21,64 +15,17 @@ class Service {
             if (newItem) {
                 const data = await Repository.findOne({ id });
                 userInputs.objectId = uuidv4();
-                const { cleanedData } =
-                    buildConditionalFieldUpdates(
-                        "WaterManagementOperations",
-                        {},
-                        userInputs.operationItems
-                    );
-
-                cleanedData.fieldVerification =
-                    buildInitialFieldVerification(
-                        "WaterManagementOperations",
-                        cleanedData
-                    );
-
-                userInputs.operationItems = cleanedData;
                 data.operations.push(userInputs)
                 await data.save();
                 results = { status: true, msg: 'New Item successfully', data };
             } else if (objectId) {
                 userInputs.objectId = objectId;
                 let existingDoc = await Repository.findOne({ id, 'operations.objectId': objectId });
-                let conditionalSet = {};
-                let conditionalUnset = {};
                 if (existingDoc) {
                     const fakeNewData = { operations: [{ objectId: objectId, operationName: userInputs.operationName, operationItems: userInputs.operationItems || {} }] };
                     const result = buildEditAuditLogs(existingDoc, fakeNewData, user);
-                    const existingOperation =
-                        existingDoc.operations.find(
-                            op => op.objectId === objectId
-                        );
-
-                    if (!existingOperation) {
-                        return {
-                            status: false,
-                            msg: "Operation not found"
-                        };
-                    }
-
-                    const conditionalResult =
-                        buildConditionalFieldUpdates(
-                            "WaterManagementOperations",
-                            existingOperation.operationItems,
-                            fakeNewData.operations[0].operationItems
-                        );
-
-                    const cleanedData =
-                        conditionalResult.cleanedData;
-
-                    conditionalSet =
-                        conditionalResult.$set;
-
-                    conditionalUnset =
-                        conditionalResult.$unset;
-                    userInputs.operationItems = {
-                        ...cleanedData,
-                        fieldVerification: {
-                            ...(existingOperation.operationItems.fieldVerification || {})
-                        }
-                    };
+                    const updatedItems = fakeNewData.operations[0].operationItems;
+                    userInputs.operationItems = updatedItems;
 
                     if (result.verifiedFields.length > 0) {
                         userInputs._skippedFields = result.verifiedFields;
@@ -100,33 +47,6 @@ class Service {
                             userInputs.operationItems.fieldVerification[resub.fieldName].verifiedAt = null;
                             userInputs.operationItems.fieldVerification[resub.fieldName].comments = '';
                         }
-                    }
-                }
-                for (const [path, value] of Object.entries(conditionalSet)) {
-
-                    if (!path.startsWith("fieldVerification.")) {
-                        continue;
-                    }
-
-                    const field =
-                        path.replace("fieldVerification.", "");
-
-                    userInputs.operationItems.fieldVerification[field] =
-                        value;
-                }
-                for (const path of Object.keys(conditionalUnset)) {
-
-                    if (path.startsWith("fieldVerification.")) {
-
-                        const field =
-                            path.replace("fieldVerification.", "");
-
-                        delete userInputs.operationItems.fieldVerification[field];
-
-                    } else {
-
-                        delete userInputs.operationItems[path];
-
                     }
                 }
                 const data = await Repository.findOneAndUpdate(
@@ -199,25 +119,9 @@ class Service {
             }
         } else {
             if (userInputs.operations.length > 0) {
-                 userInputs.operations.forEach(operation => {
-
+                userInputs.operations.map(operation => {
                     operation.objectId = uuidv4();
-
-                    const { cleanedData } =
-                        buildConditionalFieldUpdates(
-                            "WaterManagementOperations",
-                            {},
-                            operation.operationItems
-                        );
-
-                    cleanedData.fieldVerification =
-                        buildInitialFieldVerification(
-                            "WaterManagementOperations",
-                            cleanedData
-                        );
-
-                    operation.operationItems = cleanedData;
-                });
+                })
             }
             const data = await Repository.create(userInputs);
             if (data) {

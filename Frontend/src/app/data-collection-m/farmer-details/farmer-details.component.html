@@ -67,7 +67,22 @@
       </div>
     </div>
     <div class="fd-hero__actions">
-      <span class="fd-overall-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
+      <div style="position: relative; display: inline-flex; align-items: center; gap: 8px; margin-right: 8px;">
+        <select
+          class="fd-overall-status-select"
+          [disabled]="!isVerificationOfficer || isStatusUpdating"
+          [ngModel]="farmer?.status"
+          (change)="onStatusChange($event)"
+          [ngClass]="getOverallStatusSelectClass()"
+        >
+          <option value="PENDING">PENDING</option>
+          <option value="VERIFIED">VERIFIED</option>
+          <option value="UNVERIFIED">UNVERIFIED</option>
+        </select>
+        <span *ngIf="isStatusUpdating" class="fd-status-spinner">
+          <i class="fa fa-spinner fa-spin"></i>
+        </span>
+      </div>
       <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="goBack()">
         <i class="fa fa-arrow-left"></i> Back
       </button>
@@ -328,7 +343,6 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of addressFields">
               <app-field-card
-                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -505,7 +519,6 @@
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of bankFields">
               <app-field-card
-                *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== '' && shouldShowFarmerField('bank', f.key)"
                 [label]="f.label"
                 [value]="getFieldValue(f.key)"
                 [fieldName]="f.key"
@@ -518,28 +531,85 @@
         </div>
       </div>
 
-      <!-- ── AGRICULTURE INFO ── -->
-      <div class="fd-section" id="fd-section-agriculture">
-        <div class="fd-section-header" (click)="sections['agriculture'] = !sections['agriculture']">
-          <div class="fd-section-title"><i class="fa fa-leaf"></i> Agriculture Information</div>
-          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['agriculture']"></i>
+      <!-- ── CONSENT ── -->
+      <div class="fd-section" id="fd-section-consent">
+        <div class="fd-section-header" (click)="sections['consent'] = !sections['consent']">
+          <div class="fd-section-title"><i class="fa fa-handshake-o"></i> Consent</div>
+          <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['consent']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['agriculture']">
-          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
-            <ng-container *ngFor="let f of agriTextFields">
-              <div class="fd-field-card"
-                   *ngIf="farmer[f.key] !== undefined && farmer[f.key] !== null && farmer[f.key] !== ''">
-                <div class="fd-field-card__header">
-                  <span class="fd-field-label">{{ f.label }}</span>
-                </div>
-                <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
-              </div>
+        <div class="fd-section-body" *ngIf="sections['consent']" [appVerificationFilterSection]="consentFilter">
+          <!-- Verification Summary + Filters -->
+          <app-verification-field-filters
+            [fields]="getConsentVerifiableFields()"
+            [activeFilter]="consentFilter"
+            (filterChange)="consentFilter = $event">
+          </app-verification-field-filters>
+
+          <div class="fd-field-grid fd-field-grid--3" style="margin-bottom: 1.5rem;">
+            <ng-container *ngFor="let f of consentFields">
+              <app-field-card
+                *ngIf="f.key !== 'consent_document'"
+                [label]="f.label"
+                [value]="getFieldValue(f.key)"
+                [fieldName]="f.key"
+                [resource]="'farmerDetails'"
+                [recordId]="farmer.id"
+                [verificationStatus]="getFieldStatus(f.key)"
+              ></app-field-card>
             </ng-container>
           </div>
-          <div class="fd-bool-grid">
-            <div class="fd-bool-item" *ngFor="let f of agriFields">
-              <span class="fd-bool-label">{{ f.label }}</span>
-              <span class="fd-bool-badge" [ngClass]="boolClass(farmer[f.key])">{{ boolBadge(farmer[f.key]) }}</span>
+
+          <!-- Custom Consent Document card layout -->
+          <div class="fd-doc-row" *ngIf="shouldShowConsentDocCard()">
+            <div class="fd-doc-card" style="width: 100%; max-width: 500px;">
+              <div class="fd-doc-card__header">
+                <span class="fd-field-label"><i class="fa fa-file-text-o"></i> Consent Document</span>
+                <div class="fd-field-actions">
+                  <app-verification-status
+                    [resource]="'farmerDetails'"
+                    [fieldName]="'consent_document'"
+                    [recordId]="farmer.id"
+                    [verificationStatus]="getFieldStatus('consent_document')"
+                  ></app-verification-status>
+                </div>
+              </div>
+              <div class="fd-doc-body">
+                <ng-container *ngIf="parsedConsentDoc?.url; else noConsentDoc">
+                  <div style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                      <i class="fa fa-file-text" style="font-size: 24px; color: #4A90E2;"></i>
+                      <div style="display: flex; flex-direction: column;">
+                        <span class="fd-doc-filename" style="font-weight: 500; font-size: 0.9rem; color: #333; word-break: break-all;">
+                          {{ parsedConsentDoc.originalName || parsedConsentDoc.blobName || 'consent_document' }}
+                        </span>
+                        <span class="fd-doc-date" style="font-size: 0.8rem; color: #666;" *ngIf="parsedConsentDoc.timeStamp">
+                          Uploaded: {{ parsedConsentDoc.timeStamp }}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div class="fd-doc-coords" style="font-size: 0.8rem; color: #888;" *ngIf="parsedConsentDoc.coords && parsedConsentDoc.coords.length">
+                      <i class="fa fa-map-marker"></i> Coordinates: {{ parsedConsentDoc.coords.join(', ') }}
+                    </div>
+                  </div>
+
+                  <div class="fd-doc-actions" style="margin-top: 8px; display: flex; gap: 8px; padding: 0 12px 12px 12px;">
+                    <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="openImage(parsedConsentDoc.url)">
+                      <i class="fa fa-eye"></i> Preview
+                    </button>
+                    <a [href]="parsedConsentDoc.url" target="_blank" download class="btn-trayi btn-trayi--ghost btn-trayi--sm" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
+                      <i class="fa fa-download"></i> Download
+                    </a>
+                  </div>
+                </ng-container>
+                
+                <ng-template #noConsentDoc>
+                  <div class="fd-no-doc">
+                    <i class="fa fa-ban"></i>
+                    <span>No Consent Document Uploaded</span>
+                  </div>
+                </ng-template>
+              </div>
             </div>
           </div>
         </div>
@@ -5319,3 +5389,70 @@
 <!-- Service-driven Reusable Modals -->
 <app-history-modal></app-history-modal>
 <app-comments-modal></app-comments-modal>
+
+<!-- ── OVERALL VERIFICATION STATUS CONFIRMATION MODAL ── -->
+<div class="fd-modal-overlay" *ngIf="statusConfirmModalOpen" (click)="onStatusConfirmBackdropClick()">
+  <div class="fd-modal fd-modal--sm" (click)="$event.stopPropagation()">
+    <div class="fd-modal__header" style="align-items: center;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="fd-status-confirm-icon" [ngClass]="getOverallStatusConfirmIconClass()">
+          <i class="fa fa-shield"></i>
+        </div>
+        <div>
+          <h2 class="fd-modal__title" style="margin: 0;">Verification Status Change</h2>
+          <p class="fd-modal__subtitle" style="margin: 0;">Update overall verification state</p>
+        </div>
+      </div>
+      <button class="fd-modal__close" [disabled]="isStatusUpdating" (click)="cancelStatusChange()"><i class="fa fa-times"></i></button>
+    </div>
+    
+    <div class="fd-modal__body" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow: visible;">
+      <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">
+        Are you sure you want to change the overall verification status?
+      </p>
+
+      <!-- Error Banner -->
+      <div *ngIf="statusConfirmError" style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 10px 14px; color: #dc2626; font-size: 13px; display: flex; align-items: flex-start; gap: 8px;">
+        <i class="fa fa-exclamation-circle" style="margin-top: 2px;"></i>
+        <span>{{ statusConfirmError }}</span>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12px; font-weight: 600; color: #64748b;">Current Status</span>
+          <span class="fd-overall-badge" [ngClass]="overallStatusClass()" style="padding: 4px 12px; font-size: 11px;">
+            {{ overallStatusLabel() }}
+          </span>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 10px;">
+          <span style="font-size: 12px; font-weight: 600; color: #64748b;">New Status</span>
+          <span class="fd-overall-badge" [ngClass]="getNewStatusBadgeClass(pendingNewStatus)" style="padding: 4px 12px; font-size: 11px;">
+            {{ pendingNewStatus }}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="fd-modal__footer" style="padding: 16px 24px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 12px; background: #fafbfc; border-radius: 0 0 20px 20px;">
+      <button 
+        class="btn-trayi btn-trayi--ghost" 
+        [disabled]="isStatusUpdating" 
+        (click)="cancelStatusChange()"
+        style="min-width: 90px;"
+      >
+        Cancel
+      </button>
+      <button 
+        class="btn-trayi btn-status-update" 
+        [disabled]="isStatusUpdating" 
+        [ngClass]="getNewStatusBtnClass(pendingNewStatus)"
+        (click)="confirmStatusChange()"
+        style="min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; line-height: 1;"
+      >
+        <i *ngIf="isStatusUpdating" class="fa fa-spinner fa-spin"></i>
+        <span>{{ isStatusUpdating ? 'Updating...' : 'Update Status' }}</span>
+      </button>
+    </div>
+  </div>
+</div>

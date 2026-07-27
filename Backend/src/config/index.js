@@ -3,7 +3,6 @@ const {
   FIELD_STATUS,
   OVERALL_STATUS,
   MANDATORY_VERIFICATION_FIELDS,
-  CONDITIONAL_VERIFICATION_FIELDS,
 } = require("./verificationFields");
 
 // Unconditionally load .env for local development; in Docker, process.env variables take precedence.
@@ -23,7 +22,6 @@ module.exports = {
   FIELD_STATUS,
   OVERALL_STATUS,
   MANDATORY_VERIFICATION_FIELDS,
-  CONDITIONAL_VERIFICATION_FIELDS,
   RESOURCES_DATA: {
     roles: 'Roles',
     user: 'Users',

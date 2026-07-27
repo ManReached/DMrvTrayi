@@ -1,7 +1,7 @@
 const Repository = require("../database/models/storage");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead, buildConditionalFieldUpdates, buildInitialFieldVerification } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -16,27 +16,6 @@ class Service {
             const exist = await Repository.findOne({ id });
 
             if (exist) {
-                const {
-                  cleanedData,
-                  $set: conditionalSet,
-                  $unset,
-                } = buildConditionalFieldUpdates(
-                  "Storage",
-                  exist,
-                  userInputs
-                );
-
-                updateQuery = {
-                  $set: {
-                    ...cleanedData,
-                    ...conditionalSet,
-                  },
-                };
-
-                if (Object.keys($unset).length > 0) {
-                  updateQuery.$unset = $unset;
-                }
-
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
@@ -70,20 +49,7 @@ class Service {
                 return { status: false, msg: 'Failed to update' };
             }
         } else {
-            const {
-              cleanedData
-            } = buildConditionalFieldUpdates(
-              "Storage",
-              {},
-              userInputs
-            );
-
-            cleanedData.fieldVerification = buildInitialFieldVerification(
-              "Storage",
-              cleanedData
-            );
-
-            const data = await Repository.create(cleanedData);
+            const data = await Repository.create(userInputs);
             if (data) {
                 const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.storage)
                 if (!status) {

@@ -18,7 +18,6 @@ const SeasonRepository = require("../database/models/seasonDetails");
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const DataCollectorNotificationRepository = require("../database/models/dataCollectorNotifications");
-const {buildInitialFieldVerification,buildConditionalFieldUpdates} = require("../utils/index");
 const {
   RESOURCES_DATA,
   POP_RESOURCES_DATA,
@@ -29,155 +28,98 @@ const {
 class Service {
   async Create(userInputs, id, user) {
     if (id) {
-  if (userInputs.farmerMobile) {
-    userInputs.farmerMobile = addPrefix(userInputs.farmerMobile);
-
-    const exist = await Repository.findOne({
-      id: { $ne: id },
-      farmerMobile: addPrefix(userInputs.farmerMobile),
-      projectId: userInputs.projectId,
-    });
-
-    if (exist) {
-      return {
-        status: false,
-        msg: "Farmer mobile number already exist in this project",
-        data: exist,
-      };
-    }
-  }
-
-  let existingFarmer = null;
-
-  // Generate PDF if farmer accepts terms and conditions
-  if (userInputs.farmer_accept_terms_conditions === true) {
-    try {
-      existingFarmer = await Repository.findOne({ id });
-
-      const farmerData = {
-        ...existingFarmer.toObject(),
-        ...userInputs,
-      };
-
-      const pdfBuffer = await generateFarmerAgreementPDF(farmerData);
-
-      const fileName = `${farmerData.farmerCode || id}_agreement.pdf`;
-
-      const pdfUrl = await uploadPDFBuffer(pdfBuffer, fileName);
-
-      userInputs.farmer_agreement_url = pdfUrl;
-    } catch (pdfError) {
-      console.error(pdfError);
-    }
-  }
-
-  if (!existingFarmer) {
-    existingFarmer = await Repository.findOne({ id });
-  }
-
-  if (existingFarmer) {
-
-    // Build audit logs using ORIGINAL userInputs
-    const {
-      resubmittedFields,
-      auditLogs,
-      verifiedFields,
-    } = buildEditAuditLogs(
-      existingFarmer,
-      userInputs,
-      user
-    );
-
-    // Build conditional updates
-    const {
-      cleanedData,
-      $set: conditionalSet,
-      $unset,
-    } = buildConditionalFieldUpdates(
-      "FarmerDetails",
-      existingFarmer,
-      userInputs
-    );
-
-    let skippedFields = verifiedFields || [];
-
-    // Single updateQuery
-    const updateQuery = {
-      $set: {
-        ...cleanedData,
-        ...conditionalSet,
-      },
-    };
-
-    // Existing field verification updates
-    if (resubmittedFields?.length > 0) {
-      const fieldVerificationUpdates =
-        buildFieldVerificationStatusUpdate(
-          resubmittedFields,
-          FIELD_STATUS.PENDING
-        );
-
-      updateQuery.$set = {
-        ...updateQuery.$set,
-        ...fieldVerificationUpdates,
-      };
-    }
-
-    // Audit logs
-    if (auditLogs.length > 0) {
-      updateQuery.$push = {
-        auditLogs: {
-          $each: auditLogs,
-        },
-      };
-    }
-
-    // Remove conditional fields
-    if (Object.keys($unset).length > 0) {
-      updateQuery.$unset = $unset;
-    }
-
-    const data = await Repository.findOneAndUpdate(
-      { id },
-      updateQuery,
-      {
-        new: true,
-        useFindAndModify: false,
-      }
-    );
-
-    if (data && resubmittedFields?.length > 0) {
-      await markNotificationsAsRead({
-        resourceName: "farmerDetails",
-        resourceId: id,
-        fieldNames: resubmittedFields,
-        NotificationRepository:
-          DataCollectorNotificationRepository,
-      });
-    }
-
-    if (data) {
-      const responseData = data.toJSON();
-
-      let msg = "Updated successfully";
-
-      if (skippedFields.length > 0) {
-        msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+      if (userInputs.farmerMobile) {
+        userInputs.farmerMobile = addPrefix(userInputs.farmerMobile);
+        const exist = await Repository.findOne({
+          id: { $ne: id },
+          farmerMobile: addPrefix(userInputs.farmerMobile),
+          projectId: userInputs.projectId,
+        });
+        if (exist) {
+          return {
+            status: false,
+            msg: "Farmer mobile number already exist in this project",
+            data: exist,
+          };
+        }
       }
 
-      return {
-        status: true,
-        msg,
-        data: responseData,
-      };
-    }
+      let existingFarmer = null;
+      // Generate PDF if farmer accepts terms and conditions
+      if (userInputs.farmer_accept_terms_conditions === true) {
+        try {
+          existingFarmer = await Repository.findOne({ id });
+          const farmerData = { ...existingFarmer.toObject(), ...userInputs };
 
-    return {
-      status: false,
-      msg: "Failed to update",
-    };
-  }
-}else {
+          // Generate PDF buffer
+          const pdfBuffer = await generateFarmerAgreementPDF(farmerData);
+
+          // Upload to Azure Blob Storage
+          const fileName = `${farmerData.farmerCode || id}_agreement.pdf`;
+          const pdfUrl = await uploadPDFBuffer(pdfBuffer, fileName);
+
+          // Add the PDF URL to userInputs
+          userInputs.farmer_agreement_url = pdfUrl;
+        } catch (pdfError) {
+          console.error("Error generating farmer agreement PDF:", pdfError);
+          // Continue with update even if PDF generation fails
+        }
+      }
+
+      if (!existingFarmer) {
+        existingFarmer = await Repository.findOne({ id });
+      }
+
+      let updateQuery = { $set: userInputs };
+      let skippedFields = [];
+      if (existingFarmer) {
+        const { resubmittedFields, auditLogs, verifiedFields } =
+          buildEditAuditLogs(existingFarmer, userInputs, user);
+        skippedFields = verifiedFields || [];
+        if (auditLogs.length > 0) {
+          updateQuery.$push = { auditLogs: { $each: auditLogs } };
+        }
+        if (resubmittedFields?.length > 0) {
+          const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
+            resubmittedFields,
+            FIELD_STATUS.PENDING,
+          );
+
+          updateQuery.$set = {
+            ...updateQuery.$set,
+            ...fieldVerificationUpdates,
+          };
+        }
+
+        const data = await Repository.findOneAndUpdate({ id }, updateQuery, {
+          new: true,
+          useFindAndModify: false,
+        });
+
+        if (data && resubmittedFields?.length > 0) {
+          await markNotificationsAsRead({
+            resourceName: "farmerDetails",
+            resourceId: id,
+            fieldNames: resubmittedFields,
+            NotificationRepository: DataCollectorNotificationRepository,
+          });
+        }
+
+        if (data) {
+          // Convert data to plain object and modify aadhaarPhoto
+          const responseData = data.toJSON();
+          let msg = "Updated successfully";
+          if (skippedFields.length > 0) {
+            msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(
+              ", ",
+            )}`;
+          }
+          return { status: true, msg, data: responseData };
+        } else {
+          return { status: false, msg: "Failed to update" };
+        }
+      }
+    } else {
       const {
         farmerMobile,
         stateName,
@@ -207,20 +149,7 @@ class Service {
       userInputs.farmerMobile = addPrefix(farmerMobile);
       userInputs.otp = otp;
       userInputs.farmerCode = farmerCode;
-      const {
-    cleanedData
-} = buildConditionalFieldUpdates(
-    "FarmerDetails",
-    {},
-    userInputs
-);
-cleanedData.fieldVerification =
-    buildInitialFieldVerification(
-        "FarmerDetails",
-        cleanedData
-    );
-
-      const data = await Repository.create(cleanedData);
+      const data = await Repository.create(userInputs);
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
         const responseData = data.toJSON();

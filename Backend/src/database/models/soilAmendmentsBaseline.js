@@ -35,9 +35,15 @@ const schema = new mongoose.Schema(
       },
       quantityInKg: {
         type: Number,
+        required: function () {
+          return this.isApplied === true;
+        }
       },
       dateOfApplication: {
         type: String,
+        required: function () {
+          return this.isApplied === true;
+        }
       }
     },
     biochar: {
@@ -47,9 +53,15 @@ const schema = new mongoose.Schema(
       },
       quantityInKg: {
         type: Number,
+        required: function () {
+          return this.isApplied === true;
+        }
       },
       dateOfApplication: {
         type: String,
+        required: function () {
+          return this.isApplied === true;
+        }
       }
     },
     methanotrophs: {
@@ -59,9 +71,15 @@ const schema = new mongoose.Schema(
       },
       quantityInKg: {
         type: Number,
+        required: function () {
+          return this.isApplied === true;
+        }
       },
       dateOfApplication: {
         type: String,
+        required: function () {
+          return this.isApplied === true;
+        }
       }
     },
     addedByName: {
@@ -86,6 +104,10 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
+      default: () =>
+        buildInitialFieldVerification(
+          "SoilAmendmentsBaseline"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
