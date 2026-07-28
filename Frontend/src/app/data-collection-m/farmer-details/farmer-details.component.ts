@@ -1909,8 +1909,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
       const fv = fvObj || obj.fieldVerification || {};
       const auditLogs = obj.auditLogs || parentAuditLogs || [];
-      const recId = obj.id || data.id;
-      const objId = currentObjId || obj.objectId || obj._id;
+      const recId = obj.id || obj._id || data?.id || data?._id;
+      const objId = currentObjId || obj.objectId || obj._id || obj.id;
 
       const fvKeys = Object.keys(fv);
       const dataKeys = Object.keys(obj).filter(k => !omittedKeys.has(k));
@@ -1934,9 +1934,10 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
       orderedKeys.forEach(key => {
         const rawVal = obj[key];
-        const hasVerification = Object.prototype.hasOwnProperty.call(fv, key);
+        const fvVal = typeof fv.get === 'function' ? fv.get(key) : fv[key];
+        const hasVerification = fvVal !== undefined && fvVal !== null;
         const status: 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = hasVerification
-          ? (fv[key]?.status || 'PENDING')
+          ? (fvVal?.status || 'PENDING')
           : 'READ_ONLY';
 
         const label = customLabels[key] || this.camelToTitle(key);
@@ -2193,7 +2194,16 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return fields.filter(f => f.hasVerification && f.status === this.popFilter);
   }
 
+  private parsedDataCache = new Map<string, { mainFields: PopFieldDescriptor[], groups: Array<{ label: string, fields: PopFieldDescriptor[] }> }>();
+
   getPopParsedData(data: any): { mainFields: PopFieldDescriptor[], groups: Array<{ label: string, fields: PopFieldDescriptor[] }> } {
+    if (!data || typeof data !== 'object') return { mainFields: [], groups: [] };
+
+    const cacheKey = (data.id || data._id || data.objectId || 'data') + '_' + this.popFilter + '_' + (data.updatedAt || '');
+    if (this.parsedDataCache.has(cacheKey)) {
+      return this.parsedDataCache.get(cacheKey)!;
+    }
+
     const allFields = this.getFilteredPopFields(data);
     const mainFields: PopFieldDescriptor[] = [];
     const groupsMap = new Map<string, PopFieldDescriptor[]>();
@@ -2214,7 +2224,21 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       groups.push({ label, fields });
     });
 
-    return { mainFields, groups };
+    const result = { mainFields, groups };
+    this.parsedDataCache.set(cacheKey, result);
+    return result;
+  }
+
+  trackByFieldKey(index: number, field: any): string {
+    return field ? String(field.key || field.recordId || index) : String(index);
+  }
+
+  trackByGroupLabel(index: number, group: any): string {
+    return group ? String(group.label || index) : String(index);
+  }
+
+  trackByOpIndex(index: number, op: any): string {
+    return op ? String(op.objectId || op._id || op.operationName || index) : String(index);
   }
 
   getOperationFields(op: any): PopFieldDescriptor[] {

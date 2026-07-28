@@ -81,7 +81,8 @@ export class VerificationDropdownComponent {
       this.camelToTitle(this.fieldName),
       this.recordId,
       this.customLogs,
-      this.resource
+      this.resource,
+      this.objectId
     );
   }
 

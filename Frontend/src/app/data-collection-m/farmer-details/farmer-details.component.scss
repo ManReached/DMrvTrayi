@@ -3305,7 +3305,7 @@ $text-muted: #94a3b8;
   margin-bottom: 20px;
   border: 1px solid $border;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
+  overflow: visible;
 
   &--array {
     border-color: #bfdbfe;
@@ -3349,7 +3349,7 @@ $text-muted: #94a3b8;
 .fd-pop-sub-card {
   border: 1px solid #bfdbfe;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   background: $surface;
 
   &__header {
