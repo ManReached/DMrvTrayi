@@ -6,7 +6,7 @@ import { VerificationService } from '../../services/verification.service';
   selector: '[appVerificationFilterSection]'
 })
 export class VerificationFilterSectionDirective implements OnChanges, AfterViewChecked, OnDestroy {
-  @Input('appVerificationFilterSection') activeFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  @Input('appVerificationFilterSection') activeFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
   @Input() appVerificationEnabled: boolean = true;
 
   private statusSub: Subscription;
@@ -49,19 +49,17 @@ export class VerificationFilterSectionDirective implements OnChanges, AfterViewC
 
     cards.forEach((card: any) => {
       const trigger = card.querySelector('.fvs-trigger');
-      if (!trigger) {
-        card.style.display = 'none';
-        return;
-      }
+      const isReadOnly = !!card.querySelector('.fvs-badge-readonly') || !trigger;
 
-      const isVerified = trigger.classList.contains('fvs-trigger--verified');
-      const isPending = trigger.classList.contains('fvs-trigger--pending');
-      const isUnverified = trigger.classList.contains('fvs-trigger--unverified');
+      const isVerified = trigger ? trigger.classList.contains('fvs-trigger--verified') : false;
+      const isPending = trigger ? trigger.classList.contains('fvs-trigger--pending') : false;
+      const isUnverified = trigger ? trigger.classList.contains('fvs-trigger--unverified') : false;
 
       let matches = false;
       if (this.activeFilter === 'VERIFIED' && isVerified) matches = true;
       else if (this.activeFilter === 'PENDING' && isPending) matches = true;
       else if (this.activeFilter === 'UNVERIFIED' && isUnverified) matches = true;
+      else if (this.activeFilter === 'READ_ONLY' && isReadOnly) matches = true;
 
       if (matches) {
         card.style.display = '';
