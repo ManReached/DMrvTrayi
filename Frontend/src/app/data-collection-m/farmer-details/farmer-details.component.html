@@ -886,7 +886,7 @@
                   
                   <!-- DYNAMIC MAIN FIELDS GRID -->
                   <div class="fd-field-grid fd-field-grid--3" *ngIf="getPopParsedData(activePopData).mainFields.length">
-                    <ng-container *ngFor="let field of getPopParsedData(activePopData).mainFields">
+                    <ng-container *ngFor="let field of getPopParsedData(activePopData).mainFields; trackBy: trackByFieldKey">
                       
                       <!-- PHOTO CARD -->
                       <div class="fd-doc-card fd-doc-card--full col-span-3" *ngIf="field.isPhoto">
@@ -894,14 +894,15 @@
                           <span class="fd-field-label">{{ field.label }}</span>
                           <div class="fd-field-actions flex items-center gap-2">
                             <ng-container *ngIf="field.hasVerification">
-                              <app-field-verification-status
+                              <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="activePopData?.id"
-                                [verificationStatus]="field.status || 'READ_ONLY'"
-                                (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                              ></app-field-verification-status>
+                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [verificationStatus]="field.status || getFieldStatus(field.key)"
+                                [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
+                                [activeTab]="activeTab"
+                                [activePopData]="activePopData"
+                              ></app-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
                               <span class="fvs-badge-readonly">READ ONLY</span>
@@ -947,14 +948,15 @@
                           <span class="fd-field-label">{{ field.label }}</span>
                           <div class="fd-field-actions flex items-center gap-2">
                             <ng-container *ngIf="field.hasVerification">
-                              <app-field-verification-status
+                              <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="field.recordId || activePopData?.id"
-                                [verificationStatus]="field.status || 'READ_ONLY'"
-                                (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, field.recordId || activePopData?.id, field.auditLogs)"
-                              ></app-field-verification-status>
+                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [verificationStatus]="field.status || getFieldStatus(field.key)"
+                                [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
+                                [activeTab]="activeTab"
+                                [activePopData]="activePopData"
+                              ></app-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
                               <span class="fvs-badge-readonly">READ ONLY</span>
@@ -993,14 +995,15 @@
                           <span class="fd-field-label">{{ field.label }}</span>
                           <div class="fd-field-actions flex items-center gap-2">
                             <ng-container *ngIf="field.hasVerification">
-                              <app-field-verification-status
+                              <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="field.recordId || activePopData?.id"
-                                [verificationStatus]="field.status || 'READ_ONLY'"
-                                (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, field.recordId || activePopData?.id, field.auditLogs)"
-                              ></app-field-verification-status>
+                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [verificationStatus]="field.status || getFieldStatus(field.key)"
+                                [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
+                                [activeTab]="activeTab"
+                                [activePopData]="activePopData"
+                              ></app-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
                               <span class="fvs-badge-readonly">READ ONLY</span>
@@ -1022,14 +1025,15 @@
                           <span class="fd-field-label">{{ field.label }}</span>
                           <div class="fd-field-actions flex items-center gap-2">
                             <ng-container *ngIf="field.hasVerification">
-                              <app-field-verification-status
+                              <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="activePopData?.id"
-                                [verificationStatus]="field.status || 'READ_ONLY'"
-                                (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                              ></app-field-verification-status>
+                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [verificationStatus]="field.status || getFieldStatus(field.key)"
+                                [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
+                                [activeTab]="activeTab"
+                                [activePopData]="activePopData"
+                              ></app-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
                               <span class="fvs-badge-readonly">READ ONLY</span>
@@ -1046,14 +1050,14 @@
 
                   <!-- NESTED SUB-CARD GROUPS FOR MAIN POP -->
                   <div class="fd-pop-sub-grid mt-16 px-24" *ngIf="getPopParsedData(activePopData).groups.length">
-                    <div class="fd-pop-sub-card mb-16" *ngFor="let group of getPopParsedData(activePopData).groups; let gIdx = index">
+                    <div class="fd-pop-sub-card mb-16" *ngFor="let group of getPopParsedData(activePopData).groups; let gIdx = index; trackBy: trackByGroupLabel">
                       <div class="fd-pop-sub-card__header">
                         <span class="fd-pop-sub-index">#{{ gIdx + 1 }}</span>
                         <span class="fd-pop-sub-title">{{ group.label }}</span>
                       </div>
 
                       <div class="fd-field-grid fd-field-grid--3">
-                        <ng-container *ngFor="let field of group.fields">
+                        <ng-container *ngFor="let field of group.fields; trackBy: trackByFieldKey">
                           
                           <!-- PHOTO CARD -->
                           <div class="fd-doc-card fd-doc-card--full col-span-3" *ngIf="field.isPhoto">
@@ -1061,14 +1065,15 @@
                               <span class="fd-field-label">{{ field.label }}</span>
                               <div class="fd-field-actions flex items-center gap-2">
                                 <ng-container *ngIf="field.hasVerification">
-                                  <app-field-verification-status
+                                  <app-verification-status
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
-                                    [recordId]="field.recordId || activePopData?.id"
-                                    [verificationStatus]="field.status || 'READ_ONLY'"
-                                    (statusChanged)="reloadActivePop()"
-                                    (viewHistory)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                                  ></app-field-verification-status>
+                                    [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                    [verificationStatus]="field.status || getFieldStatus(field.key)"
+                                    [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
+                                    [activeTab]="activeTab"
+                                    [activePopData]="activePopData"
+                                  ></app-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
                                   <span class="fvs-badge-readonly">READ ONLY</span>
@@ -1110,14 +1115,15 @@
                               <span class="fd-field-label">{{ field.label }}</span>
                               <div class="fd-field-actions flex items-center gap-2">
                                 <ng-container *ngIf="field.hasVerification">
-                                  <app-field-verification-status
+                                  <app-verification-status
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
-                                    [recordId]="field.recordId || activePopData?.id"
-                                    [verificationStatus]="field.status || 'READ_ONLY'"
-                                    (statusChanged)="reloadActivePop()"
-                                    (viewHistory)="openHistory(field.key, field.label, activePopData?.id, activePopData?.auditLogs)"
-                                  ></app-field-verification-status>
+                                    [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                    [verificationStatus]="field.status || getFieldStatus(field.key)"
+                                    [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
+                                    [activeTab]="activeTab"
+                                    [activePopData]="activePopData"
+                                  ></app-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
                                   <span class="fvs-badge-readonly">READ ONLY</span>
@@ -1143,7 +1149,7 @@
 
             <!-- 2. MULTI-OPERATION POP SECTIONS (e.g. Farm Operations, Crop Protection, Irrigation operations[]) -->
             <ng-container *ngIf="activePopData?.operations?.length">
-              <div class="fd-section fd-pop-section" *ngFor="let op of activePopData.operations; let i = index">
+              <div class="fd-section fd-pop-section" *ngFor="let op of activePopData.operations; let i = index; trackBy: trackByOpIndex">
                 <div class="fd-section-header" (click)="sections['op_' + i] = !sections['op_' + i]">
                   <div class="fd-section-title">
                     <i class="fa" [ngClass]="getPopIconClass(activeTab)"></i> {{ op.operationName || ('Operation #' + (i + 1)) }}
@@ -1160,7 +1166,7 @@
                   
                   <!-- DYNAMIC MAIN OPERATION FIELDS GRID -->
                   <div class="fd-field-grid fd-field-grid--3" *ngIf="getPopParsedData(op.operationItems || op).mainFields.length">
-                    <ng-container *ngFor="let field of getPopParsedData(op.operationItems || op).mainFields">
+                    <ng-container *ngFor="let field of getPopParsedData(op.operationItems || op).mainFields; trackBy: trackByFieldKey">
                       
                       <!-- PHOTO CARD -->
                       <div class="fd-doc-card fd-doc-card--full col-span-3" *ngIf="field.isPhoto">
@@ -1168,15 +1174,16 @@
                           <span class="fd-field-label">{{ field.label }}</span>
                           <div class="fd-field-actions flex items-center gap-2">
                             <ng-container *ngIf="field.hasVerification">
-                              <app-field-verification-status
+                              <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="field.recordId || activePopData?.id"
+                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
                                 [objectId]="field.objectId || op.objectId"
-                                [verificationStatus]="field.status || 'READ_ONLY'"
-                                (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                              ></app-field-verification-status>
+                                [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
+                                [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
+                                [activeTab]="activeTab"
+                                [activePopData]="activePopData"
+                              ></app-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
                               <span class="fvs-badge-readonly">READ ONLY</span>
@@ -1218,15 +1225,16 @@
                           <span class="fd-field-label">{{ field.label }}</span>
                           <div class="fd-field-actions flex items-center gap-2">
                             <ng-container *ngIf="field.hasVerification">
-                              <app-field-verification-status
+                              <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="field.recordId || activePopData?.id"
+                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
                                 [objectId]="field.objectId || op.objectId"
-                                [verificationStatus]="field.status || 'READ_ONLY'"
-                                (statusChanged)="reloadActivePop()"
-                                (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                              ></app-field-verification-status>
+                                [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
+                                [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
+                                [activeTab]="activeTab"
+                                [activePopData]="activePopData"
+                              ></app-verification-status>
                             </ng-container>
                             <ng-container *ngIf="!field.hasVerification">
                               <span class="fvs-badge-readonly">READ ONLY</span>
@@ -1243,14 +1251,14 @@
 
                   <!-- NESTED SUB-CARD GROUPS (e.g. Chemical #1, Chemical #2) -->
                   <div class="fd-pop-sub-grid mt-16 px-24" *ngIf="getPopParsedData(op.operationItems || op).groups.length">
-                    <div class="fd-pop-sub-card mb-16" *ngFor="let group of getPopParsedData(op.operationItems || op).groups; let gIdx = index">
+                    <div class="fd-pop-sub-card mb-16" *ngFor="let group of getPopParsedData(op.operationItems || op).groups; let gIdx = index; trackBy: trackByGroupLabel">
                       <div class="fd-pop-sub-card__header">
                         <span class="fd-pop-sub-index">#{{ gIdx + 1 }}</span>
                         <span class="fd-pop-sub-title">{{ group.label }}</span>
                       </div>
 
                       <div class="fd-field-grid fd-field-grid--3">
-                        <ng-container *ngFor="let field of group.fields">
+                        <ng-container *ngFor="let field of group.fields; trackBy: trackByFieldKey">
                           
                           <!-- PHOTO CARD -->
                           <div class="fd-doc-card fd-doc-card--full col-span-3" *ngIf="field.isPhoto">
@@ -1258,15 +1266,16 @@
                               <span class="fd-field-label">{{ field.label }}</span>
                               <div class="fd-field-actions flex items-center gap-2">
                                 <ng-container *ngIf="field.hasVerification">
-                                  <app-field-verification-status
+                                  <app-verification-status
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
-                                    [recordId]="field.recordId || activePopData?.id"
+                                    [recordId]="field.recordId || activePopData?.id || activePopData?._id"
                                     [objectId]="field.objectId || op.objectId"
-                                    [verificationStatus]="field.status || 'READ_ONLY'"
-                                    (statusChanged)="reloadActivePop()"
-                                    (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                                  ></app-field-verification-status>
+                                    [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
+                                    [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
+                                    [activeTab]="activeTab"
+                                    [activePopData]="activePopData"
+                                  ></app-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
                                   <span class="fvs-badge-readonly">READ ONLY</span>
@@ -1308,15 +1317,16 @@
                               <span class="fd-field-label">{{ field.label }}</span>
                               <div class="fd-field-actions flex items-center gap-2">
                                 <ng-container *ngIf="field.hasVerification">
-                                  <app-field-verification-status
+                                  <app-verification-status
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
-                                    [recordId]="field.recordId || activePopData?.id"
+                                    [recordId]="field.recordId || activePopData?.id || activePopData?._id"
                                     [objectId]="field.objectId || op.objectId"
-                                    [verificationStatus]="field.status || 'READ_ONLY'"
-                                    (statusChanged)="reloadActivePop()"
-                                    (viewHistory)="openHistory(field.key, field.label, field.objectId || op.objectId, field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs))"
-                                  ></app-field-verification-status>
+                                    [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
+                                    [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
+                                    [activeTab]="activeTab"
+                                    [activePopData]="activePopData"
+                                  ></app-verification-status>
                                 </ng-container>
                                 <ng-container *ngIf="!field.hasVerification">
                                   <span class="fvs-badge-readonly">READ ONLY</span>
