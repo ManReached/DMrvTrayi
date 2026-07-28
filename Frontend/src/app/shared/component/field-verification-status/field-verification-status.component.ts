@@ -11,6 +11,9 @@ export class FieldVerificationStatusComponent {
   @Input() recordId!: string;
   @Input() objectId?: string;
   @Input() verificationStatus: string = 'PENDING';
+  @Input() customLogs?: any[];
+  @Input() activeTab: string = '';
+  @Input() activePopData: any = null;
 
   @Output() statusChanged = new EventEmitter<any>();
   @Output() viewHistory = new EventEmitter<void>();
