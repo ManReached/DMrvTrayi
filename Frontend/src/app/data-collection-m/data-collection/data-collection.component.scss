@@ -53,3 +53,120 @@
   font-size: 13px;
   color: var(--color-gray-mid);
 }
+
+/* ── STATUS BADGE IN FARMER LIST TABLE ────────────────────── */
+.user-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  .status-dot-symbol {
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  &.status--verified,
+  &.badge--verified {
+    background-color: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+  }
+
+  &.status--pending,
+  &.badge--pending {
+    background-color: #fff7ed;
+    color: #ea580c;
+    border: 1px solid #fed7aa;
+  }
+
+  &.status--unverified,
+  &.badge--unverified {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fca5a5;
+  }
+}
+
+/* ── PROGRESS COLUMN IN FARMER LIST TABLE ────────────────── */
+.trayi-progress-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 170px;
+  max-width: 220px;
+
+  .trayi-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .trayi-progress-count {
+    color: #334155;
+    font-size: 11px;
+
+    strong {
+      font-weight: 700;
+      color: #0f172a;
+    }
+  }
+
+  .trayi-progress-remaining {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+
+  .trayi-progress-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .trayi-progress-track {
+    flex: 1;
+    height: 7px;
+    background: #e2e8f0; // Grey = Remaining
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .trayi-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+
+    &.progress-fill--completed,
+    &.progress-fill--active {
+      background: #16a34a; // Green = Verified
+    }
+  }
+
+  .trayi-progress-pct {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+    min-width: 32px;
+    text-align: right;
+  }
+}
+
+/* ── RESPONSIVE TABLE STYLES ─────────────────────────────── */
+@media (max-width: 768px) {
+  .mat-column-verificationStatus,
+  .mat-column-verificationProgress {
+    font-size: 11px;
+  }
+}
