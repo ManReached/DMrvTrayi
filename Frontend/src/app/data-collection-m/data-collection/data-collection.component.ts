@@ -24,13 +24,15 @@ export class DataCollectionComponent implements AfterViewInit {
     'dcName',
     'stateName',
     'districtName',
+    'verificationStatus',
+    'verificationProgress',
     'actions',
   ];
   
   get isVerificationOfficer(): boolean {
     return localStorage.getItem('loginType') === 'verificationOfficer';
   }
-  dataSourceCollection: MatTableDataSource<any>;
+  dataSourceCollection: MatTableDataSource<any> = new MatTableDataSource<any>();
   @ViewChild(MatSort) sort: MatSort;
   emptyData = new MatTableDataSource([{ empty: 'row' }]);
   @ViewChild('paginatorSectionRole') paginatorSectionRole: MatPaginator;
@@ -69,14 +71,45 @@ export class DataCollectionComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    // Custom paginator replaces MatPaginator
+    if (this.sort) {
+      this.dataSourceCollection.sort = this.sort;
+    }
+  }
+
+  setupDataSource(data: any[]) {
+    this.dataSourceCollection.data = data || [];
+    if (this.sort) {
+      this.dataSourceCollection.sort = this.sort;
+    }
+    this.dataSourceCollection.sortingDataAccessor = (item, property) => {
+      switch (property) {
+        case 'farmerName':
+          return (item.farmerName || '').toLowerCase();
+        case 'farmerCode':
+          return (item.farmerCode || '').toLowerCase();
+        case 'dcName':
+          return (item.dcName || '').toLowerCase();
+        case 'stateName':
+          return (item.stateName || '').toLowerCase();
+        case 'districtName':
+          return (item.districtName || '').toLowerCase();
+        case 'verificationStatus':
+          const summary = item.verificationSummary;
+          const isCompleted = summary && summary.totalResources > 0 && summary.verifiedResources === summary.totalResources;
+          return isCompleted ? 'COMPLETED' : 'PENDING';
+        case 'verificationProgress':
+          return item.verificationSummary?.percentage ?? 0;
+        default:
+          return item[property];
+      }
+    };
   }
 
   loadCollection(pageIndex: any, pageSize: any) {
     this._apiservice
       .getAllFarmerpagesize(pageIndex, pageSize)
       .subscribe((res: any) => {
-        this.dataSourceCollection.data = res.data;
+        this.setupDataSource(res.data);
         this.count = res.total;
       });
   }
@@ -85,14 +118,13 @@ export class DataCollectionComponent implements AfterViewInit {
     this._apiservice
       .getAllFarmersearch(pageIndex, pageSize, search)
       .subscribe((res: any) => {
-        this.dataSourceCollection.data = res.data;
+        this.setupDataSource(res.data);
         this.count = res.total;
       });
   }
 
   getData() {
     this.loadCollection(this.pageIndex, this.pageSize);
-    this.dataSourceCollection = new MatTableDataSource<any>();
   }
 
   openModal(template: TemplateRef<any>, id: any) {
@@ -157,5 +189,27 @@ export class DataCollectionComponent implements AfterViewInit {
 
   openFarmerDetails(id: string) {
     this.router.navigate(['Farmers/farmer-details'], { queryParams: { id } });
+  }
+
+  /* ── Status & Progress Helpers ── */
+  isCompleted(summary: any): boolean {
+    return !!(summary && summary.totalResources > 0 && summary.verifiedResources === summary.totalResources);
+  }
+
+  getStatusBadgeClass(summary: any): string {
+    return this.isCompleted(summary) ? 'badge--verified status--verified' : 'badge--pending status--pending';
+  }
+
+  getStatusLabel(summary: any): string {
+    return this.isCompleted(summary) ? 'COMPLETED' : 'PENDING';
+  }
+
+  getStatusDot(summary: any): string {
+    return this.isCompleted(summary) ? '🟢' : '🟠';
+  }
+
+  getRemainingCount(summary: any): number {
+    if (!summary) return 0;
+    return Math.max(0, summary.totalResources - summary.verifiedResources);
   }
 }

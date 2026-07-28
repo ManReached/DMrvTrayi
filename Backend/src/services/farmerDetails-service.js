@@ -24,6 +24,7 @@ const {
   OVERALL_STATUS,
   FIELD_STATUS,
 } = require("../config/index");
+const { calculateVerificationSummaries } = require("../utils/verificationSummary");
 
 class Service {
   async Create(userInputs, id, user) {
@@ -312,6 +313,7 @@ class Service {
       let res = search
   ? removeDuplicateObjects(data.map(doc => doc.toJSON()), "id")
   : data.map(doc => doc.toJSON());
+      await calculateVerificationSummaries(res);
       const total = search ? res.length : count;
       return { status: true, msg: "Featched successfully", data: res, total };
     } else {
@@ -390,7 +392,7 @@ class Service {
       let res = search
   ? removeDuplicateObjects(data.map((doc) => doc.toJSON()), "id")
   : data.map((doc) => doc.toJSON());
-      
+      await calculateVerificationSummaries(res);
       const total = search ? res.length : count;
       return { status: true, msg: "Fetched successfully", data: res, total };
     } else {

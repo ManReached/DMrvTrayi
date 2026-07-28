@@ -37,6 +37,13 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   commentModalStatus = '';
   commentText = '';
 
+  /* ─── Overall Status Dropdown & Confirmation Modal ─── */
+  isStatusUpdating = false;
+  statusConfirmModalOpen = false;
+  pendingNewStatus = '';
+  statusConfirmError = '';
+  previousSelectElement: any = null;
+
   // Audit search & filters moved to shared component
 
   /* ─── Collapsible sections ────────────────────── */
@@ -487,10 +494,118 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
   }
 
   /* ────────────────────────────────────────────────
-     OVERALL STATUS
+     OVERALL STATUS (Resource: Plot / plotDetails)
   ─────────────────────────────────────────────── */
   overallStatusLabel(): string { return this.statusLabel(this.plot?.status || ''); }
   overallStatusClass(): string { return this.getStatusBadgeClass(this.plot?.status || ''); }
+
+  get isVerificationOfficer(): boolean {
+    const details = localStorage.getItem('userDetails');
+    if (details) {
+      try {
+        const parsed = JSON.parse(details);
+        const role = parsed?.data?.role || parsed?.data?.roleName;
+        return role === 'VerificationOfficer';
+      } catch {}
+    }
+    return false;
+  }
+
+  get currentResourceStatus(): string {
+    const rawStatus = this.plot?.status;
+    const upper = (rawStatus || 'PENDING').toUpperCase();
+    if (['VERIFIED', 'PENDING', 'UNVERIFIED'].includes(upper)) {
+      return upper;
+    }
+    return 'PENDING';
+  }
+
+  getOverallStatusSelectClass(): string {
+    const status = this.currentResourceStatus;
+    if (status === 'VERIFIED') return 'status--verified';
+    if (status === 'UNVERIFIED') return 'status--unverified';
+    return 'status--pending';
+  }
+
+  getNewStatusBadgeClass(status: string): string {
+    if (status === 'VERIFIED') return 'badge--verified status--verified';
+    if (status === 'UNVERIFIED') return 'badge--unverified status--unverified';
+    return 'badge--pending status--pending';
+  }
+
+  getNewStatusBtnClass(status: string): string {
+    if (status === 'VERIFIED') return 'btn-status-update status--verified';
+    if (status === 'UNVERIFIED') return 'btn-status-update status--unverified';
+    return 'btn-status-update status--pending';
+  }
+
+  getOverallStatusConfirmIconClass(): string {
+    const status = this.pendingNewStatus;
+    if (status === 'VERIFIED') return 'status--verified';
+    if (status === 'UNVERIFIED') return 'status--unverified';
+    return 'status--pending';
+  }
+
+  onStatusChange(event: any): void {
+    const newStatus = event.target.value;
+    const oldStatus = this.currentResourceStatus;
+    if (newStatus === oldStatus) return;
+
+    this.pendingNewStatus = newStatus;
+    this.previousSelectElement = event.target;
+    this.statusConfirmError = '';
+    this.statusConfirmModalOpen = true;
+  }
+
+  cancelStatusChange(): void {
+    this.statusConfirmModalOpen = false;
+    this.statusConfirmError = '';
+    if (this.previousSelectElement) {
+      this.previousSelectElement.value = this.currentResourceStatus;
+    }
+    this.pendingNewStatus = '';
+  }
+
+  onStatusConfirmBackdropClick(): void {
+    if (!this.isStatusUpdating) {
+      this.cancelStatusChange();
+    }
+  }
+
+  confirmStatusChange(): void {
+    if (!this.plot?.id) {
+      const errorMsg = 'Cannot update status: No plot ID found.';
+      this.statusConfirmError = errorMsg;
+      this.toastr.error(errorMsg);
+      return;
+    }
+
+    this.isStatusUpdating = true;
+    this.statusConfirmError = '';
+
+    this.apiService.updateResourceStatus('plotDetails', this.plot.id, this.pendingNewStatus).subscribe({
+      next: (res: any) => {
+        this.isStatusUpdating = false;
+        if (res?.status !== false) {
+          this.statusConfirmModalOpen = false;
+          this.toastr.success(`Plot status updated to ${this.pendingNewStatus} successfully.`);
+          if (this.plot) {
+            this.plot.status = this.pendingNewStatus;
+          }
+        } else {
+          const errorMsg = res?.msg || 'Failed to update status.';
+          this.statusConfirmError = errorMsg;
+          this.toastr.error(errorMsg);
+        }
+      },
+      error: (err: any) => {
+        this.isStatusUpdating = false;
+        const errorMsg = err?.error?.message || err?.error?.msg || 'Error updating status.';
+        this.statusConfirmError = errorMsg;
+        this.toastr.error(errorMsg);
+      }
+    });
+  }
 
   /* ────────────────────────────────────────────────
      AUDIT HISTORY (global redesigned)

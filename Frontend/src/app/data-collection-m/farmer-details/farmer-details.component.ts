@@ -145,6 +145,15 @@ export interface PopTab {
 export type VerificationStatus =
   'PENDING' | 'UNVERIFIED' | 'VERIFIED' | 'EDIT_REQUESTED' | 'CLARIFICATION_REQUESTED' | 'IN_REVIEW';
 
+export interface ResourceTabSummary {
+  verified: number;
+  pending: number;
+  unverified: number;
+  total: number;
+  percentage: number;
+  loading: boolean;
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 @Component({
@@ -226,6 +235,128 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   popLoadingMap  = new Map<string, boolean>();
   popErrorMap    = new Map<string, boolean>();
   activePopData: any = null;
+
+  /* ─── Verification Progress Summaries Cache ──── */
+  private tabSummariesCache = new Map<string, ResourceTabSummary>();
+
+  clearTabSummariesCache(): void {
+    this.tabSummariesCache.clear();
+  }
+
+  getTabSummary(tabKey: string): ResourceTabSummary {
+    if (this.tabSummariesCache.has(tabKey)) {
+      return this.tabSummariesCache.get(tabKey)!;
+    }
+    const summary = this.calculateTabSummary(tabKey);
+    this.tabSummariesCache.set(tabKey, summary);
+    return summary;
+  }
+
+  calculateTabSummary(tabKey: string): ResourceTabSummary {
+    if (tabKey === 'farmers') {
+      if (this.loading || !this.farmer) {
+        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+      }
+      const verifiableFields = [
+        ...this.getAddressVerifiableFields(),
+        ...this.getPrimaryVerifiableFields(),
+        ...this.getIdentityVerifiableFields(),
+        ...this.getBankVerifiableFields(),
+        ...this.getConsentVerifiableFields(),
+      ];
+      let verified = 0, unverified = 0, pending = 0;
+      verifiableFields.forEach(f => {
+        if (f.status === 'VERIFIED') verified++;
+        else if (f.status === 'UNVERIFIED') unverified++;
+        else pending++;
+      });
+      let total = verifiableFields.length;
+      if (total === 0) {
+        const st = (this.farmer.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED') { verified = 1; total = 1; }
+        else if (st === 'UNVERIFIED') { unverified = 1; total = 1; }
+        else { pending = 1; total = 1; }
+      }
+      const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+      return { verified, pending, unverified, total, percentage, loading: false };
+    }
+
+    if (tabKey === 'farm') {
+      if (this.plotsLoading || !this.selectedPlot) {
+        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+      }
+      let verified = 0, unverified = 0, pending = 0, total = 0;
+      const fv = this.selectedPlot.fieldVerification;
+      if (fv && typeof fv === 'object') {
+        const keys = Object.keys(fv);
+        keys.forEach(k => {
+          const status = (fv[k]?.status || fv[k] || 'PENDING').toUpperCase();
+          if (status === 'VERIFIED') verified++;
+          else if (status === 'UNVERIFIED') unverified++;
+          else pending++;
+        });
+        total = keys.length;
+      }
+      if (total === 0) {
+        const st = (this.selectedPlot.status || this.selectedPlot.isDynamicStatus || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED' || st === 'COMPLETED') { verified = 1; total = 1; }
+        else if (st === 'UNVERIFIED') { unverified = 1; total = 1; }
+        else { pending = 1; total = 1; }
+      }
+      const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+      return { verified, pending, unverified, total, percentage, loading: false };
+    }
+
+    // POP tabs (seasonal or baseline)
+    const isBaseline = this.popType === 'baseline';
+    const resourceName = isBaseline ? this.getSubResourceName(tabKey) : tabKey;
+
+    const isLoading = isBaseline
+      ? (this.baselinePopLoadingMap.get(resourceName) || (this.baselineSeasonLoading && !this.baselinePopDataCache.has(resourceName)))
+      : (this.popLoadingMap.get(tabKey) || (this.seasonLoading && !this.popDataCache.has(tabKey)));
+
+    const cache = isBaseline ? this.baselinePopDataCache : this.popDataCache;
+    const hasData = cache.has(resourceName);
+    const data = cache.get(resourceName);
+
+    if (isLoading && !hasData) {
+      return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+    }
+
+    if (data) {
+      const fields = this.getPopFields(data);
+      let verified = 0, unverified = 0, pending = 0;
+      fields.forEach(f => {
+        const st = (f.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED') verified++;
+        else if (st === 'UNVERIFIED') unverified++;
+        else pending++;
+      });
+      let total = fields.length;
+      if (total === 0) {
+        const st = (data.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED') { verified = 1; total = 1; }
+        else if (st === 'UNVERIFIED') { unverified = 1; total = 1; }
+        else { pending = 1; total = 1; }
+      }
+      const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+      return { verified, pending, unverified, total, percentage, loading: false };
+    }
+
+    return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+  }
+
+  preloadAllPopTabsData(type: 'seasonal' | 'baseline'): void {
+    if (type === 'seasonal') {
+      this.popTabs.forEach(tab => {
+        this.loadPopDataIfNeeded(tab.key);
+      });
+    } else {
+      this.baselinePopTabs.forEach(tab => {
+        this.loadBaselinePopDataIfNeeded(tab.key);
+      });
+    }
+  }
 
   /* ─── Active Tab ────────────────────────────── */
   activeTab: TabKey = 'farmers';
@@ -725,6 +856,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         sno:   parseInt(p.sno || '0'),
       }));
     this.popTabs = tabs;
+    this.clearTabSummariesCache();
+    this.preloadAllPopTabsData('seasonal');
     setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
@@ -734,19 +867,25 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   loadPopDataIfNeeded(popName: string): void {
     // Return cached data immediately
     if (this.popDataCache.has(popName)) {
-      this.activePopData = this.popDataCache.get(popName);
+      if (this.activeTab === popName) {
+        this.activePopData = this.popDataCache.get(popName);
+      }
       return;
     }
 
     if (!this.dynamicSeasonId) {
-      this.activePopData = null;
+      if (this.activeTab === popName) {
+        this.activePopData = null;
+      }
       return;
     }
 
     // Clear previous error & start loading
     this.popErrorMap.set(popName, false);
     this.popLoadingMap.set(popName, true);
-    this.activePopData = null;
+    if (this.activeTab === popName) {
+      this.activePopData = null;
+    }
 
     this.farmerDetailsService.getPopData(popName, this.dynamicSeasonId).subscribe({
       next: (res: any) => {
@@ -756,13 +895,19 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           data = Array.isArray(res.data) ? res.data[0] : res.data;
         }
         this.popDataCache.set(popName, data);
-        this.activePopData = data;
+        if (this.activeTab === popName) {
+          this.activePopData = data;
+        }
         this.popLoadingMap.set(popName, false);
+        this.clearTabSummariesCache();
       },
       error: () => {
         this.popErrorMap.set(popName, true);
         this.popLoadingMap.set(popName, false);
-        this.activePopData = null;
+        if (this.activeTab === popName) {
+          this.activePopData = null;
+        }
+        this.clearTabSummariesCache();
       },
     });
   }
@@ -1013,6 +1158,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         icon:  BASELINE_POP_ICON_MAP[p.popName]  || 'fa-file-text-o',
         sno:   parseInt(p.sno || '0'),
       }));
+    this.clearTabSummariesCache();
+    this.preloadAllPopTabsData('baseline');
     setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
@@ -1021,19 +1168,25 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
     // Return cached data immediately
     if (this.baselinePopDataCache.has(mappedPopName)) {
-      this.activePopData = this.baselinePopDataCache.get(mappedPopName);
+      if (this.activeTab === popName) {
+        this.activePopData = this.baselinePopDataCache.get(mappedPopName);
+      }
       return;
     }
 
     const seasonId = this.baselineSeasonData?.id || this.baselineSeasonData?._id;
     if (!seasonId) {
-      this.activePopData = null;
+      if (this.activeTab === popName) {
+        this.activePopData = null;
+      }
       return;
     }
 
     this.baselinePopErrorMap.set(mappedPopName, false);
     this.baselinePopLoadingMap.set(mappedPopName, true);
-    this.activePopData = null;
+    if (this.activeTab === popName) {
+      this.activePopData = null;
+    }
 
     this.farmerDetailsService.getBaselinePopData(mappedPopName, seasonId).subscribe({
       next: (res: any) => {
@@ -1042,13 +1195,19 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           data = Array.isArray(res.data) ? res.data[0] : res.data;
         }
         this.baselinePopDataCache.set(mappedPopName, data);
-        this.activePopData = data;
+        if (this.activeTab === popName) {
+          this.activePopData = data;
+        }
         this.baselinePopLoadingMap.set(mappedPopName, false);
+        this.clearTabSummariesCache();
       },
       error: () => {
         this.baselinePopErrorMap.set(mappedPopName, true);
         this.baselinePopLoadingMap.set(mappedPopName, false);
-        this.activePopData = null;
+        if (this.activeTab === popName) {
+          this.activePopData = null;
+        }
+        this.clearTabSummariesCache();
       },
     });
   }

@@ -67,7 +67,7 @@
       </div>
     </div>
     <div class="fd-hero__actions">
-      <div class="fd-overall-status-wrapper">
+      <div class="fd-overall-status-wrapper" *ngIf="activeTab !== 'farm'">
         <div class="fd-status-select-container">
           <select
             class="fd-overall-status-select"
@@ -117,7 +117,7 @@
         <div class="fd-summary-value">{{ farmer?.addedByName || '—' }}</div>
       </div>
     </div>
-    <div class="fd-summary-card">
+    <div class="fd-summary-card" *ngIf="activeTab !== 'farm'">
       <div class="fd-summary-icon fd-icon--purple"><i class="fa fa-shield"></i></div>
       <div class="fd-summary-body">
         <div class="fd-summary-label">Verification</div>
@@ -262,8 +262,16 @@
         [class.fd-tab-btn--active]="activeTab === tab.key"
         (click)="setTab(tab.key)"
         [id]="'tab-' + tab.key">
-        <i class="fa" [ngClass]="tab.icon"></i>
-        {{ tab.label }}
+        <app-resource-progress-ring
+          [verified]="getTabSummary(tab.key).verified"
+          [pending]="getTabSummary(tab.key).pending"
+          [unverified]="getTabSummary(tab.key).unverified"
+          [total]="getTabSummary(tab.key).total"
+          [loading]="getTabSummary(tab.key).loading"
+          [resourceName]="tab.label"
+          [active]="activeTab === tab.key">
+        </app-resource-progress-ring>
+        <span class="fd-tab-label">{{ tab.label }}</span>
       </button>
 
       <!-- ── POP Type Toggle (shown when either season type is available) ── -->
@@ -304,8 +312,16 @@
         [class.fd-tab-btn--baseline]="popType === 'baseline'"
         (click)="popType === 'baseline' ? setBaselineTab(tab.key) : setTab(tab.key)"
         [id]="'tab-pop-' + tab.key">
-        <i class="fa" [ngClass]="tab.icon"></i>
-        {{ tab.label }}
+        <app-resource-progress-ring
+          [verified]="getTabSummary(tab.key).verified"
+          [pending]="getTabSummary(tab.key).pending"
+          [unverified]="getTabSummary(tab.key).unverified"
+          [total]="getTabSummary(tab.key).total"
+          [loading]="getTabSummary(tab.key).loading"
+          [resourceName]="tab.label"
+          [active]="activeTab === tab.key">
+        </app-resource-progress-ring>
+        <span class="fd-tab-label">{{ tab.label }}</span>
       </button>
 
     </div>
