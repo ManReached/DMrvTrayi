@@ -221,7 +221,7 @@ module.exports = async (app) => {
   productVariant(app);
   regionalPrice(app);
   warehouse(app);
-  productInventory(app); 
+  productInventory(app);
   stockReceipt(app);
   stockReceiptItem(app);
   productBatch(app);

@@ -1,11 +1,9 @@
 const StateService = require("../services/salesOrder-service");
 const UserAuth = require("./middlewares/auth");
 const AuthRole = require("./middlewares/authRole");
-const { v4: uuidv4 } = require('uuid');
-
+const { v4: uuidv4 } = require("uuid");
 
 module.exports = (app) => {
-
   const service = new StateService();
 
   // To listen
@@ -19,7 +17,7 @@ module.exports = (app) => {
         inputs.updatedByName = fullName;
         inputs.updatedById = _id;
       } else {
-        inputs.id = uuidv4();
+        inputs.id = inputs.id || uuidv4();
         inputs.addedByName = fullName;
         inputs.addedById = _id;
       }
@@ -27,12 +25,14 @@ module.exports = (app) => {
       return res.json(data);
     } catch (error) {
       if (error.code === 11000 && error.keyPattern) {
-        res.status(400).json({ error: `${Object.keys(error.keyPattern)[0]} already exists` });
-      } else if (error.name === 'ValidationError') {
+        res
+          .status(400)
+          .json({ error: `${Object.keys(error.keyPattern)[0]} already exists` });
+      } else if (error.name === "ValidationError") {
         return res.status(400).json({ error: error.message });
       } else {
         console.error(error);
-        res.status(500).json({ error: 'Internal Server Error' });
+        res.status(500).json({ error: "Internal Server Error" });
       }
     }
   });
@@ -50,6 +50,16 @@ module.exports = (app) => {
   app.get("/salesOrder", UserAuth, async (req, res, next) => {
     try {
       const data = await service.Get(req.query);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get("/salesOrder/:id", UserAuth, async (req, res, next) => {
+    try {
+      const includePayment = req.query.includePayment === "true";
+      const data = await service.GetById(req.params.id, includePayment);
       return res.json(data);
     } catch (err) {
       next(err);
