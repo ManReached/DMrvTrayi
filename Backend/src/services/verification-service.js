@@ -6,7 +6,7 @@ const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
 class Service {
 async   updateFieldVerification(req) {
-  const { resource, fieldName, id, objectId } = req.query;
+  const { resource, fieldName, id, objectId,innerObjectId} = req.query;
   const { status, comments = "" } = req.body;
 
   try {
