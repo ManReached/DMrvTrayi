@@ -389,6 +389,30 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
           });
         }
       }
+
+      // Check fertilizer level fieldVerification
+      if (Array.isArray(operation?.operationItems?.fertilizer)) {
+        for (const fert of operation.operationItems.fertilizer) {
+          const fertVerification = fert.fieldVerification;
+          if (fertVerification) {
+            const fertEntries =
+              typeof fertVerification.entries === "function"
+                ? Array.from(fertVerification.entries())
+                : Object.entries(fertVerification);
+
+            for (const [fieldName, verification] of fertEntries) {
+              if (verification?.status !== FIELD_STATUS.VERIFIED) {
+                invalidFields.push({
+                  operationId: operation.objectId,
+                  innerObjectId: fert.innerObjectId,
+                  fieldName,
+                  status: verification?.status || "UNVERIFIED",
+                });
+              }
+            }
+          }
+        }
+      }
     }
   }
 
@@ -401,8 +425,14 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
     Array.isArray(resource?.operations) &&
     resource.operations.some(
       (op) =>
-        op?.operationItems?.fieldVerification &&
-        Object.keys(op.operationItems.fieldVerification).length > 0
+        (op?.operationItems?.fieldVerification &&
+          Object.keys(op.operationItems.fieldVerification).length > 0) ||
+        (Array.isArray(op?.operationItems?.fertilizer) &&
+          op.operationItems.fertilizer.some(
+            (fert) =>
+              fert?.fieldVerification &&
+              Object.keys(fert.fieldVerification).length > 0
+          ))
     );
 
   if (!hasRootVerification && !hasOperationVerification) {
