@@ -263,10 +263,7 @@
         (click)="setTab(tab.key)"
         [id]="'tab-' + tab.key">
         <app-resource-progress-ring
-          [verified]="getTabSummary(tab.key).verified"
-          [pending]="getTabSummary(tab.key).pending"
-          [unverified]="getTabSummary(tab.key).unverified"
-          [total]="getTabSummary(tab.key).total"
+          [statistics]="getTabSummary(tab.key)"
           [loading]="getTabSummary(tab.key).loading"
           [resourceName]="tab.label"
           [active]="activeTab === tab.key">
@@ -313,10 +310,7 @@
         (click)="popType === 'baseline' ? setBaselineTab(tab.key) : setTab(tab.key)"
         [id]="'tab-pop-' + tab.key">
         <app-resource-progress-ring
-          [verified]="getTabSummary(tab.key).verified"
-          [pending]="getTabSummary(tab.key).pending"
-          [unverified]="getTabSummary(tab.key).unverified"
-          [total]="getTabSummary(tab.key).total"
+          [statistics]="getTabSummary(tab.key)"
           [loading]="getTabSummary(tab.key).loading"
           [resourceName]="tab.label"
           [active]="activeTab === tab.key">
@@ -347,20 +341,20 @@
          ╚══════════════════════════════════════╝ -->
     <ng-container *ngIf="activeTab === 'farmers'">
 
+      <!-- Single Global Farmer Verification Dashboard -->
+      <app-verification-field-filters
+        [fields]="getFarmerVerifiableFieldsList()"
+        [activeFilter]="farmerFilter"
+        (filterChange)="farmerFilter = $event">
+      </app-verification-field-filters>
+
       <!-- ── FARMER ADDRESS ── -->
       <div class="fd-section" id="fd-section-address">
         <div class="fd-section-header" (click)="sections['address'] = !sections['address']">
           <div class="fd-section-title"><i class="fa fa-map-marker"></i> Farmer Address</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['address']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['address']" [appVerificationFilterSection]="addressFilter">
-          <!-- Verification Summary + Filters -->
-          <app-verification-field-filters
-            [fields]="getAddressVerifiableFields()"
-            [activeFilter]="addressFilter"
-            (filterChange)="addressFilter = $event">
-          </app-verification-field-filters>
-
+        <div class="fd-section-body" *ngIf="sections['address']" [appVerificationFilterSection]="farmerFilter">
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of addressFields">
               <app-field-card
@@ -382,14 +376,7 @@
           <div class="fd-section-title"><i class="fa fa-user-circle-o"></i> Primary Information</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['primary']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['primary']" [appVerificationFilterSection]="primaryFilter">
-          <!-- Verification Summary + Filters -->
-          <app-verification-field-filters
-            [fields]="getPrimaryVerifiableFields()"
-            [activeFilter]="primaryFilter"
-            (filterChange)="primaryFilter = $event">
-          </app-verification-field-filters>
-
+        <div class="fd-section-body" *ngIf="sections['primary']" [appVerificationFilterSection]="farmerFilter">
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of primaryFields">
               <app-field-card
@@ -411,14 +398,7 @@
           <div class="fd-section-title"><i class="fa fa-id-card-o"></i> Identity Documents</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['identity']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['identity']" [appVerificationFilterSection]="identityFilter">
-          <!-- Verification Summary + Filters -->
-          <app-verification-field-filters
-            [fields]="getIdentityVerifiableFields()"
-            [activeFilter]="identityFilter"
-            (filterChange)="identityFilter = $event">
-          </app-verification-field-filters>
-
+        <div class="fd-section-body" *ngIf="sections['identity']" [appVerificationFilterSection]="farmerFilter">
           <div class="fd-field-grid fd-field-grid--3" style="margin-bottom:1rem">
             <app-field-card
               [label]="'Aadhaar Number'"
@@ -529,14 +509,7 @@
           <div class="fd-section-title"><i class="fa fa-university"></i> Bank Details</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['bank']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['bank']" [appVerificationFilterSection]="bankFilter">
-          <!-- Verification Summary + Filters -->
-          <app-verification-field-filters
-            [fields]="getBankVerifiableFields()"
-            [activeFilter]="bankFilter"
-            (filterChange)="bankFilter = $event">
-          </app-verification-field-filters>
-
+        <div class="fd-section-body" *ngIf="sections['bank']" [appVerificationFilterSection]="farmerFilter">
           <div class="fd-field-grid fd-field-grid--3">
             <ng-container *ngFor="let f of bankFields">
               <app-field-card
@@ -558,13 +531,7 @@
           <div class="fd-section-title"><i class="fa fa-handshake-o"></i> Consent</div>
           <i class="fa fa-chevron-down fd-chevron" [class.fd-chevron--up]="sections['consent']"></i>
         </div>
-        <div class="fd-section-body" *ngIf="sections['consent']" [appVerificationFilterSection]="consentFilter">
-          <!-- Verification Summary + Filters -->
-          <app-verification-field-filters
-            [fields]="getConsentVerifiableFields()"
-            [activeFilter]="consentFilter"
-            (filterChange)="consentFilter = $event">
-          </app-verification-field-filters>
+        <div class="fd-section-body" *ngIf="sections['consent']" [appVerificationFilterSection]="farmerFilter">
 
           <div class="fd-field-grid fd-field-grid--3" style="margin-bottom: 1.5rem;">
             <ng-container *ngFor="let f of consentFields">
@@ -873,7 +840,6 @@
           <app-verification-field-filters
             *ngIf="isVerificationEnabled(activeTab)"
             [fields]="getPopVerifiableFieldsList()"
-            [readOnlyCount]="getPopReadOnlyFieldsCount()"
             [activeFilter]="popFilter"
             (filterChange)="popFilter = $event">
           </app-verification-field-filters>
@@ -914,6 +880,7 @@
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
                                 [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [objectId]="getVerificationObjectId(field)"
                                 [verificationStatus]="field.status || getFieldStatus(field.key)"
                                 [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
                                 [activeTab]="activeTab"
@@ -968,6 +935,7 @@
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
                                 [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [objectId]="getVerificationObjectId(field)"
                                 [verificationStatus]="field.status || getFieldStatus(field.key)"
                                 [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
                                 [activeTab]="activeTab"
@@ -1015,6 +983,7 @@
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
                                 [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [objectId]="getVerificationObjectId(field)"
                                 [verificationStatus]="field.status || getFieldStatus(field.key)"
                                 [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
                                 [activeTab]="activeTab"
@@ -1045,6 +1014,7 @@
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
                                 [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                [objectId]="getVerificationObjectId(field)"
                                 [verificationStatus]="field.status || getFieldStatus(field.key)"
                                 [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
                                 [activeTab]="activeTab"
@@ -1085,6 +1055,7 @@
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
                                     [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                    [objectId]="getVerificationObjectId(field)"
                                     [verificationStatus]="field.status || getFieldStatus(field.key)"
                                     [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
                                     [activeTab]="activeTab"
@@ -1135,6 +1106,7 @@
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
                                     [recordId]="field.recordId || activePopData?.id || activePopData?._id"
+                                    [objectId]="getVerificationObjectId(field)"
                                     [verificationStatus]="field.status || getFieldStatus(field.key)"
                                     [customLogs]="field.auditLogs.length ? field.auditLogs : activePopData?.auditLogs"
                                     [activeTab]="activeTab"
@@ -1168,7 +1140,7 @@
               <div class="fd-section fd-pop-section" *ngFor="let op of activePopData.operations; let i = index; trackBy: trackByOpIndex">
                 <div class="fd-section-header" (click)="sections['op_' + i] = !sections['op_' + i]">
                   <div class="fd-section-title">
-                    <i class="fa" [ngClass]="getPopIconClass(activeTab)"></i> {{ op.operationName || ('Operation #' + (i + 1)) }}
+                    <i class="fa" [ngClass]="getPopIconClass(activeTab)"></i> {{ getOperationTitle(op, i) }}
                   </div>
                   <div class="flex items-center gap-3">
                     <span class="fd-verif-count-badge">
@@ -1193,8 +1165,9 @@
                               <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
-                                [objectId]="field.objectId || op.objectId"
+                                [recordId]="field.parentId || field.recordId || activePopData?.id || activePopData?._id"
+                                [objectId]="getVerificationObjectId(field, op)"
+                                [innerObjectId]="getVerificationInnerObjectId(field)"
                                 [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
                                 [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
                                 [activeTab]="activeTab"
@@ -1244,8 +1217,9 @@
                               <app-verification-status
                                 [resource]="getSubResourceName(activeTab)"
                                 [fieldName]="field.key"
-                                [recordId]="field.recordId || activePopData?.id || activePopData?._id"
-                                [objectId]="field.objectId || op.objectId"
+                                [recordId]="field.parentId || field.recordId || activePopData?.id || activePopData?._id"
+                                [objectId]="getVerificationObjectId(field, op)"
+                                [innerObjectId]="getVerificationInnerObjectId(field)"
                                 [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
                                 [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
                                 [activeTab]="activeTab"
@@ -1285,8 +1259,9 @@
                                   <app-verification-status
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
-                                    [recordId]="field.recordId || activePopData?.id || activePopData?._id"
-                                    [objectId]="field.objectId || op.objectId"
+                                    [recordId]="field.parentId || field.recordId || activePopData?.id || activePopData?._id"
+                                    [objectId]="getVerificationObjectId(field, op)"
+                                    [innerObjectId]="getVerificationInnerObjectId(field)"
                                     [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
                                     [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
                                     [activeTab]="activeTab"
@@ -1336,8 +1311,9 @@
                                   <app-verification-status
                                     [resource]="getSubResourceName(activeTab)"
                                     [fieldName]="field.key"
-                                    [recordId]="field.recordId || activePopData?.id || activePopData?._id"
-                                    [objectId]="field.objectId || op.objectId"
+                                    [recordId]="field.parentId || field.recordId || activePopData?.id || activePopData?._id"
+                                    [objectId]="getVerificationObjectId(field, op)"
+                                    [innerObjectId]="getVerificationInnerObjectId(field)"
                                     [verificationStatus]="field.status || getFieldStatus(field.key, op.operationItems || op)"
                                     [customLogs]="field.auditLogs.length ? field.auditLogs : (op.operationItems?.auditLogs || op.auditLogs || activePopData?.auditLogs)"
                                     [activeTab]="activeTab"
