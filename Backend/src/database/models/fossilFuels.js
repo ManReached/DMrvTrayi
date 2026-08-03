@@ -68,6 +68,10 @@ const schema = new mongoose.Schema({
   fieldVerification: {
     type: Map,
     of: fieldVerificationSchema,
+    default: () =>
+      buildInitialFieldVerification(
+        "FossilFuels"
+      )
   },
   auditLogs: {
     type: [auditLogSchema],

@@ -6,7 +6,7 @@ const algorithm = "aes-256-ctr";
 const key = "d6F3Efeqabcdefghij1234567890ABCD";
 const iv = crypto.randomBytes(16);
 const { APP_SECRET } = require("../config");
-const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS,CONDITIONAL_VERIFICATION_FIELDS} = require("../config/verificationFields");
+const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS, } = require("../config/verificationFields");
 const turf = require("@turf/turf");
 //Utility functions
 module.exports.generateRandomNumber = (size = 4) => {
@@ -389,6 +389,30 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
           });
         }
       }
+
+      // Check fertilizer level fieldVerification
+      if (Array.isArray(operation?.operationItems?.fertilizer)) {
+        for (const fert of operation.operationItems.fertilizer) {
+          const fertVerification = fert.fieldVerification;
+          if (fertVerification) {
+            const fertEntries =
+              typeof fertVerification.entries === "function"
+                ? Array.from(fertVerification.entries())
+                : Object.entries(fertVerification);
+
+            for (const [fieldName, verification] of fertEntries) {
+              if (verification?.status !== FIELD_STATUS.VERIFIED) {
+                invalidFields.push({
+                  operationId: operation.objectId,
+                  innerObjectId: fert.innerObjectId,
+                  fieldName,
+                  status: verification?.status || "UNVERIFIED",
+                });
+              }
+            }
+          }
+        }
+      }
     }
   }
 
@@ -401,8 +425,14 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
     Array.isArray(resource?.operations) &&
     resource.operations.some(
       (op) =>
-        op?.operationItems?.fieldVerification &&
-        Object.keys(op.operationItems.fieldVerification).length > 0
+        (op?.operationItems?.fieldVerification &&
+          Object.keys(op.operationItems.fieldVerification).length > 0) ||
+        (Array.isArray(op?.operationItems?.fertilizer) &&
+          op.operationItems.fertilizer.some(
+            (fert) =>
+              fert?.fieldVerification &&
+              Object.keys(fert.fieldVerification).length > 0
+          ))
     );
 
   if (!hasRootVerification && !hasOperationVerification) {
@@ -425,38 +455,10 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
   };
 };
 
-module.exports.buildInitialFieldVerification = (
-  modelName,
-  data = {}
-) => {
+module.exports.buildInitialFieldVerification = (modelName) => {
   const fields = MANDATORY_VERIFICATION_FIELDS[modelName] || [];
-  const conditionalGroups =
-    CONDITIONAL_VERIFICATION_FIELDS[modelName] || {};
-
   const verification = {};
-
   for (const field of fields) {
-    let shouldSkip = false;
-
-    for (const [parent, rules] of Object.entries(conditionalGroups)) {
-      const allFields = Object.values(rules).flat();
-
-      // Field doesn't belong to this conditional group
-      if (!allFields.includes(field)) {
-        continue;
-      }
-
-      // Fields applicable for the current parent value
-      const allowedFields = rules[String(data[parent])] || [];
-
-      if (!allowedFields.includes(field)) {
-        shouldSkip = true;
-        break;
-      }
-    }
-
-    if (shouldSkip) continue;
-
     verification[field] = {
       status: FIELD_STATUS.PENDING,
       verifiedById: "",
@@ -469,123 +471,7 @@ module.exports.buildInitialFieldVerification = (
 
   return verification;
 };
-module.exports.buildConditionalFieldUpdates = (
-  modelName,
-  existingData = {},
-  newData = {}
-) => {
-  const groups = CONDITIONAL_VERIFICATION_FIELDS[modelName] || {};
 
-  const cleanedData = { ...newData };
-
-  const $set = {};
-  const $unset = {};
-
-  const EMPTY_VERIFICATION = {
-    status: FIELD_STATUS.PENDING,
-    verifiedById: "",
-    verifiedByName: "",
-    verifiedByRole: "",
-    verifiedAt: null,
-    comments: "",
-  };
-
-  for (const [parent, rules] of Object.entries(groups)) {
-
-    // CREATE
-    if (!Object.keys(existingData).length) {
-
-      const activeFields =
-        rules[String(cleanedData[parent])] || [];
-
-      const allFields =
-        Object.values(rules).flat();
-
-      for (const field of allFields) {
-        if (!activeFields.includes(field)) {
-          delete cleanedData[field];
-        }
-      }
-
-      continue;
-    }
-
-    // Parent not updated
-    if (!Object.prototype.hasOwnProperty.call(cleanedData, parent))
-      continue;
-
-    const oldFields =
-      rules[String(existingData[parent])] || [];
-
-    const newFields =
-      rules[String(cleanedData[parent])] || [];
-
-    const allFields =
-      Object.values(rules).flat();
-
-    // Remove fields that don't belong to new branch
-    for (const field of allFields) {
-      if (!newFields.includes(field)) {
-        delete cleanedData[field];
-        if (field.includes('.')) {
-          const parts = field.split('.');
-          let current = cleanedData;
-          for (let i = 0; i < parts.length - 1; i++) {
-            if (current[parts[i]]) {
-              current = current[parts[i]];
-            } else {
-              current = null;
-              break;
-            }
-          }
-          if (current) {
-            delete current[parts[parts.length - 1]];
-          }
-        }
-      }
-    }
-
-    // Fields to remove
-    const fieldsToRemove =
-      oldFields.filter(field => !newFields.includes(field));
-
-    for (const field of fieldsToRemove) {
-
-      $unset[field] = "";
-
-      $unset[`fieldVerification.${field}`] = "";
-    }
-
-    // Fields to add
-    const fieldsToAdd =
-      newFields.filter(field => !oldFields.includes(field));
-
-    for (const field of fieldsToAdd) {
-
-      $set[`fieldVerification.${field}`] =
-        { ...EMPTY_VERIFICATION };
-    }
-  }
-
-  // Resolve MongoDB conflicts where $set and $unset target the same path hierarchy
-  const conflictingUnsets = [];
-  for (const unsetKey of Object.keys($unset)) {
-    for (const setKey of Object.keys(cleanedData)) {
-      if (unsetKey.startsWith(setKey + ".")) {
-        conflictingUnsets.push(unsetKey);
-      }
-    }
-  }
-  for (const unsetKey of conflictingUnsets) {
-    delete $unset[unsetKey];
-  }
-
-  return {
-    cleanedData,
-    $set,
-    $unset,
-  };
-};
 module.exports.buildVerificationUpdate = (
   { resource, fieldName, status, comments },
   user,
@@ -874,7 +760,6 @@ module.exports.buildFieldVerificationStatusUpdate = (
       `fieldVerification.${fieldName}.comments`
     ] = "";
   }
-
   return updates;
 };
 

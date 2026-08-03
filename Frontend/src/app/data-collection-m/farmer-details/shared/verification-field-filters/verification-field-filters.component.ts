@@ -8,8 +8,9 @@ import { Component, Input, Output, EventEmitter, ViewEncapsulation } from '@angu
 })
 export class VerificationFieldFiltersComponent {
   @Input() fields: Array<{ key: string, status: string }> = [];
-  @Input() activeFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
-  @Output() filterChange = new EventEmitter<'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED'>();
+  @Input() readOnlyCount: number = 0;
+  @Input() activeFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
+  @Output() filterChange = new EventEmitter<'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY'>();
 
   get countAll(): number {
     return this.fields ? this.fields.length : 0;
@@ -27,7 +28,12 @@ export class VerificationFieldFiltersComponent {
     return this.fields ? this.fields.filter(f => f.status === 'UNVERIFIED').length : 0;
   }
 
-  setFilter(filter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED'): void {
+  get countReadOnly(): number {
+    if (this.readOnlyCount > 0) return this.readOnlyCount;
+    return this.fields ? this.fields.filter(f => f.status === 'READ_ONLY').length : 0;
+  }
+
+  setFilter(filter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY'): void {
     this.filterChange.emit(filter);
   }
 }

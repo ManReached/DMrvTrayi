@@ -7,6 +7,39 @@ import { Subscription } from 'rxjs';
 import { FarmerDetailsService } from './services/farmer-details.service';
 import { VerificationService } from './services/verification.service';
 import { HistoryService } from './services/history.service';
+import { getResourceStatusConfig, ResourceStatusConfig } from './config/resource-status.config';
+
+export interface PopFieldDescriptor {
+  key: string;
+  label: string;
+  rawValue: any;
+  formattedValue: string;
+  isPhoto: boolean;
+  isTable?: boolean;
+  tableData?: any[];
+  tableColumns?: Array<{ key: string, label: string }>;
+  isGroupObject?: boolean;
+  groupItems?: Array<{ label: string, value: string }>;
+  photoUrl: string;
+  photoUploadedAt: string;
+  photoCoords: string[];
+  photoFileName: string;
+  hasVerification: boolean;
+  status: string;
+  fieldType: string;
+  auditLogs: any[];
+  groupLabel?: string;
+  recordId?: string;
+  objectId?: string;
+  value?: any;
+  verification?: any;
+  formatter?: string;
+  history?: any;
+  type?: string;
+  readOnly?: boolean;
+}
+
+export type OperationFieldDescriptor = PopFieldDescriptor;
 
 // ─── POP Constants ────────────────────────────────────────────────────────────
 
@@ -112,6 +145,15 @@ export interface PopTab {
 export type VerificationStatus =
   'PENDING' | 'UNVERIFIED' | 'VERIFIED' | 'EDIT_REQUESTED' | 'CLARIFICATION_REQUESTED' | 'IN_REVIEW';
 
+export interface ResourceTabSummary {
+  verified: number;
+  pending: number;
+  unverified: number;
+  total: number;
+  percentage: number;
+  loading: boolean;
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 @Component({
@@ -126,6 +168,12 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
   /* ─── Data ─────────────────────────────────── */
   farmer: any = null;
+  parsedConsentDoc: any = null;
+  isStatusUpdating = false;
+  statusConfirmModalOpen = false;
+  pendingNewStatus = '';
+  statusConfirmError = '';
+  previousSelectElement: any = null;
   plots: any[] = [];
   loading = true;
   plotsLoading = false;
@@ -188,6 +236,128 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   popErrorMap    = new Map<string, boolean>();
   activePopData: any = null;
 
+  /* ─── Verification Progress Summaries Cache ──── */
+  private tabSummariesCache = new Map<string, ResourceTabSummary>();
+
+  clearTabSummariesCache(): void {
+    this.tabSummariesCache.clear();
+  }
+
+  getTabSummary(tabKey: string): ResourceTabSummary {
+    if (this.tabSummariesCache.has(tabKey)) {
+      return this.tabSummariesCache.get(tabKey)!;
+    }
+    const summary = this.calculateTabSummary(tabKey);
+    this.tabSummariesCache.set(tabKey, summary);
+    return summary;
+  }
+
+  calculateTabSummary(tabKey: string): ResourceTabSummary {
+    if (tabKey === 'farmers') {
+      if (this.loading || !this.farmer) {
+        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+      }
+      const verifiableFields = [
+        ...this.getAddressVerifiableFields(),
+        ...this.getPrimaryVerifiableFields(),
+        ...this.getIdentityVerifiableFields(),
+        ...this.getBankVerifiableFields(),
+        ...this.getConsentVerifiableFields(),
+      ];
+      let verified = 0, unverified = 0, pending = 0;
+      verifiableFields.forEach(f => {
+        if (f.status === 'VERIFIED') verified++;
+        else if (f.status === 'UNVERIFIED') unverified++;
+        else pending++;
+      });
+      let total = verifiableFields.length;
+      if (total === 0) {
+        const st = (this.farmer.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED') { verified = 1; total = 1; }
+        else if (st === 'UNVERIFIED') { unverified = 1; total = 1; }
+        else { pending = 1; total = 1; }
+      }
+      const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+      return { verified, pending, unverified, total, percentage, loading: false };
+    }
+
+    if (tabKey === 'farm') {
+      if (this.plotsLoading || !this.selectedPlot) {
+        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+      }
+      let verified = 0, unverified = 0, pending = 0, total = 0;
+      const fv = this.selectedPlot.fieldVerification;
+      if (fv && typeof fv === 'object') {
+        const keys = Object.keys(fv);
+        keys.forEach(k => {
+          const status = (fv[k]?.status || fv[k] || 'PENDING').toUpperCase();
+          if (status === 'VERIFIED') verified++;
+          else if (status === 'UNVERIFIED') unverified++;
+          else pending++;
+        });
+        total = keys.length;
+      }
+      if (total === 0) {
+        const st = (this.selectedPlot.status || this.selectedPlot.isDynamicStatus || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED' || st === 'COMPLETED') { verified = 1; total = 1; }
+        else if (st === 'UNVERIFIED') { unverified = 1; total = 1; }
+        else { pending = 1; total = 1; }
+      }
+      const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+      return { verified, pending, unverified, total, percentage, loading: false };
+    }
+
+    // POP tabs (seasonal or baseline)
+    const isBaseline = this.popType === 'baseline';
+    const resourceName = isBaseline ? this.getSubResourceName(tabKey) : tabKey;
+
+    const isLoading = isBaseline
+      ? (this.baselinePopLoadingMap.get(resourceName) || (this.baselineSeasonLoading && !this.baselinePopDataCache.has(resourceName)))
+      : (this.popLoadingMap.get(tabKey) || (this.seasonLoading && !this.popDataCache.has(tabKey)));
+
+    const cache = isBaseline ? this.baselinePopDataCache : this.popDataCache;
+    const hasData = cache.has(resourceName);
+    const data = cache.get(resourceName);
+
+    if (isLoading && !hasData) {
+      return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+    }
+
+    if (data) {
+      const fields = this.getPopFields(data);
+      let verified = 0, unverified = 0, pending = 0;
+      fields.forEach(f => {
+        const st = (f.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED') verified++;
+        else if (st === 'UNVERIFIED') unverified++;
+        else pending++;
+      });
+      let total = fields.length;
+      if (total === 0) {
+        const st = (data.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED') { verified = 1; total = 1; }
+        else if (st === 'UNVERIFIED') { unverified = 1; total = 1; }
+        else { pending = 1; total = 1; }
+      }
+      const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+      return { verified, pending, unverified, total, percentage, loading: false };
+    }
+
+    return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+  }
+
+  preloadAllPopTabsData(type: 'seasonal' | 'baseline'): void {
+    if (type === 'seasonal') {
+      this.popTabs.forEach(tab => {
+        this.loadPopDataIfNeeded(tab.key);
+      });
+    } else {
+      this.baselinePopTabs.forEach(tab => {
+        this.loadBaselinePopDataIfNeeded(tab.key);
+      });
+    }
+  }
+
   /* ─── Active Tab ────────────────────────────── */
   activeTab: TabKey = 'farmers';
 
@@ -227,98 +397,131 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   ];
 
   fieldMeta: { [key: string]: { label: string; category: string } } = {
-    villageName:                    { label: 'Village Name',          category: 'LOCATION'        },
-    blockName:                      { label: 'Block Name',            category: 'LOCATION'        },
-    districtName:                   { label: 'District Name',         category: 'LOCATION'        },
-    stateName:                      { label: 'State Name',            category: 'LOCATION'        },
-    landmarkOrAddress:              { label: 'Landmark / Address',    category: 'LOCATION'        },
-    pincode:                        { label: 'Pincode',               category: 'LOCATION'        },
-    bankName:                       { label: 'Bank Name',             category: 'BANK_DETAILS'    },
-    branchName:                     { label: 'Branch Name',           category: 'BANK_DETAILS'    },
-    ifscCode:                       { label: 'IFSC Code',             category: 'BANK_DETAILS'    },
-    accountNumber:                  { label: 'Account Number',        category: 'BANK_DETAILS'    },
-    accountType:                    { label: 'Account Type',          category: 'BANK_DETAILS'    },
-    accountHolderName:              { label: 'Account Holder Name',   category: 'BANK_DETAILS'    },
-    farmerName:                     { label: 'Farmer Name',           category: 'FARMER_DETAILS'  },
-    farmerMobile:                   { label: 'Farmer Mobile',         category: 'FARMER_DETAILS'  },
-    gender:                         { label: 'Gender',                category: 'FARMER_DETAILS'  },
-    age:                            { label: 'Age',                   category: 'FARMER_DETAILS'  },
-    maritalStatus:                  { label: 'Marital Status',        category: 'FARMER_DETAILS'  },
-    familySize:                     { label: 'Family Size',           category: 'FARMER_DETAILS'  },
-    educationLevel:                 { label: 'Education Level',       category: 'FARMER_DETAILS'  },
-    farmingExperience:              { label: 'Farming Experience',    category: 'FARMER_DETAILS'  },
-    projectName:                    { label: 'Project Name',          category: 'FARMER_DETAILS'  },
-    dcName:                         { label: 'Data Collector Name',   category: 'FARMER_DETAILS'  },
-    totalLandOwnedInAcres:          { label: 'Total Land Owned',      category: 'FARMER_DETAILS'  },
-    totalAreaUnderProjectInAcres:   { label: 'Total Area Under Project', category: 'FARMER_DETAILS' },
-    aadhaarNumber:                  { label: 'Aadhaar Number',        category: 'DOCUMENTS'       },
-    aadhaarPhotoFront:              { label: 'Aadhaar Front',         category: 'DOCUMENTS'       },
-    aadhaarPhotoBack:               { label: 'Aadhaar Back',          category: 'DOCUMENTS'       },
-    bankPassbookPhoto:              { label: 'Bank Passbook',         category: 'DOCUMENTS'       },
-    passBookPhoto:                  { label: 'Passbook Document',     category: 'DOCUMENTS'       },
-    status:                         { label: 'Overall Status',        category: 'STATUS'          },
+    villageName:                                        { label: 'Village Name',                          category: 'LOCATION'        },
+    villageCode:                                        { label: 'Village Code',                          category: 'LOCATION'        },
+    blockName:                                          { label: 'Block Name',                            category: 'LOCATION'        },
+    districtName:                                       { label: 'District Name',                         category: 'LOCATION'        },
+    stateName:                                          { label: 'State Name',                            category: 'LOCATION'        },
+    landmarkOrAddress:                                  { label: 'Landmark / Address',                    category: 'LOCATION'        },
+    pincode:                                            { label: 'Pincode',                               category: 'LOCATION'        },
+    bankName:                                           { label: 'Bank Name',                             category: 'BANK_DETAILS'    },
+    branchName:                                         { label: 'Branch Name',                           category: 'BANK_DETAILS'    },
+    ifscCode:                                           { label: 'IFSC Code',                             category: 'BANK_DETAILS'    },
+    accountNumber:                                      { label: 'Account Number',                        category: 'BANK_DETAILS'    },
+    accountType:                                        { label: 'Account Type',                          category: 'BANK_DETAILS'    },
+    accountHolderName:                                  { label: 'Account Holder Name',                   category: 'BANK_DETAILS'    },
+    havingBankAccount:                                  { label: 'Having Bank Account',                   category: 'BANK_DETAILS'    },
+    farmerName:                                         { label: 'Farmer Name',                           category: 'FARMER_DETAILS'  },
+    farmerMobile:                                       { label: 'Farmer Mobile',                         category: 'FARMER_DETAILS'  },
+    gender:                                             { label: 'Gender',                                category: 'FARMER_DETAILS'  },
+    age:                                                { label: 'Age',                                   category: 'FARMER_DETAILS'  },
+    maritalStatus:                                      { label: 'Marital Status',                        category: 'FARMER_DETAILS'  },
+    familySize:                                         { label: 'Family Size',                           category: 'FARMER_DETAILS'  },
+    projectName:                                        { label: 'Project Name',                          category: 'FARMER_DETAILS'  },
+    dcName:                                             { label: 'Data Collector Name',                   category: 'FARMER_DETAILS'  },
+    totalLandOwnedInAcres:                              { label: 'Total Land Owned',                      category: 'FARMER_DETAILS'  },
+    totalAreaUnderProjectInAcres:                       { label: 'Total Area Under Project',              category: 'FARMER_DETAILS'  },
+    aadhaarNumber:                                      { label: 'Aadhaar Number',                        category: 'DOCUMENTS'       },
+    aadhaarPhotoFront:                                  { label: 'Aadhaar Front',                         category: 'DOCUMENTS'       },
+    aadhaarPhotoBack:                                   { label: 'Aadhaar Back',                          category: 'DOCUMENTS'       },
+    bankPassbookPhoto:                                  { label: 'Bank Passbook',                         category: 'DOCUMENTS'       },
+    passBookPhoto:                                      { label: 'Passbook Document',                     category: 'DOCUMENTS'       },
+    status:                                             { label: 'Overall Status',                        category: 'STATUS'          },
+    dateOfRegistration:                                 { label: 'Date of Registration',                  category: 'FARMER_DETAILS'  },
+    farmerCategory:                                     { label: 'Farmer Category',                       category: 'FARMER_DETAILS'  },
+    farmerCode:                                         { label: 'Farmer Code',                           category: 'FARMER_DETAILS'  },
+    fieldLevelFarmerId:                                 { label: 'Field Level Farmer ID',                 category: 'FARMER_DETAILS'  },
+    educationInYears:                                   { label: 'Education Level',                       category: 'FARMER_DETAILS'  },
+    membershipInFamilysOriganization:                  { label: 'Membership in Family\'s Organisation',  category: 'FARMER_DETAILS'  },
+    farmExperience:                                     { label: 'Farm Experience',                       category: 'FARMER_DETAILS'  },
+    distanceToTheMainMarketYard:                       { label: 'Distance to Main Market Yard',          category: 'FARMER_DETAILS'  },
+    distanceToTheMainRoad:                             { label: 'Distance to Main Road',                 category: 'FARMER_DETAILS'  },
+    havingKisanCreditCard:                             { label: 'Having Kisan Credit Card',              category: 'FARMER_DETAILS'  },
+    optedForInstitutionalCropLoanInThisCroppingSeason: { label: 'Opted for Institutional Crop Loan',     category: 'FARMER_DETAILS'  },
+    ifOptedFromTheCropLoanThenWhichBank:               { label: 'Which Bank Crop Loan Opted From',       category: 'FARMER_DETAILS'  },
+    optedForCropInsurance:                             { label: 'Opted for Crop Insurance',              category: 'FARMER_DETAILS'  },
+    havingAssuredIrrigation:                           { label: 'Having Assured Irrigation',             category: 'FARMER_DETAILS'  },
+    havingLiveStock:                                   { label: 'Having Livestock',                      category: 'FARMER_DETAILS'  },
+    addOffFarmIncome:                                   { label: 'Add Off Farm Income',                   category: 'FARMER_DETAILS'  },
+    havingAJobCardUnderMGNREGA:                         { label: 'Having Job Card Under MGNREGA',         category: 'FARMER_DETAILS'  },
+    havingTelevision:                                   { label: 'Having Television',                     category: 'FARMER_DETAILS'  },
+    havingSmartPhone:                                   { label: 'Having Smartphone',                     category: 'FARMER_DETAILS'  },
+    addedByName:                                        { label: 'Added By Name',                         category: 'FARMER_DETAILS'  },
+    isTermsAccepted:                                    { label: 'Terms & Conditions Accepted',           category: 'FARMER_DETAILS'  },
+    consent_accept_terms_conditions:                    { label: 'Consent Terms Accepted',                category: 'FARMER_DETAILS'  },
+    farmer_accept_terms_conditions:                     { label: 'Farmer Terms Accepted',                 category: 'FARMER_DETAILS'  },
+    farmer_agreement_url:                               { label: 'Farmer Agreement URL',                  category: 'FARMER_DETAILS'  },
+    consent_document:                                   { label: 'Consent Document',                      category: 'FARMER_DETAILS'  },
   };
 
   /* ─── Verification Field Filters ────────────────── */
-  addressFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
-  primaryFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
-  identityFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
-  bankFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
-  popFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  addressFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
+  primaryFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
+  identityFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
+  bankFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
+  consentFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
+  popFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
 
   /* ─── Collapsible sections (farmer tab) ───────── */
   sections: { [key: string]: boolean } = {
     address: true, primary: true, identity: true,
-    bank: true, agriculture: true, audit: true,
+    bank: true, consent: true, audit: true,
   };
 
   /* ─── Field-label maps (farmer tab) ─────────────── */
   addressFields = [
-    { key: 'villageName',  label: 'Village'       },
-    { key: 'pincode',      label: 'Pincode'       },
+    { key: 'villageName',  label: 'Village Name'  },
+    { key: 'villageCode',  label: 'Village Code'  },
     { key: 'stateName',    label: 'State Name'    },
     { key: 'districtName', label: 'District Name' },
     { key: 'blockName',    label: 'Block Name'    },
   ];
 
   primaryFields = [
-    { key: 'farmerName',        label: 'Farmer Name'     },
-    { key: 'farmerMobile',      label: 'Mobile Number'   },
-    { key: 'gender',            label: 'Gender'          },
-    { key: 'age',               label: 'Age'             },
-    { key: 'maritalStatus',     label: 'Marital Status'  },
-    { key: 'familySize',        label: 'Family Size'     },
-    { key: 'educationLevel',    label: 'Education Level' },
-    { key: 'farmingExperience', label: 'Farm Experience' },
-    { key: 'dcName',            label: 'Data Collector'  },
-    { key: 'projectName',       label: 'Project'         },
+    { key: 'dateOfRegistration',                            label: 'Date of Registration' },
+    { key: 'farmerCategory',                                label: 'Farmer Category' },
+    { key: 'farmerCode',                                    label: 'Farmer Code' },
+    { key: 'fieldLevelFarmerId',                            label: 'Field Level Farmer ID' },
+    { key: 'farmerName',                                    label: 'Farmer Name' },
+    { key: 'gender',                                        label: 'Gender' },
+    { key: 'age',                                           label: 'Age' },
+    { key: 'farmerMobile',                                  label: 'Mobile Number' },
+    { key: 'educationInYears',                              label: 'Education Level' },
+    { key: 'maritalStatus',                                 label: 'Marital Status' },
+    { key: 'familySize',                                    label: 'Family Size' },
+    { key: 'membershipInFamilysOriganization',             label: 'Membership in Family\'s Organisation' },
+    { key: 'farmExperience',                                label: 'Farm Experience' },
+    { key: 'distanceToTheMainMarketYard',                  label: 'Distance to Main Market Yard' },
+    { key: 'distanceToTheMainRoad',                        label: 'Distance to Main Road' },
+    { key: 'havingKisanCreditCard',                        label: 'Having Kisan Credit Card' },
+    { key: 'optedForInstitutionalCropLoanInThisCroppingSeason', label: 'Opted for Institutional Crop Loan' },
+    { key: 'ifOptedFromTheCropLoanThenWhichBank',          label: 'Which Bank Crop Loan Opted From' },
+    { key: 'optedForCropInsurance',                        label: 'Opted for Crop Insurance' },
+    { key: 'havingAssuredIrrigation',                      label: 'Having Assured Irrigation' },
+    { key: 'havingLiveStock',                              label: 'Having Livestock' },
+    { key: 'addOffFarmIncome',                              label: 'Add Off Farm Income' },
+    { key: 'havingAJobCardUnderMGNREGA',                    label: 'Having Job Card Under MGNREGA' },
+    { key: 'havingTelevision',                              label: 'Having Television' },
+    { key: 'havingSmartPhone',                              label: 'Having Smartphone' },
+    { key: 'addedByName',                                   label: 'Added By Name' },
+    { key: 'dcName',                                        label: 'Data Collector Name' },
+    { key: 'projectName',                                   label: 'Project Name' }
   ];
 
   bankFields = [
-    { key: 'bankName',      label: 'Bank Name'      },
-    { key: 'branchName',    label: 'Branch Name'    },
-    { key: 'ifscCode',      label: 'IFSC Code'      },
-    { key: 'accountNumber', label: 'Account Number' },
+    { key: 'havingBankAccount', label: 'Having Bank Account' },
+    { key: 'bankName',          label: 'Bank Name'            },
+    { key: 'branchName',        label: 'Branch Name'          },
+    { key: 'ifscCode',          label: 'IFSC Code'            },
+    { key: 'accountNumber',     label: 'Account Number'       },
   ];
 
-  agriFields = [
-    { key: 'isSoliTestCompleted',            label: 'Soil Test Completed' },
-    { key: 'isOrganicFarming',               label: 'Organic Farming'     },
-    { key: 'isIrrigated',                    label: 'Irrigated'           },
-    { key: 'isLandOwned',                    label: 'Land Owned'          },
-    { key: 'farmer_accept_terms_conditions', label: 'Terms Accepted'      },
-    { key: 'isGroupMember',                  label: 'Group Member'        },
-    { key: 'isMicro',                        label: 'Micro Farmer'        },
-    { key: 'isSmall',                        label: 'Small Farmer'        },
-    { key: 'isMarginal',                     label: 'Marginal Farmer'     },
-    { key: 'isWoman',                        label: 'Woman Farmer'        },
-  ];
-
-  agriTextFields = [
-    { key: 'totalLandOwnedInAcres',         label: 'Total Land Owned (Acres)' },
-    { key: 'totalAreaUnderProjectInAcres',  label: 'Project Area (Acres)'     },
-    { key: 'cropName',                      label: 'Crop Name'                },
-    { key: 'seasonName',                    label: 'Season Name'              },
+  consentFields = [
+    { key: 'isTermsAccepted',                  label: 'Terms & Conditions Accepted' },
+    { key: 'consent_accept_terms_conditions', label: 'Consent Terms Accepted' },
+    { key: 'farmer_accept_terms_conditions',  label: 'Farmer Terms Accepted' },
+    { key: 'farmer_agreement_url',             label: 'Farmer Agreement URL' },
+    { key: 'consent_document',                 label: 'Consent Document' }
   ];
 
   private verificationSub!: Subscription;
@@ -348,6 +551,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     this.verificationSub = this.verificationService.statusChanged$.subscribe(({ resource, fieldName, entityId, data }) => {
       if (resource === 'farmerDetails') {
         this.farmer = Array.isArray(data) ? data[0] : data;
+        this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
       } else {
         this.reloadActivePop();
       }
@@ -370,6 +574,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         if (res?.status && res.data) {
           this.farmer = Array.isArray(res.data) ? res.data[0] : res.data;
+          this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
           this.loadPlots(this.farmer.id);
         } else {
           this.error = true;
@@ -651,6 +856,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         sno:   parseInt(p.sno || '0'),
       }));
     this.popTabs = tabs;
+    this.clearTabSummariesCache();
+    this.preloadAllPopTabsData('seasonal');
     setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
@@ -660,19 +867,25 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   loadPopDataIfNeeded(popName: string): void {
     // Return cached data immediately
     if (this.popDataCache.has(popName)) {
-      this.activePopData = this.popDataCache.get(popName);
+      if (this.activeTab === popName) {
+        this.activePopData = this.popDataCache.get(popName);
+      }
       return;
     }
 
     if (!this.dynamicSeasonId) {
-      this.activePopData = null;
+      if (this.activeTab === popName) {
+        this.activePopData = null;
+      }
       return;
     }
 
     // Clear previous error & start loading
     this.popErrorMap.set(popName, false);
     this.popLoadingMap.set(popName, true);
-    this.activePopData = null;
+    if (this.activeTab === popName) {
+      this.activePopData = null;
+    }
 
     this.farmerDetailsService.getPopData(popName, this.dynamicSeasonId).subscribe({
       next: (res: any) => {
@@ -682,13 +895,19 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           data = Array.isArray(res.data) ? res.data[0] : res.data;
         }
         this.popDataCache.set(popName, data);
-        this.activePopData = data;
+        if (this.activeTab === popName) {
+          this.activePopData = data;
+        }
         this.popLoadingMap.set(popName, false);
+        this.clearTabSummariesCache();
       },
       error: () => {
         this.popErrorMap.set(popName, true);
         this.popLoadingMap.set(popName, false);
-        this.activePopData = null;
+        if (this.activeTab === popName) {
+          this.activePopData = null;
+        }
+        this.clearTabSummariesCache();
       },
     });
   }
@@ -939,6 +1158,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         icon:  BASELINE_POP_ICON_MAP[p.popName]  || 'fa-file-text-o',
         sno:   parseInt(p.sno || '0'),
       }));
+    this.clearTabSummariesCache();
+    this.preloadAllPopTabsData('baseline');
     setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
@@ -947,19 +1168,25 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
     // Return cached data immediately
     if (this.baselinePopDataCache.has(mappedPopName)) {
-      this.activePopData = this.baselinePopDataCache.get(mappedPopName);
+      if (this.activeTab === popName) {
+        this.activePopData = this.baselinePopDataCache.get(mappedPopName);
+      }
       return;
     }
 
     const seasonId = this.baselineSeasonData?.id || this.baselineSeasonData?._id;
     if (!seasonId) {
-      this.activePopData = null;
+      if (this.activeTab === popName) {
+        this.activePopData = null;
+      }
       return;
     }
 
     this.baselinePopErrorMap.set(mappedPopName, false);
     this.baselinePopLoadingMap.set(mappedPopName, true);
-    this.activePopData = null;
+    if (this.activeTab === popName) {
+      this.activePopData = null;
+    }
 
     this.farmerDetailsService.getBaselinePopData(mappedPopName, seasonId).subscribe({
       next: (res: any) => {
@@ -968,13 +1195,19 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           data = Array.isArray(res.data) ? res.data[0] : res.data;
         }
         this.baselinePopDataCache.set(mappedPopName, data);
-        this.activePopData = data;
+        if (this.activeTab === popName) {
+          this.activePopData = data;
+        }
         this.baselinePopLoadingMap.set(mappedPopName, false);
+        this.clearTabSummariesCache();
       },
       error: () => {
         this.baselinePopErrorMap.set(mappedPopName, true);
         this.baselinePopLoadingMap.set(mappedPopName, false);
-        this.activePopData = null;
+        if (this.activeTab === popName) {
+          this.activePopData = null;
+        }
+        this.clearTabSummariesCache();
       },
     });
   }
@@ -1138,6 +1371,205 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   ════════════════════════════════════════════════ */
   overallStatusLabel(): string { return this.statusLabel(this.farmer?.status || ''); }
   overallStatusClass(): string { return this.getStatusBadgeClass(this.farmer?.status || ''); }
+
+  get isVerificationOfficer(): boolean {
+    const details = localStorage.getItem('userDetails');
+    if (details) {
+      try {
+        const parsed = JSON.parse(details);
+        const role = parsed?.data?.role || parsed?.data?.roleName;
+        return role === 'VerificationOfficer';
+      } catch {}
+    }
+    return false;
+  }
+
+  /* ════════════════════════════════════════════════
+     FIELD VERIFICATION READ-ONLY HELPER METHODS
+  ════════════════════════════════════════════════ */
+  isReadOnly(field: PopFieldDescriptor): boolean {
+    return !field.hasVerification || field.status === 'READ_ONLY';
+  }
+
+  canVerify(field: PopFieldDescriptor): boolean {
+    return !!field.hasVerification && field.status !== 'READ_ONLY';
+  }
+
+  canShowHistory(field: PopFieldDescriptor): boolean {
+    return !!field.hasVerification && field.status !== 'READ_ONLY';
+  }
+
+  canEditStatus(field: PopFieldDescriptor): boolean {
+    return !!field.hasVerification && field.status !== 'READ_ONLY';
+  }
+
+  /* ════════════════════════════════════════════════
+     DYNAMIC RESOURCE STATUS (Centralized Config)
+  ════════════════════════════════════════════════ */
+  get currentResourceKey(): string {
+    if (this.activeTab === 'farmers') return 'farmerDetails';
+    if (this.activeTab === 'farm') return 'farm';
+    return this.getSubResourceName(this.activeTab);
+  }
+
+  get currentResourceStatusConfig(): ResourceStatusConfig {
+    return getResourceStatusConfig(this.currentResourceKey);
+  }
+
+  get currentResourceDisplayName(): string {
+    return this.currentResourceStatusConfig.displayName;
+  }
+
+  get currentResourceId(): string | null | undefined {
+    return this.currentResourceStatusConfig.idSelector(this);
+  }
+
+  get currentResourceStatus(): string {
+    const rawStatus = this.currentResourceStatusConfig.statusSelector
+      ? this.currentResourceStatusConfig.statusSelector(this)
+      : null;
+    const upper = (rawStatus || 'PENDING').toUpperCase();
+    if (['VERIFIED', 'PENDING', 'UNVERIFIED'].includes(upper)) {
+      return upper;
+    }
+    return 'PENDING';
+  }
+
+  getOverallStatusSelectClass(): string {
+    const status = this.currentResourceStatus;
+    if (status === 'VERIFIED') return 'status--verified';
+    if (status === 'UNVERIFIED') return 'status--unverified';
+    return 'status--pending';
+  }
+
+  getNewStatusBadgeClass(status: string): string {
+    if (status === 'VERIFIED') return 'badge--verified status--verified';
+    if (status === 'UNVERIFIED') return 'badge--unverified status--unverified';
+    return 'badge--pending status--pending';
+  }
+
+  getNewStatusBtnClass(status: string): string {
+    if (status === 'VERIFIED') return 'btn-status-update status--verified';
+    if (status === 'UNVERIFIED') return 'btn-status-update status--unverified';
+    return 'btn-status-update status--pending';
+  }
+
+  getOverallStatusConfirmIconClass(): string {
+    const status = this.pendingNewStatus;
+    if (status === 'VERIFIED') return 'status--verified';
+    if (status === 'UNVERIFIED') return 'status--unverified';
+    return 'status--pending';
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscapeKey(event: KeyboardEvent): void {
+    if (this.statusConfirmModalOpen && !this.isStatusUpdating) {
+      this.cancelStatusChange();
+    }
+  }
+
+  onStatusChange(event: any): void {
+    const newStatus = event.target.value;
+    const oldStatus = this.currentResourceStatus;
+    if (newStatus === oldStatus) return;
+
+    this.pendingNewStatus = newStatus;
+    this.previousSelectElement = event.target;
+    this.statusConfirmError = '';
+    this.statusConfirmModalOpen = true;
+  }
+
+  cancelStatusChange(): void {
+    this.statusConfirmModalOpen = false;
+    this.statusConfirmError = '';
+    if (this.previousSelectElement) {
+      this.previousSelectElement.value = this.currentResourceStatus;
+    }
+    this.pendingNewStatus = '';
+  }
+
+  onStatusConfirmBackdropClick(): void {
+    if (!this.isStatusUpdating) {
+      this.cancelStatusChange();
+    }
+  }
+
+  syncCurrentResourceStatus(newStatus: string): void {
+    const key = this.currentResourceKey;
+    if (key === 'farmerDetails' && this.farmer) {
+      this.farmer.status = newStatus;
+    } else if (key === 'farm' && this.selectedPlot) {
+      this.selectedPlot.status = newStatus;
+      if (this.plots && this.plots.length) {
+        const p = this.plots.find((item: any) => item.id === this.selectedPlot.id);
+        if (p) p.status = newStatus;
+      }
+    } else if (this.activePopData) {
+      this.activePopData.status = newStatus;
+      if (this.popType === 'baseline') {
+        const cached = this.baselinePopDataCache.get(key);
+        if (cached) cached.status = newStatus;
+      } else {
+        const cached = this.popDataCache.get(key);
+        if (cached) cached.status = newStatus;
+      }
+    }
+  }
+
+  refreshCurrentResourceData(): void {
+    const key = this.currentResourceKey;
+    if (key === 'farmerDetails' && this.farmer) {
+      this.loadFarmer(this.farmer.id);
+    } else if (key === 'farm' && this.farmer) {
+      this.loadPlots(this.farmer.id);
+    } else if (this.popType === 'baseline') {
+      this.baselinePopDataCache.delete(key);
+      this.loadBaselinePopDataIfNeeded(this.activeTab);
+    } else {
+      this.popDataCache.delete(this.activeTab);
+      this.loadPopDataIfNeeded(this.activeTab);
+    }
+  }
+
+  confirmStatusChange(): void {
+    const config = this.currentResourceStatusConfig;
+    const resourceName = config.apiResource;
+    const resourceId = this.currentResourceId;
+    const newStatus = this.pendingNewStatus;
+
+    if (!resourceId) {
+      const errorMsg = `Cannot update status: No record ID found for ${config.displayName}`;
+      this.statusConfirmError = errorMsg;
+      this.toastr.error(errorMsg);
+      return;
+    }
+
+    this.isStatusUpdating = true;
+    this.statusConfirmError = '';
+    
+    this.apiService.updateResourceStatus(resourceName, resourceId, newStatus).subscribe({
+      next: (res: any) => {
+        this.isStatusUpdating = false;
+        if (res?.status !== false) {
+          this.statusConfirmModalOpen = false;
+          this.toastr.success(`${config.displayName} status updated to ${newStatus} successfully.`);
+          this.syncCurrentResourceStatus(newStatus);
+          this.refreshCurrentResourceData();
+        } else {
+          const errorMsg = res?.msg || 'Failed to update status.';
+          this.statusConfirmError = errorMsg;
+          this.toastr.error(errorMsg);
+        }
+      },
+      error: (err: any) => {
+        this.isStatusUpdating = false;
+        const errorMsg = err?.error?.message || err?.error?.msg || 'Error updating status.';
+        this.statusConfirmError = errorMsg;
+        this.toastr.error(errorMsg);
+      }
+    });
+  }
+
 
   /* ════════════════════════════════════════════════
      AUDIT HISTORY (global redesigned)
@@ -1397,8 +1829,22 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     if (!this.farmer) return '—';
     const v = this.farmer[key];
     if (v === null || v === undefined || v === '') return '—';
+    if (typeof v === 'boolean') return v ? 'Yes' : 'No';
     if (key === 'farmerMobile') return this.formatPhone(v);
     if (key === 'accountNumber') return this.maskAccount(v);
+    if (key === 'dateOfRegistration') return this.formatDate(v);
+    if (key === 'consent_document') {
+      if (typeof v === 'string') {
+        const match = v.match(/url=([^,\s}]+)/);
+        if (match && match[1]) {
+          return match[1];
+        }
+        return v;
+      }
+      if (typeof v === 'object') {
+        return v.url || JSON.stringify(v);
+      }
+    }
     return String(v);
   }
 
@@ -1431,15 +1877,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return this.bankFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
-  shouldShowFarmerField(section: string, fieldName: string): boolean {
-    let filter = 'ALL';
-    if (section === 'address') filter = this.addressFilter;
-    else if (section === 'primary') filter = this.primaryFilter;
-    else if (section === 'identity') filter = this.identityFilter;
-    else if (section === 'bank') filter = this.bankFilter;
-
-    if (filter === 'ALL') return true;
-    return this.getFieldStatus(fieldName) === filter;
+  getConsentVerifiableFields(): Array<{ key: string, status: string }> {
+    return this.consentFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
   shouldShowPopField(fieldName: string, operationItems?: any): boolean {
@@ -1447,44 +1886,622 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return this.getFieldStatus(fieldName, operationItems) === this.popFilter;
   }
 
-  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
-    if (!this.activePopData) return [];
+  getPopIconClass(tab: string): string {
+    const icons: Record<string, string> = {
+      farmOperations: 'fa-tractor',
+      seedDetails: 'fa-leaf',
+      sowing: 'fa-seedling',
+      transplanting: 'fa-pagelines',
+      landPreparation: 'fa-globe',
+      irrigation: 'fa-tint',
+      weeding: 'fa-cut',
+      fertilizerApplications: 'fa-flask',
+      harvest: 'fa-shopping-basket',
+      postHarvest: 'fa-archive'
+    };
+    return icons[tab] || 'fa-list-alt';
+  }
+
+  getPopLabel(tab: string): string {
+    const labels: Record<string, string> = {
+      seedDetails: 'Seed Details',
+      sowing: 'Sowing Details',
+      transplanting: 'Transplanting Details',
+      farmOperations: 'Farm Operations',
+      landPreparation: 'Land Preparation Details',
+      irrigation: 'Irrigation Details',
+      weeding: 'Weeding Details',
+      fertilizerApplications: 'Fertilizer Application Details',
+      harvest: 'Harvest Details',
+      postHarvest: 'Post Harvest Details'
+    };
+    return labels[tab] || this.camelToTitle(tab);
+  }
+
+  getPopFields(data: any): PopFieldDescriptor[] {
+    if (!data || typeof data !== 'object') return [];
     
-    const fields: Array<{ key: string, status: string }> = [];
-    const keys = new Set<string>();
+    const fields: PopFieldDescriptor[] = [];
 
-    this.getPopScalarFields(this.activePopData).forEach(f => {
-      if (!keys.has(f.key)) {
-        keys.add(f.key);
-        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
-      }
-    });
+    const omittedKeys = new Set([
+      'id', '_id', 'seasonId', 'plotId', 'farmerId', 'createdAt', 'updatedAt',
+      'addedById', 'addedByName', 'updatedById', 'updatedByName', 'status',
+      'auditLogs', 'fieldVerification', 'objectId', '__v', 'operations',
+      'isReferancePhotoAvailable', 'isPlotLivePhotoAvailable', 'isPlotDocumentPhotoAvailable',
+      'machineTypeId', 'brandOfMachineId', 'seedTreatmentTypeId', 'typeOfSeedTreatmentId', 'chemicalTypeId',
+      'blobName', 'url', 'coords', 'originalName', 'timeStamp'
+    ]);
 
-    this.getPopImageFields(this.activePopData).forEach(f => {
-      if (!keys.has(f.key)) {
-        keys.add(f.key);
-        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
-      }
-    });
+    const customLabels: Record<string, string> = {
+      referancePhoto: 'Reference Photo',
+      wetPhotograph: 'Wet Photograph',
+      dryPhotograph: 'Dry Photograph',
+      waterLoggedPhotograph: 'Water Logged Photograph',
+      plotDocumentPhoto: 'Plot Document Photo',
+      plotLivePhoto: 'Plot Live Photo',
+      dateOfOperation: 'Date Of Operation',
+      dateOfApplication: 'Date Of Application',
+      dryDate: 'Dry Date',
+      wetDate: 'Wet Date',
+      water_depth_cm: 'Water Depth (CM)',
+      typicalWaterLevelTopSurfaceCm: 'Typical Water Level Top Surface (CM)',
+      durationOfFloodingPrePlantationDays: 'Duration Of Flooding Pre-Plantation (Days)',
+      howManyDaysYouWillKeepLandUnderSubmergedCondition: 'Submerged Condition Duration (Days)',
+      isControlledIrrigationFaclitiesAvalible: 'Controlled Irrigation Facilities Available',
+      isControlledDrainageFaclitiesAvalible: 'Controlled Drainage Facilities Available',
+      sourceOfIrrigation: 'Source Of Irrigation',
+      pumpType: 'Pump Type',
+      pumpCompanyName: 'Pump Company Name',
+      pumpHP: 'Pump HP',
+      diameterOfBoreOutletPipePumpInInches: 'Diameter Of Bore Outlet Pipe (Inches)',
+      depthOfBorewell: 'Depth Of Borewell',
+      totalNoOfIrrigationGiven: 'Total No. Of Irrigation Given',
+      howManyHoursForIrrigation: 'Hours For Irrigation',
+      averageIrrigationHours: 'Average Irrigation Hours',
+      unitCostPerAcre: 'Unit Cost Per Acre',
+      fuelCostPerAcre: 'Fuel Cost Per Acre',
+      noOFLaboursForIrrigation: 'No. Of Labours For Irrigation',
+      isMachineHired: 'Is Machine Hired',
+      machineRentPerAcre: 'Machine Rent Per Acre',
+      isLabour: 'Labour Used',
+      hiredMaleLabours: 'Hired Male Labours',
+      hiredFemaleLabours: 'Hired Female Labours',
+      wagesPerDayPerMale: 'Male Wage Per Day',
+      wagesPerDayPerFemale: 'Female Wage Per Day',
+      domesticMaleLabours: 'Domestic Male Labours',
+      domesticFemaleLabours: 'Domestic Female Labours',
+      contractual: 'Contractual Labour',
+      costPerAcre: 'Total Cost Per Acre',
+      isOrganicInputsApplied: 'Is Organic Inputs Applied',
+      organicInputType: 'Organic Input Type',
+      quantityInKgPerAcre: 'Quantity (KG / Acre)',
+      typeOfApplication: 'Type Of Application',
+      nameOfTheFertilizer: 'Name Of Fertilizer',
+      costOfTheFertilizer: 'Cost Of Fertilizer',
+      quantityPerAcre: 'Quantity Per Acre',
+      unit: 'Unit',
+      nameOfThePesticide: 'Name Of Pesticide',
+      sowingDepthInCms: 'Sowing Depth (CMS)',
+      cropDensityRowToRowInCms: 'Crop Density Row To Row (CMS)',
+      cropDensityPlantToPlantInCms: 'Crop Density Plant To Plant (CMS)',
+      daysTo50PercentFlowering: 'Days To 50% Flowering',
+      numberOfTillersOrHill: 'Number Of Tillers / Hill',
+      numberOfPaniclesOrHill: 'Number Of Panicles / Hill',
+      numberOfPodsOrPlant: 'Number Of Pods / Plant',
+      numberOfCobsOrPlant: 'Number Of Cobs / Plant',
+      cobLength: 'Cob Length (CMS)',
+      numberOfFilledGrainsPerPanicle: 'Number Of Filled Grains / Panicle',
+      plantHeightAfter30DaysInCms: 'Plant Height After 30 Days (CMS)',
+      plantHeightAfter30DaysInCmsPhoto: 'Plant Height After 30 Days Photo',
+      plantHeightAfter60DaysInCms: 'Plant Height After 60 Days (CMS)',
+      plantHeightAfter60DaysInCmsPhoto: 'Plant Height After 60 Days Photo',
+      plantHeightAfter90DaysInCms: 'Plant Height After 90 Days (CMS)',
+      plantHeightAfter90DaysInCmsPhoto: 'Plant Height After 90 Days Photo',
+      floweringOrAnthesisDateGreaterThen50Field: 'Flowering / Anthesis Date (>50%)',
+      floweringOrAnthesisDateGreaterThen50FieldPhoto: 'Flowering / Anthesis Field Photo',
+      tillerOrLeavesNumbersAt60Days: 'Tillers / Leaves At 60 Days',
+      aboveGroundBioMass3SquareMeterPerArea: 'Above Ground Biomass (3 Sq.m)',
+      grainYieldIn3SqmPerArea: 'Grain Yield (3 Sq.m)',
+      yieldPerAcreInQuintals: 'Yield Per Acre (Quintals)',
+      last_3yrs_history: 'Last 3 Years Yield History',
+      year: 'Year',
+      yield_per_acre_quintals: 'Yield Per Acre (Quintals)',
+      residueManagement: 'Residue Management',
+      residue_management_last_3yrs: 'Residue Management (Last 3 Years)',
+      isThreshing: 'Is Threshing Performed',
+      isDrying: 'Is Drying Performed',
+      isStorage: 'Is Storage Used',
+      materialUsed: 'Material Used',
+      totalAmountForPurchasingTheMaterialPerAcre: 'Purchasing Material Amount Per Acre',
+      transportationCostForUsingVehicle: 'Transportation Cost For Vehicle',
+      doYouUseAnyChemicalTreatmentForTheStoragePurpose: 'Chemical Treatment Used For Storage',
+      transportationCostFromHarvestToStorage: 'Transportation Cost From Harvest To Storage',
+      netEconomicYieldAfterDrying: 'Net Economic Yield After Drying',
+      sellingPriceOfQuintal: 'Selling Price Per Quintal',
+      packingCostPerAcre: 'Packing Cost Per Acre',
+      dateOfHarvest: 'Date Of Harvest',
+      riceYieldInQuintals: 'Rice Yield (Quintals)',
+      riceHarvestInQuintals: 'Rice Harvest (Quintals)',
+      burningBiomassResidue: 'Burning Biomass Residue',
+      biomassResidueUsedFor: 'Biomass Residue Used For',
+      nameOfTheFossilFuel: 'Name Of Fossil Fuel',
+      quantityPerSeasonInLitres: 'Quantity Per Season (Litres)',
+      isReferancePhotoAvailable: 'Reference Photo Available',
+      method: 'Management Method',
+      percentage: 'Percentage',
+      isTillageDoneInLast3Years: 'Tillage Done In Last 3 Years',
+      averageTillageDepthinKharifInCm: 'Average Tillage Depth In Kharif (CM)',
+      averageTillageDepthinRabiInCm: 'Average Tillage Depth In Rabi (CM)',
+      numberOfTillageOperations: 'Number Of Tillage Operations',
+      isIrrigationFacilitiesAvailable: 'Irrigation Facilities Available',
+      pumpTypeOfBore: 'Pump Type',
+      diameterOfPump: 'Diameter Of Pump (Inches)',
+      kharifIrrigation: 'Kharif Irrigation',
+      rabiIrrigation: 'Rabi Irrigation',
+      numberOfDays: 'Number Of Days',
+      averageTimePerAcreInHours: 'Average Time Per Acre (Hours)',
+      isNitrogenFertilizerApplied: 'Nitrogen Fertilizer Applied',
+      avgQunatityInKharifInKg: 'Average Quantity In Kharif (KG)',
+      avgQunatityInRabiInKg: 'Average Quantity In Rabi (KG)',
+      isOrganicAmendmentApplied: 'Organic Amendment Applied',
+      calciticLimestoneDolomite: 'Calcitic Limestone / Dolomite',
+      biochar: 'Biochar',
+      methanotrophs: 'Methanotrophs',
+      isApplied: 'Applied',
+      quantityInKg: 'Quantity (KG)',
+      isFossilFuelUsedForMachinery: 'Fossil Fuel Used For Machinery',
+      typeOfFuel: 'Type Of Fuel',
+      kharifSeasonQuantityPerAcreLitres: 'Kharif Quantity Per Acre (Litres)',
+      rabiSeasonQuantityPerAcreLitres: 'Rabi Quantity Per Acre (Litres)',
+      kharifPaddyYieldPerAcreQuintals: 'Kharif Paddy Yield Per Acre (Quintals)',
+      rabiPaddyYieldPerAcreQuintals: 'Rabi Paddy Yield Per Acre (Quintals)',
+      kharifCropResiduePerAcreQuintals: 'Kharif Crop Residue Per Acre (Quintals)',
+      rabiCropResiduePerAcreQuintals: 'Rabi Crop Residue Per Acre (Quintals)',
+      isCropResidueBurnt: 'Crop Residue Burnt',
+      burntPercentage: 'Burnt Percentage (%)',
+      leftPercentage: 'Left Percentage (%)',
+      finalUse: 'Final Use'
+    };
 
-    this.getPopArrayFields(this.activePopData).forEach(arr => {
-      if (!keys.has(arr.key)) {
-        keys.add(arr.key);
-        fields.push({ key: arr.key, status: this.getFieldStatus(arr.key) });
-      }
-      
-      arr.items.forEach(item => {
-        this.getSubItemFields(item).forEach(sf => {
-          if (!keys.has(sf.key)) {
-            keys.add(sf.key);
-            const status = this.getFieldStatus(sf.key, item.operationItems || item);
-            fields.push({ key: sf.key, status });
+    const parseObject = (obj: any, fvObj: any, groupHeader: string = '', parentAuditLogs: any[] = [], currentObjId?: string) => {
+      if (!obj || typeof obj !== 'object') return;
+
+      const fv = fvObj || obj.fieldVerification || {};
+      const auditLogs = obj.auditLogs || parentAuditLogs || [];
+      const recId = obj.id || obj._id || data?.id || data?._id;
+      const objId = currentObjId || obj.objectId || obj._id || obj.id;
+
+      const fvKeys = Object.keys(fv);
+      const dataKeys = Object.keys(obj).filter(k => !omittedKeys.has(k));
+
+      const orderedKeys: string[] = [];
+      const addedKeys = new Set<string>();
+
+      fvKeys.forEach(k => {
+        if (dataKeys.includes(k) && !addedKeys.has(k)) {
+          orderedKeys.push(k);
+          addedKeys.add(k);
+        }
+      });
+
+      dataKeys.forEach(k => {
+        if (!addedKeys.has(k)) {
+          orderedKeys.push(k);
+          addedKeys.add(k);
+        }
+      });
+
+      orderedKeys.forEach(key => {
+        const rawVal = obj[key];
+        const fvVal = typeof fv.get === 'function' ? fv.get(key) : fv[key];
+        const hasVerification = fvVal !== undefined && fvVal !== null;
+        const status: 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = hasVerification
+          ? (fvVal?.status || 'PENDING')
+          : 'READ_ONLY';
+
+        const label = customLabels[key] || this.camelToTitle(key);
+
+        // A. Photo field detection
+        const isPhotoObj = key === 'referancePhoto' || key === 'plotDocumentPhoto' || key === 'plotLivePhoto' ||
+          key === 'wetPhotograph' || key === 'dryPhotograph' || key === 'waterLoggedPhotograph' ||
+          key === 'plantHeightAfter30DaysInCmsPhoto' || key === 'plantHeightAfter60DaysInCmsPhoto' ||
+          key === 'plantHeightAfter90DaysInCmsPhoto' || key === 'floweringOrAnthesisDateGreaterThen50FieldPhoto' ||
+          key.toLowerCase().includes('photo') || key.toLowerCase().includes('image') || key.toLowerCase().includes('photograph') ||
+          (typeof rawVal === 'object' && rawVal !== null && !Array.isArray(rawVal) && ('url' in rawVal || 'blobName' in rawVal));
+
+        if (isPhotoObj) {
+          const photoUrl = (typeof rawVal === 'object' && rawVal !== null && 'url' in rawVal) ? (rawVal.url || '') : (typeof rawVal === 'string' ? rawVal : '');
+          const rawCoords = (typeof rawVal === 'object' && rawVal !== null && Array.isArray(rawVal.coords))
+            ? rawVal.coords.filter((c: any) => c && String(c).trim() !== '')
+            : [];
+          const timeStamp = (typeof rawVal === 'object' && rawVal !== null && 'timeStamp' in rawVal) ? rawVal.timeStamp : '';
+          const fileName = (typeof rawVal === 'object' && rawVal !== null) ? (rawVal.originalName || rawVal.blobName || '') : '';
+
+          fields.push({
+            key,
+            label,
+            rawValue: rawVal,
+            formattedValue: photoUrl ? '' : 'No Photo Uploaded',
+            isPhoto: true,
+            photoUrl,
+            photoUploadedAt: timeStamp ? (this.formatDate(timeStamp) || 'Not Provided') : 'Not Provided',
+            photoCoords: rawCoords,
+            photoFileName: fileName,
+            hasVerification,
+            status,
+            fieldType: 'photo',
+            auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+            groupLabel: groupHeader,
+            recordId: recId,
+            objectId: objId
+          });
+          return;
+        }
+
+        // B. Nested Array of Objects (e.g. last_3yrs_history, residue_management_last_3yrs or chemicals: [...])
+        if (Array.isArray(rawVal)) {
+          const isTableArray = key === 'last_3yrs_history' || key === 'residue_management_last_3yrs' ||
+            (rawVal.length > 0 && rawVal.every(item => typeof item === 'object' && item !== null && !item.fieldVerification));
+
+          if (isTableArray) {
+            let rows: any[] = [];
+            let tableColumns: Array<{ key: string, label: string }> = [];
+
+            if (key === 'residue_management_last_3yrs') {
+              tableColumns = [
+                { key: 'year', label: 'Year' },
+                { key: 'method', label: 'Management Method' },
+                { key: 'percentage', label: 'Percentage' }
+              ];
+              rawVal.forEach((yItem: any) => {
+                const yr = yItem.year || '—';
+                if (Array.isArray(yItem.management_methods)) {
+                  yItem.management_methods.forEach((mItem: any) => {
+                    rows.push({
+                      year: yr,
+                      method: mItem.method || mItem.managementMethod || '—',
+                      percentage: (mItem.percentage !== undefined && mItem.percentage !== null) ? `${mItem.percentage}%` : '—'
+                    });
+                  });
+                } else {
+                  rows.push({ year: yr, method: yItem.method || '—', percentage: yItem.percentage || '—' });
+                }
+              });
+            } else {
+              const sample = rawVal[0] || {};
+              const colKeys = Object.keys(sample).filter(k => k !== '_id' && k !== 'id');
+              tableColumns = colKeys.map(ck => ({
+                key: ck,
+                label: customLabels[ck] || this.camelToTitle(ck)
+              }));
+              rows = rawVal;
+            }
+
+            fields.push({
+              key,
+              label,
+              rawValue: rawVal,
+              formattedValue: '',
+              isPhoto: false,
+              isTable: true,
+              tableData: rows,
+              tableColumns,
+              photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
+              hasVerification,
+              status,
+              fieldType: 'table',
+              auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+              groupLabel: groupHeader,
+              recordId: recId,
+              objectId: objId
+            });
+            return;
           }
+
+          rawVal.forEach((item: any, idx: number) => {
+            if (typeof item === 'object' && item !== null) {
+              const singularLabel = (label.endsWith('s') && label.length > 3) ? label.slice(0, -1) : label;
+              const itemHeader = groupHeader ? `${groupHeader} › ${singularLabel} #${idx + 1}` : `${singularLabel} #${idx + 1}`;
+              const itemFv = item.fieldVerification || fv[key]?.fieldVerification || {};
+              const itemAudit = item.auditLogs || [];
+              const itemObjId = item.objectId || item._id || objId;
+              parseObject(item, itemFv, itemHeader, itemAudit, itemObjId);
+            }
+          });
+          return;
+        }
+
+        // C. Nested single object (not photo wrapper)
+        if (typeof rawVal === 'object' && rawVal !== null) {
+          if (hasVerification) {
+            const itemKeys = Object.keys(rawVal).filter(k => !omittedKeys.has(k) && k !== '_id' && k !== 'id');
+            const groupItems = itemKeys.map(ik => {
+              const itemVal = rawVal[ik];
+              const itemLabel = customLabels[ik] || this.camelToTitle(ik);
+              let formattedVal = '—';
+              if (itemVal !== null && itemVal !== undefined && String(itemVal).trim() !== '') {
+                if (typeof itemVal === 'boolean') {
+                  formattedVal = itemVal ? 'Yes' : 'No';
+                } else if (ik.toLowerCase().includes('date')) {
+                  formattedVal = this.formatDate(itemVal) || '—';
+                } else {
+                  formattedVal = String(itemVal);
+                }
+              }
+              return { label: itemLabel, value: formattedVal };
+            });
+
+            fields.push({
+              key,
+              label,
+              rawValue: rawVal,
+              formattedValue: '',
+              isPhoto: false,
+              isTable: false,
+              isGroupObject: true,
+              groupItems,
+              photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
+              hasVerification,
+              status,
+              fieldType: 'group',
+              auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+              groupLabel: groupHeader,
+              recordId: recId,
+              objectId: objId
+            });
+            return;
+          }
+
+          const nestedFv = rawVal.fieldVerification || fv[key]?.fieldVerification || {};
+          parseObject(rawVal, nestedFv, groupHeader ? `${groupHeader} › ${label}` : label, auditLogs, objId);
+          return;
+        }
+
+        // D. Currency field detection
+        const isCurrency = key.toLowerCase().includes('cost') || key.toLowerCase().includes('rent') ||
+          key.toLowerCase().includes('wage') || key.toLowerCase().includes('price') ||
+          key.toLowerCase().includes('amountacurred') || key.toLowerCase().includes('amountusedfor');
+
+        if (isCurrency) {
+          let formattedValue = '—';
+          if (rawVal !== null && rawVal !== undefined && String(rawVal).trim() !== '' && String(rawVal).trim().toLowerCase() !== 'select') {
+            formattedValue = '₹' + rawVal;
+          }
+          fields.push({
+            key, label, rawValue: rawVal, formattedValue, isPhoto: false,
+            photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
+            hasVerification, status, fieldType: 'currency',
+            auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+            groupLabel: groupHeader, recordId: recId, objectId: objId
+          });
+          return;
+        }
+
+        // E. Date field detection
+        const isDate = key.toLowerCase().includes('date') || (typeof rawVal === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawVal));
+        if (isDate) {
+          let formattedValue = '—';
+          if (rawVal !== null && rawVal !== undefined && String(rawVal).trim() !== '' && String(rawVal).trim().toLowerCase() !== 'select') {
+            formattedValue = this.formatDate(rawVal) || '—';
+          }
+          fields.push({
+            key, label, rawValue: rawVal, formattedValue, isPhoto: false,
+            photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
+            hasVerification, status, fieldType: 'date',
+            auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+            groupLabel: groupHeader, recordId: recId, objectId: objId
+          });
+          return;
+        }
+
+        // F. Boolean field detection
+        if (typeof rawVal === 'boolean') {
+          fields.push({
+            key, label, rawValue: rawVal,
+            formattedValue: rawVal === true ? 'Yes' : 'No',
+            isPhoto: false, photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
+            hasVerification, status, fieldType: 'boolean',
+            auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+            groupLabel: groupHeader, recordId: recId, objectId: objId
+          });
+          return;
+        }
+
+        // G. Number field detection
+        if (typeof rawVal === 'number') {
+          fields.push({
+            key, label, rawValue: rawVal,
+            formattedValue: String(rawVal),
+            isPhoto: false, photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
+            hasVerification, status, fieldType: 'number',
+            auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+            groupLabel: groupHeader, recordId: recId, objectId: objId
+          });
+          return;
+        }
+
+        // H. Text / Fallback
+        let formattedValue = '—';
+        if (rawVal !== null && rawVal !== undefined && String(rawVal).trim() !== '' && String(rawVal).trim().toLowerCase() !== 'select') {
+          formattedValue = String(rawVal);
+        }
+        fields.push({
+          key, label, rawValue: rawVal, formattedValue, isPhoto: false,
+          photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
+          hasVerification, status, fieldType: 'text',
+          auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
+          groupLabel: groupHeader, recordId: recId, objectId: objId
         });
       });
+    };
+
+    parseObject(data, data.fieldVerification);
+    return fields;
+  }
+
+  formatTableCell(val: any): string {
+    if (val === null || val === undefined || String(val).trim() === '') return '—';
+    return String(val);
+  }
+
+  getFilteredPopFields(data: any): PopFieldDescriptor[] {
+    const fields = this.getPopFields(data);
+    if (this.popFilter === 'ALL') return fields;
+    if (this.popFilter === 'READ_ONLY') {
+      return fields.filter(f => !f.hasVerification || f.status === 'READ_ONLY');
+    }
+    return fields.filter(f => f.hasVerification && f.status === this.popFilter);
+  }
+
+  private parsedDataCache = new Map<string, { mainFields: PopFieldDescriptor[], groups: Array<{ label: string, fields: PopFieldDescriptor[] }> }>();
+
+  getPopParsedData(data: any): { mainFields: PopFieldDescriptor[], groups: Array<{ label: string, fields: PopFieldDescriptor[] }> } {
+    if (!data || typeof data !== 'object') return { mainFields: [], groups: [] };
+
+    const cacheKey = (data.id || data._id || data.objectId || 'data') + '_' + this.popFilter + '_' + (data.updatedAt || '');
+    if (this.parsedDataCache.has(cacheKey)) {
+      return this.parsedDataCache.get(cacheKey)!;
+    }
+
+    const allFields = this.getFilteredPopFields(data);
+    const mainFields: PopFieldDescriptor[] = [];
+    const groupsMap = new Map<string, PopFieldDescriptor[]>();
+
+    allFields.forEach(field => {
+      if (field.groupLabel) {
+        if (!groupsMap.has(field.groupLabel)) {
+          groupsMap.set(field.groupLabel, []);
+        }
+        groupsMap.get(field.groupLabel)!.push(field);
+      } else {
+        mainFields.push(field);
+      }
     });
 
-    return fields;
+    const groups: Array<{ label: string, fields: PopFieldDescriptor[] }> = [];
+    groupsMap.forEach((fields, label) => {
+      groups.push({ label, fields });
+    });
+
+    const result = { mainFields, groups };
+    this.parsedDataCache.set(cacheKey, result);
+    return result;
+  }
+
+  trackByFieldKey(index: number, field: any): string {
+    return field ? String(field.key || field.recordId || index) : String(index);
+  }
+
+  trackByGroupLabel(index: number, group: any): string {
+    return group ? String(group.label || index) : String(index);
+  }
+
+  trackByOpIndex(index: number, op: any): string {
+    return op ? String(op.objectId || op._id || op.operationName || index) : String(index);
+  }
+
+  getOperationFields(op: any): PopFieldDescriptor[] {
+    return this.getPopFields(op?.operationItems || op);
+  }
+
+  getFilteredFieldsForOperation(op: any): PopFieldDescriptor[] {
+    return this.getFilteredPopFields(op?.operationItems || op);
+  }
+
+  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.activePopData) return [];
+
+    const list: Array<{ key: string, status: string }> = [];
+
+    const collectFv = (obj: any) => {
+      if (!obj || typeof obj !== 'object') return;
+
+      const fv = obj.fieldVerification;
+      if (fv && typeof fv === 'object') {
+        Object.keys(fv).forEach(key => {
+          if (fv[key] && typeof fv[key] === 'object' && 'status' in fv[key]) {
+            list.push({ key, status: fv[key].status || 'PENDING' });
+          }
+        });
+      }
+
+      Object.keys(obj).forEach(k => {
+        if (k === 'fieldVerification' || k === 'auditLogs' || k === 'last_3yrs_history' || k === 'residue_management_last_3yrs') return;
+        const val = obj[k];
+        if (Array.isArray(val)) {
+          val.forEach(item => collectFv(item));
+        } else if (typeof val === 'object' && val !== null) {
+          if (!('url' in val || 'blobName' in val)) {
+            collectFv(val);
+          }
+        }
+      });
+    };
+
+    collectFv(this.activePopData);
+
+    return list;
+  }
+
+  getPopReadOnlyFieldsCount(): number {
+    if (!this.activePopData) return 0;
+    
+    let totalDisplayed = 0;
+    
+    // Top level fields
+    totalDisplayed += this.getPopFields(this.activePopData).length;
+
+    // Operation fields
+    if (Array.isArray(this.activePopData.operations) && this.activePopData.operations.length > 0) {
+      this.activePopData.operations.forEach((op: any) => {
+        totalDisplayed += this.getPopFields(op.operationItems || op).length;
+      });
+    }
+
+    const totalVerifiable = this.getPopVerifiableFieldsList().length;
+    return Math.max(0, totalDisplayed - totalVerifiable);
+  }
+
+  hasAnyOpFieldsMatch(): boolean {
+    if (!this.activePopData?.operations?.length) return false;
+    return this.activePopData.operations.some((op: any) => this.getFilteredPopFields(op.operationItems || op).length > 0);
+  }
+
+  parseConsentDocument(str: string): any {
+    if (!str || typeof str !== 'string') return null;
+    let content = str.trim();
+    if (content.startsWith('{') && content.endsWith('}')) {
+      content = content.slice(1, -1);
+    }
+    const result: any = {
+      originalName: '',
+      blobName: '',
+      url: '',
+      timeStamp: '',
+      coords: []
+    };
+    const regex = /(\w+)=([^,]*?|\[[^\]]*?\])(?=\s*(?:,\s*\w+=|$))/g;
+    let match;
+    while ((match = regex.exec(content)) !== null) {
+      const key = match[1];
+      let val = match[2].trim();
+      if (key === 'coords') {
+        if (val.startsWith('[') && val.endsWith(']')) {
+          const inner = val.slice(1, -1).trim();
+          if (inner) {
+            result.coords = inner.split(',').map(numStr => parseFloat(numStr.trim())).filter(n => !isNaN(n));
+          }
+        }
+      } else {
+        result[key] = val;
+      }
+    }
+    return result;
+  }
+
+  shouldShowConsentDocCard(): boolean {
+    if (this.consentFilter === 'ALL') return true;
+    return this.getFieldStatus('consent_document') === this.consentFilter;
   }
 
   /** Convert camelCase to Title Case with spaces */

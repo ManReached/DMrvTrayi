@@ -100,6 +100,8 @@ export class VerificationService {
   getFieldStatus(key: string, activeTab: string, activePopData: any, farmer: any, operationItems?: any): string {
     if (operationItems && operationItems.fieldVerification) {
       const fv = operationItems.fieldVerification;
+      const hasKey = typeof fv.get === 'function' ? fv.has(key) : Object.prototype.hasOwnProperty.call(fv, key);
+      if (!hasKey) return 'READ_ONLY';
       const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
       return statusObj?.status || 'PENDING';
     }

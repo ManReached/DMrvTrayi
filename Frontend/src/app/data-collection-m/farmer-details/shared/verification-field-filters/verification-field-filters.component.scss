@@ -24,11 +24,12 @@ $text-muted:     #94a3b8;
 
 .fd-verif-summary-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 16px;
   margin-bottom: 20px;
 
-  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 1100px) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 768px) { grid-template-columns: repeat(2, 1fr); }
   @media (max-width: 540px) { grid-template-columns: 1fr; }
 }
 
@@ -62,6 +63,7 @@ $text-muted:     #94a3b8;
   &.fd-icon-verif--verified { background: #e8f5e9; color: $green; }
   &.fd-icon-verif--pending { background: #fff3e0; color: $amber; }
   &.fd-icon-verif--unverified { background: #ffebee; color: $red; }
+  &.fd-icon-verif--readonly { background: #f1f5f9; color: $text-secondary; }
 }
 
 .fd-verif-summary-body {
@@ -84,6 +86,7 @@ $text-muted:     #94a3b8;
   &.text-success { color: $green; }
   &.text-warning { color: $amber; }
   &.text-danger { color: $red; }
+  &.text-secondary { color: $text-secondary; }
 }
 
 .fd-verif-filter-chips-wrapper {
@@ -161,6 +164,17 @@ $text-muted:     #94a3b8;
     &:hover, &.active {
       background: $red;
       border-color: $red;
+      color: #fff;
+    }
+  }
+
+  &--readonly {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #475569;
+    &:hover, &.active {
+      background: #64748b;
+      border-color: #64748b;
       color: #fff;
     }
   }

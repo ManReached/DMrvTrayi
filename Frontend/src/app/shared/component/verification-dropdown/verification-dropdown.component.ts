@@ -73,12 +73,16 @@ export class VerificationDropdownComponent {
   /* ─── History ────────────────────────────── */
   onHistoryClick(event: MouseEvent): void {
     event.stopPropagation();
+    if (!this.fieldName || !this.recordId || !this.resource) {
+      return;
+    }
     this.historyService.openHistory(
       this.fieldName,
       this.camelToTitle(this.fieldName),
       this.recordId,
       this.customLogs,
-      this.resource
+      this.resource,
+      this.objectId
     );
   }
 

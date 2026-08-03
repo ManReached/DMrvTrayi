@@ -1,0 +1,97 @@
+<div 
+  class="rpr-container" 
+  [style.width.px]="size" 
+  [style.height.px]="size"
+  (mouseenter)="onMouseEnter($event)"
+  (mouseleave)="onMouseLeave()"
+>
+  <!-- Skeleton Loader Circle -->
+  <div *ngIf="loading" class="rpr-skeleton" [style.width.px]="size" [style.height.px]="size">
+    <svg [attr.width]="size" [attr.height]="size" [attr.viewBox]="'0 0 ' + size + ' ' + size">
+      <circle
+        [attr.cx]="center"
+        [attr.cy]="center"
+        [attr.r]="radius"
+        fill="none"
+        stroke="#475569"
+        [attr.stroke-width]="strokeWidth"
+        class="rpr-skeleton-ring"
+      />
+    </svg>
+  </div>
+
+  <!-- SVG Progress Ring -->
+  <svg 
+    *ngIf="!loading" 
+    class="rpr-svg" 
+    [attr.width]="size" 
+    [attr.height]="size" 
+    [attr.viewBox]="'0 0 ' + size + ' ' + size"
+  >
+    <!-- Background Ring -->
+    <circle
+      class="rpr-bg-ring"
+      [attr.cx]="center"
+      [attr.cy]="center"
+      [attr.r]="radius"
+      fill="none"
+      stroke="#E5E7EB"
+      [attr.stroke-width]="strokeWidth"
+    />
+    
+    <!-- Progress Ring -->
+    <circle
+      class="rpr-progress-ring"
+      [attr.cx]="center"
+      [attr.cy]="center"
+      [attr.r]="radius"
+      fill="none"
+      [attr.stroke]="color"
+      [attr.stroke-width]="strokeWidth"
+      stroke-linecap="round"
+      [attr.stroke-dasharray]="circumference"
+      [attr.stroke-dashoffset]="strokeDashoffset"
+      [attr.transform]="'rotate(-90 ' + center + ' ' + center + ')'"
+    />
+
+    <!-- Inside Text -->
+    <text
+      class="rpr-text"
+      [attr.x]="center"
+      [attr.y]="center"
+      [attr.font-size]="fontSize"
+      text-anchor="middle"
+      dominant-baseline="central"
+      fill="#ffffff"
+    >
+      {{ displayText }}
+    </text>
+  </svg>
+
+  <!-- Enterprise Hover Tooltip (Fixed Viewport Portal) -->
+  <div 
+    class="rpr-tooltip" 
+    [class.rpr-tooltip--bottom]="tooltipPlacement === 'bottom'"
+    *ngIf="showTooltip && !loading"
+    [ngStyle]="tooltipStyle"
+  >
+    <div class="rpr-tooltip__title" *ngIf="resourceName">{{ resourceName }}</div>
+    <div class="rpr-tooltip__row rpr-tooltip__row--verified">
+      <span class="rpr-dot green"></span>
+      <span class="rpr-label">{{ verified }} Verified</span>
+    </div>
+    <div class="rpr-tooltip__row rpr-tooltip__row--pending">
+      <span class="rpr-dot orange"></span>
+      <span class="rpr-label">{{ pending }} Pending</span>
+    </div>
+    <div class="rpr-tooltip__row rpr-tooltip__row--unverified">
+      <span class="rpr-dot red"></span>
+      <span class="rpr-label">{{ unverified }} Unverified</span>
+    </div>
+    <div class="rpr-tooltip__divider"></div>
+    <div class="rpr-tooltip__row rpr-tooltip__row--progress">
+      <span class="rpr-label-bold">Progress</span>
+      <span class="rpr-value-bold" [style.color]="color">{{ percentage }}%</span>
+    </div>
+  </div>
+</div>

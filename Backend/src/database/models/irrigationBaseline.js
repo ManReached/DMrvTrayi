@@ -31,33 +31,50 @@ const schema = new mongoose.Schema(
     },
     source: {
       type: String,
+      required: function () {
+        return this.isIrrigationFacilitiesAvailable === true;
+      }
     },
     pumpTypeOfBore: {
       type: String,
-      
+      required: function () {
+        return this.isIrrigationFacilitiesAvailable === true;
+      },
     },
     pumpHP: {
       type: Number,
-      
+      required: this.isIrrigationFacilitiesAvailable === true
     },
     diameterOfPump: {
       type: Number,
-      
+      required: this.isIrrigationFacilitiesAvailable === true
     },
     kharifIrrigation: {
       numberOfDays: {
         type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       },
       averageTimePerAcreInHours: {
         type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       }
     },
     rabiIrrigation: {
       numberOfDays: {
         type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       },
       averageTimePerAcreInHours: {
         type: Number,
+        required: function () {
+          return this.isIrrigationFacilitiesAvailable === true;
+        }
       }
     },
     addedByName: {
@@ -82,6 +99,10 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
+      default: () =>
+        buildInitialFieldVerification(
+          "IrrigationBaseline"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],

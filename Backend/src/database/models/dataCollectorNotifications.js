@@ -48,6 +48,9 @@ const schema = new mongoose.Schema({
     operationId:{
         type:String,
     },
+    innerObjectId:{
+        type:String,
+    },
     resourceName: {
         type: String,
         required: true

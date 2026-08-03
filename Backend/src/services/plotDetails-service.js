@@ -4,7 +4,8 @@ const DataCollectorNotificationRepository = require("../database/models/dataColl
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
-const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,markNotificationsAsRead,buildFieldVerificationStatusUpdate,buildConditionalFieldUpdates,buildInitialFieldVerification} = require("../utils");
+const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,buildFieldVerificationStatusUpdate} = require("../utils");
+const { FIELD_STATUS } = require('../config/verificationFields');
 
 class Service {
   async Create(userInputs, id, user) {
@@ -23,7 +24,6 @@ class Service {
         } = buildEditAuditLogs(exist, userInputs, user);
 
         skippedFields = verifiedFields || [];
-
         // Prevent updating verified fields
         skippedFields.forEach((field) => {
           delete userInputs[field];
@@ -42,27 +42,9 @@ class Service {
             calculateTotalSurveyArea(userInputs.surveyDetails);
         }
 
-        const {
-          cleanedData,
-          $set: conditionalSet,
-          $unset,
-        } = buildConditionalFieldUpdates(
-          "PlotDetails",
-          exist,
-          userInputs
-        );
-
         let updateQuery = {
-          $set: {
-            ...cleanedData,
-            ...conditionalSet,
-          },
+          $set: userInputs,
         };
-
-        if (Object.keys($unset).length > 0) {
-          updateQuery.$unset = $unset;
-        }
-
         if (auditLogs?.length > 0) {
           updateQuery.$push = {
             auditLogs: {
@@ -70,7 +52,6 @@ class Service {
             },
           };
         }
-
         if (resubmittedFields.length > 0) {
           const fieldVerificationUpdates =
             buildFieldVerificationStatusUpdate(
@@ -83,7 +64,6 @@ class Service {
             ...fieldVerificationUpdates,
           };
         }
-
         const data = await Repository.findOneAndUpdate(
           { id },
           updateQuery,
@@ -164,20 +144,7 @@ class Service {
       }
     userInputs.plotCode = `plot-${plots + 1}(${userInputs.totalAreaUnderProjectInAcres})`;
 
-    const {
-      cleanedData
-    } = buildConditionalFieldUpdates(
-      "PlotDetails",
-      {},
-      userInputs
-    );
-
-    cleanedData.fieldVerification = buildInitialFieldVerification(
-      "PlotDetails",
-      cleanedData
-    );
-
-    const data = await Repository.create(cleanedData);
+    const data = await Repository.create(userInputs);
 
     if (data) {
       return {
@@ -312,23 +279,7 @@ class Service {
           inputs.updatedByName = fullName;
           inputs.updatedById = _id;
 
-          const { cleanedData, $set: conditionalSet, $unset } = buildConditionalFieldUpdates(
-            "PlotDetails",
-            exist,
-            inputs
-          );
-
-          let updateQuery = { 
-            $set: {
-              ...cleanedData,
-              ...conditionalSet,
-            } 
-          };
-
-          if (Object.keys($unset).length > 0) {
-            updateQuery.$unset = $unset;
-          }
-
+          let updateQuery = { $set: inputs };
           const { auditLogs, verifiedFields } = buildEditAuditLogs(exist, inputs, req.user);
           if (verifiedFields && verifiedFields.length > 0) {
              verifiedFields.forEach(f => allSkippedFields.add(f));
@@ -363,19 +314,8 @@ class Service {
             inputs.totalAreaUnderProjectInAcres
           })`;
 
-          const { cleanedData } = buildConditionalFieldUpdates(
-            "PlotDetails",
-            {},
-            inputs
-          );
-
-          cleanedData.fieldVerification = buildInitialFieldVerification(
-            "PlotDetails",
-            cleanedData
-          );
-
-          // Create a new entry in the repository with `cleanedData`
-          const data = await Repository.create(cleanedData);
+          // Create a new entry in the repository with `inputs`
+          const data = await Repository.create(inputs);
 
           // Check if creation was successful
           if (!data) {

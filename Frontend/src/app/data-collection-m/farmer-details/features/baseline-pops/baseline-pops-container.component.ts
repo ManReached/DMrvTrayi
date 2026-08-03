@@ -36,7 +36,7 @@ export class BaselinePopsContainerComponent implements OnChanges {
   sections: { [key: string]: boolean } = {};
   auditSearchQuery = '';
   auditQuickFilter = 'ALL';
-  popFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' = 'ALL';
+  popFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
 
   constructor(
     private imageViewer: ImageViewerService,

@@ -34,6 +34,10 @@ const objectSchema = new mongoose.Schema({
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
+      default: () =>
+        buildInitialFieldVerification(
+          "WaterManagementOperations"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -90,6 +94,10 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
+      default: () =>
+        buildInitialFieldVerification(
+          "WaterManagement"
+        )
     },
     auditLogs: {
       type: [auditLogSchema],
