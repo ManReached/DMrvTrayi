@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
+export { calculateVerificationStatistics, extractLeafVerificationFields, VerificationStatistics, LeafVerificationField } from './verification-helpers';
 
 @Injectable({
   providedIn: 'root'

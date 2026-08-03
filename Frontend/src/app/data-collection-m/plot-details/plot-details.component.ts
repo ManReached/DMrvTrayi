@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
+import { calculateVerificationStatistics, extractLeafVerificationFields } from '../farmer-details/services/verification.service';
 
 declare const google: any;
 
@@ -132,6 +133,8 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
 
   getVerifiableFieldsList(): Array<{ key: string, status: string }> {
     if (!this.plot) return [];
+    const leafFields = extractLeafVerificationFields(this.plot);
+    if (leafFields.length > 0) return leafFields;
     return this.verifiableFieldsList.map(key => ({
       key,
       status: this.getFieldStatus(key)
