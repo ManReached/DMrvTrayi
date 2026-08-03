@@ -21,23 +21,24 @@ export class HistoryService {
     fieldLabel: string,
     entityId?: string,
     customLogs?: any[],
-    resourceName?: string
+    resourceName?: string,
+    objectId?: string
   ): void {
     this.fieldName = fieldKey;
     this.fieldLabel = fieldLabel;
     this.entityId = entityId;
 
-    if (customLogs) {
+    if (customLogs && customLogs.length > 0) {
       this.historyLogs = [...customLogs]
         .filter((l: any) => l.fieldName === fieldKey)
         .sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
       this.modalOpenSource.next(true);
     } else if (resourceName && entityId) {
-      this.apiService.getVerificationStatus(resourceName, entityId, undefined, fieldKey).subscribe({
+      this.apiService.getVerificationStatus(resourceName, entityId, objectId, fieldKey).subscribe({
         next: (res: any) => {
           if (res?.status && res.data) {
             const fieldData = res.data.fields?.find((f: any) => f.fieldName === fieldKey);
-            this.historyLogs = fieldData?.audits || [];
+            this.historyLogs = fieldData?.audits || res.data.audits || [];
           } else {
             this.historyLogs = [];
           }

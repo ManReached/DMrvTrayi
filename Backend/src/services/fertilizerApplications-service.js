@@ -82,10 +82,15 @@ class Service {
                 }
             }
         } else {
-            if (userInputs.operations.length > 0) {
-                userInputs.operations.map(operation => {
+            if (userInputs.operations?.length) {
+                userInputs.operations.forEach((operation) => {
                     operation.objectId = uuidv4();
-                })
+                    if (operation.operationItems?.fertilizer?.length) {
+                        operation.operationItems.fertilizer.forEach((fertilizer) => {
+                            fertilizer.innerObjectId = uuidv4();
+                        });
+                    }
+                });
             }
             const data = await Repository.create(userInputs);
             if (data) {
