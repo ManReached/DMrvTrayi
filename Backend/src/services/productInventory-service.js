@@ -5,7 +5,8 @@ const {
   ValidateDuplicateExistence,
 } = require("../utils");
 class Service {
-  async Create(userInputs, id) {
+  async Create(userInputs, id, session = null) {
+    const options = session ? { session } : {};
     if (id) {
       const exist = await Repository.findOne({
         id: { $ne: id },
@@ -22,7 +23,7 @@ class Service {
       const data = await Repository.findOneAndUpdate(
         { id },
         { $set: userInputs },
-        { new: true, useFindAndModify: false },
+        { new: true, useFindAndModify: false, session },
       );
       if (data) {
         return { status: true, msg: "Updated successfully", data };
@@ -41,9 +42,9 @@ class Service {
           msg: "Inventory already exists for the selected warehouse and product variant.",
         };
       }
-      const data = await Repository.create(userInputs);
+      const data = await Repository.create([userInputs], options);
       if (data) {
-        return { status: true, msg: "Added successfully", data };
+        return { status: true, msg: "Added successfully", data: data[0] };
       } else {
         return { status: false, msg: "Failed to add" };
       }

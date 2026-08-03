@@ -3,12 +3,13 @@ const PaymentRepository = require("../database/models/payment");
 const { removeDuplicateObjects } = require("../utils");
 
 class Service {
-  async Create(userInputs, id) {
+  async Create(userInputs, id, session = null) {
+    const options = session ? { session } : {};
     if (id) {
       const data = await Repository.findOneAndUpdate(
         { id },
         { $set: userInputs },
-        { new: true, useFindAndModify: false }
+        { new: true, useFindAndModify: false, session }
       );
       if (data) {
         return { status: true, msg: "Updated successfully", data };
@@ -16,9 +17,9 @@ class Service {
         return { status: false, msg: "Failed to Update" };
       }
     } else {
-      const data = await Repository.create(userInputs);
+      const data = await Repository.create([userInputs], options);
       if (data) {
-        return { status: true, msg: "Added successfully", data };
+        return { status: true, msg: "Added successfully", data: data[0] };
       } else {
         return { status: false, msg: "Failed to add" };
       }
@@ -34,7 +35,7 @@ class Service {
     const data = await Repository.findOneAndUpdate(
       { id },
       { $set: updateData },
-      { new: true, useFindAndModify: false }
+      { new: true, useFindAndModify: false, session }
     );
     if (data) {
       return { status: true, msg: "Payment reference updated successfully", data };

@@ -86,6 +86,8 @@ const {
   cartItem,
   salesOrder,
   salesOrderItem,
+  productDashboard,
+  stockMovement,
 } = require("./api");
 
 const healthRoutes = require("./routes/health.routes");
@@ -230,4 +232,6 @@ module.exports = async (app) => {
   cartItem(app);
   salesOrder(app);
   salesOrderItem(app);
+  productDashboard(app);
+  stockMovement(app);
 };

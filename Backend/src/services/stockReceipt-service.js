@@ -1,7 +1,8 @@
 const Repository = require("../database/models/stockReceipt");
 
 class Service {
-  async Create(userInputs, id) {
+  async Create(userInputs, id,session = null) {
+    const options = session ? { session } : {};
     if (id) {
       const data = await Repository.findOneAndUpdate(
         { id },
@@ -9,6 +10,7 @@ class Service {
         {
           new: true,
           useFindAndModify: false,
+          session
         }
       );
 
@@ -26,13 +28,13 @@ class Service {
       };
     }
 
-    const data = await Repository.create(userInputs);
+    const data = await Repository.create([userInputs],options);
 
     if (data) {
       return {
         status: true,
         msg: "Added successfully",
-        data,
+        data:data[0],
       };
     }
 

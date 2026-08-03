@@ -58,6 +58,7 @@ module.exports = {
     productInventory: "Product Inventory",
     stockReceipt: "Stock Receipt",
     stockReceiptItem: "Stock Receipt Item",
+    stockMovement: "Stock Movement",
     productBatch: "Product Batch",
     customer: "Customer",
     cart: "Cart",

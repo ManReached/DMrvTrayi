@@ -6,12 +6,13 @@ const {
 } = require("../utils");
 
 class Service {
-  async Create(userInputs, id) {
+  async Create(userInputs, id, session = null) {
+    const options = session ? { session } : {};
     if (id) {
       const data = await Repository.findOneAndUpdate(
         { id },
         { $set: userInputs },
-        { new: true, useFindAndModify: false },
+        { new: true, useFindAndModify: false, session },
       );
       if (data) {
         return { status: true, msg: "Updated successfully", data };
@@ -35,7 +36,7 @@ class Service {
               userInputs.blockName,
             );
       userInputs.customerCode = customerCode
-      const data = await Repository.create(userInputs);
+      const data = await Repository.create(userInputs, options);
       if (data) {
         return { status: true, msg: "Added successfully", data };
       } else {

@@ -81,5 +81,7 @@ module.exports = {
   cartItem: require('./cartItem'),
   salesOrder: require('./salesOrder'),
   salesOrderItem: require('./salesOrderItem'),
+  productDashboard: require('./productDashboard'),
+  stockMovement: require('./stockMovement'),
 };
  
