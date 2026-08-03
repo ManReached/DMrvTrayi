@@ -29,6 +29,12 @@ const schema = new mongoose.Schema(
       index: true,
     },
 
+    paymentId: {
+      type: String,
+      default: "",
+      index: true,
+    },
+
     orderDate: {
       type: Date,
       default: Date.now,

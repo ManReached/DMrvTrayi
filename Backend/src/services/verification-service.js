@@ -10,6 +10,13 @@ async   updateFieldVerification(req) {
   const { status, comments = "" } = req.body;
 
   try {
+    if (innerObjectId && !objectId) {
+      return {
+        status: false,
+        msg: "objectId is required when innerObjectId is provided",
+      };
+    }
+
     if (!isValidFieldVerificationKey(fieldName)) {
       return {
         status: false,
@@ -52,24 +59,48 @@ async   updateFieldVerification(req) {
       };
     }
 
-    let document = rootDocument;
+    let targetResourceForUpdate = rootDocument;
 
-    if (objectId) {
-      document = rootDocument.operations.find(
+    if (objectId && innerObjectId) {
+      const operation = rootDocument.operations.find(
         (op) => op.objectId === objectId
       );
 
-      if (!document) {
+      if (!operation) {
         return {
           status: false,
           msg: `Object with id ${objectId} not found in resource operations`,
         };
       }
+
+      const fertilizer = operation.operationItems?.fertilizer?.find(
+        (f) => f.innerObjectId === innerObjectId
+      );
+
+      if (!fertilizer) {
+        return {
+          status: false,
+          msg: `Fertilizer with id ${innerObjectId} not found in operation`,
+        };
+      }
+      targetResourceForUpdate = fertilizer;
+    } else if (objectId) {
+      const operation = rootDocument.operations.find(
+        (op) => op.objectId === objectId
+      );
+
+      if (!operation) {
+        return {
+          status: false,
+          msg: `Object with id ${objectId} not found in resource operations`,
+        };
+      }
+      targetResourceForUpdate = operation.operationItems || operation;
     }
 
     const verificationUpdate = buildVerificationUpdate(
       {
-        resource: document,
+        resource: targetResourceForUpdate,
         fieldName,
         status,
         comments,
@@ -79,8 +110,26 @@ async   updateFieldVerification(req) {
 
     let query = { id };
     let update = {};
+    let options = { new: true };
 
-    if (objectId) {
+    if (objectId && innerObjectId) {
+      query["operations.objectId"] = objectId;
+
+      update = {
+        $set: {
+          [`operations.$[op].operationItems.fertilizer.$[fert].fieldVerification.${fieldName}`]:
+            verificationUpdate.verification,
+        },
+        $push: {
+          "operations.$[op].operationItems.fertilizer.$[fert].auditLogs":
+            verificationUpdate.auditLog,
+        },
+      };
+      options.arrayFilters = [
+        { "op.objectId": objectId },
+        { "fert.innerObjectId": innerObjectId },
+      ];
+    } else if (objectId) {
       query["operations.objectId"] = objectId;
 
       update = {
@@ -108,7 +157,7 @@ async   updateFieldVerification(req) {
     const updatedDocument = await Database.findOneAndUpdate(
       query,
       update,
-      { new: true }
+      options
     );
 
     if (status === FIELD_STATUS.UNVERIFIED) {
@@ -154,7 +203,15 @@ async   updateFieldVerification(req) {
         if (dcId) {
           let fieldValue;
 
-          if (objectId) {
+          if (objectId && innerObjectId) {
+            const operation = updatedDocument.operations.find(
+              (op) => op.objectId === objectId
+            );
+            const fertilizer = operation?.operationItems?.fertilizer?.find(
+              (f) => f.innerObjectId === innerObjectId
+            );
+            fieldValue = fertilizer?.[fieldName];
+          } else if (objectId) {
             const operation = updatedDocument.operations.find(
               (op) => op.objectId === objectId
             );
@@ -180,6 +237,7 @@ async   updateFieldVerification(req) {
             fieldValue:
               fieldValue?.toString?.() ?? "",
             operationId: objectId || null,
+            innerObjectId: innerObjectId || null,
             fieldStatus: FIELD_STATUS.UNVERIFIED,
             resourceId: id,
             resourceName: resource,
