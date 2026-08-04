@@ -376,6 +376,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     totalLandOwnedInAcres:                              { label: 'Total Land Owned',                      category: 'FARMER_DETAILS'  },
     totalAreaUnderProjectInAcres:                       { label: 'Total Area Under Project',              category: 'FARMER_DETAILS'  },
     aadhaarNumber:                                      { label: 'Aadhaar Number',                        category: 'DOCUMENTS'       },
+    aadhaarPhoto:                                       { label: 'Aadhaar Photo',                         category: 'DOCUMENTS'       },
     aadhaarPhotoFront:                                  { label: 'Aadhaar Front',                         category: 'DOCUMENTS'       },
     aadhaarPhotoBack:                                   { label: 'Aadhaar Back',                          category: 'DOCUMENTS'       },
     bankPassbookPhoto:                                  { label: 'Bank Passbook',                         category: 'DOCUMENTS'       },
@@ -1788,6 +1789,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     const allImages: { url: string; label: string }[] = [];
     
     if (this.activeTab === 'farmers') {
+      if (this.farmer?.aadhaarPhoto) allImages.push({ url: this.farmer.aadhaarPhoto, label: 'Aadhaar Photo' });
       if (this.hasDoc(this.farmer?.aadhaarPhotoFront)) allImages.push({ url: this.farmer.aadhaarPhotoFront.url, label: 'Aadhaar Front' });
       if (this.hasDoc(this.farmer?.aadhaarPhotoBack)) allImages.push({ url: this.farmer.aadhaarPhotoBack.url, label: 'Aadhaar Back' });
       if (this.hasDoc(this.farmer?.bankPassbookPhoto)) allImages.push({ url: this.farmer.bankPassbookPhoto.url, label: 'Bank Passbook' });
