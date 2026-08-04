@@ -12,6 +12,62 @@ export interface LeafVerificationField {
   status: string;
 }
 
+/**
+ * Exact set of field keys rendered as verifiable cards in the baseline POP container.
+ * Keeps the summary ring / filter chips in sync with the sections shown below.
+ */
+export const BASELINE_POP_DISPLAYED_FIELDS: Record<string, string[]> = {
+  landPreparationBaseline: [
+    'isTillageDoneInLast3Years',
+    'averageTillageDepthinKharifInCm',
+    'averageTillageDepthinRabiInCm',
+    'numberOfTillageOperations',
+  ],
+  irrigationBaseline: [
+    'isIrrigationFacilitiesAvailable',
+    'typeOfIrrigation',
+    'diameterOfPump',
+    'kharifIrrigation',
+    'rabiIrrigation',
+  ],
+  fertilizerDetailsBaseline: [
+    'isNitrogenFertilizerApplied',
+    'typeOfFertilizer',
+    'avgQunatityInKharifInKg',
+    'avgQunatityInRabiInKg',
+  ],
+  organicAmendmentsBaseline: [
+    'isOrganicAmendmentApplied',
+    'typeOfFertilizer',
+    'avgQunatityInKharifInKg',
+    'avgQunatityInRabiInKg',
+  ],
+  soilAmendmentsBaseline: [
+    'calciticLimestoneDolomite',
+    'biochar',
+    'methanotrophs',
+  ],
+  fossilFuelsBaseline: [
+    'isFossilFuelUsedForMachinery',
+    'typeOfFuel',
+    'kharifSeasonQuantityPerAcreLitres',
+    'rabiSeasonQuantityPerAcreLitres',
+    'isReferancePhotoAvailable',
+  ],
+  harvestBaseline: [
+    'kharifPaddyYieldPerAcreQuintals',
+    'rabiPaddyYieldPerAcreQuintals',
+  ],
+  postHarvestBaseline: [
+    'kharifCropResiduePerAcreQuintals',
+    'rabiCropResiduePerAcreQuintals',
+    'isCropResidueBurnt',
+    'burntPercentage',
+    'leftPercentage',
+    'finalUse',
+  ],
+};
+
 const IGNORED_VERIFICATION_KEYS = new Set([
   'fertilizer',
   'operations',
