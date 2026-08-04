@@ -148,12 +148,35 @@ function generateFarmerAgreementHTML(farmerData) {
 
 
 const puppeteer = require("puppeteer");
+const fs = require("fs");
+
+function getChromiumPath() {
+  // Try puppeteer's bundled Chrome first
+  try {
+    const bundled = puppeteer.executablePath();
+    if (fs.existsSync(bundled)) return bundled;
+  } catch (_) {}
+
+  // Fall back to system-installed Chrome/Chromium (Linux/EC2)
+  const systemPaths = [
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/snap/bin/chromium",
+  ];
+  for (const p of systemPaths) {
+    if (fs.existsSync(p)) return p;
+  }
+
+  throw new Error("No Chrome/Chromium executable found. Install chromium-browser on the server.");
+}
 
 async function generateFarmerAgreementPDF(farmerData) {
   const html = generateFarmerAgreementHTML(farmerData);
 
   const browser = await puppeteer.launch({
-    executablePath: puppeteer.executablePath(),
+    executablePath: getChromiumPath(),
     args: ["--no-sandbox", "--disable-setuid-sandbox"]
   });
 
