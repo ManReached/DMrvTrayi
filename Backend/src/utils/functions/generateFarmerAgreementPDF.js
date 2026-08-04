@@ -13,8 +13,8 @@ function generateFarmerAgreementHTML(farmerData) {
     dateOfRegistration = ''
   } = farmerData;
 
-  const formattedDate = dateOfRegistration 
-    ? moment(dateOfRegistration).format('DD-MM-YYYY') 
+  const formattedDate = dateOfRegistration
+    ? moment(dateOfRegistration).format('DD-MM-YYYY')
     : moment().format('DD-MM-YYYY');
 
   return `
@@ -153,6 +153,7 @@ async function generateFarmerAgreementPDF(farmerData) {
   const html = generateFarmerAgreementHTML(farmerData);
 
   const browser = await puppeteer.launch({
+    executablePath: "/usr/bin/chromium",
     args: ["--no-sandbox", "--disable-setuid-sandbox"]
   });
 
@@ -176,7 +177,7 @@ async function generateFarmerAgreementPDF(farmerData) {
 // async function generateFarmerAgreementPDF(farmerData) {
 //   return new Promise((resolve, reject) => {
 //     const html = generateFarmerAgreementHTML(farmerData);
-    
+
 //     const options = {
 //       format: 'A4',
 //       orientation: 'portrait',
