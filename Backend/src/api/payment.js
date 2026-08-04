@@ -1,56 +1,90 @@
-const PaymentService = require("../services/payments-service")
+const PaymentService = require("../services/payments-service");
+const UserAuth = require("./middlewares/auth");
 
 module.exports = (app) => {
     const service = typeof PaymentService === 'function' ? new PaymentService() : new PaymentService.default();
 
-    app.post("/payment/order", async (req, res, next) => {
+    app.post("/payment/order", UserAuth, async (req, res, next) => {
         try {
-            const { amount } = req.body;
-            const data = await service.createRazorpayOrder(amount);
+            const { amount, salesOrderId, customerName, customerEmail, customerContact, customerId } = req.body;
+            const userInfo = req.user ? { id: req.user._id, name: req.user.fullName } : {};
+            const customerInfo = { name: customerName, email: customerEmail, contact: customerContact, customerId };
+
+            const data = await service.createRazorpayOrder(amount, salesOrderId, customerInfo, userInfo);
             return res.json(data);
         } catch (err) {
             next(err);
         }
     });
 
-    app.post("/payment/verify", async (req, res, next) => {
+    app.post("/payment/verify", UserAuth, async (req, res, next) => {
         try {
-            const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
-            const verified = await service.verifyPayment(razorpay_order_id, razorpay_payment_id, razorpay_signature);
-            if (verified) {
-                return res.json({ success: true, message: "Payment verified successfully" });
+            const { razorpay_order_id, razorpay_payment_id, razorpay_signature, salesOrderId } = req.body;
+            const userInfo = req.user ? { id: req.user._id, name: req.user.fullName } : {};
+
+            const result = await service.verifyPayment(
+                razorpay_order_id,
+                razorpay_payment_id,
+                razorpay_signature,
+                salesOrderId,
+                userInfo
+            );
+            if (result.success) {
+                return res.json(result);
             } else {
-                return res.status(400).json({ success: false, message: "Invalid signature" });
+                return res.status(400).json(result);
             }
         } catch (err) {
             next(err);
         }
     });
 
-    app.post("/payment/qr", async (req, res, next) => {
+    app.post("/payment/qr", UserAuth, async (req, res, next) => {
         try {
-            const { amount, description } = req.body;
-            const data = await service.createQRCode(amount, description);
+            const { amount, description, salesOrderId } = req.body;
+            const userInfo = req.user ? { id: req.user._id, name: req.user.fullName } : {};
+
+            const data = await service.createQRCode(amount, description, salesOrderId, userInfo);
             return res.json(data);
         } catch (err) {
             next(err);
         }
     });
 
-    app.post("/payment/upi-link", async (req, res, next) => {
+    app.post("/payment/upi-link", UserAuth, async (req, res, next) => {
         try {
-            const { amount, customerName, customerEmail, customerContact, description } = req.body;
-            const data = await service.createUPIPaymentLink(amount, customerName, customerEmail, customerContact, description);
+            const { amount, customerName, customerEmail, customerContact, description, salesOrderId } = req.body;
+            const userInfo = req.user ? { id: req.user._id, name: req.user.fullName } : {};
+
+            const data = await service.createUPIPaymentLink(
+                amount,
+                customerName,
+                customerEmail,
+                customerContact,
+                description,
+                salesOrderId,
+                userInfo
+            );
             return res.json(data);
         } catch (err) {
             next(err);
         }
     });
 
-    app.post("/payment/invoice", async (req, res, next) => {
+    app.post("/payment/invoice", UserAuth, async (req, res, next) => {
         try {
-            const { amount, customerName, customerEmail, customerContact, description } = req.body;
-            const data = await service.generateInvoice(amount, customerName, customerEmail, customerContact, description);
+            const { amount, customerName, customerEmail, customerContact, description, salesOrderId } = req.body;
+            const userInfo = req.user ? { id: req.user._id, name: req.user.fullName } : {};
+
+            const data = await service.generateInvoice(
+                amount,
+                customerName,
+                customerEmail,
+                customerContact,
+                description,
+                salesOrderId,
+                userInfo
+            );
             return res.json(data);
         } catch (err) {
             next(err);
@@ -59,22 +93,32 @@ module.exports = (app) => {
 
     app.post("/payment/webhook", async (req, res, next) => {
         try {
-            // Razorpay sends the signature in the 'x-razorpay-signature' header
             const signature = req.headers['x-razorpay-signature'];
-            
-            // In a real app, you would set a webhook secret in your .env file
-            // Let's assume process.env.RAZORPAY_WEBHOOK_SECRET for now, or fallback
             const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
 
             const data = await service.verifyWebhook(req.body, signature, webhookSecret);
-            
-            // Razorpay requires a 200 OK response immediately upon receiving the webhook
             return res.status(200).json(data);
         } catch (err) {
             console.error("Webhook Verification Failed:", err.message);
-            // Even if verification fails, you should return 200 or 400. We will return 400.
             return res.status(400).json({ error: err.message });
         }
     });
 
+    app.get("/payment", UserAuth, async (req, res, next) => {
+        try {
+            const data = await service.Get(req.query);
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
+
+    app.get("/payment/:id", UserAuth, async (req, res, next) => {
+        try {
+            const data = await service.GetById(req.params.id);
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
 };

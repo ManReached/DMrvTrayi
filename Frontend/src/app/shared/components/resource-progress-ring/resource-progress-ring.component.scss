@@ -1,0 +1,142 @@
+.rpr-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.rpr-svg {
+  display: block;
+  overflow: visible;
+  transition: transform 150ms ease-in-out;
+}
+
+.rpr-container:hover .rpr-svg {
+  transform: scale(1.05);
+}
+
+.rpr-progress-ring {
+  transition: stroke-dashoffset 300ms ease, stroke 300ms ease;
+}
+
+.rpr-text {
+  font-weight: 700;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  user-select: none;
+  letter-spacing: -0.2px;
+}
+
+.rpr-skeleton {
+  border-radius: 50%;
+  overflow: hidden;
+
+  .rpr-skeleton-ring {
+    animation: rpr-pulse 1.2s ease-in-out infinite;
+    stroke-dasharray: 4 2;
+  }
+}
+
+@keyframes rpr-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+/* ── TOOLTIP (Fixed Viewport Floating) ──────────────── */
+.rpr-tooltip {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.5), 0 8px 12px -6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  animation: rpr-tooltip-fadeIn 150ms ease-out forwards;
+  min-width: 130px;
+
+  /* Arrow placement for top tooltip (pointing down) */
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: #0f172a transparent transparent transparent;
+  }
+
+  /* Arrow placement for bottom tooltip (pointing up) */
+  &--bottom::after {
+    top: auto;
+    bottom: 100%;
+    border-color: transparent transparent #0f172a transparent;
+  }
+
+  &__title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #ffffff;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: #cbd5e1;
+
+    &--progress {
+      justify-content: space-between;
+      margin-bottom: 0;
+      font-size: 12px;
+    }
+  }
+
+  .rpr-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+
+    &.green { background: #10b981; }
+    &.orange { background: #f59e0b; }
+    &.red { background: #ef4444; }
+    &.gray { background: #6b7280; }
+  }
+
+  &__divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+    margin: 6px 0;
+  }
+
+  .rpr-label-bold {
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  .rpr-value-bold {
+    font-weight: 700;
+  }
+}
+
+@keyframes rpr-tooltip-fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

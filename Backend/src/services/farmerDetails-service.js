@@ -24,6 +24,7 @@ const {
   OVERALL_STATUS,
   FIELD_STATUS,
 } = require("../config/index");
+const { calculateVerificationSummaries } = require("../utils/verificationSummary");
 
 class Service {
   async Create(userInputs, id, user) {
@@ -46,7 +47,7 @@ class Service {
 
       let existingFarmer = null;
       // Generate PDF if farmer accepts terms and conditions
-      if (userInputs.farmer_accept_terms_conditions === true) {
+      if (userInputs.farmer_accept_terms_conditions == true) {
         try {
           existingFarmer = await Repository.findOne({ id });
           const farmerData = { ...existingFarmer.toObject(), ...userInputs };
@@ -60,8 +61,12 @@ class Service {
 
           // Add the PDF URL to userInputs
           userInputs.farmer_agreement_url = pdfUrl;
+          userInputs.consent_document = {
+            ...(userInputs.consent_document || {}),
+            url: pdfUrl,
+          };
         } catch (pdfError) {
-          console.error("Error generating farmer agreement PDF:", pdfError);
+          console.error("Error generating farmer agreement PDF (update):", pdfError.message || pdfError);
           // Continue with update even if PDF generation fails
         }
       }
@@ -149,6 +154,29 @@ class Service {
       userInputs.farmerMobile = addPrefix(farmerMobile);
       userInputs.otp = otp;
       userInputs.farmerCode = farmerCode;
+
+      // Generate PDF agreement if farmer accepts terms and conditions on creation
+      console.log('[PDF DEBUG] farmer_accept_terms_conditions value:', userInputs.farmer_accept_terms_conditions, '| type:', typeof userInputs.farmer_accept_terms_conditions);
+      if (userInputs.farmer_accept_terms_conditions == true) {
+        try {
+          const farmerData = { ...userInputs };
+          const pdfBuffer = await generateFarmerAgreementPDF(farmerData);
+          const fileName = `${farmerCode || userInputs.id}_agreement.pdf`;
+          const pdfUrl = await uploadPDFBuffer(pdfBuffer, fileName);
+          userInputs.farmer_agreement_url = pdfUrl;
+          userInputs.consent_document = {
+            ...(userInputs.consent_document || {}),
+            url: pdfUrl,
+          };
+          console.log('[PDF DEBUG] farmer_agreement_url set to:', pdfUrl);
+        } catch (pdfError) {
+          console.error("Error generating farmer agreement PDF (create):", pdfError.message || pdfError);
+          // Continue with create even if PDF generation fails
+        }
+      } else {
+        console.log('[PDF DEBUG] Skipping PDF generation — farmer_accept_terms_conditions is not true');
+      }
+
       const data = await Repository.create(userInputs);
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto
@@ -312,6 +340,7 @@ class Service {
       let res = search
   ? removeDuplicateObjects(data.map(doc => doc.toJSON()), "id")
   : data.map(doc => doc.toJSON());
+      await calculateVerificationSummaries(res);
       const total = search ? res.length : count;
       return { status: true, msg: "Featched successfully", data: res, total };
     } else {
@@ -390,7 +419,7 @@ class Service {
       let res = search
   ? removeDuplicateObjects(data.map((doc) => doc.toJSON()), "id")
   : data.map((doc) => doc.toJSON());
-      
+      await calculateVerificationSummaries(res);
       const total = search ? res.length : count;
       return { status: true, msg: "Fetched successfully", data: res, total };
     } else {
