@@ -68,6 +68,7 @@ import { FieldVerificationStatusComponent } from './component/field-verification
 import { VerificationDropdownComponent } from './component/verification-dropdown/verification-dropdown.component';
 import { TablePaginationComponent } from './component/table-pagination/table-pagination.component';
 import { RowsPerPageSelectorComponent } from './component/rows-per-page-selector/rows-per-page-selector.component';
+import { ResourceProgressRingComponent } from './components/resource-progress-ring/resource-progress-ring.component';
 
 @NgModule({
   declarations: [
@@ -126,7 +127,8 @@ import { RowsPerPageSelectorComponent } from './component/rows-per-page-selector
     FieldVerificationStatusComponent,
     VerificationDropdownComponent,
     TablePaginationComponent,
-    RowsPerPageSelectorComponent
+    RowsPerPageSelectorComponent,
+    ResourceProgressRingComponent
   ],
   imports: [
     CommonModule,
@@ -158,7 +160,8 @@ import { RowsPerPageSelectorComponent } from './component/rows-per-page-selector
     FieldVerificationStatusComponent,
     VerificationDropdownComponent,
     TablePaginationComponent,
-    RowsPerPageSelectorComponent
+    RowsPerPageSelectorComponent,
+    ResourceProgressRingComponent
   ],
   providers: [DatePipe,CsvService]
 })

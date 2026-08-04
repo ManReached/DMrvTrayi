@@ -10,6 +10,7 @@ export class VerificationStatusComponent {
   @Input() fieldName!: string;
   @Input() recordId!: string;
   @Input() objectId?: string;
+  @Input() innerObjectId?: string;
   @Input() verificationStatus: string = 'PENDING';
   @Input() customLogs?: any[];
   @Input() activeTab: string = '';

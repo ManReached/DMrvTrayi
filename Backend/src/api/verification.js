@@ -15,6 +15,15 @@ module.exports = (app) => {
         }
     });
 
+    app.post("/verification/bulkFieldUpdate", UserAuth, AuthRole(['VerificationOfficer']), async (req, res, next) => {
+        try {
+            const data = await service.bulkFieldUpdate(req);
+            return res.json(data);
+        } catch (err) {
+            next(err);
+        }
+    });
+
     app.post("/verification/resourceStatusUpdate",UserAuth, AuthRole(['VerificationOfficer']), async (req, res, next) => {
         try {
             const data = await service.updateResourceVerificationStatus(req);
