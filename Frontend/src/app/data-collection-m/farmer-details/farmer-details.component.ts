@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { Subscription } from 'rxjs';
 import { FarmerDetailsService } from './services/farmer-details.service';
-import { VerificationService, calculateVerificationStatistics, extractLeafVerificationFields } from './services/verification.service';
+import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics } from './services/verification.service';
 import { HistoryService } from './services/history.service';
 import { getResourceStatusConfig, ResourceStatusConfig } from './config/resource-status.config';
 
@@ -264,15 +264,15 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       if (this.loading || !this.farmer) {
         return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
       }
-      const stats = calculateVerificationStatistics(this.farmer);
+      const stats = this.calculateFarmerStatistics();
       return { ...stats, loading: false };
     }
 
     if (tabKey === 'farm') {
-      if (this.plotsLoading || !this.selectedPlot) {
+      if (this.plotsLoading || !this.plots?.length) {
         return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
       }
-      const stats = calculateVerificationStatistics(this.selectedPlot);
+      const stats = this.calculateFarmStatistics();
       return { ...stats, loading: false };
     }
 
@@ -293,7 +293,11 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     }
 
     if (data) {
-      const stats = calculateVerificationStatistics(data);
+      if (isBaseline) {
+        const stats = this.calculateBaselineStatistics(data, resourceName);
+        return { ...stats, loading: false };
+      }
+      const stats = this.calculatePopFieldsStatistics(data);
       return { ...stats, loading: false };
     }
 
@@ -1857,16 +1861,90 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   }
 
   /* ─── Verification Filter Helpers ───────────────── */
-  getFarmerVerifiableFieldsList(): Array<{ key: string, status: string }> {
-    if (!this.farmer) return [];
 
-    const farmerFieldKeys = [
+  /** Exact set of farmer fields rendered in the Farmers tab sections below. */
+  getFarmerSummaryFieldKeys(): string[] {
+    return [
       ...this.addressFields.map(f => f.key),
       ...this.primaryFields.map(f => f.key),
       'aadhaarNumber', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto',
       ...this.bankFields.map(f => f.key),
       ...this.consentFields.map(f => f.key),
     ];
+  }
+
+  /** Computes the farmer overall verification summary from the same displayed fields/statuses as the sections below. */
+  calculateFarmerStatistics(): VerificationStatistics {
+    const fields = this.getFarmerVerifiableFieldsList();
+
+    let verified = 0;
+    let pending = 0;
+    let unverified = 0;
+    let readOnly = 0;
+
+    for (const field of fields) {
+      if (field.status === 'VERIFIED') {
+        verified++;
+      } else if (field.status === 'UNVERIFIED') {
+        unverified++;
+      } else if (field.status === 'READ_ONLY') {
+        readOnly++;
+      } else {
+        pending++;
+      }
+    }
+
+    let total = fields.length;
+
+    if (total === 0) {
+      const st = (this.farmer?.status || 'PENDING').toUpperCase();
+      if (st === 'VERIFIED' || st === 'COMPLETED') {
+        verified = 1;
+        total = 1;
+      } else if (st === 'UNVERIFIED') {
+        unverified = 1;
+        total = 1;
+      } else {
+        pending = 1;
+        total = 1;
+      }
+    }
+
+    const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+    return { total, verified, pending, unverified, readOnly, percentage };
+  }
+
+  /** Computes the Farm tab summary from the verification status of the plots shown in the Farm List below. */
+  calculateFarmStatistics(): VerificationStatistics {
+    let verified = 0;
+    let pending = 0;
+    let unverified = 0;
+    let readOnly = 0;
+
+    if (this.plots?.length) {
+      for (const plot of this.plots) {
+        const st = (plot.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED' || st === 'COMPLETED') {
+          verified++;
+        } else if (st === 'UNVERIFIED') {
+          unverified++;
+        } else if (st === 'READ_ONLY') {
+          readOnly++;
+        } else {
+          pending++;
+        }
+      }
+    }
+
+    const total = this.plots?.length || 0;
+    const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+    return { total, verified, pending, unverified, readOnly, percentage };
+  }
+
+  getFarmerVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.farmer) return [];
+
+    const farmerFieldKeys = this.getFarmerSummaryFieldKeys();
 
     this.logFarmerVerificationDiagnostics(farmerFieldKeys);
 
@@ -2581,19 +2659,140 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return field?.innerObjectId || field?.fertilizerItemId;
   }
 
-  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
-    if (!this.activePopData) return [];
+  /** Flattens every displayed field descriptor for a POP document (main + all operations), matching the sections below. */
+  getAllPopFields(data: any): PopFieldDescriptor[] {
+    if (!data || typeof data !== 'object') return [];
 
     const fields: PopFieldDescriptor[] = [];
-    fields.push(...this.getPopFields(this.activePopData));
+    fields.push(...this.getPopFields(data));
 
-    if (Array.isArray(this.activePopData.operations)) {
-      this.activePopData.operations.forEach((op: any) => {
+    if (Array.isArray(data.operations)) {
+      data.operations.forEach((op: any) => {
         fields.push(...this.getPopFields(op.operationItems || op));
       });
     }
 
-    return fields.map(f => ({
+    return fields;
+  }
+
+  /** Computes a POP tab summary from the same displayed field descriptors used by the sections/filter chips below. */
+  calculatePopFieldsStatistics(data: any): VerificationStatistics {
+    const fields = this.getAllPopFields(data);
+
+    let verified = 0;
+    let pending = 0;
+    let unverified = 0;
+    let readOnly = 0;
+
+    for (const field of fields) {
+      const st = (field.status || 'PENDING').toUpperCase();
+      if (st === 'VERIFIED') {
+        verified++;
+      } else if (st === 'UNVERIFIED') {
+        unverified++;
+      } else if (st === 'READ_ONLY') {
+        readOnly++;
+      } else {
+        pending++;
+      }
+    }
+
+    let total = fields.length;
+
+    if (total === 0) {
+      const st = (data?.status || 'PENDING').toUpperCase();
+      if (st === 'VERIFIED' || st === 'COMPLETED') {
+        verified = 1;
+        total = 1;
+      } else if (st === 'UNVERIFIED') {
+        unverified = 1;
+        total = 1;
+      } else {
+        pending = 1;
+        total = 1;
+      }
+    }
+
+    const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+    return { total, verified, pending, unverified, readOnly, percentage };
+  }
+
+  /** Computes a baseline POP tab summary from the exact field keys rendered by the baseline container cards + photo evidence below. */
+  calculateBaselineStatistics(data: any, resourceName: string): VerificationStatistics {
+    const staticKeys = BASELINE_POP_DISPLAYED_FIELDS[resourceName] || [];
+    const fv = data?.fieldVerification;
+
+    const getStatus = (key: string): string => {
+      if (!fv) return 'PENDING';
+      const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
+      return statusObj?.status || 'PENDING';
+    };
+
+    let verified = 0;
+    let pending = 0;
+    let unverified = 0;
+    let readOnly = 0;
+
+    const count = (st: string) => {
+      const upper = (st || 'PENDING').toUpperCase();
+      if (upper === 'VERIFIED') {
+        verified++;
+      } else if (upper === 'UNVERIFIED') {
+        unverified++;
+      } else if (upper === 'READ_ONLY') {
+        readOnly++;
+      } else {
+        pending++;
+      }
+    };
+
+    const counted = new Set<string>();
+    for (const key of staticKeys) {
+      count(getStatus(key));
+      counted.add(key);
+    }
+
+    // Photo Evidence section fields (mirrors getPopImageFields in the baseline container)
+    if (data && typeof data === 'object') {
+      const excluded = new Set([
+        '_id', '__v', 'id', 'seasonId', 'plotId', 'farmerId',
+        'addedById', 'updatedById', 'addedByName', 'updatedByName',
+        'createdAt', 'updatedAt', 'auditLogs', 'fieldVerification', 'status',
+      ]);
+      for (const key of Object.keys(data)) {
+        if (excluded.has(key) || counted.has(key)) continue;
+        const val = data[key];
+        if (val && typeof val === 'object' && !Array.isArray(val) && val.url) {
+          count(getStatus(key));
+          counted.add(key);
+        }
+      }
+    }
+
+    let total = counted.size;
+
+    if (total === 0) {
+      const st = (data?.status || 'PENDING').toUpperCase();
+      if (st === 'VERIFIED' || st === 'COMPLETED') {
+        verified = 1;
+        total = 1;
+      } else if (st === 'UNVERIFIED') {
+        unverified = 1;
+        total = 1;
+      } else {
+        pending = 1;
+        total = 1;
+      }
+    }
+
+    const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+    return { total, verified, pending, unverified, readOnly, percentage };
+  }
+
+  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.activePopData) return [];
+
+    return this.getAllPopFields(this.activePopData).map(f => ({
       key: f.key,
       status: f.status
     }));
