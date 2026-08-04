@@ -4,6 +4,7 @@ const NotificationService = require("./dataCollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
 const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
+ const { v4: uuid } = require("uuid");
 class Service {
 async   updateFieldVerification(req) {
   const { resource, fieldName, id, objectId,innerObjectId} = req.query;
@@ -267,6 +268,109 @@ async   updateFieldVerification(req) {
   }
 }
 
+  async bulkFieldUpdate(req) {
+  try {
+    const { resource, id } = req.query;
+    const { user } = req;
+
+    let Database;
+    try {
+      Database = require(`../database/models/${resource}`);
+    } catch (error) {
+      return {
+        status: false,
+        msg: "Resource not found",
+        error: error.message,
+      };
+    }
+
+    const document = await Database.findOne({ id });
+
+    if (!document) {
+      return {
+        status: false,
+        msg: `${resource} not found`,
+      };
+    }
+
+    const now = new Date();
+
+    const verifyResource = (resource) => {
+      if (!resource?.fieldVerification) return;
+
+      resource.auditLogs ??= [];
+
+      for (const [field] of resource.fieldVerification.entries()) {
+
+    const verification = resource.fieldVerification.get(field);
+
+    if (verification.status !== FIELD_STATUS.PENDING) continue;
+
+    verification.status = FIELD_STATUS.VERIFIED;
+    verification.verifiedById = user.id;
+    verification.verifiedByName = user.name;
+    verification.verifiedByRole = user.role;
+    verification.verifiedAt = now;
+    verification.comments = "";
+
+    resource.auditLogs.push({
+        id: uuid(),
+        fieldName: field,
+        action: "STATUS_CHANGED",
+        previousStatus: FIELD_STATUS.PENDING,
+        newStatus: FIELD_STATUS.VERIFIED,
+        updatedById: user.id,
+        updatedByName: user.name,
+        updatedByRole: user.role,
+        comments: "",
+        updatedAt: now,
+    });
+}
+resource.markModified("fieldVerification");
+
+
+      if ("status" in resource) {
+        resource.status = OVERALL_STATUS.VERIFIED;
+      }
+    };
+
+    // Root document
+    verifyResource(document);
+
+    // Operations
+    if (Array.isArray(document.operations)) {
+      for (const operation of document.operations) {
+
+        verifyResource(operation.operationItems || operation);
+
+        // Fertilizers
+        if (Array.isArray(operation.operationItems?.fertilizer)) {
+          operation.operationItems.fertilizer.forEach(verifyResource);
+        }
+      }
+    }
+
+    document.markModified("operations");
+    document.markModified("fieldVerification");
+
+    await document.save();
+
+    return {
+      status: true,
+      msg: "All pending fields verified successfully",
+      data: document,
+    };
+
+  } catch (error) {
+    console.error(error);
+
+    return {
+      status: false,
+      msg: "Failed to verify pending fields",
+      error: error.message,
+    };
+  }
+}
   async updateResourceVerificationStatus(req) {
     const { resource, id } = req.query;
     const { status, comments = "" } = req.body;

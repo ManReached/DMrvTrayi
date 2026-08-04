@@ -39,18 +39,64 @@
       [attr.stroke-width]="strokeWidth"
     />
     
-    <!-- Progress Ring -->
+    <!-- Proportional Color Segments -->
+    <!-- Green (Verified) -->
     <circle
+      *ngIf="effectiveVerified > 0"
       class="rpr-progress-ring"
       [attr.cx]="center"
       [attr.cy]="center"
       [attr.r]="radius"
       fill="none"
-      [attr.stroke]="color"
+      stroke="#10B981"
       [attr.stroke-width]="strokeWidth"
-      stroke-linecap="round"
-      [attr.stroke-dasharray]="circumference"
-      [attr.stroke-dashoffset]="strokeDashoffset"
+      [attr.stroke-dasharray]="dashVerified"
+      [attr.stroke-dashoffset]="offsetVerified"
+      [attr.transform]="'rotate(-90 ' + center + ' ' + center + ')'"
+    />
+
+    <!-- Yellow (Pending) -->
+    <circle
+      *ngIf="effectivePending > 0"
+      class="rpr-progress-ring"
+      [attr.cx]="center"
+      [attr.cy]="center"
+      [attr.r]="radius"
+      fill="none"
+      stroke="#F59E0B"
+      [attr.stroke-width]="strokeWidth"
+      [attr.stroke-dasharray]="dashPending"
+      [attr.stroke-dashoffset]="offsetPending"
+      [attr.transform]="'rotate(-90 ' + center + ' ' + center + ')'"
+    />
+
+    <!-- Red (Unverified) -->
+    <circle
+      *ngIf="effectiveUnverified > 0"
+      class="rpr-progress-ring"
+      [attr.cx]="center"
+      [attr.cy]="center"
+      [attr.r]="radius"
+      fill="none"
+      stroke="#EF4444"
+      [attr.stroke-width]="strokeWidth"
+      [attr.stroke-dasharray]="dashUnverified"
+      [attr.stroke-dashoffset]="offsetUnverified"
+      [attr.transform]="'rotate(-90 ' + center + ' ' + center + ')'"
+    />
+
+    <!-- Gray (Read Only) -->
+    <circle
+      *ngIf="effectiveReadOnly > 0"
+      class="rpr-progress-ring"
+      [attr.cx]="center"
+      [attr.cy]="center"
+      [attr.r]="radius"
+      fill="none"
+      stroke="#6B7280"
+      [attr.stroke-width]="strokeWidth"
+      [attr.stroke-dasharray]="dashReadOnly"
+      [attr.stroke-dashoffset]="offsetReadOnly"
       [attr.transform]="'rotate(-90 ' + center + ' ' + center + ')'"
     />
 
@@ -78,15 +124,19 @@
     <div class="rpr-tooltip__title" *ngIf="resourceName">{{ resourceName }}</div>
     <div class="rpr-tooltip__row rpr-tooltip__row--verified">
       <span class="rpr-dot green"></span>
-      <span class="rpr-label">{{ verified }} Verified</span>
+      <span class="rpr-label">{{ effectiveVerified }} Verified</span>
     </div>
     <div class="rpr-tooltip__row rpr-tooltip__row--pending">
       <span class="rpr-dot orange"></span>
-      <span class="rpr-label">{{ pending }} Pending</span>
+      <span class="rpr-label">{{ effectivePending }} Pending</span>
     </div>
     <div class="rpr-tooltip__row rpr-tooltip__row--unverified">
       <span class="rpr-dot red"></span>
-      <span class="rpr-label">{{ unverified }} Unverified</span>
+      <span class="rpr-label">{{ effectiveUnverified }} Unverified</span>
+    </div>
+    <div class="rpr-tooltip__row rpr-tooltip__row--readonly">
+      <span class="rpr-dot gray"></span>
+      <span class="rpr-label">{{ effectiveReadOnly }} Read Only</span>
     </div>
     <div class="rpr-tooltip__divider"></div>
     <div class="rpr-tooltip__row rpr-tooltip__row--progress">

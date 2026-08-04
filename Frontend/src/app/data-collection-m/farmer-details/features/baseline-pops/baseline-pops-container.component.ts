@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewEncapsulation, OnChanges, SimpleChanges } from '@angular/core';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { FarmerDetailsService } from '../../services/farmer-details.service';
-import { VerificationService } from '../../services/verification.service';
+import { VerificationService, extractLeafVerificationFields } from '../../services/verification.service';
 
 @Component({
   selector: 'app-baseline-pops-container',
@@ -235,41 +235,6 @@ export class BaselinePopsContainerComponent implements OnChanges {
 
   getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
     if (!this.activePopData) return [];
-    
-    const fields: Array<{ key: string, status: string }> = [];
-    const keys = new Set<string>();
-
-    this.getPopScalarFields(this.activePopData).forEach(f => {
-      if (!keys.has(f.key)) {
-        keys.add(f.key);
-        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
-      }
-    });
-
-    this.getPopImageFields(this.activePopData).forEach(f => {
-      if (!keys.has(f.key)) {
-        keys.add(f.key);
-        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
-      }
-    });
-
-    this.getPopArrayFields(this.activePopData).forEach(arr => {
-      if (!keys.has(arr.key)) {
-        keys.add(arr.key);
-        fields.push({ key: arr.key, status: this.getFieldStatus(arr.key) });
-      }
-      
-      arr.items.forEach(item => {
-        this.getSubItemFields(item).forEach(sf => {
-          if (!keys.has(sf.key)) {
-            keys.add(sf.key);
-            const status = this.getFieldStatus(sf.key, item.operationItems || item);
-            fields.push({ key: sf.key, status });
-          }
-        });
-      });
-    });
-
-    return fields;
+    return extractLeafVerificationFields(this.activePopData);
   }
 }

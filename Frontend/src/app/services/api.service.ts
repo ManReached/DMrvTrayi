@@ -599,10 +599,13 @@ export class ApiService {
     return this.http.post(url, { plotBoundries });
   }
 
-  verifyFieldDynamic(resource: string, fieldName: string, id: string, payload: { status: string; comments?: string }, objectId?: string) {
+  verifyFieldDynamic(resource: string, fieldName: string, id: string, payload: { status: string; comments?: string }, objectId?: string, innerObjectId?: string) {
     let url = `${apiUrl}/verification/fieldUpdate?resource=${resource}&fieldName=${fieldName}&id=${id}`;
     if (objectId) {
       url += `&objectId=${objectId}`;
+    }
+    if (innerObjectId) {
+      url += `&innerObjectId=${innerObjectId}`;
     }
     return this.http.post(url, payload);
   }
