@@ -153,7 +153,7 @@ async function generateFarmerAgreementPDF(farmerData) {
   const html = generateFarmerAgreementHTML(farmerData);
 
   const browser = await puppeteer.launch({
-    executablePath: "/usr/bin/chromium",
+    executablePath: puppeteer.executablePath(),
     args: ["--no-sandbox", "--disable-setuid-sandbox"]
   });
 
