@@ -6,7 +6,7 @@ const algorithm = "aes-256-ctr";
 const key = "d6F3Efeqabcdefghij1234567890ABCD";
 const iv = crypto.randomBytes(16);
 const { APP_SECRET } = require("../config");
-const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS, } = require("../config/verificationFields");
+const { FIELD_STATUS, OVERALL_STATUS, MANDATORY_VERIFICATION_FIELDS,CONDITIONAL_VERIFICATION_FIELDS } = require("../config/verificationFields");
 const turf = require("@turf/turf");
 //Utility functions
 module.exports.generateRandomNumber = (size = 4) => {
@@ -455,10 +455,47 @@ module.exports.validateOverallVerificationEligibility = (resource) => {
   };
 };
 
-module.exports.buildInitialFieldVerification = (modelName) => {
-  const fields = MANDATORY_VERIFICATION_FIELDS[modelName] || [];
+const getNestedValue = (obj, path) => {
+  return path.split(".").reduce((curr, key) => curr?.[key], obj);
+};
+
+module.exports.buildInitialFieldVerification = (
+  modelName,
+  data = {}
+) => {
+  let fields = [...(MANDATORY_VERIFICATION_FIELDS[modelName] || [])];
+
+  // Get conditional config for this model
+  const conditionalFields =
+    CONDITIONAL_VERIFICATION_FIELDS[modelName] || {};
+
+  // Process each condition
+  for (const [conditionField, mappings] of Object.entries(
+    conditionalFields
+  )) {
+    // Remove all possible conditional fields first
+    Object.values(mappings)
+      .flat()
+      .forEach((field) => {
+        fields = fields.filter((f) => f !== field);
+      });
+
+    // Get current value of the condition
+    const conditionValue = getNestedValue(data, conditionField);
+
+    // Add only matching fields
+    if (mappings.hasOwnProperty(conditionValue)) {
+      fields.push(...mappings[conditionValue]);
+    }
+  }
+
+  // Remove duplicates
+  fields = [...new Set(fields)];
+
+  // Build verification object
   const verification = {};
-  for (const field of fields) {
+
+  fields.forEach((field) => {
     verification[field] = {
       status: FIELD_STATUS.PENDING,
       verifiedById: "",
@@ -467,7 +504,41 @@ module.exports.buildInitialFieldVerification = (modelName) => {
       verifiedAt: null,
       comments: "",
     };
-  }
+  });
+
+  return verification;
+};
+
+
+module.exports.syncFieldVerification = (
+  modelName,
+  existingVerification = {},
+  data = {}
+) => {
+  const verification =
+    existingVerification instanceof Map
+      ? Object.fromEntries(existingVerification)
+      : { ...existingVerification };
+
+  // Build what the verification SHOULD look like
+  const expectedVerification = module.exports.buildInitialFieldVerification(
+    modelName,
+    data
+  );
+
+  // Remove fields that are no longer applicable
+  Object.keys(verification).forEach((field) => {
+    if (!expectedVerification[field]) {
+      delete verification[field];
+    }
+  });
+
+  // Add newly applicable fields
+  Object.entries(expectedVerification).forEach(([field, value]) => {
+    if (!verification[field]) {
+      verification[field] = value;
+    }
+  });
 
   return verification;
 };
