@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewEncapsulation, OnChanges, SimpleChanges } from '@angular/core';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { FarmerDetailsService } from '../../services/farmer-details.service';
-import { VerificationService, extractLeafVerificationFields } from '../../services/verification.service';
+import { VerificationService, BASELINE_POP_DISPLAYED_FIELDS } from '../../services/verification.service';
 
 @Component({
   selector: 'app-baseline-pops-container',
@@ -235,6 +235,25 @@ export class BaselinePopsContainerComponent implements OnChanges {
 
   getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
     if (!this.activePopData) return [];
-    return extractLeafVerificationFields(this.activePopData);
+
+    const resourceName = this.getSubResourceName(this.activeTab);
+    const staticKeys = BASELINE_POP_DISPLAYED_FIELDS[resourceName] || [];
+
+    const fields: Array<{ key: string, status: string }> = [];
+    const added = new Set<string>();
+
+    for (const key of staticKeys) {
+      fields.push({ key, status: this.getFieldStatus(key) });
+      added.add(key);
+    }
+
+    // Include any photo-evidence fields rendered below (e.g. referancePhoto).
+    for (const img of this.getPopImageFields(this.activePopData)) {
+      if (added.has(img.key)) continue;
+      fields.push({ key: img.key, status: this.getFieldStatus(img.key) });
+      added.add(img.key);
+    }
+
+    return fields;
   }
 }

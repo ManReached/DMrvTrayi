@@ -411,6 +411,37 @@
           </div>
 
           <div class="fd-doc-row">
+            <!-- Aadhaar Photo -->
+            <div class="fd-doc-card">
+              <div class="fd-doc-card__header">
+                <span class="fd-field-label"><i class="fa fa-user-circle-o"></i> Aadhaar Photo</span>
+                <div class="fd-field-actions">
+                  <app-verification-status
+                    [resource]="'farmerDetails'"
+                    [fieldName]="'aadhaarPhoto'"
+                    [recordId]="farmer.id"
+                    [verificationStatus]="getFieldStatus('aadhaarPhoto')"
+                  ></app-verification-status>
+                </div>
+              </div>
+              <div class="fd-doc-body">
+                <ng-container *ngIf="farmer?.aadhaarPhoto; else noDocPhoto">
+                  <div class="fd-doc-thumb" (click)="openImage(farmer.aadhaarPhoto)">
+                    <img [src]="farmer.aadhaarPhoto" alt="Aadhaar Photo" />
+                    <div class="fd-doc-overlay"><i class="fa fa-search-plus"></i></div>
+                  </div>
+                  <div class="fd-doc-actions">
+                    <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="openImage(farmer.aadhaarPhoto)">
+                      <i class="fa fa-eye"></i> Preview
+                    </button>
+                  </div>
+                </ng-container>
+                <ng-template #noDocPhoto>
+                  <div class="fd-no-doc"><i class="fa fa-ban"></i><span>No Document</span></div>
+                </ng-template>
+              </div>
+            </div>
+
             <!-- Aadhaar Front -->
             <div class="fd-doc-card">
               <div class="fd-doc-card__header">

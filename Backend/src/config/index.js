@@ -131,6 +131,14 @@ module.exports = {
       status: true,
       addedByName: "Admin",
     },
+    {
+      name: "VerificationOfficer",
+      description: "He is the verification officer for the MRV Project.",
+      userPermissions: ["VerificationOfficer"],
+      defaultPages: ["all pages"],
+      status: true,
+      addedByName: "Admin",
+    },
   ],
   // Added VerificationOfficer role configuration (seeded separately if needed)
   DEFAULT_VERIFICATION_OFFICER: {
