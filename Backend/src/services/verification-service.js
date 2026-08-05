@@ -352,7 +352,7 @@ resource.markModified("fieldVerification");
 
     document.markModified("operations");
     document.markModified("fieldVerification");
-
+    document?.status = OVERALL_STATUS.PENDING;
     await document.save();
 
     return {
