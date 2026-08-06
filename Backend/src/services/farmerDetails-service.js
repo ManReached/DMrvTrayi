@@ -6,8 +6,10 @@ const {
   GenerateSignature,
   removeDuplicateObjects,
   buildEditAuditLogs,
+  buildInitialFieldVerification,
   buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
+  syncFieldVerification
 } = require("../utils");
 const sendSMS = require("../utils/functions/sms");
 const generateFarmerCode = require("../utils/functions/generateFarmerCode");
@@ -74,7 +76,15 @@ class Service {
       if (!existingFarmer) {
         existingFarmer = await Repository.findOne({ id });
       }
-
+      const mergedFarmer = {
+          ...existingFarmer.toObject(),
+          ...userInputs,
+      };
+      userInputs.fieldVerification = syncFieldVerification(
+          "FarmerDetails",
+          existingFarmer.fieldVerification,
+          mergedFarmer
+      );
       let updateQuery = { $set: userInputs };
       let skippedFields = [];
       if (existingFarmer) {
@@ -175,8 +185,11 @@ class Service {
         }
       } else {
         console.log('[PDF DEBUG] Skipping PDF generation — farmer_accept_terms_conditions is not true');
-      }
-
+      } 
+      userInputs.fieldVerification = buildInitialFieldVerification(
+        "FarmerDetails",
+        userInputs
+      );
       const data = await Repository.create(userInputs);
       if (data) {
         // Convert data to plain object and modify aadhaarPhoto

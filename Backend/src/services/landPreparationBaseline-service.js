@@ -9,7 +9,8 @@ const {
   removeDuplicateObjects,
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
-  markNotificationsAsRead
+  markNotificationsAsRead,
+  buildInitialFieldVerification, syncFieldVerification
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 class Service {
@@ -22,6 +23,17 @@ class Service {
             if (existingRecord) {
                 const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
                 skippedFields = verifiedFields || [];
+                const mergedPlot = {
+                    ...existingRecord.toObject(),
+                    ...userInputs,
+                };
+
+                userInputs.fieldVerification =
+                    syncFieldVerification(
+                        "LandPreparationBaseline",
+                        existingRecord.fieldVerification,
+                        mergedPlot
+                    );
                 if (auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: auditLogs } };
                 }
@@ -64,6 +76,11 @@ class Service {
                 }
             }
         } else {
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "LandPreparationBaseline",
+                    userInputs
+                );
             const data = await Repository.create(userInputs);
             if (data) {
                 if (data.dateOfApplication) {

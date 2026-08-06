@@ -2,7 +2,7 @@
 const Repository = require("../database/models/weeding");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -19,6 +19,17 @@ class Service {
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
+                const mergedPlot = {
+                    ...exist.toObject(),
+                    ...userInputs,
+                };
+
+                userInputs.fieldVerification =
+                    syncFieldVerification(
+                        "Weeding",
+                        exist.fieldVerification,
+                        mergedPlot
+                    );
                 if (result.auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
                 }
@@ -51,6 +62,11 @@ class Service {
                 return { status: false, msg: 'Failed to update' };
             }
         } else {
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "Weeding",
+                    userInputs
+                );
             const data = await Repository.create(userInputs);
             if (data) {
                 if (data.dateOfOperation) {
