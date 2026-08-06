@@ -10,9 +10,8 @@ const {
   buildEditAuditLogs,
   buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
-  buildConditionalFieldUpdates,
-  buildInitialFieldVerification
-} = require("../utils");
+  buildInitialFieldVerification, syncFieldVerification
+} = require("../utils/index");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
 
 class Service {
@@ -38,21 +37,26 @@ class Service {
                 }
             }
 
-            const { cleanedData, $set: conditionalSet, $unset } = buildConditionalFieldUpdates(
-                'OrganicAmendmentsBaseline',
-                existingRecord,
-                userInputs
-            );
+           
 
             const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
-
-            let updateQuery = {
-                $set: { ...cleanedData, ...conditionalSet },
+            const mergedPlot = {
+                ...existingRecord.toObject(),
+                ...userInputs,
             };
 
-            if (Object.keys($unset).length > 0) {
-                updateQuery.$unset = $unset;
-            }
+            userInputs.fieldVerification =
+                syncFieldVerification(
+                    "OrganicAmendmentsBaseline",
+                   existingRecord.fieldVerification,
+                    mergedPlot
+                );
+            let updateQuery = {
+                $set: {
+                    ...userInputs,
+                    fieldVerification: userInputs.fieldVerification
+                }
+            };
             if (auditLogs.length > 0) {
                 updateQuery.$push = { auditLogs: { $each: auditLogs } };
             }
@@ -95,10 +99,13 @@ class Service {
                 }
             }
 
-            const { cleanedData } = buildConditionalFieldUpdates('OrganicAmendmentsBaseline', {}, userInputs);
-            cleanedData.fieldVerification = buildInitialFieldVerification('OrganicAmendmentsBaseline', cleanedData);
-
-            const data = await Repository.create(cleanedData);
+            
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "OrganicAmendmentsBaseline",
+                    userInputs
+                );
+            const data = await Repository.create(userInputs);
             if (data) {
                 if (data.dateOfApplication) {
                     const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.organicAmendmentsBaseline);

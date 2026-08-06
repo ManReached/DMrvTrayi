@@ -1,7 +1,7 @@
 const Repository = require("../database/models/organicInputs");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -18,6 +18,18 @@ class Service {
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
+                const mergedPlot = {
+                    ...exist.toObject(),
+                    ...userInputs,
+                };
+
+                userInputs.fieldVerification =
+                    syncFieldVerification(
+                        "OrganicInputs",
+                        exist.fieldVerification,
+                        mergedPlot
+                    );
+
                 if (result.auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
                 }
@@ -50,6 +62,13 @@ class Service {
                 return { status: false, msg: 'Failed to Update' };
             }
         } else {
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "OrganicInputs",
+                    userInputs
+                );
+
+
             const data = await Repository.create(userInputs);
             if (data) {
                 if (data.dateOfApplication) {

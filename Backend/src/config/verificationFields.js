@@ -637,10 +637,8 @@ const CONDITIONAL_VERIFICATION_FIELDS = {
         "pumpTypeOfBore",
         "pumpHP",
         "diameterOfPump",
-        "kharifIrrigation.numberOfDays",
-        "kharifIrrigation.averageTimePerAcreInHours",
-        "rabiIrrigation.numberOfDays",
-        "rabiIrrigation.averageTimePerAcreInHours",
+        "kharifIrrigation",
+        "rabiIrrigation",
       ],
     },
   },
@@ -657,18 +655,15 @@ const CONDITIONAL_VERIFICATION_FIELDS = {
 
   SoilAmendmentsBaseline: {
     "calciticLimestoneDolomite.isApplied": {
-      true: [
-        "calciticLimestoneDolomite.quantityInKg",
-        "calciticLimestoneDolomite.dateOfApplication",
-      ],
+      true: ["calciticLimestoneDolomite"],
     },
 
     "biochar.isApplied": {
-      true: ["biochar.quantityInKg", "biochar.dateOfApplication"],
+      true: ["biochar"],
     },
 
     "methanotrophs.isApplied": {
-      true: ["methanotrophs.quantityInKg", "methanotrophs.dateOfApplication"],
+      true: ["methanotrophs"],
     },
   },
 

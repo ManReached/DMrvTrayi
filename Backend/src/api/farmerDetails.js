@@ -82,6 +82,10 @@ module.exports = (app) => {
 
     app.post("/farmerDetails/offline", UserAuth, async (req, res, next) => {
         try {
+            return res.json({
+            status: true,
+            msg: "Test",
+        });
             const data = await service.UpdateAll(req);
             return res.json(data);
         } catch (error) {

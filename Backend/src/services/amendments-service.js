@@ -2,7 +2,7 @@
 const Repository = require("../database/models/amendments");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -18,6 +18,19 @@ class Service {
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
+                const mergedPlot = {
+                    ...exist.toObject(),
+                    ...userInputs,
+                };
+
+                userInputs.fieldVerification =
+                    syncFieldVerification(
+                        "Amendments",
+                        exist.fieldVerification,
+                        mergedPlot
+                    );
+
+
                 if (result.auditLogs.length > 0) updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
                 if (resubmittedFields.length > 0) {
                     updateQuery.$set = { ...updateQuery.$set, ...buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING) };
@@ -35,6 +48,11 @@ class Service {
                 return { status: false, msg: 'Failed to update' };
             }
         } else {
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "Amendments",
+                    userInputs
+                );
             const data = await Repository.create(userInputs);
             if (data)
                 return { status: true, msg: 'Added successfully', data:[data] };
