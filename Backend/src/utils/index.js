@@ -320,7 +320,7 @@ module.exports.isValidFieldVerificationKey = (fieldName) => {
   );
 };
 
-module.exports.validateOverallVerificationEligibility = (resource) => {
+module.exports.manualUpdateVerifiationCheck = (resource) => {
   if (!resource) {
     return {
       status: false,
@@ -763,6 +763,61 @@ module.exports.buildFieldVerificationStatusUpdate = (
   return updates;
 };
 
+function isFieldVerificationComplete(fieldVerification) {
+  if (!fieldVerification) return true;
+
+  const verification =
+    fieldVerification instanceof Map
+      ? Object.fromEntries(fieldVerification)
+      : fieldVerification;
+
+  return Object.values(verification).every(
+    (field) => field?.status === FIELD_STATUS.VERIFIED
+  );
+}
+
+module.exports.validateOverallVerificationEligibility = (document) => {
+  // Root verification
+  if (!isFieldVerificationComplete(document.fieldVerification)) {
+    return {
+      status: false,
+      msg: "Root level verification is incomplete.",
+    };
+  }
+
+  // Operations
+  if (Array.isArray(document.operations)) {
+    for (const operation of document.operations) {
+      if (
+        !isFieldVerificationComplete(
+          operation.operationItems?.fieldVerification
+        )
+      ) {
+        return {
+          status: false,
+          msg: `Operation '${operation.operationName}' verification is incomplete.`,
+        };
+      }
+
+      // Fertilizers
+      const fertilizers = operation.operationItems?.fertilizer || [];
+
+      for (const fertilizer of fertilizers) {
+        if (!isFieldVerificationComplete(fertilizer.fieldVerification)) {
+          return {
+            status: false,
+            msg: `Fertilizer verification is incomplete.`,
+          };
+        }
+      }
+    }
+  }
+
+  return {
+    status: true,
+    msg: "All verification completed.",
+  };
+};
 module.exports.markNotificationsAsRead = async ({
   resourceName,
   resourceId,
