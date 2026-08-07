@@ -27,7 +27,7 @@ const path = require("path");
 
 const serviceAccount = require(path.resolve(
   __dirname,
-  "../../mrvtraryi-firebase-adminsdk-fbsvc-6be4d1d446.json"
+  "../../mrvtraryi-firebase-adminsdk-fbsvc-4213035e95.json"
 ));
 
 if (!admin.apps.length) {
