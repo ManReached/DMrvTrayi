@@ -8,12 +8,13 @@ const {
   buildVerificationUpdate,
   isValidFieldVerificationKey,
   validateOverallVerificationEligibility,
-  manualUpdateVerifiationCheck
+  manualUpdateVerifiationCheck,
 } = require("../utils/index");
 const NotificationService = require("./dataCollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
 const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
+const DataCollectorRepository = require("../database/models/dataCollector");
 const { v4: uuid } = require("uuid");
 class Service {
   async updateFieldVerification(req) {
@@ -266,6 +267,28 @@ class Service {
               resourceId: id,
               resourceName: resource,
             });
+
+            const dataCollector = await DataCollectorRepository.findOne({
+              id: dcId,
+            });
+            if (dataCollector?.deviceToken) {
+              await notification({
+                to: dataCollector.deviceToken,
+                notification: {
+                  title: "Field Verification Required",
+                  body: `${fieldName} for Farmer ${farmerCode} has been marked as Unverified. Please review and update the details.`,
+                },
+                data: {
+                  farmerId,
+                  plotId,
+                  seasonId,
+                  resourceId: id,
+                  resourceName: resource,
+                  fieldName,
+                  status: FIELD_STATUS.UNVERIFIED,
+                },
+              });
+            }
           }
         } catch (error) {
           console.error(
