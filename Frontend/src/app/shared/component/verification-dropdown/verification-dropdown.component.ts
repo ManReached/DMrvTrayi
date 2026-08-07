@@ -22,6 +22,10 @@ export class VerificationDropdownComponent {
   @Input() objectId?: string;
   @Input() innerObjectId?: string;
 
+  get isReadOnly(): boolean {
+    return !this.currentStatus || this.currentStatus.toUpperCase() === 'READ_ONLY';
+  }
+
   @Output() statusChanged    = new EventEmitter<any>();
   @Output() commentSubmitted = new EventEmitter<any>();
 

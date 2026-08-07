@@ -345,6 +345,9 @@
       <app-verification-field-filters
         [fields]="getFarmerVerifiableFieldsList()"
         [activeFilter]="farmerFilter"
+        [resource]="'farmerDetails'"
+        [resourceId]="farmer?.id"
+        [resourceLabel]="'Farmer Details'"
         (filterChange)="farmerFilter = $event">
       </app-verification-field-filters>
 
@@ -872,6 +875,8 @@
             *ngIf="isVerificationEnabled(activeTab)"
             [fields]="getPopVerifiableFieldsList()"
             [activeFilter]="popFilter"
+            [resource]="getSubResourceName(activeTab)"
+            [resourceId]="activePopData?.id"
             (filterChange)="popFilter = $event">
           </app-verification-field-filters>
 

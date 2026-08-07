@@ -69,6 +69,7 @@ import { VerificationDropdownComponent } from './component/verification-dropdown
 import { TablePaginationComponent } from './component/table-pagination/table-pagination.component';
 import { RowsPerPageSelectorComponent } from './component/rows-per-page-selector/rows-per-page-selector.component';
 import { ResourceProgressRingComponent } from './components/resource-progress-ring/resource-progress-ring.component';
+import { ContinueVerificationBannerComponent } from './components/continue-verification-banner/continue-verification-banner.component';
 
 @NgModule({
   declarations: [
@@ -128,7 +129,8 @@ import { ResourceProgressRingComponent } from './components/resource-progress-ri
     VerificationDropdownComponent,
     TablePaginationComponent,
     RowsPerPageSelectorComponent,
-    ResourceProgressRingComponent
+    ResourceProgressRingComponent,
+    ContinueVerificationBannerComponent
   ],
   imports: [
     CommonModule,
@@ -161,7 +163,8 @@ import { ResourceProgressRingComponent } from './components/resource-progress-ri
     VerificationDropdownComponent,
     TablePaginationComponent,
     RowsPerPageSelectorComponent,
-    ResourceProgressRingComponent
+    ResourceProgressRingComponent,
+    ContinueVerificationBannerComponent
   ],
   providers: [DatePipe,CsvService]
 })

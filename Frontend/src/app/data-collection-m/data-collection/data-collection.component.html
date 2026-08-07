@@ -1,16 +1,49 @@
 <div class="trayi-page">
-  <!-- Aligned Toolbar -->
+  <!-- Continue Verification Push Notification Banner -->
+  <app-continue-verification-banner
+    *ngIf="mostRecentFarmer && !isBannerDismissed"
+    [farmer]="mostRecentFarmer"
+    [progress]="getContinueFarmerSummary()"
+    [lastWorkedText]="formatLastWorked(mostRecentFarmer.lastWorkedAt)"
+    (continue)="continueVerification()"
+    (dismiss)="dismissBanner()">
+  </app-continue-verification-banner>
+
+  <!-- Quick Filter Chips & Toolbar (PART 1 & PART 8) -->
   <div class="trayi-toolbar">
-    <div class="toolbar-left">
+    <div class="toolbar-left flex-wrap-left">
       <button class="btn-trayi btn-trayi--primary" (click)="addFarmer()" id="create-farmer-btn">
         <i class="fa fa-plus"></i> Create New Farmer
       </button>
+
+      <!-- Status Quick Filter Chips -->
+      <div class="status-filter-chips">
+        <button type="button" class="chip-item" [class.chip-item--active]="activeFilterTab === 'ALL'" (click)="setFilterTab('ALL')">
+          All <span class="chip-badge">{{ dynamicCounts.all }}</span>
+        </button>
+
+        <button type="button" class="chip-item chip-item--pending" [class.chip-item--active]="activeFilterTab === 'PENDING'" (click)="setFilterTab('PENDING')">
+          Pending <span class="chip-badge">{{ dynamicCounts.pending }}</span>
+        </button>
+
+        <button type="button" class="chip-item chip-item--in-progress" [class.chip-item--active]="activeFilterTab === 'IN_PROGRESS'" (click)="setFilterTab('IN_PROGRESS')">
+          In Progress <span class="chip-badge">{{ dynamicCounts.inProgress }}</span>
+        </button>
+
+        <button type="button" class="chip-item chip-item--completed" [class.chip-item--active]="activeFilterTab === 'COMPLETED'" (click)="setFilterTab('COMPLETED')">
+          Completed <span class="chip-badge">{{ dynamicCounts.completed }}</span>
+        </button>
+
+        <button type="button" class="chip-item chip-item--recently-worked" [class.chip-item--active]="activeFilterTab === 'RECENTLY_WORKED'" (click)="setFilterTab('RECENTLY_WORKED')">
+          Recently Worked <span class="chip-badge">{{ dynamicCounts.recentlyWorked }}</span>
+        </button>
+      </div>
     </div>
     
     <div class="toolbar-right">
       <div class="trayi-search-wrapper">
         <i class="fa fa-search search-icon"></i>
-        <input type="text" [(ngModel)]="filterData" (keyup)="applyFilter($event)" 
+        <input type="text" [ngModel]="filterData" (input)="applyFilter($event)" 
                placeholder="Search by name, ID or collector..." id="farmer-search-input">
       </div>
       <div class="toolbar-actions">
@@ -29,13 +62,18 @@
     <table mat-table [dataSource]="dataSourceCollection.data.length > 0 && dataSourceCollection.filteredData.length > 0 ? dataSourceCollection : emptyData" 
            matSort class="trayi-modern-table">
 
-      <!-- Farmer Name Column -->
+      <!-- Farmer Name Column (PART 5 Resume Badge) -->
       <ng-container matColumnDef="farmerName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header> Farmer Name </th>
         <td mat-cell *matCellDef="let row">
           <div class="user-identity">
             <div class="user-avatar-small">{{ row?.farmerName?.charAt(0) }}</div>
-            <span class="user-name-text">{{ row?.farmerName }}</span>
+            <div class="user-name-wrapper">
+              <span class="user-name-text">{{ row?.farmerName }}</span>
+              <span class="badge-resume" *ngIf="isResumeFarmer(row)" title="Most recently edited farmer">
+                <i class="fa fa-play"></i> Resume
+              </span>
+            </div>
           </div>
         </td>
       </ng-container>
@@ -72,13 +110,13 @@
         </td>
       </ng-container>
 
-      <!-- Verification Status Column -->
+      <!-- Verification Status Column (PART 6) -->
       <ng-container matColumnDef="verificationStatus">
         <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
         <td mat-cell *matCellDef="let row">
-          <span class="user-status-badge" [ngClass]="getStatusBadgeClass(row.verificationSummary)">
-            <span class="status-dot-symbol">{{ getStatusDot(row.verificationSummary) }}</span>
-            {{ getStatusLabel(row.verificationSummary) }}
+          <span class="user-status-badge" [ngClass]="getStatusBadgeClass(row)">
+            <span class="status-dot-symbol">{{ getStatusDot(row) }}</span>
+            {{ getStatusLabel(row) }}
           </span>
         </td>
       </ng-container>

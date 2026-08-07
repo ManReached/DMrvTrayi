@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PERMISSION_MODULES } from 'src/app/shared/constants/permissions';
 
 @Injectable({
   providedIn: 'root',
@@ -96,29 +97,17 @@ export class UserService {
         return true;
       }
 
-      let Obj: any = {
-        Dashboard: ['/Dashboard'],
-        Profile: ['/Role', '/User'],
-        Regions: ['/State', '/District', '/Block', '/Village'],
-        Practice: ['/Practice'],
-        Projects: ['/Projects'],
-        Farmers: ['/Farmers', '/FarmerVerification'],
-        Clients: ['/Clients'],
-        DataCollectors: ['/DataCollectors'],
-        VerificationOfficers: ['/VerificationOfficers'],
-        Configurations: ['/CropType', '/Crop', '/Seeds', '/Intervention'],
-        MasterScreens: [
-          '/Machinetype',
-          '/Machinebrand',
-          '/Fertilizer',
-          '/SeedTreatment',
-          '/SeedTreatmentnames',
-          '/Chemicalname',
-        ],
-        Reports: ['/Reports'],
-        Notifications: ['/Notifications'],
-        DataCollectorTransfer: ['/dctransfer', '/dc-transfer'],
-      };
+      let Obj: any = {};
+      PERMISSION_MODULES.forEach((mod: any) => {
+        if (mod.routes) {
+          Obj[mod.id] = mod.routes;
+          if (mod.legacyKeys) {
+            mod.legacyKeys.forEach((lk: any) => {
+              Obj[lk] = mod.routes!;
+            });
+          }
+        }
+      });
 
       // Allow VerificationOfficer role to access their specific routes
       if (userInformation?.data?.roleName === 'VerificationOfficer' ||

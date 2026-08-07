@@ -1,12 +1,14 @@
-import { Component, OnInit, OnDestroy, HostListener, ViewChild, TemplateRef, ViewEncapsulation, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ViewChild, TemplateRef, ViewEncapsulation, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { Subscription } from 'rxjs';
 import { FarmerDetailsService } from './services/farmer-details.service';
-import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics } from './services/verification.service';
+import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, getFieldVerificationEntry } from './services/verification.service';
+import { VerificationStoreService } from 'src/app/services/verificationStore.service';
 import { HistoryService } from './services/history.service';
+import { RecentlyWorkedService } from 'src/app/services/recently-worked.service';
 import { getResourceStatusConfig, ResourceStatusConfig } from './config/resource-status.config';
 
 export interface PopFieldDescriptor {
@@ -248,6 +250,10 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
   clearTabSummariesCache(): void {
     this.tabSummariesCache.clear();
+  }
+
+  invalidateTabSummaryCache(): void {
+    this.clearTabSummariesCache();
   }
 
   getTabSummary(tabKey: string): ResourceTabSummary {
@@ -494,7 +500,10 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     private imageViewer: ImageViewerService,
     private farmerDetailsService: FarmerDetailsService,
     private verificationService: VerificationService,
-    private historyService: HistoryService
+    private historyService: HistoryService,
+    private cdr: ChangeDetectorRef,
+    private verificationStoreService: VerificationStoreService,
+    private recentlyWorkedService: RecentlyWorkedService
   ) {}
 
   ngOnInit(): void {
@@ -507,9 +516,36 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     }
     this.loadFarmer(id);
 
+    const targetResource = this.route.snapshot.queryParamMap.get('resource');
+    const targetSection  = this.route.snapshot.queryParamMap.get('section');
+    const targetField    = this.route.snapshot.queryParamMap.get('field');
+
+    if (targetResource) {
+      setTimeout(() => this.setTab(targetResource as any), 300);
+    }
+    if (targetSection) {
+      this.sections[targetSection] = true;
+    }
+    if (targetField) {
+      setTimeout(() => {
+        const el = document.getElementById(`field-${targetField}`) ||
+                   document.querySelector(`[data-field="${targetField}"]`) ||
+                   document.querySelector(`.${targetField}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('highlight-pulse');
+          setTimeout(() => el.classList.remove('highlight-pulse'), 3500);
+        }
+      }, 800);
+    }
+
     // Subscribe to global verification status changes (e.g. from app-verification-status or comments modal)
     this.verificationSub = this.verificationService.statusChanged$.subscribe(({ resource, fieldName, entityId, data }) => {
       console.log('[FarmerDetails] statusChanged event received:', resource, fieldName, entityId, data);
+      
+      // Instantly invalidate cached summaries so top progress rings recalculate reactively!
+      this.clearTabSummariesCache();
+
       if (resource === 'farmerDetails') {
         this.farmer = Array.isArray(data) ? data[0] : data;
         this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
@@ -523,6 +559,17 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         } else {
           this.reloadActivePop();
         }
+      }
+
+      // Notify verification store of updated state
+      this.verificationStoreService.notifyVerificationChanged(resource, entityId);
+
+      // Instantly trigger change detection so UI summary cards & circles update immediately
+      this.cdr.markForCheck();
+      try {
+        this.cdr.detectChanges();
+      } catch (e) {
+        // Safe guard against change detection cycle
       }
     });
   }
@@ -575,6 +622,16 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         if (res?.status && res.data) {
           this.farmer = Array.isArray(res.data) ? res.data[0] : res.data;
           this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
+
+          const summary = this.farmer?.verificationSummary;
+          this.recentlyWorkedService.recordActivity(this.farmer.id || id, {
+            farmerCode: this.farmer?.farmerCode,
+            farmerName: this.farmer?.farmerName,
+            verifiedResources: summary?.verifiedResources,
+            totalResources: summary?.totalResources,
+            percentage: summary?.percentage,
+          });
+
           this.loadPlots(this.farmer.id);
         } else {
           this.error = true;
@@ -1317,10 +1374,9 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   /* ════════════════════════════════════════════════
      FIELD VERIFICATION HELPERS
   ════════════════════════════════════════════════ */
-  getFieldVerification(key: string): any {
-    if (!this.farmer?.fieldVerification) return null;
-    const fv = this.farmer.fieldVerification;
-    return typeof fv.get === 'function' ? fv.get(key) : fv[key];
+  getFieldVerificationEntry(key: string): Record<string, unknown> | null {
+    if (!this.farmer) return null;
+    return getFieldVerificationEntry(this.farmer, key);
   }
 
   getFieldStatus(key: string, operationItems?: any): VerificationStatus {

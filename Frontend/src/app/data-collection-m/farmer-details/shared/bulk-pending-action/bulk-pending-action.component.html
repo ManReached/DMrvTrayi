@@ -1,0 +1,23 @@
+<div class="fd-bulk-action-wrapper">
+  <!-- Active Bulk Action Button when pendingCount > 0 -->
+  <button
+    *ngIf="pendingCount > 0; else allVerifiedBadge"
+    type="button"
+    class="fd-btn-bulk-verify"
+    [disabled]="disabled || (bulkVerificationService.isLoading$ | async)"
+    (click)="onVerifyAllPending()"
+    [title]="'Verify all ' + pendingCount + ' pending fields'"
+    id="btn-verify-all-pending"
+  >
+    <i class="fa" [ngClass]="(bulkVerificationService.isLoading$ | async) ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>
+    <span>Verify {{ pendingCount }} Pending Fields</span>
+  </button>
+
+  <!-- Success State Chip when pendingCount === 0 -->
+  <ng-template #allVerifiedBadge>
+    <div class="fd-bulk-verified-badge" title="All fields in this section have been verified">
+      <i class="fa fa-check-circle"></i>
+      <span>All Fields Verified</span>
+    </div>
+  </ng-template>
+</div>

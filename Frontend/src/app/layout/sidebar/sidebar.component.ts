@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
+import { hasUserPermission } from 'src/app/shared/constants/permissions';
 
 @Component({
   selector: 'app-sidebar',
@@ -27,6 +28,11 @@ export class SidebarComponent implements OnInit {
 
   isActive(route: string): boolean {
     return this.router.url.includes(route);
+  }
+
+  hasPermission(permissionId: string): boolean {
+    if (this.PerMi === 'SuperAdmin') return true;
+    return hasUserPermission(this.PerMi, permissionId);
   }
 
   ngOnInit(): void {
