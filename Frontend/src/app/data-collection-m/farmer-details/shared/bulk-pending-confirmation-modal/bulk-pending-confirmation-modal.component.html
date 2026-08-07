@@ -1,0 +1,114 @@
+<div class="fd-bulk-modal-backdrop" *ngIf="isOpen$ | async" (click)="onBackdropClick($event)">
+  <div class="fd-bulk-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="bulk-modal-title" (click)="$event.stopPropagation()">
+    
+    <!-- Modal Header -->
+    <div class="fd-bulk-modal-header">
+      <div class="fd-bulk-modal-header-icon">
+        <i class="fa fa-check-circle"></i>
+      </div>
+      <div class="fd-bulk-modal-header-text">
+        <h3 class="fd-bulk-modal-title" id="bulk-modal-title">Verify All Pending Fields</h3>
+        <p class="fd-bulk-modal-subtitle">You are about to verify all pending verification fields for this resource.</p>
+      </div>
+      <button 
+        type="button" 
+        class="fd-bulk-modal-close-btn" 
+        (click)="onCancel()" 
+        [disabled]="isLoading$ | async"
+        aria-label="Close modal"
+        id="btn-close-bulk-modal"
+      >
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="fd-bulk-modal-body" *ngIf="context$ | async as ctx">
+      
+      <!-- Summary Card Inside Modal -->
+      <div class="fd-bulk-summary-card">
+        <div class="fd-bulk-summary-row fd-bulk-summary-row--header">
+          <span class="fd-bulk-summary-label">Resource</span>
+          <span class="fd-bulk-summary-value fd-bulk-resource-tag">
+            <i class="fa fa-folder-open-o"></i> {{ ctx.resourceLabel }}
+          </span>
+        </div>
+        
+        <div class="fd-bulk-summary-grid">
+          <div class="fd-bulk-stat-item fd-bulk-stat-item--pending">
+            <div class="fd-bulk-stat-icon"><i class="fa fa-clock-o"></i></div>
+            <div class="fd-bulk-stat-content">
+              <span class="fd-bulk-stat-label">Pending Fields</span>
+              <span class="fd-bulk-stat-value text-warning">{{ ctx.stats.pending }}</span>
+            </div>
+          </div>
+
+          <div class="fd-bulk-stat-item fd-bulk-stat-item--verified">
+            <div class="fd-bulk-stat-icon"><i class="fa fa-check-circle"></i></div>
+            <div class="fd-bulk-stat-content">
+              <span class="fd-bulk-stat-label">Already Verified</span>
+              <span class="fd-bulk-stat-value text-success">{{ ctx.stats.verified }}</span>
+            </div>
+          </div>
+
+          <div class="fd-bulk-stat-item fd-bulk-stat-item--unverified">
+            <div class="fd-bulk-stat-icon"><i class="fa fa-times-circle"></i></div>
+            <div class="fd-bulk-stat-content">
+              <span class="fd-bulk-stat-label">Already Unverified</span>
+              <span class="fd-bulk-stat-value text-danger">{{ ctx.stats.unverified }}</span>
+            </div>
+          </div>
+
+          <div class="fd-bulk-stat-item fd-bulk-stat-item--total">
+            <div class="fd-bulk-stat-icon"><i class="fa fa-list"></i></div>
+            <div class="fd-bulk-stat-content">
+              <span class="fd-bulk-stat-label">Total Fields</span>
+              <span class="fd-bulk-stat-value text-primary">{{ ctx.stats.total }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warning Callout Box -->
+      <div class="fd-bulk-warning-box">
+        <div class="fd-bulk-warning-icon">
+          <i class="fa fa-exclamation-triangle"></i>
+        </div>
+        <div class="fd-bulk-warning-text">
+          <strong>Important Note</strong>
+          <p>
+            Only fields currently marked as <strong>Pending</strong> will be updated. 
+            Already Verified and Unverified fields will remain unchanged. 
+            This action cannot be partially undone.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Modal Footer Actions -->
+    <div class="fd-bulk-modal-footer" *ngIf="context$ | async as ctx">
+      <button 
+        type="button" 
+        class="fd-btn-cancel" 
+        (click)="onCancel()" 
+        [disabled]="isLoading$ | async"
+        id="btn-cancel-bulk-verify"
+      >
+        Cancel
+      </button>
+
+      <button 
+        type="button" 
+        class="fd-btn-confirm" 
+        (click)="onConfirm()" 
+        [disabled]="isLoading$ | async"
+        id="btn-confirm-bulk-verify"
+      >
+        <i class="fa" [ngClass]="(isLoading$ | async) ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>
+        <span>{{ (isLoading$ | async) ? 'Verifying...' : ('Verify ' + ctx.stats.pending + ' Pending Fields') }}</span>
+      </button>
+    </div>
+
+  </div>
+</div>

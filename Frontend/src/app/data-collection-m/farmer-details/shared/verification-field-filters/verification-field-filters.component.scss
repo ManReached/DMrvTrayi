@@ -89,13 +89,29 @@ $text-muted:     #94a3b8;
   &.text-secondary { color: $text-secondary; }
 }
 
-.fd-verif-filter-chips-wrapper {
+.fd-verif-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid $border;
+  padding-top: 16px;
+  flex-wrap: wrap;
+}
+
+.fd-verif-toolbar__left {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  border-top: 1px solid $border;
-  padding-top: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-verif-toolbar__right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .fd-verif-filter-title {
@@ -177,5 +193,22 @@ $text-muted:     #94a3b8;
       border-color: #64748b;
       color: #fff;
     }
+  }
+}
+
+@media (max-width: 992px) {
+  .fd-verif-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .fd-verif-toolbar__left {
+    width: 100%;
+  }
+
+  .fd-verif-toolbar__right {
+    width: 100%;
+    justify-content: flex-start;
   }
 }

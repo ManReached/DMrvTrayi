@@ -12,6 +12,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
 import { AddRoleComponent } from 'src/app/shared/component/add-role/add-role.component';
+import { mapLegacyPermissions } from 'src/app/shared/constants/permissions';
 
 @Component({
   selector: 'app-role',
@@ -42,6 +43,10 @@ export class RoleComponent implements AfterViewInit {
     private _apiservice: ApiService,
     private session: SessionService
   ) {}
+
+  formatPermissions(permissions: any): string[] {
+    return mapLegacyPermissions(permissions);
+  }
 
   ngOnInit(): void {
     const cached = localStorage.getItem('role_page_size');

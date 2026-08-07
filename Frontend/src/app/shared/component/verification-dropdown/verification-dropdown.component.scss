@@ -28,6 +28,30 @@ $radius-card:  10px;
   gap: 8px;
 }
 
+// ─── Read Only Badge ─────────────────────────────────────────────────────────
+
+.fvs-readonly-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: $radius-pill;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  cursor: not-allowed;
+  user-select: none;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  i {
+    font-size: 11px;
+    color: #64748b;
+  }
+}
+
 // ─── History Button ───────────────────────────────────────────────────────────
 
 .fvs-history-btn {

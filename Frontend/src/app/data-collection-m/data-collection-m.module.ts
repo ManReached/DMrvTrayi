@@ -27,6 +27,8 @@ import { BoundaryComparisonComponent } from './farmer-details/shared/boundary-co
 import { OverallVerificationStatusComponent } from './farmer-details/shared/overall-verification-status/overall-verification-status.component';
 import { VerificationFieldFiltersComponent } from './farmer-details/shared/verification-field-filters/verification-field-filters.component';
 import { VerificationFilterSectionDirective } from './farmer-details/shared/verification-field-filters/verification-filter-section.directive';
+import { BulkPendingActionComponent } from './farmer-details/shared/bulk-pending-action/bulk-pending-action.component';
+import { BulkPendingConfirmationModalComponent } from './farmer-details/shared/bulk-pending-confirmation-modal/bulk-pending-confirmation-modal.component';
 
 @NgModule({
   declarations: [
@@ -45,7 +47,9 @@ import { VerificationFilterSectionDirective } from './farmer-details/shared/veri
     BoundaryComparisonComponent,
     OverallVerificationStatusComponent,
     VerificationFieldFiltersComponent,
-    VerificationFilterSectionDirective
+    VerificationFilterSectionDirective,
+    BulkPendingActionComponent,
+    BulkPendingConfirmationModalComponent
   ],
   imports: [
     CommonModule,

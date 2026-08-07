@@ -16,7 +16,7 @@
 
       <!-- Dashboard -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Dashboard') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Dashboard')">
         <a routerLink="/Dashboard" class="nav-link" id="nav-dashboard">
           <span class="nav-icon">
             <i class="fa fa-th-large"></i>
@@ -27,7 +27,7 @@
 
       <!-- Profile -->
       <li class="nav-item has-sub" [class.sub-open]="activeSubMenuIndex === 0"
-          *ngIf="PerMi.includes('Profile') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Profile')">
         <div class="nav-link nav-link--group" (click)="toggleSubMenu(0)" id="nav-profile">
           <span class="nav-icon"><i class="fa fa-user-circle"></i></span>
           <span class="nav-label">Profile</span>
@@ -41,7 +41,7 @@
 
       <!-- Region -->
       <li class="nav-item has-sub" [class.sub-open]="activeSubMenuIndex === 1"
-          *ngIf="PerMi.includes('Regions') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Region')">
         <div class="nav-link nav-link--group" (click)="toggleSubMenu(1)" id="nav-region">
           <span class="nav-icon"><i class="fa fa-map-marker"></i></span>
           <span class="nav-label">Region</span>
@@ -57,7 +57,7 @@
 
       <!-- Practices -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Practice') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Practices')">
         <a routerLink="/Practice" class="nav-link" id="nav-practice">
           <span class="nav-icon"><i class="fa fa-leaf"></i></span>
           <span class="nav-label">Practices</span>
@@ -66,7 +66,7 @@
 
       <!-- Project -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Projects') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Project')">
         <a routerLink="/Projects" class="nav-link" id="nav-projects">
           <span class="nav-icon"><i class="fa fa-briefcase"></i></span>
           <span class="nav-label">Project</span>
@@ -75,7 +75,7 @@
 
       <!-- Clients -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Clients') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Clients')">
         <a routerLink="/Clients" class="nav-link" id="nav-clients">
           <span class="nav-icon"><i class="fa fa-building"></i></span>
           <span class="nav-label">Clients</span>
@@ -84,45 +84,43 @@
 
       <!-- Data Collector -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('DataCollectors') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Data Collector')">
         <a routerLink="/DataCollectors" class="nav-link" id="nav-datacollector">
           <span class="nav-icon"><i class="fa fa-database"></i></span>
           <span class="nav-label">Data Collector</span>
         </a>
       </li>
 
-      <!-- Verification Officers -->
+      <!-- Verification Officer -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('VerificationOfficers') || PerMi.includes('DataCollectors') || PerMi === 'SuperAdmin' || isAdmin">
+          *ngIf="hasPermission('Verification Officer') || hasPermission('Data Collector') || isAdmin">
         <a routerLink="/VerificationOfficers" class="nav-link" id="nav-verification-officers">
           <span class="nav-icon"><i class="fa fa-id-badge"></i></span>
           <span class="nav-label">Verification Officer</span>
         </a>
       </li>
 
-      <!-- Farmers -->
-      <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Farmers') || PerMi === 'SuperAdmin'">
-        <a routerLink="/Farmers" class="nav-link" id="nav-farmers">
-          <span class="nav-icon"><i class="fa fa-users"></i></span>
-          <span class="nav-label">Farmers</span>
-        </a>
-      </li>
-
       <!-- Farmer Verification -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Farmers') || PerMi === 'SuperAdmin'">
-        <a routerLink="/FarmerVerification" class="nav-link" id="nav-farmer-verification">
-          <span class="nav-icon"><i class="fa fa-user"></i></span>
+          *ngIf="hasPermission('Farmer Verification')">
+        <a routerLink="/Farmers" class="nav-link" id="nav-farmers">
+          <span class="nav-icon"><i class="fa fa-users"></i></span>
           <span class="nav-label">Farmer Verification</span>
         </a>
       </li>
 
-
+      <!-- Data Mapping -->
+      <li class="nav-item" routerLinkActive="active"
+          *ngIf="hasPermission('Data Mapping')">
+        <a routerLink="/FarmerVerification" class="nav-link" id="nav-data-mapping">
+          <span class="nav-icon"><i class="fa fa-user"></i></span>
+          <span class="nav-label">Data Mapping</span>
+        </a>
+      </li>
 
       <!-- Configurations -->
       <li class="nav-item has-sub" [class.sub-open]="activeSubMenuIndex === 2"
-          *ngIf="PerMi.includes('Configurations') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Configurations')">
         <div class="nav-link nav-link--group" (click)="toggleSubMenu(2)" id="nav-config">
           <span class="nav-icon"><i class="fa fa-cog"></i></span>
           <span class="nav-label">Configurations</span>
@@ -136,9 +134,9 @@
         </ul>
       </li>
 
-      <!-- MasterScreens -->
+      <!-- Master Screens -->
       <li class="nav-item has-sub" [class.sub-open]="activeSubMenuIndex === 3"
-          *ngIf="PerMi.includes('MasterScreens') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Master Screens')">
         <div class="nav-link nav-link--group" (click)="toggleSubMenu(3)" id="nav-master">
           <span class="nav-icon"><i class="fa fa-sliders"></i></span>
           <span class="nav-label">Master Screens</span>
@@ -164,7 +162,7 @@
 
       <!-- Reports -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Reports') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Reports')">
         <a routerLink="/Reports" class="nav-link" id="nav-reports">
           <span class="nav-icon"><i class="fa fa-bar-chart"></i></span>
           <span class="nav-label">Reports</span>
@@ -173,7 +171,7 @@
 
       <!-- Notifications -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('Notifications') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('Notifications')">
         <a routerLink="/Notifications" class="nav-link" id="nav-notifications">
           <span class="nav-icon"><i class="fa fa-bell"></i></span>
           <span class="nav-label">Notifications</span>
@@ -182,7 +180,7 @@
 
       <!-- DC Transfer -->
       <li class="nav-item" routerLinkActive="active"
-          *ngIf="PerMi.includes('DataCollectorTransfer') || PerMi === 'SuperAdmin'">
+          *ngIf="hasPermission('DC Transfer')">
         <a routerLink="/dctransfer" class="nav-link" id="nav-dctransfer">
           <span class="nav-icon"><i class="fa fa-exchange"></i></span>
           <span class="nav-label">DC Transfer</span>
@@ -193,7 +191,7 @@
       <li class="nav-section-divider"></li>
 
       <!-- My Profile -->
-      <li class="nav-item" routerLinkActive="active">
+      <li class="nav-item" routerLinkActive="active" *ngIf="hasPermission('My Profile')">
         <a routerLink="/my-profile" class="nav-link" id="nav-my-profile">
           <span class="nav-icon"><i class="fa fa-user-circle-o"></i></span>
           <span class="nav-label">My Profile</span>
@@ -201,10 +199,18 @@
       </li>
 
       <!-- Help & Support -->
-      <li class="nav-item" routerLinkActive="active">
+      <li class="nav-item" routerLinkActive="active" *ngIf="hasPermission('Help & Support')">
         <a routerLink="/help-support" class="nav-link" id="nav-help-support">
           <span class="nav-icon"><i class="fa fa-life-ring"></i></span>
           <span class="nav-label">Help &amp; Support</span>
+        </a>
+      </li>
+
+      <!-- Notes -->
+      <li class="nav-item" routerLinkActive="active" *ngIf="hasPermission('Notes')">
+        <a routerLink="/Notes" class="nav-link" id="nav-notes">
+          <span class="nav-icon"><i class="fa fa-sticky-note-o"></i></span>
+          <span class="nav-label">Notes</span>
         </a>
       </li>
 
