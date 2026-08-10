@@ -4094,6 +4094,22 @@ projectData.tasks = {
     }
   }
 
+  async versionUpdate(req) {
+    const {version_number} = req.body;
+    let version = await Version.findOne();
+    if (version) {
+      version.version_number = version_number;
+      await version.save();
+      return {
+        status: true,
+        msg: "Version updated successfully",
+        data: version,
+      };
+    } else {
+      return { status: false, msg: "Version not found" };
+    }
+  }
+
   async EnrichExcelWithFarmerCodes(excelBuffer, columnMapping) {
     try {
       const startTime = Date.now();
