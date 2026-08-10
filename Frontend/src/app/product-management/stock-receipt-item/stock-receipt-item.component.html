@@ -1,0 +1,262 @@
+<div class="trayi-page">
+  
+  <div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="page-title">Stock Receipt Item Management</h1>
+      <p class="page-subtitle text-muted mb-0">Track individual items, quantities, and pricing linked to stock receipts</p>
+    </div>
+
+    <button *ngIf="!isReadOnly()" class="btn btn-success add-btn" (click)="openAddModal()">
+      <i class="fa fa-plus"></i> Add Receipt Item
+    </button>
+  </div>
+
+  <div class="trayi-card filter-card mb-4 p-3">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="search-box position-relative">
+          <i class="fa fa-search search-icon"></i>
+          <input type="text" class="form-control search-input" placeholder="Search product, variant, or receipt..."
+                 [value]="filterData" (input)="applyFilter($event)" (keyup.enter)="applySearch()">
+        </div>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" (click)="applySearch()">Search</button>
+        <button class="btn btn-light ms-2" (click)="clearFilter()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="trayi-card table-card">
+    
+    <div class="table-responsive" *ngIf="!loading && dataSource.data.length > 0">
+      <table mat-table [dataSource]="dataSource" class="trayi-table w-100">
+        
+        <ng-container matColumnDef="receipt">
+          <th mat-header-cell *matHeaderCellDef>Stock Receipt #</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge bg-light text-dark font-mono">{{ getReceiptNumber(element.stockReceiptId) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="product">
+          <th mat-header-cell *matHeaderCellDef>Product</th>
+          <td mat-cell *matCellDef="let element" class="fw-semibold">{{ getProductName(element.productId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="variant">
+          <th mat-header-cell *matHeaderCellDef>Variant</th>
+          <td mat-cell *matCellDef="let element">{{ getVariantName(element.productVariantId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef>Qty Received</th>
+          <td mat-cell *matCellDef="let element" class="fw-bold">{{ element.quantityReceived || 0 }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="purchasePrice">
+          <th mat-header-cell *matHeaderCellDef>Purchase Price (₹)</th>
+          <td mat-cell *matCellDef="let element">₹{{ element.purchasePrice | number:'1.2-2' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="totalAmount">
+          <th mat-header-cell *matHeaderCellDef>Total Amount (₹)</th>
+          <td mat-cell *matCellDef="let element" class="fw-bold text-success">₹{{ element.totalAmount | number:'1.2-2' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Actions</th>
+          <td mat-cell *matCellDef="let element" class="text-end">
+            <button class="btn btn-icon btn-light me-1" (click)="openViewModal(element)" title="View Details">
+              <i class="fa fa-eye text-primary"></i>
+            </button>
+
+            <ng-container *ngIf="!isReadOnly()">
+              <button class="btn btn-icon btn-light me-1" (click)="openEditModal(element)" title="Edit">
+                <i class="fa fa-pencil text-success"></i>
+              </button>
+              <button class="btn btn-icon btn-light" (click)="openDeleteModal(element.id || element._id)" title="Delete">
+                <i class="fa fa-trash text-danger"></i>
+              </button>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <div class="loading-state p-5 text-center" *ngIf="loading">
+      <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-muted mb-0">Loading receipt items...</p>
+    </div>
+
+    <div class="empty-state p-5 text-center" *ngIf="!loading && dataSource.data.length === 0">
+      <i class="fa fa-folder-open-o display-4 text-muted mb-3"></i>
+      <h5>No Stock Receipt Items Found</h5>
+      <p class="text-muted">No receipt items match your criteria.</p>
+      <button *ngIf="!isReadOnly()" class="btn btn-success btn-sm mt-2" (click)="openAddModal()">
+        Add First Receipt Item
+      </button>
+    </div>
+
+    <div class="table-footer p-3 d-flex align-items-center justify-content-between border-top flex-wrap gap-2"
+         *ngIf="!loading && dataSource.data.length > 0">
+      <span class="text-muted small">Total Records: {{ totalCount }}</span>
+      <div class="d-flex align-items-center gap-2">
+        <select class="form-select form-select-sm w-auto" [value]="pageSize" (change)="handlePageSizeChange($any($event.target).value)">
+          <option [value]="5">5 per page</option>
+          <option [value]="10">10 per page</option>
+          <option [value]="25">25 per page</option>
+          <option [value]="50">50 per page</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Add / Edit Modal -->
+<ng-template #addEditModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">{{ isEdit ? 'Edit Receipt Item' : 'Add New Receipt Item' }}</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="formGroup" (ngSubmit)="saveStockReceiptItem()">
+      
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label font-weight-bold">Stock Receipt <span class="text-danger">*</span></label>
+          <select formControlName="stockReceiptId" class="form-select">
+            <option value="">Select Stock Receipt</option>
+            <option *ngFor="let sr of stockReceipts" [value]="sr.id || sr._id">
+              {{ sr.receiptNumber }} (Supplier: {{ sr.supplierName }})
+            </option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('stockReceiptId')?.errors">
+            Stock receipt is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">Product <span class="text-danger">*</span></label>
+          <select formControlName="productId" class="form-select">
+            <option value="">Select Product</option>
+            <option *ngFor="let p of products" [value]="p.id || p._id">{{ p.name }}</option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('productId')?.errors">
+            Product is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">Product Variant <span class="text-danger">*</span></label>
+          <select formControlName="productVariantId" class="form-select">
+            <option value="">Select Variant</option>
+            <option *ngFor="let v of filteredVariants" [value]="v.id || v._id">{{ v.name }}</option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('productVariantId')?.errors">
+            Variant is required.
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">Quantity Received <span class="text-danger">*</span></label>
+          <input type="number" formControlName="quantityReceived" class="form-control" min="1">
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('quantityReceived')?.errors">
+            Quantity is required (min 1).
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">Purchase Price (₹) <span class="text-danger">*</span></label>
+          <input type="number" formControlName="purchasePrice" class="form-control" min="0" step="0.01">
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('purchasePrice')?.errors">
+            Purchase price is required.
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">Total Amount (₹)</label>
+          <input type="number" formControlName="totalAmount" class="form-control" readonly>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label font-weight-bold">Remarks</label>
+          <textarea formControlName="remarks" class="form-control" rows="2" placeholder="Item notes..."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer px-0 pb-0 pt-3">
+        <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+        <button type="submit" class="btn btn-success" [disabled]="submitting">
+          {{ submitting ? 'Saving...' : (isEdit ? 'Update Item' : 'Create Receipt Item') }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>
+
+<!-- View Details Modal -->
+<ng-template #viewDetailsModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">Stock Receipt Item Details</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body" *ngIf="selectedItem">
+    <div class="row g-3">
+      <div class="col-6">
+        <label class="text-muted small d-block">Stock Receipt #</label>
+        <span class="fw-bold font-mono">{{ getReceiptNumber(selectedItem.stockReceiptId) }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Product</label>
+        <span class="fw-bold">{{ getProductName(selectedItem.productId) }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Variant</label>
+        <span>{{ getVariantName(selectedItem.productVariantId) }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Quantity Received</label>
+        <span class="fw-bold">{{ selectedItem.quantityReceived || 0 }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Purchase Price</label>
+        <span>₹{{ selectedItem.purchasePrice | number:'1.2-2' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Total Amount</label>
+        <span class="fw-bold text-success">₹{{ selectedItem.totalAmount | number:'1.2-2' }}</span>
+      </div>
+      <div class="col-12" *ngIf="selectedItem.remarks">
+        <label class="text-muted small d-block">Remarks</label>
+        <span>{{ selectedItem.remarks }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="dismissModal()">Close</button>
+  </div>
+</ng-template>
+
+<!-- Delete Confirmation Modal -->
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title text-danger font-weight-bold">Confirm Delete</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <p class="mb-0">Are you sure you want to delete this stock receipt item?</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+    <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+  </div>
+</ng-template>

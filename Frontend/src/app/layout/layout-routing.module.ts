@@ -28,6 +28,16 @@ const routes: Routes = [
         canActivate: [AuthGuard],
       },
       {
+        path: 'warehouse-manager',
+        loadChildren: () => import('../warehouse-manager/warehouse-manager.module').then(mod => mod.WarehouseManagerModule),
+        canActivate: [AuthGuard],
+      },
+      {
+        path: 'product-management',
+        loadChildren: () => import('../product-management/product-management.module').then(mod => mod.ProductManagementModule),
+        canActivate: [AuthGuard],
+      },
+      {
         path: 'Role',
         loadChildren: () => import('../role-m/role-m.module').then(mod => mod.RoleMModule),
         canActivate: [AuthGuard],

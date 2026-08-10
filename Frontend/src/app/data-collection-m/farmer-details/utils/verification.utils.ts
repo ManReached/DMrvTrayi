@@ -60,6 +60,21 @@ export function isReadOnlyField(resourceData: unknown, fieldKey: string): boolea
 }
 
 /**
+ * Normalizes any raw verification status string into a standard frontend status enum value:
+ * 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY'
+ * 
+ * Handles case variations (e.g. 'verified', 'VERIFIED', 'Verified', 'read_only', 'READ ONLY').
+ */
+export function normalizeVerificationStatus(rawStatus: unknown): 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' {
+  if (rawStatus === null || rawStatus === undefined) return 'PENDING';
+  const str = String(rawStatus).trim().toUpperCase();
+  if (str === 'VERIFIED' || str === 'COMPLETED') return 'VERIFIED';
+  if (str === 'UNVERIFIED') return 'UNVERIFIED';
+  if (str === 'READ_ONLY' || str === 'READ ONLY' || str === 'READONLY') return 'READ_ONLY';
+  return 'PENDING';
+}
+
+/**
  * Evaluates and resolves the calculated verification status for a field key:
  * - 'VERIFIED' | 'PENDING' | 'UNVERIFIED' for verifiable fields
  * - 'READ_ONLY' for non-verifiable fields
@@ -73,6 +88,6 @@ export function resolveFieldStatus(resourceData: unknown, fieldKey: string): str
     return 'READ_ONLY';
   }
   const verif = getFieldVerificationEntry(resourceData, fieldKey);
-  const status = verif?.['status'];
-  return typeof status === 'string' ? status.toUpperCase() : 'PENDING';
+  return normalizeVerificationStatus(verif?.['status']);
 }
+

@@ -1,0 +1,285 @@
+<div class="trayi-page">
+  
+  <div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="page-title">Product Variant Management</h1>
+      <p class="page-subtitle text-muted mb-0">Manage pack sizes, barcodes, GST, and SKU variants</p>
+    </div>
+
+    <button *ngIf="!isReadOnly()" class="btn btn-success add-btn" (click)="openAddModal()">
+      <i class="fa fa-plus"></i> Add Product Variant
+    </button>
+  </div>
+
+  <div class="trayi-card filter-card mb-4 p-3">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="search-box position-relative">
+          <i class="fa fa-search search-icon"></i>
+          <input type="text" class="form-control search-input" placeholder="Search variant name, code, barcode..."
+                 [value]="filterData" (input)="applyFilter($event)" (keyup.enter)="applySearch()">
+        </div>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" (click)="applySearch()">Search</button>
+        <button class="btn btn-light ms-2" (click)="clearFilter()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="trayi-card table-card">
+    
+    <div class="table-responsive" *ngIf="!loading && dataSource.data.length > 0">
+      <table mat-table [dataSource]="dataSource" class="trayi-table w-100">
+        
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Variant Name</th>
+          <td mat-cell *matCellDef="let element" class="fw-semibold">{{ element.name || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="code">
+          <th mat-header-cell *matHeaderCellDef>Code</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge bg-light text-dark font-mono">{{ element.code || '—' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="product">
+          <th mat-header-cell *matHeaderCellDef>Parent Product</th>
+          <td mat-cell *matCellDef="let element">{{ getProductName(element.productId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="packSizeUnit">
+          <th mat-header-cell *matHeaderCellDef>Pack Size / Unit</th>
+          <td mat-cell *matCellDef="let element">{{ element.packSize }} {{ element.unit }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="barCode">
+          <th mat-header-cell *matHeaderCellDef>Barcode</th>
+          <td mat-cell *matCellDef="let element" class="font-mono text-muted">{{ element.barCode || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge" [ngClass]="element.status ? 'bg-success-light text-success' : 'bg-danger-light text-danger'">
+              {{ element.status ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Actions</th>
+          <td mat-cell *matCellDef="let element" class="text-end">
+            <button class="btn btn-icon btn-light me-1" (click)="openViewModal(element)" title="View Details">
+              <i class="fa fa-eye text-primary"></i>
+            </button>
+
+            <ng-container *ngIf="!isReadOnly()">
+              <button class="btn btn-icon btn-light me-1" (click)="openEditModal(element)" title="Edit">
+                <i class="fa fa-pencil text-success"></i>
+              </button>
+              <button class="btn btn-icon btn-light" (click)="openDeleteModal(element.id || element._id)" title="Delete">
+                <i class="fa fa-trash text-danger"></i>
+              </button>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <div class="loading-state p-5 text-center" *ngIf="loading">
+      <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-muted mb-0">Loading product variants...</p>
+    </div>
+
+    <div class="empty-state p-5 text-center" *ngIf="!loading && dataSource.data.length === 0">
+      <i class="fa fa-folder-open-o display-4 text-muted mb-3"></i>
+      <h5>No Product Variants Found</h5>
+      <p class="text-muted">No records match your criteria.</p>
+      <button *ngIf="!isReadOnly()" class="btn btn-success btn-sm mt-2" (click)="openAddModal()">
+        Add First Product Variant
+      </button>
+    </div>
+
+    <div class="table-footer p-3 d-flex align-items-center justify-content-between border-top flex-wrap gap-2"
+         *ngIf="!loading && dataSource.data.length > 0">
+      <span class="text-muted small">Total Records: {{ totalCount }}</span>
+      <div class="d-flex align-items-center gap-2">
+        <select class="form-select form-select-sm w-auto" [value]="pageSize" (change)="handlePageSizeChange($any($event.target).value)">
+          <option [value]="5">5 per page</option>
+          <option [value]="10">10 per page</option>
+          <option [value]="25">25 per page</option>
+          <option [value]="50">50 per page</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Add / Edit Modal -->
+<ng-template #addEditModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">{{ isEdit ? 'Edit Product Variant' : 'Add New Product Variant' }}</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="formGroup" (ngSubmit)="saveProductVariant()">
+      
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">Parent Product <span class="text-danger">*</span></label>
+          <select formControlName="productId" class="form-select">
+            <option value="">Select Product</option>
+            <option *ngFor="let p of products" [value]="p.id || p._id">{{ p.name }}</option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('productId')?.errors">
+            Parent product is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">Variant Name <span class="text-danger">*</span></label>
+          <input type="text" formControlName="name" class="form-control" placeholder="e.g. Bio-Gro Max 1Kg">
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('name')?.errors">
+            Variant name is required.
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">Variant Code <span class="text-danger">*</span></label>
+          <input type="text" formControlName="code" class="form-control" placeholder="e.g. VAR-001">
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('code')?.errors">
+            Code is required.
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">Pack Size <span class="text-danger">*</span></label>
+          <input type="number" formControlName="packSize" class="form-control" placeholder="1" min="0.01">
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('packSize')?.errors">
+            Pack size is required.
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">Unit <span class="text-danger">*</span></label>
+          <select formControlName="unit" class="form-select">
+            <option value="Kg">Kg</option>
+            <option value="Gram">Gram</option>
+            <option value="Litre">Litre</option>
+            <option value="ml">ml</option>
+            <option value="Packet">Packet</option>
+            <option value="Bottle">Bottle</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">Barcode</label>
+          <input type="text" formControlName="barCode" class="form-control" placeholder="e.g. 890123456789">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">GST %</label>
+          <input type="number" formControlName="gstPercentage" class="form-control" placeholder="18" min="0" max="100">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label font-weight-bold">HSN Code</label>
+          <input type="text" formControlName="hsnCode" class="form-control" placeholder="e.g. 3101">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label font-weight-bold">Description</label>
+          <textarea formControlName="description" class="form-control" rows="2" placeholder="Variant notes..."></textarea>
+        </div>
+
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="status" id="varStatus">
+            <label class="form-check-label font-weight-bold" for="varStatus">Active Status</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer px-0 pb-0 pt-3">
+        <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+        <button type="submit" class="btn btn-success" [disabled]="submitting">
+          {{ submitting ? 'Saving...' : (isEdit ? 'Update Variant' : 'Create Variant') }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>
+
+<!-- View Details Modal -->
+<ng-template #viewDetailsModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">Product Variant Details</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body" *ngIf="selectedItem">
+    <div class="row g-3">
+      <div class="col-6">
+        <label class="text-muted small d-block">Variant Name</label>
+        <span class="fw-bold">{{ selectedItem.name || '—' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Variant Code</label>
+        <span class="fw-bold">{{ selectedItem.code || '—' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Parent Product</label>
+        <span>{{ getProductName(selectedItem.productId) }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Pack Size / Unit</label>
+        <span>{{ selectedItem.packSize }} {{ selectedItem.unit }}</span>
+      </div>
+      <div class="col-4">
+        <label class="text-muted small d-block">Barcode</label>
+        <span class="font-mono">{{ selectedItem.barCode || '—' }}</span>
+      </div>
+      <div class="col-4">
+        <label class="text-muted small d-block">GST Percentage</label>
+        <span>{{ selectedItem.gstPercentage ?? 0 }}%</span>
+      </div>
+      <div class="col-4">
+        <label class="text-muted small d-block">HSN Code</label>
+        <span>{{ selectedItem.hsnCode || '—' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Status</label>
+        <span class="badge" [ngClass]="selectedItem.status ? 'bg-success-light text-success' : 'bg-danger-light text-danger'">
+          {{ selectedItem.status ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="dismissModal()">Close</button>
+  </div>
+</ng-template>
+
+<!-- Delete Confirmation Modal -->
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title text-danger font-weight-bold">Confirm Delete</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <p class="mb-0">Are you sure you want to delete this product variant?</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+    <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+  </div>
+</ng-template>

@@ -18,6 +18,10 @@ const routes: Routes = [
     component: LoginComponent,
   },
   {
+    path: 'warehouse-manager/login',
+    component: LoginComponent,
+  },
+  {
     path: 'privacy',
     component: PrivacyComponent,
   },
