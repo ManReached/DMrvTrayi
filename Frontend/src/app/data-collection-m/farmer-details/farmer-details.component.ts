@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { Subscription } from 'rxjs';
 import { FarmerDetailsService } from './services/farmer-details.service';
-import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, getFieldVerificationEntry } from './services/verification.service';
+import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, getFieldVerificationEntry, normalizeVerificationStatus } from './services/verification.service';
 import { VerificationStoreService } from 'src/app/services/verificationStore.service';
 import { HistoryService } from './services/history.service';
 import { RecentlyWorkedService } from 'src/app/services/recently-worked.service';
@@ -617,6 +617,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   loadFarmer(id: string): void {
     this.loading = true;
     this.error = false;
+    this.clearTabSummariesCache();
     this.farmerDetailsService.getFarmerById(id).subscribe({
       next: (res: any) => {
         if (res?.status && res.data) {
@@ -1923,7 +1924,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return [
       ...this.addressFields.map(f => f.key),
       ...this.primaryFields.map(f => f.key),
-      'aadhaarNumber', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto',
+      'aadhaarNumber', 'aadhaarPhoto', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto',
       ...this.bankFields.map(f => f.key),
       ...this.consentFields.map(f => f.key),
     ];
@@ -1939,11 +1940,12 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     let readOnly = 0;
 
     for (const field of fields) {
-      if (field.status === 'VERIFIED') {
+      const normStatus = normalizeVerificationStatus(field.status);
+      if (normStatus === 'VERIFIED') {
         verified++;
-      } else if (field.status === 'UNVERIFIED') {
+      } else if (normStatus === 'UNVERIFIED') {
         unverified++;
-      } else if (field.status === 'READ_ONLY') {
+      } else if (normStatus === 'READ_ONLY') {
         readOnly++;
       } else {
         pending++;
@@ -1953,8 +1955,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     let total = fields.length;
 
     if (total === 0) {
-      const st = (this.farmer?.status || 'PENDING').toUpperCase();
-      if (st === 'VERIFIED' || st === 'COMPLETED') {
+      const st = normalizeVerificationStatus(this.farmer?.status);
+      if (st === 'VERIFIED') {
         verified = 1;
         total = 1;
       } else if (st === 'UNVERIFIED') {
@@ -2052,7 +2054,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   getIdentityVerifiableFields(): Array<{ key: string, status: string }> {
     if (!this.farmer) return [];
     const fields = extractLeafVerificationFields(this.farmer);
-    const keys = new Set(['aadhaarNumber', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto']);
+    const keys = new Set(['aadhaarNumber', 'aadhaarPhoto', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto']);
     return fields.filter(f => keys.has(f.key));
   }
 

@@ -26,8 +26,8 @@ export class LoginComponent implements OnInit {
   Latitude: any;
   Longitude: any;
 
-  /** Admin | Client | verificationOfficer toggle */
-  userType: 'admin' | 'client' | 'verificationOfficer' = 'admin';
+  /** Admin | Client | verificationOfficer | warehouseManager role */
+  userType: 'admin' | 'client' | 'verificationOfficer' | 'warehouseManager' = 'admin';
 
   constructor(
     private router: Router,
@@ -64,10 +64,14 @@ export class LoginComponent implements OnInit {
     return this.loginForm.controls;
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    if (this.router.url.includes('/warehouse-manager/login')) {
+      this.userType = 'warehouseManager';
+    }
+  }
 
-  /** Switch between Admin, Client and Verification Officer user types */
-  setUserType(type: 'admin' | 'client' | 'verificationOfficer') {
+  /** Switch between Admin, Client, Verification Officer and Warehouse Manager user types */
+  setUserType(type: 'admin' | 'client' | 'verificationOfficer' | 'warehouseManager') {
     this.userType = type;
     this.loginFormSubmitted = false;
     this.loginForm.reset();
@@ -76,7 +80,7 @@ export class LoginComponent implements OnInit {
 
   // check input based on userType
   checkInput(event: any): boolean {
-    if (this.userType === 'verificationOfficer') {
+    if (this.userType === 'verificationOfficer' || this.userType === 'warehouseManager') {
       return true; // allow email characters
     }
     return this.numberOnly(event);
@@ -115,6 +119,8 @@ export class LoginComponent implements OnInit {
       return this._apiService.clientLogin(formValue);
     } else if (this.userType === 'verificationOfficer') {
       return this._apiService.verificationOfficerLogin(formValue);
+    } else if (this.userType === 'warehouseManager') {
+      return this._apiService.warehouseManagerLogin(formValue);
     } else {
       return this._apiService.login(formValue);
     }
@@ -126,6 +132,8 @@ export class LoginComponent implements OnInit {
       return this._apiService.clientForgotPhone(formValue);
     } else if (this.userType === 'verificationOfficer') {
       return this._apiService.verificationOfficerLoginWithOTP(formValue);
+    } else if (this.userType === 'warehouseManager') {
+      return this._apiService.warehouseManagerLoginWithOTP(formValue);
     } else {
       return this._apiService.forgotPhone(formValue);
     }

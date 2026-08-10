@@ -152,6 +152,29 @@
         </ul>
       </li>
 
+      <!-- Product Management -->
+      <li class="nav-item has-sub" [class.sub-open]="activeSubMenuIndex === 4"
+          *ngIf="hasPermission('Product Management') || isWarehouseManager || PerMi === 'SuperAdmin'">
+        <div class="nav-link nav-link--group" (click)="toggleSubMenu(4)" id="nav-product-mgmt">
+          <span class="nav-icon"><i class="fa fa-cubes"></i></span>
+          <span class="nav-label">Product Management</span>
+          <i class="fa fa-angle-down nav-arrow" [class.rotated]="activeSubMenuIndex === 4"></i>
+        </div>
+        <ul class="sub-nav" [class.open]="activeSubMenuIndex === 4">
+          <li routerLinkActive="active"><a routerLink="/product-management/category" id="nav-pm-category">Category</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/sub-category" id="nav-pm-subcategory">Sub Category</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/brand" id="nav-pm-brand">Brand</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/product" id="nav-pm-product">Product</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/product-variant" id="nav-pm-variant">Product Variant</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/regional-prices" id="nav-pm-regional-prices">Regional Prices</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/warehouse" id="nav-pm-warehouse">Warehouse</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/product-inventory" id="nav-pm-inventory">Product Inventory</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/stock-receipt-item" id="nav-pm-stock-item">Stock Receipt Item</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/stock-receipt" id="nav-pm-stock-receipt">Stock Receipt</a></li>
+          <li routerLinkActive="active"><a routerLink="/product-management/product-batch" id="nav-pm-batch">Product Batch</a></li>
+        </ul>
+      </li>
+
       <!-- Farmers Q&A (SuperAdmin only) -->
       <li class="nav-item" routerLinkActive="active" *ngIf="PerMi === 'SuperAdmin'">
         <a routerLink="/qa" class="nav-link" id="nav-qa">

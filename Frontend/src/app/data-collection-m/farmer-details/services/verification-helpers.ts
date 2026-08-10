@@ -1,3 +1,5 @@
+import { normalizeVerificationStatus } from '../utils/verification.utils';
+
 export interface VerificationStatistics {
   total: number;
   verified: number;
@@ -134,20 +136,7 @@ export function extractLeafVerificationFields(resourceData: any): LeafVerificati
 
       if (!rawStatus) continue;
 
-      const upper = rawStatus.toUpperCase();
-      let normalizedStatus = 'PENDING';
-
-      if (upper === 'VERIFIED') {
-        normalizedStatus = 'VERIFIED';
-      } else if (upper === 'UNVERIFIED') {
-        normalizedStatus = 'UNVERIFIED';
-      } else if (upper === 'READ_ONLY') {
-        normalizedStatus = 'READ_ONLY';
-      } else {
-        // PENDING, EDIT_REQUESTED, CLARIFICATION_REQUESTED, IN_REVIEW, etc.
-        normalizedStatus = 'PENDING';
-      }
-
+      const normalizedStatus = normalizeVerificationStatus(rawStatus);
       leafFields.push({ key: String(key), status: normalizedStatus });
     }
   };
@@ -191,11 +180,12 @@ export function calculateVerificationStatistics(resourceData: any): Verification
   let readOnly = 0;
 
   for (const field of leafFields) {
-    if (field.status === 'VERIFIED') {
+    const status = normalizeVerificationStatus(field.status);
+    if (status === 'VERIFIED') {
       verified++;
-    } else if (field.status === 'UNVERIFIED') {
+    } else if (status === 'UNVERIFIED') {
       unverified++;
-    } else if (field.status === 'READ_ONLY') {
+    } else if (status === 'READ_ONLY') {
       readOnly++;
     } else {
       pending++;
@@ -207,9 +197,9 @@ export function calculateVerificationStatistics(resourceData: any): Verification
   // Fallback: If resource has no fieldVerification entries yet, but has top-level status
   if (total === 0 && resourceData && typeof resourceData === 'object') {
     const rawSt = resourceData.status || resourceData.isDynamicStatus;
-    if (rawSt && typeof rawSt === 'string') {
-      const upperSt = rawSt.toUpperCase();
-      if (upperSt === 'VERIFIED' || upperSt === 'COMPLETED') {
+    if (rawSt) {
+      const upperSt = normalizeVerificationStatus(rawSt);
+      if (upperSt === 'VERIFIED') {
         verified = 1;
         total = 1;
       } else if (upperSt === 'UNVERIFIED') {

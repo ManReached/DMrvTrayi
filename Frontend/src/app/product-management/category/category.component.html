@@ -1,0 +1,224 @@
+<div class="trayi-page">
+  
+  <!-- Header & Title -->
+  <div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="page-title">Category Management</h1>
+      <p class="page-subtitle text-muted mb-0">Manage product categories, codes, and availability</p>
+    </div>
+
+    <button *ngIf="!isReadOnly()" class="btn btn-success add-btn" (click)="openAddModal()">
+      <i class="fa fa-plus"></i> Add Category
+    </button>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="trayi-card filter-card mb-4 p-3">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="search-box position-relative">
+          <i class="fa fa-search search-icon"></i>
+          <input type="text" class="form-control search-input" placeholder="Search by name or code..."
+                 [value]="filterData" (input)="applyFilter($event)" (keyup.enter)="applySearch()">
+        </div>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" (click)="applySearch()">Search</button>
+        <button class="btn btn-light ms-2" (click)="clearFilter()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Table Card -->
+  <div class="trayi-card table-card">
+    
+    <div class="table-responsive" *ngIf="!loading && dataSource.data.length > 0">
+      <table mat-table [dataSource]="dataSource" class="trayi-table w-100">
+        
+        <!-- Name Column -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Category Name</th>
+          <td mat-cell *matCellDef="let element" class="fw-semibold">{{ element.name || '—' }}</td>
+        </ng-container>
+
+        <!-- Code Column -->
+        <ng-container matColumnDef="code">
+          <th mat-header-cell *matHeaderCellDef>Code</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge bg-light text-dark font-mono">{{ element.code || '—' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Description Column -->
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let element" class="text-muted">{{ element.description || '—' }}</td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge" [ngClass]="element.status ? 'bg-success-light text-success' : 'bg-danger-light text-danger'">
+              {{ element.status ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Actions</th>
+          <td mat-cell *matCellDef="let element" class="text-end">
+            <button class="btn btn-icon btn-light me-1" (click)="openViewModal(element)" title="View Details">
+              <i class="fa fa-eye text-primary"></i>
+            </button>
+
+            <ng-container *ngIf="!isReadOnly()">
+              <button class="btn btn-icon btn-light me-1" (click)="openEditModal(element)" title="Edit">
+                <i class="fa fa-pencil text-success"></i>
+              </button>
+              <button class="btn btn-icon btn-light" (click)="openDeleteModal(element.id || element._id)" title="Delete">
+                <i class="fa fa-trash text-danger"></i>
+              </button>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-state p-5 text-center" *ngIf="loading">
+      <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-muted mb-0">Loading categories...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state p-5 text-center" *ngIf="!loading && dataSource.data.length === 0">
+      <i class="fa fa-folder-open-o display-4 text-muted mb-3"></i>
+      <h5>No Categories Found</h5>
+      <p class="text-muted">No records match your criteria or none have been added yet.</p>
+      <button *ngIf="!isReadOnly()" class="btn btn-success btn-sm mt-2" (click)="openAddModal()">
+        Add First Category
+      </button>
+    </div>
+
+    <!-- Custom Pagination -->
+    <div class="table-footer p-3 d-flex align-items-center justify-content-between border-top flex-wrap gap-2"
+         *ngIf="!loading && dataSource.data.length > 0">
+      <span class="text-muted small">Total Records: {{ totalCount }}</span>
+      <div class="d-flex align-items-center gap-2">
+        <select class="form-select form-select-sm w-auto" [value]="pageSize" (change)="handlePageSizeChange($any($event.target).value)">
+          <option [value]="5">5 per page</option>
+          <option [value]="10">10 per page</option>
+          <option [value]="25">25 per page</option>
+          <option [value]="50">50 per page</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Add / Edit Modal -->
+<ng-template #addEditModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">{{ isEdit ? 'Edit Category' : 'Add New Category' }}</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="formGroup" (ngSubmit)="saveCategory()">
+      
+      <div class="form-group mb-3">
+        <label class="form-label font-weight-bold">Category Name <span class="text-danger">*</span></label>
+        <input type="text" formControlName="name" class="form-control" placeholder="e.g. Fertilizers">
+        <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('name')?.errors">
+          Category name is required.
+        </div>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label font-weight-bold">Category Code <span class="text-danger">*</span></label>
+        <input type="text" formControlName="code" class="form-control" placeholder="e.g. CAT-001">
+        <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('code')?.errors">
+          Category code is required.
+        </div>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="form-label font-weight-bold">Description</label>
+        <textarea formControlName="description" class="form-control" rows="3" placeholder="Category description..."></textarea>
+      </div>
+
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" formControlName="status" id="statusToggle">
+        <label class="form-check-label font-weight-bold" for="statusToggle">Active Status</label>
+      </div>
+
+      <div class="modal-footer px-0 pb-0 pt-3">
+        <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+        <button type="submit" class="btn btn-success" [disabled]="submitting">
+          {{ submitting ? 'Saving...' : (isEdit ? 'Update Category' : 'Create Category') }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>
+
+<!-- View Details Modal -->
+<ng-template #viewDetailsModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">Category Details</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body" *ngIf="selectedItem">
+    <div class="row g-3">
+      <div class="col-6">
+        <label class="text-muted small d-block">Category Name</label>
+        <span class="fw-bold">{{ selectedItem.name || '—' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Category Code</label>
+        <span class="fw-bold">{{ selectedItem.code || '—' }}</span>
+      </div>
+      <div class="col-12">
+        <label class="text-muted small d-block">Description</label>
+        <span>{{ selectedItem.description || '—' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Status</label>
+        <span class="badge" [ngClass]="selectedItem.status ? 'bg-success-light text-success' : 'bg-danger-light text-danger'">
+          {{ selectedItem.status ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+      <div class="col-6" *ngIf="selectedItem.addedByName">
+        <label class="text-muted small d-block">Added By</label>
+        <span>{{ selectedItem.addedByName }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="dismissModal()">Close</button>
+  </div>
+</ng-template>
+
+<!-- Delete Confirmation Modal -->
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title text-danger font-weight-bold">Confirm Delete</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <p class="mb-0">Are you sure you want to delete this category? This action cannot be undone.</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+    <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+  </div>
+</ng-template>

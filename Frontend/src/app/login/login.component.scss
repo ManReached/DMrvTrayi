@@ -193,45 +193,98 @@
   margin: 0 0 24px;
 }
 
-/* User type toggle */
-.user-type-toggle {
-  display: flex;
-  align-items: center;
-  background: var(--color-cream-dark);
-  border-radius: 999px;
-  padding: 4px;
-  gap: 4px;
-  width: fit-content;
+/* Role Selection UI */
+.role-selection-wrapper {
   margin-bottom: 24px;
 }
 
-.toggle-pill {
+.role-selection-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-gray-dark);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.role-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.role-card {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 22px;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-gray-mid);
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border-light);
+  background: var(--color-cream);
   cursor: pointer;
-  transition: all 0.22s ease;
-  font-family: var(--font-primary) !important;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  user-select: none;
 
-  i { font-size: 12px; }
+  .role-card-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .role-card-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .role-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-charcoal);
+    transition: color 0.2s ease;
+  }
+
+  .role-card-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-forest);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
 
   &:hover:not(.active) {
-    color: var(--color-charcoal);
-    background: rgba(255,255,255,0.6);
+    background: white;
+    border-color: var(--color-forest-light, #81c784);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   }
 
   &.active {
-    background: linear-gradient(135deg, var(--color-forest) 0%, var(--color-forest-dark) 100%);
-    color: white;
-    box-shadow: 0 4px 12px rgba(78,159,109,0.30);
+    background: rgba(78, 159, 109, 0.08);
+    border-color: var(--color-forest);
+    box-shadow: 0 4px 14px rgba(78, 159, 109, 0.2);
+    transform: translateY(-1px);
+
+    .role-card-title {
+      color: var(--color-forest-dark);
+      font-weight: 700;
+    }
   }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 /* Tabs */

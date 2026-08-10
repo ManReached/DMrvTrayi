@@ -4,9 +4,10 @@ import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { VerificationStoreService } from 'src/app/services/verificationStore.service';
 import { RecentlyWorkedService } from 'src/app/services/recently-worked.service';
-import { isFieldVerifiable, getFieldVerificationEntry } from '../utils/verification.utils';
+import { isFieldVerifiable, getFieldVerificationEntry, normalizeVerificationStatus } from '../utils/verification.utils';
 export { calculateVerificationStatistics, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, LeafVerificationField } from './verification-helpers';
-export { isFieldVerifiable, getFieldVerificationEntry, isReadOnlyField, resolveFieldStatus } from '../utils/verification.utils';
+export { isFieldVerifiable, getFieldVerificationEntry, isReadOnlyField, resolveFieldStatus, normalizeVerificationStatus } from '../utils/verification.utils';
+
 
 @Injectable({
   providedIn: 'root'
@@ -120,22 +121,22 @@ export class VerificationService {
     if (operationItems && operationItems.fieldVerification) {
       if (!isFieldVerifiable(operationItems, key)) return 'READ_ONLY';
       const statusObj = getFieldVerificationEntry(operationItems, key);
-      return (statusObj as Record<string, unknown>)?.['status'] as string || 'PENDING';
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
     }
 
     if (activeTab === 'farmers') {
       if (!farmer?.fieldVerification || !isFieldVerifiable(farmer, key)) return 'READ_ONLY';
       const statusObj = getFieldVerificationEntry(farmer, key);
-      return (statusObj as Record<string, unknown>)?.['status'] as string || 'PENDING';
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
     } else if (activeTab === 'farm') {
       const target = activePopData || farmer;
       if (!target?.fieldVerification || !isFieldVerifiable(target, key)) return 'READ_ONLY';
       const statusObj = getFieldVerificationEntry(target, key);
-      return (statusObj as Record<string, unknown>)?.['status'] as string || 'PENDING';
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
     } else {
       if (!activePopData?.fieldVerification || !isFieldVerifiable(activePopData, key)) return 'READ_ONLY';
       const statusObj = getFieldVerificationEntry(activePopData, key);
-      return (statusObj as Record<string, unknown>)?.['status'] as string || 'PENDING';
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
     }
   }
 }

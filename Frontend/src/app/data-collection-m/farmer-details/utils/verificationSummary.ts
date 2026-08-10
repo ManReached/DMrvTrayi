@@ -1,3 +1,5 @@
+import { normalizeVerificationStatus } from './verification.utils';
+
 export interface VerificationSummaryStats {
   total: number;
   verified: number;
@@ -25,7 +27,7 @@ export function calculateVerificationSummary(
   let readOnly = 0;
 
   for (const f of fields) {
-    const status = (f.status || '').toUpperCase();
+    const status = normalizeVerificationStatus(f.status);
     if (status === 'VERIFIED') {
       verified++;
     } else if (status === 'UNVERIFIED') {

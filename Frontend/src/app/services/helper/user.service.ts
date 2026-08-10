@@ -83,6 +83,8 @@ export class UserService {
       '/reset-password',
       '/my-profile',
       '/help-support',
+      '/warehouse-manager/login',
+      '/warehouse-manager/profile',
     ];
     if (baseroutes.includes(route)) {
       return true;
@@ -108,6 +110,32 @@ export class UserService {
           }
         }
       });
+
+      // Allow WarehouseManager role to access their specific routes
+      if (userInformation?.data?.roleName === 'WarehouseManager' ||
+          userInformation?.data?.role === 'WarehouseManager') {
+        const wmRoutes = [
+          '/Dashboard',
+          '/warehouse-manager/profile',
+          '/my-profile',
+          '/product-management',
+        ];
+        if (wmRoutes.some((r) => route === r || route.startsWith(r + '/'))) {
+          return true;
+        }
+        if (
+          userInformation?.data?.userPermissions &&
+          userInformation.data.userPermissions?.length
+        ) {
+          const hasPermission = this.checkPermissions(
+            Obj,
+            userInformation?.data?.userPermissions,
+            route
+          );
+          if (hasPermission) return true;
+        }
+        return false;
+      }
 
       // Allow VerificationOfficer role to access their specific routes
       if (userInformation?.data?.roleName === 'VerificationOfficer' ||
