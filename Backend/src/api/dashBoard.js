@@ -108,6 +108,14 @@ module.exports = (app) => {
       next(err);
     }
   });
+  app.post("/versionUpdate",async(req, res, next)=>{
+    try{
+      const data = await service.versionUpdate(req);
+      return res.json(data);
+    } catch (err){
+      next(err);
+    }
+  })
 
   app.get("/dcdata", UserAuth, async (req, res, next) => {
     try {
