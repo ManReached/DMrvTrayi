@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -7,6 +7,13 @@ import { SessionService } from '../services/helper/session.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MatTabChangeEvent } from '@angular/material/tabs';
 const phonepanRegex = /^(\d{10}|\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3}))$/;
+
+export interface RoleOption {
+  id: 'admin' | 'client' | 'verificationOfficer' | 'warehouseManager';
+  label: string;
+  icon: string;
+  description: string;
+}
 
 @Component({
   selector: 'app-login',
@@ -28,6 +35,36 @@ export class LoginComponent implements OnInit {
 
   /** Admin | Client | verificationOfficer | warehouseManager role */
   userType: 'admin' | 'client' | 'verificationOfficer' | 'warehouseManager' = 'admin';
+
+  isRoleDropdownOpen = false;
+
+  roles: RoleOption[] = [
+    {
+      id: 'admin',
+      label: 'Admin',
+      icon: 'fa fa-shield',
+      description: 'Full system administration'
+    },
+    {
+      id: 'client',
+      label: 'Client',
+      icon: 'fa fa-user-o',
+      description: 'Client dashboard access'
+    },
+    {
+      id: 'verificationOfficer',
+      label: 'Verification Officer',
+      icon: 'fa fa-check-square-o',
+      description: 'Farmer and document verification'
+    },
+    {
+      id: 'warehouseManager',
+      label: 'Warehouse Manager',
+      icon: 'fa fa-building-o',
+      description: 'Warehouse and inventory management'
+    }
+  ];
+
 
   constructor(
     private router: Router,
@@ -76,6 +113,32 @@ export class LoginComponent implements OnInit {
     this.loginFormSubmitted = false;
     this.loginForm.reset();
     this.loginOtpForm.reset();
+  }
+
+  toggleRoleDropdown(): void {
+    this.isRoleDropdownOpen = !this.isRoleDropdownOpen;
+  }
+
+  selectRole(roleId: 'admin' | 'client' | 'verificationOfficer' | 'warehouseManager'): void {
+    this.setUserType(roleId);
+    this.isRoleDropdownOpen = false;
+  }
+
+  getSelectedRole(): RoleOption {
+    return this.roles.find(r => r.id === this.userType) || this.roles[0];
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.role-dropdown-container')) {
+      this.isRoleDropdownOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.isRoleDropdownOpen = false;
   }
 
   // check input based on userType

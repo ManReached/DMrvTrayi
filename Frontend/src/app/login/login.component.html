@@ -36,48 +36,59 @@
         <h2 class="card__title">Welcome back</h2>
         <p class="card__desc">Sign in to access your agriculture dashboard</p>
 
-        <!-- Role Selection UI -->
-        <div class="role-selection-wrapper">
-          <label class="role-selection-label">Choose Login Type</label>
-          <div class="role-cards-grid">
-            <div class="role-card" [class.active]="userType === 'admin'" (click)="setUserType('admin')" id="role-admin">
-              <div class="role-card-icon">👑</div>
-              <div class="role-card-info">
-                <span class="role-card-title">Admin</span>
+        <!-- Professional Role Selection Dropdown -->
+        <div class="role-dropdown-container">
+          <label class="role-dropdown-label" id="role-select-label">Login as</label>
+          
+          <div class="role-dropdown-wrapper">
+            <button 
+              type="button" 
+              class="role-dropdown-trigger" 
+              [class.open]="isRoleDropdownOpen"
+              (click)="toggleRoleDropdown(); $event.stopPropagation()"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="isRoleDropdownOpen"
+              aria-labelledby="role-select-label"
+              id="role-dropdown-btn">
+              
+              <div class="selected-role-content">
+                <i [class]="getSelectedRole().icon" class="role-trigger-icon"></i>
+                <span class="role-trigger-title">{{ getSelectedRole().label }}</span>
               </div>
-              <div class="role-card-check" *ngIf="userType === 'admin'">
-                <i class="fa fa-check"></i>
-              </div>
-            </div>
+              
+              <i class="fa fa-chevron-down role-chevron" [class.rotated]="isRoleDropdownOpen"></i>
+            </button>
 
-            <div class="role-card" [class.active]="userType === 'client'" (click)="setUserType('client')" id="role-client">
-              <div class="role-card-icon">👤</div>
-              <div class="role-card-info">
-                <span class="role-card-title">Client</span>
-              </div>
-              <div class="role-card-check" *ngIf="userType === 'client'">
-                <i class="fa fa-check"></i>
-              </div>
-            </div>
+            <!-- Dropdown Menu Options -->
+            <div 
+              class="role-dropdown-menu" 
+              *ngIf="isRoleDropdownOpen" 
+              role="listbox" 
+              aria-labelledby="role-select-label">
+              
+              <div 
+                *ngFor="let role of roles" 
+                class="role-option" 
+                [class.selected]="userType === role.id"
+                (click)="selectRole(role.id); $event.stopPropagation()"
+                role="option"
+                [attr.aria-selected]="userType === role.id"
+                [id]="'role-option-' + role.id">
+                
+                <div class="role-option-icon">
+                  <i [class]="role.icon"></i>
+                </div>
+                
+                <div class="role-option-text">
+                  <span class="role-option-label">{{ role.label }}</span>
+                  <span class="role-option-desc">{{ role.description }}</span>
+                </div>
 
-            <div class="role-card" [class.active]="userType === 'verificationOfficer'" (click)="setUserType('verificationOfficer')" id="role-verification-officer">
-              <div class="role-card-icon">✅</div>
-              <div class="role-card-info">
-                <span class="role-card-title">Verification Officer</span>
+                <div class="role-option-check" *ngIf="userType === role.id">
+                  <i class="fa fa-check"></i>
+                </div>
               </div>
-              <div class="role-card-check" *ngIf="userType === 'verificationOfficer'">
-                <i class="fa fa-check"></i>
-              </div>
-            </div>
 
-            <div class="role-card" [class.active]="userType === 'warehouseManager'" (click)="setUserType('warehouseManager')" id="role-warehouse-manager">
-              <div class="role-card-icon">📦</div>
-              <div class="role-card-info">
-                <span class="role-card-title">Warehouse Manager</span>
-              </div>
-              <div class="role-card-check" *ngIf="userType === 'warehouseManager'">
-                <i class="fa fa-check"></i>
-              </div>
             </div>
           </div>
         </div>
