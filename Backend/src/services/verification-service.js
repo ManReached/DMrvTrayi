@@ -218,7 +218,7 @@ class Service {
               dcId = farmer.dcId || "";
             }
           }
-          const plot = await PlotRepository.findOne({ farmerId });
+          const plot = await PlotRepository.findOne({ id: rootDocument.plotId });
           if (plot) {
             plotId = plot?.id || "";
           }
