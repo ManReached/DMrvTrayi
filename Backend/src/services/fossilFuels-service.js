@@ -1,5 +1,5 @@
 const Repository = require("../database/models/fossilFuels");
-const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead, buildInitialFieldVerification, syncFieldVerification } = require('../utils');
+const { removeDuplicateObjects, buildEditAuditLogs,markNotificationsAsRead, buildInitialFieldVerification, syncFieldVerification } = require('../utils');
 const { calculateVerificationSummaries } = require('../utils/verificationSummary');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');

@@ -7,6 +7,12 @@ const DateRepository = require("../database/models/operationDates");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
 const { OVERALL_STATUS } = require("../config/verificationFields");
 const { v4: uuidv4 } = require("uuid");
+const { 
+  buildEditAuditLogs, 
+  syncFieldVerification, 
+  buildInitialFieldVerification 
+} = require("../utils");
+
 
 class Service {
   async Create(userInputs, id, user) {
@@ -22,19 +28,16 @@ class Service {
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
-        if (resubmittedFields?.length > 0) {
-
-          const fieldVerificationUpdates =
-            buildFieldVerificationStatusUpdate(
-              resubmittedFields,
-              FIELD_STATUS.PENDING
-            );
-
-          updateQuery.$set = {
-            ...updateQuery.$set,
-            ...fieldVerificationUpdates
-          };
-        }
+        const mergedData = {
+          ...existingRecord.toObject(),
+          ...userInputs,
+        };
+        userInputs.fieldVerification = syncFieldVerification(
+          "SeasonDetails",
+          existingRecord.fieldVerification,
+          mergedData,
+          resubmittedFields
+        );
         // Update existing season if ID is provided
         const data = await Repository.findOneAndUpdate(
           { id },

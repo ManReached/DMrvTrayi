@@ -3,7 +3,7 @@ const Repository = require("../database/models/pesticides");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
 const { v4: uuidv4 } = require('uuid');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead ,  syncFieldVerification, } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -85,17 +85,17 @@ class Service {
                      if (result.verifiedFields.length > 0) {
                          skippedFields = result.verifiedFields;
                      }
-                     if (result.resubmittedFields.length > 0) {
-                         resubmittedFields = result.resubmittedFields;
-                         const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
-                             resubmittedFields,
-                             FIELD_STATUS.PENDING
-                         );
-                         updateQuery.$set = {
-                             ...updateQuery.$set,
-                             ...fieldVerificationUpdates,
-                         };
-                     }
+                    resubmittedFields = result.resubmittedFields || [];
+                    const mergedData = {
+                        ...exist.toObject(),
+                        ...userInputs,
+                    };
+                    userInputs.fieldVerification = syncFieldVerification(
+                        "PesticidesOperations",
+                        exist.fieldVerification,
+                        mergedData,
+                        resubmittedFields
+                    );
                 }
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery,
                     { new: true, useFindAndModify: false });
