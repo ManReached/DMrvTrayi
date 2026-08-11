@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const { v4: uuidv4 } = require("uuid");
 const PaymentRepository = require("../database/models/payment");
 const SalesOrderRepository = require("../database/models/salesOrder");
+const ProductDashboardService = require("./productDashboard-service");
 
 class PaymentService {
   async savePaymentRecord(paymentInputs, id) {
@@ -143,6 +144,17 @@ class PaymentService {
           },
           { useFindAndModify: false }
         );
+
+        // Deduct inventory now that payment is confirmed
+        const inventoryResult = await new ProductDashboardService().deductInventoryOnSale(
+          targetSalesOrderId,
+          userInfo
+        );
+        if (!inventoryResult.status) {
+          console.error(
+            `[Payment Verify] Inventory deduction failed for order ${targetSalesOrderId}: ${inventoryResult.msg}`
+          );
+        }
       }
 
       return {
@@ -448,6 +460,19 @@ class PaymentService {
           },
           { useFindAndModify: false }
         );
+
+        // Deduct inventory when payment is confirmed via webhook
+        if (orderPaymentStatus === "PAID") {
+          const inventoryResult = await new ProductDashboardService().deductInventoryOnSale(
+            paymentRecord.salesOrderId,
+            {} // webhook has no user context
+          );
+          if (!inventoryResult.status) {
+            console.error(
+              `[Webhook] Inventory deduction failed for order ${paymentRecord.salesOrderId}: ${inventoryResult.msg}`
+            );
+          }
+        }
       }
     }
 
