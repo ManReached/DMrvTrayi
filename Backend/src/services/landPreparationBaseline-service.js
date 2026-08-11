@@ -8,11 +8,11 @@ const {
   GenerateSignature,
   removeDuplicateObjects,
   buildEditAuditLogs,
-  buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
   buildInitialFieldVerification, syncFieldVerification
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
+const { calculateVerificationSummaries } = require("../utils/verificationSummary");
 class Service {
 
     async Create(userInputs, id, user) {
@@ -32,23 +32,11 @@ class Service {
                     syncFieldVerification(
                         "LandPreparationBaseline",
                         existingRecord.fieldVerification,
-                        mergedPlot
+                        mergedPlot,
+                        resubmittedFields
                     );
                 if (auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: auditLogs } };
-                }
-                if (resubmittedFields?.length > 0) {
-
-                    const fieldVerificationUpdates =
-                        buildFieldVerificationStatusUpdate(
-                            resubmittedFields,
-                            FIELD_STATUS.PENDING
-                        );
-
-                    updateQuery.$set = {
-                        ...updateQuery.$set,
-                        ...fieldVerificationUpdates
-                    };
                 }
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
                 if (
@@ -70,7 +58,11 @@ class Service {
                             return { status: true, msg: 'Failed to Note operation date. please update the data with same values', errorMsg: msg, data };
                         }
                     }
-                    return { status: true, msg: 'Updated successfully', data };
+                    let msg = 'Updated successfully';
+                    if (skippedFields.length > 0) {
+                        msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+                    }
+                    return { status: true, msg, data };
                 } else {
                     return { status: false, msg: 'Failed to Update' };
                 }
@@ -136,7 +128,8 @@ class Service {
         const count = await Repository.find(query).countDocuments();
         const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
         if (data) {
-            const res = search ? removeDuplicateObjects(data, 'id') : data;
+            let res = search ? removeDuplicateObjects(data.map(doc => doc.toJSON()), 'id') : data.map(doc => doc.toJSON());
+            await calculateVerificationSummaries(res);
             const total = search ? res.length : count;
             return { status: true, msg: 'Featched successfully', data: res, total };
         } else {

@@ -2,7 +2,7 @@
 const Repository = require("../database/models/weeding");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
+const { buildEditAuditLogs,  markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -28,15 +28,13 @@ class Service {
                     syncFieldVerification(
                         "Weeding",
                         exist.fieldVerification,
-                        mergedPlot
+                        mergedPlot,
+                        resubmittedFields
                     );
                 if (result.auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
                 }
-                if (resubmittedFields.length > 0) {
-                    const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING);
-                    updateQuery.$set = { ...updateQuery.$set, ...fieldVerificationUpdates };
-                }
+               
             }
 
             const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });

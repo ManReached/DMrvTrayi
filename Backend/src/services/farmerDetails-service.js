@@ -7,7 +7,6 @@ const {
   removeDuplicateObjects,
   buildEditAuditLogs,
   buildInitialFieldVerification,
-  buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
   syncFieldVerification
 } = require("../utils");
