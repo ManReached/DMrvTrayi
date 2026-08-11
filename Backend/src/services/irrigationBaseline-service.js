@@ -7,7 +7,6 @@ const {
     GenerateSignature,
     removeDuplicateObjects,
     buildEditAuditLogs,
-    buildFieldVerificationStatusUpdate,
     markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");

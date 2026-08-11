@@ -8,7 +8,6 @@ const {
   GenerateSignature,
   removeDuplicateObjects,
   buildEditAuditLogs,
-  buildFieldVerificationStatusUpdate,
   markNotificationsAsRead,
   buildInitialFieldVerification, syncFieldVerification
 } = require("../utils");

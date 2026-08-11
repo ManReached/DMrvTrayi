@@ -2,7 +2,7 @@
 const Repository = require("../database/models/harvesting");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
+const { buildEditAuditLogs,  markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 const { calculateVerificationSummaries } = require('../utils/verificationSummary');

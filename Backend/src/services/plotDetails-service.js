@@ -4,7 +4,7 @@ const DataCollectorNotificationRepository = require("../database/models/dataColl
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
-const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,buildFieldVerificationStatusUpdate,buildInitialFieldVerification, syncFieldVerification} = require("../utils");
+const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,buildInitialFieldVerification, syncFieldVerification,markNotificationsAsRead} = require("../utils");
 const { FIELD_STATUS } = require('../config/verificationFields');
 
 class Service {
@@ -50,7 +50,8 @@ class Service {
           syncFieldVerification(
             "PlotDetails",
             exist.fieldVerification,
-            mergedPlot
+            mergedPlot,
+            resubmittedFields
           );
 
         let updateQuery = {
@@ -63,18 +64,7 @@ class Service {
             },
           };
         }
-        if (resubmittedFields.length > 0) {
-          const fieldVerificationUpdates =
-            buildFieldVerificationStatusUpdate(
-              resubmittedFields,
-              FIELD_STATUS.PENDING
-            );
-
-          updateQuery.$set = {
-            ...updateQuery.$set,
-            ...fieldVerificationUpdates,
-          };
-        }
+      
         const data = await Repository.findOneAndUpdate(
           { id },
           updateQuery,
