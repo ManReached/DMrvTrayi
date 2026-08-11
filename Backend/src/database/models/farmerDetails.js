@@ -267,10 +267,7 @@ const schema = new mongoose.Schema(
     delete ret.phoneVerification;
 
     transformFileFields(ret, [
-      "aadhaarPhotoFront",
       "aadhaarPhoto",
-      "aadhaarPhotoBack",
-      "bankPassbookPhoto",
       "consent_document",
     ]);
 
