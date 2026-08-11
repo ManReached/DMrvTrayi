@@ -513,18 +513,19 @@ module.exports.buildInitialFieldVerification = (
 module.exports.syncFieldVerification = (
   modelName,
   existingVerification = {},
-  data = {}
+  data = {},
+  resubmittedFields = []
 ) => {
-  const verification =
-    existingVerification instanceof Map
-      ? Object.fromEntries(existingVerification)
-      : { ...existingVerification };
-
+ const verification =
+  existingVerification instanceof Map
+    ? Object.fromEntries(existingVerification)
+    : JSON.parse(JSON.stringify(existingVerification || {}));
   // Build what the verification SHOULD look like
-  const expectedVerification = module.exports.buildInitialFieldVerification(
-    modelName,
-    data
-  );
+  const expectedVerification =
+    module.exports.buildInitialFieldVerification(
+      modelName,
+      data
+    );
 
   // Remove fields that are no longer applicable
   Object.keys(verification).forEach((field) => {
@@ -539,6 +540,27 @@ module.exports.syncFieldVerification = (
       verification[field] = value;
     }
   });
+
+  // Reset edited UNVERIFIED fields back to PENDING
+  if (Array.isArray(resubmittedFields)) {
+    for (const field of resubmittedFields) {
+      const field =
+    typeof item === "string"
+      ? item
+      : item.fieldName;
+      if (verification[field]) {
+        verification[field] = {
+          ...verification[field],
+          status: FIELD_STATUS.PENDING,
+          verifiedById: "",
+          verifiedByName: "",
+          verifiedByRole: "",
+          verifiedAt: null,
+          comments: "",
+        };
+      }
+    }
+  }
 
   return verification;
 };
