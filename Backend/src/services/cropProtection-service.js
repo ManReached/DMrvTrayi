@@ -3,7 +3,8 @@ const Repository = require("../database/models/cropProtection");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
 const { v4: uuidv4 } = require('uuid');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead, buildInitialFieldVerification, syncFieldVerification } = require('../utils');
+const { calculateVerificationSummaries } = require('../utils/verificationSummary');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -61,10 +62,18 @@ class Service {
                     const result = buildEditAuditLogs(exist, userInputs, user);
                     skippedFields = result.verifiedFields || [];
                     resubmittedFields = result.resubmittedFields || [];
+                    const mergedPlot = {
+                        ...exist.toObject(),
+                        ...userInputs,
+                    };
+                    userInputs.fieldVerification =
+                        syncFieldVerification(
+                            "CropProtection",
+                            exist.fieldVerification,
+                            mergedPlot,
+                            resubmittedFields
+                        );
                     if (result.auditLogs.length > 0) updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
-                    if (resubmittedFields.length > 0) {
-                        updateQuery.$set = { ...updateQuery.$set, ...buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING) };
-                    }
                 }
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
                 if (data) {
@@ -87,6 +96,12 @@ class Service {
                     operation.objectId = uuidv4();
                 });
             }
+
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "CropProtection",
+                    userInputs
+                );
 
             // Create new item using `userInputs`
             const data = await Repository.create(userInputs);
@@ -155,7 +170,9 @@ class Service {
         const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
         const count = await Repository.find(query).countDocuments();
         if (data) {
-            return { status: true, msg: 'Fetched successfully', data, count };
+            let res = data.map(doc => doc.toJSON());
+            await calculateVerificationSummaries(res);
+            return { status: true, msg: 'Fetched successfully', data: res, count };
         } else {
             return { status: false, msg: 'Failed to fetch' };
         }
