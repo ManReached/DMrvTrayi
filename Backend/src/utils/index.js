@@ -543,7 +543,7 @@ module.exports.syncFieldVerification = (
 
   // Reset edited UNVERIFIED fields back to PENDING
   if (Array.isArray(resubmittedFields)) {
-    for (const field of resubmittedFields) {
+    for (const item of resubmittedFields) {
       const field =
     typeof item === "string"
       ? item
