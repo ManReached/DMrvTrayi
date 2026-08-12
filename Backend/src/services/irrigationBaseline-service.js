@@ -36,19 +36,7 @@ class Service {
                 if (auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: auditLogs } };
                 }
-                if (resubmittedFields?.length > 0) {
 
-                    const fieldVerificationUpdates =
-                        buildFieldVerificationStatusUpdate(
-                            resubmittedFields,
-                            FIELD_STATUS.PENDING
-                        );
-
-                    updateQuery.$set = {
-                        ...updateQuery.$set,
-                        ...fieldVerificationUpdates
-                    };
-                }
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
                 if (
                     data &&
