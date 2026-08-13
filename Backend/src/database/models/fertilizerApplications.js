@@ -23,6 +23,10 @@ const objectSchema = new mongoose.Schema({
             default: '',
         },
         fertilizer: [{
+            innerObjectId:{
+                type:String,
+                required:true
+            },
             typeOfApplication: {
                 type: String,
                 required: true,

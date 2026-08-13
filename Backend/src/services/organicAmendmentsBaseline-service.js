@@ -16,7 +16,7 @@ const { calculateVerificationSummaries } = require("../utils/verificationSummary
 
 class Service {
 
-    async Create(userInputs, id,user) {
+    async Create(userInputs, id, user) {
         if (id) {
             const existingRecord = await Repository.findOne({ id });
             if (!existingRecord) {
@@ -123,14 +123,14 @@ class Service {
         }
     }
 
-   async HardDelete(id) {
-            const data = await Repository.findOneAndDelete({ id });
-            if (data) {
-                return { status: true, msg: 'Deleted successfully', data };
-            } else {
-                return { status: false, msg: 'Failed to delete' };
-            }
+    async HardDelete(id) {
+        const data = await Repository.findOneAndDelete({ id });
+        if (data) {
+            return { status: true, msg: 'Deleted successfully', data };
+        } else {
+            return { status: false, msg: 'Failed to delete' };
         }
+    }
 
     async Get(query) {
         const { size = 20, page = 1, search, createdAfter, createdBefore } = query;

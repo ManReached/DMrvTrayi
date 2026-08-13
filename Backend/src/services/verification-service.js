@@ -17,137 +17,200 @@ const SeasonRepository = require("../database/models/seasonDetails");
 const DataCollectorRepository = require("../database/models/dataCollector");
 const { v4: uuid } = require("uuid");
 class Service {
-async   updateFieldVerification(req) {
-  const { resource, fieldName, id, objectId } = req.query;
-  const { status, comments = "" } = req.body;
-
-  try {
-    if (!isValidFieldVerificationKey(fieldName)) {
-      return {
-        status: false,
-        msg: "Invalid field name",
-      };
-    }
-
-    if (!Object.values(FIELD_STATUS).includes(status)) {
-      return {
-        status: false,
-        msg: "Invalid status value",
-      };
-    }
-
-    let Database;
+  async updateFieldVerification(req) {
+    const { resource, fieldName, id, objectId, innerObjectId } = req.query;
+    const { status, comments = "" } = req.body;
 
     
     try {
-      Database = require(`../database/models/${resource}`);
-    } catch (error) {
-      return {
-        status: false,
-        msg: "resource not found",
-        error: error.message,
-      };
-    }
-
-    const rootDocument = await Database.findOne({ id });
-
-    if (!rootDocument) {
-      return {
-        status: false,
-        msg: `${resource} not found`,
-      };
-    }
-
-    if (rootDocument.status === OVERALL_STATUS.VERIFIED) {
-      return {
-        status: false,
-        msg: "Cannot update field verification for a verified resource",
-      };
-    }
-
-    let document = rootDocument;
-
-    if (objectId) {
-      document = rootDocument.operations.find(
-        (op) => op.objectId === objectId
-      );
-
-      if (!document) {
+      if (innerObjectId && !objectId) {
         return {
           status: false,
-          msg: `Object with id ${objectId} not found in resource operations`,
+          msg: "objectId is required when innerObjectId is provided",
         };
       }
-    }
 
-    const verificationUpdate = buildVerificationUpdate(
-      {
-        resource: document,
-        fieldName,
-        status,
-        comments,
-      },
-      req.user
-    );
+      if (!isValidFieldVerificationKey(fieldName)) {
+        return {
+          status: false,
+          msg: "Invalid field name",
+        };
+      }
 
-    let query = { id };
-    let update = {};
+      if (!Object.values(FIELD_STATUS).includes(status)) {
+        return {
+          status: false,
+          msg: "Invalid status value",
+        };
+      }
 
-    if (objectId) {
-      query["operations.objectId"] = objectId;
+      let Database;
 
-      update = {
-        $set: {
-          [`operations.$.operationItems.fieldVerification.${fieldName}`]:
-            verificationUpdate.verification,
-        },
-        $push: {
-          "operations.$.operationItems.auditLogs":
-            verificationUpdate.auditLog,
-        },
-      };
-    } else {
-      update = {
-        $set: {
-          [verificationUpdate.setPath]:
-            verificationUpdate.verification,
-        },
-        $push: {
-          auditLogs: verificationUpdate.auditLog,
-        },
-      };
-    }
-
-    const updatedDocument = await Database.findOneAndUpdate(
-      query,
-      update,
-      { new: true }
-    );
-
-    if (status === FIELD_STATUS.UNVERIFIED) {
       try {
-        let farmerId;
-        let farmerName = "";
-        let farmerCode = "";
-        let dcId = "";
-        let projectId="";
-        let plotId= "";
-        let seasonId="";
-        if (resource === "farmerDetails") {
-          farmerCode = rootDocument.farmerCode || "";
-          farmerId = rootDocument.id;
-          farmerName = rootDocument.farmerName || "";
-          dcId = rootDocument.dcId || "";
-          projectId = rootDocument.projectId || "";
+        Database = require(`../database/models/${resource}`);
+      } catch (error) {
+        return {
+          status: false,
+          msg: "resource not found",
+          error: error.message,
+        };
+      }
+
+      const rootDocument = await Database.findOne({ id });
+
+      if (!rootDocument) {
+        return {
+          status: false,
+          msg: `${resource} not found`,
+        };
+      }
+
+      if (rootDocument.status === OVERALL_STATUS.VERIFIED) {
+        return {
+          status: false,
+          msg: "Cannot update field verification for a verified resource",
+        };
+      }
+
+      let targetResourceForUpdate = rootDocument;
+
+      if (objectId && innerObjectId) {
+        const operation = rootDocument.operations.find(
+          (op) => op.objectId === objectId,
+        );
+
+        if (!operation) {
+          return {
+            status: false,
+            msg: `Object with id ${objectId} not found in resource operations`,
+          };
         }
-        else {
-          farmerId = rootDocument.farmerId;
 
-          
+        const fertilizer = operation.operationItems?.fertilizer?.find(
+          (f) => f.innerObjectId === innerObjectId,
+        );
 
-          const farmer = await FarmerRepository.findOne({
-            id: farmerId,
-          });
+        if (!fertilizer) {
+          return {
+            status: false,
+            msg: `Fertilizer with id ${innerObjectId} not found in operation`,
+          };
+        }
+        targetResourceForUpdate = fertilizer;
+      } else if (objectId) {
+        const operation = rootDocument.operations.find(
+          (op) => op.objectId === objectId,
+        );
+
+        if (!operation) {
+          return {
+            status: false,
+            msg: `Object with id ${objectId} not found in resource operations`,
+          };
+        }
+        targetResourceForUpdate = operation.operationItems || operation;
+      }
+
+      const verificationUpdate = buildVerificationUpdate(
+        {
+          resource: targetResourceForUpdate,
+          fieldName,
+          status,
+          comments,
+        },
+        req.user,
+      );
+
+      let query = { id };
+      let update = {};
+      let options = { new: true };
+
+      if (objectId && innerObjectId) {
+        query["operations.objectId"] = objectId;
+
+        update = {
+          $set: {
+            [`operations.$[op].operationItems.fertilizer.$[fert].fieldVerification.${fieldName}`]:
+              verificationUpdate.verification,
+          },
+          $push: {
+            "operations.$[op].operationItems.fertilizer.$[fert].auditLogs":
+              verificationUpdate.auditLog,
+          },
+        };
+        options.arrayFilters = [
+          { "op.objectId": objectId },
+          { "fert.innerObjectId": innerObjectId },
+        ];
+      } else if (objectId) {
+        query["operations.objectId"] = objectId;
+
+        update = {
+          $set: {
+            [`operations.$.operationItems.fieldVerification.${fieldName}`]:
+              verificationUpdate.verification,
+          },
+          $push: {
+            "operations.$.operationItems.auditLogs":
+              verificationUpdate.auditLog,
+          },
+        };
+      } else {
+        update = {
+          $set: {
+            [verificationUpdate.setPath]: verificationUpdate.verification,
+          },
+          $push: {
+            auditLogs: verificationUpdate.auditLog,
+          },
+        };
+      }
+
+      const updatedDocument = await Database.findOneAndUpdate(
+        query,
+        update,
+        options,
+      );
+      if (status === FIELD_STATUS.VERIFIED) {
+        const validation =
+          validateOverallVerificationEligibility(updatedDocument);
+
+        const overallStatus = validation.status
+          ? OVERALL_STATUS.VERIFIED
+          : OVERALL_STATUS.PENDING;
+
+        if (updatedDocument.status !== overallStatus) {
+          await Database.updateOne(
+            { id },
+            {
+              $set: {
+                status: overallStatus,
+              },
+            },
+          );
+        }
+      }
+      if (status === FIELD_STATUS.UNVERIFIED) {
+        try {
+          let farmerId;
+          let farmerName = "";
+          let farmerCode = "";
+          let dcId = "";
+          let projectId = "";
+          let plotId = "";
+          let seasonId = "";
+          if (resource === "farmerDetails") {
+            farmerCode = rootDocument.farmerCode || "";
+            farmerId = rootDocument.id;
+            farmerName = rootDocument.farmerName || "";
+            dcId = rootDocument.dcId || "";
+            projectId = rootDocument.projectId || "";
+          } else {
+            farmerId = rootDocument.farmerId;
+
+            const farmer = await FarmerRepository.findOne({
+              id: farmerId,
+            });
 
             if (farmer) {
               farmerName = farmer.farmerName || "";
@@ -169,19 +232,25 @@ async   updateFieldVerification(req) {
           if (dcId) {
             let fieldValue;
 
-          if (objectId) {
-            const operation = updatedDocument.operations.find(
-              (op) => op.objectId === objectId
-            );
+            if (objectId && innerObjectId) {
+              const operation = updatedDocument.operations.find(
+                (op) => op.objectId === objectId,
+              );
+              const fertilizer = operation?.operationItems?.fertilizer?.find(
+                (f) => f.innerObjectId === innerObjectId,
+              );
+              fieldValue = fertilizer?.[fieldName];
+            } else if (objectId) {
+              const operation = updatedDocument.operations.find(
+                (op) => op.objectId === objectId,
+              );
 
-            fieldValue =
-              operation?.operationItems?.[fieldName];
-          } else {
-            fieldValue = updatedDocument[fieldName];
-          }
+              fieldValue = operation?.operationItems?.[fieldName];
+            } else {
+              fieldValue = updatedDocument[fieldName];
+            }
 
-          const notificationService =
-            new NotificationService();
+            const notificationService = new NotificationService();
 
             await notificationService.Create({
               dataCollectorId: dcId,
@@ -238,14 +307,118 @@ async   updateFieldVerification(req) {
     } catch (error) {
       console.error(error);
 
-    return {
-      status: false,
-      msg: "Failed to update field verification",
-      error: error.message,
-    };
+      return {
+        status: false,
+        msg: "Failed to update field verification",
+        error: error.message,
+      };
+    }
   }
-}
 
+  async bulkFieldUpdate(req) {
+    try {
+      const { resource, id } = req.query;
+      const { user } = req;
+
+      let Database;
+      try {
+        Database = require(`../database/models/${resource}`);
+      } catch (error) {
+        return {
+          status: false,
+          msg: "Resource not found",
+          error: error.message,
+        };
+      }
+
+      const document = await Database.findOne({ id });
+
+      if (!document) {
+        return {
+          status: false,
+          msg: `${resource} not found`,
+        };
+      }
+
+      const now = new Date();
+
+      const verifyResource = (resource) => {
+        if (!resource?.fieldVerification) return;
+
+        resource.auditLogs ??= [];
+
+        for (const [field] of resource.fieldVerification.entries()) {
+          const verification = resource.fieldVerification.get(field);
+
+          if (verification.status !== FIELD_STATUS.PENDING) continue;
+
+          verification.status = FIELD_STATUS.VERIFIED;
+          verification.verifiedById = user.id;
+          verification.verifiedByName = user.name;
+          verification.verifiedByRole = user.role;
+          verification.verifiedAt = now;
+          verification.comments = "";
+
+          resource.auditLogs.push({
+            id: uuid(),
+            fieldName: field,
+            action: "STATUS_CHANGED",
+            previousStatus: FIELD_STATUS.PENDING,
+            newStatus: FIELD_STATUS.VERIFIED,
+            updatedById: user.id,
+            updatedByName: user.name,
+            updatedByRole: user.role,
+            comments: "",
+            updatedAt: now,
+          });
+        }
+        resource.markModified("fieldVerification");
+
+        if ("status" in resource) {
+          resource.status = OVERALL_STATUS.VERIFIED;
+        }
+      };
+
+      // Root document
+      verifyResource(document);
+
+      // Operations
+      if (Array.isArray(document.operations)) {
+        for (const operation of document.operations) {
+          verifyResource(operation.operationItems || operation);
+
+          // Fertilizers
+          if (Array.isArray(operation.operationItems?.fertilizer)) {
+            operation.operationItems.fertilizer.forEach(verifyResource);
+          }
+        }
+      }
+
+      document.markModified("operations");
+      document.markModified("fieldVerification");
+
+      const validation = validateOverallVerificationEligibility(document);
+
+      document.status = validation.status
+        ? OVERALL_STATUS.VERIFIED
+        : OVERALL_STATUS.PENDING;
+      await document.save();
+
+      return {
+        status: true,
+        msg: "All pending fields verified successfully",
+        data: document,
+      };
+    } catch (error) {
+      console.error(error);
+
+      return {
+        status: false,
+        msg: "Failed to verify pending fields",
+        error: error.message,
+      };
+    }
+  }
   async updateResourceVerificationStatus(req) {
     const { resource, id } = req.query;
     const { status, comments = "" } = req.body;
@@ -274,7 +447,7 @@ async   updateFieldVerification(req) {
         };
       }
       if (status === OVERALL_STATUS.VERIFIED) {
-        const validation = validateOverallVerificationEligibility(document);
+        const validation = manualUpdateVerifiationCheck(document);
         if (!validation.status) {
           return validation;
         }
@@ -379,45 +552,58 @@ async   updateFieldVerification(req) {
   }
 
   async overallresourceStatistics(req) {
-    const {resource} = req.query;
+    const { resource } = req.query;
     let Database;
-      try {
-        Database = require(`../database/models/${resource}`);
-      } catch (error) {
-        return {
-          status: false,
-          msg: "resource not found",
-        };
-      }
-      const query = req.query || {};
-      const totalCount = await Database.countDocuments(query);
-      const verifiedCount = await Database.countDocuments({ ...query,status: OVERALL_STATUS.VERIFIED });
-      const unverifiedCount = await Database.countDocuments({...query, status: OVERALL_STATUS.UNVERIFIED });
-      return {
-        status: true,
-        msg: "Resource statistics fetched successfully",
-        data: {
-          resource,
-          totalCount,
-          verifiedCount,
-          unverifiedCount,
-        },
-      };
+    try {
+      Database = require(`../database/models/${resource}`);
     } catch (error) {
-      console.error(error);
       return {
         status: false,
-        msg: "Failed to fetch resource statistics",
-        error: error.message,
+        msg: "resource not found",
       };
+    }
+    const query = req.query || {};
+    const totalCount = await Database.countDocuments(query);
+    const verifiedCount = await Database.countDocuments({
+      ...query,
+      status: OVERALL_STATUS.VERIFIED,
+    });
+    const unverifiedCount = await Database.countDocuments({
+      ...query,
+      status: OVERALL_STATUS.UNVERIFIED,
+    });
+    return {
+      status: true,
+      msg: "Resource statistics fetched successfully",
+      data: {
+        resource,
+        totalCount,
+        verifiedCount,
+        unverifiedCount,
+      },
+    };
   }
-  
+  catch(error) {
+    console.error(error);
+    return {
+      status: false,
+      msg: "Failed to fetch resource statistics",
+      error: error.message,
+    };
+  }
+
   async farmerResourceStatistics(req) {
-    try{
+    try {
       const query = req.query || {};
       const totalCount = await FarmerRepository.countDocuments(query);
-      const verifiedCount = await FarmerRepository.countDocuments({ ...query, status: OVERALL_STATUS.VERIFIED });
-      const unverifiedCount = await FarmerRepository.countDocuments({ ...query, status: OVERALL_STATUS.UNVERIFIED });
+      const verifiedCount = await FarmerRepository.countDocuments({
+        ...query,
+        status: OVERALL_STATUS.VERIFIED,
+      });
+      const unverifiedCount = await FarmerRepository.countDocuments({
+        ...query,
+        status: OVERALL_STATUS.UNVERIFIED,
+      });
       return {
         status: true,
         msg: "Farmer resource statistics fetched successfully",
@@ -434,8 +620,8 @@ async   updateFieldVerification(req) {
         msg: "Failed to fetch farmer resource statistics",
         error: error.message,
       };
+    }
   }
-}
 }
 
 module.exports = Service;

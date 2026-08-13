@@ -55,4 +55,14 @@ module.exports = (app) => {
       next(err);
     }
   });
+
+  app.get("/salesOrder/:id", UserAuth, async (req, res, next) => {
+    try {
+      const includePayment = req.query.includePayment === "true";
+      const data = await service.GetById(req.params.id, includePayment);
+      return res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  });
 };
