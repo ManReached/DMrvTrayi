@@ -516,10 +516,20 @@ module.exports.syncFieldVerification = (
   data = {},
   resubmittedFields = []
 ) => {
- const verification =
-  existingVerification instanceof Map
-    ? Object.fromEntries(existingVerification)
-    : JSON.parse(JSON.stringify(existingVerification || {}));
+ let verification = {};
+
+if (existingVerification instanceof Map) {
+  for (const [field, value] of existingVerification.entries()) {
+    verification[field] =
+      typeof value?.toObject === "function"
+        ? value.toObject()
+        : JSON.parse(JSON.stringify(value));
+  }
+} else {
+  verification = JSON.parse(
+    JSON.stringify(existingVerification || {})
+  );
+}
   // Build what the verification SHOULD look like
   const expectedVerification =
     module.exports.buildInitialFieldVerification(
