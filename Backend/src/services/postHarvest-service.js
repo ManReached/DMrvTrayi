@@ -1,9 +1,10 @@
 const Repository = require("../database/models/postHarvest");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { removeDuplicateObjects, buildEditAuditLogs, markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
+const { calculateVerificationSummaries } = require('../utils/verificationSummary');
 
 class Service {
 
@@ -18,12 +19,20 @@ class Service {
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
+                const mergedPlot = {
+                    ...exist.toObject(),
+                    ...userInputs,
+                };
+
+                userInputs.fieldVerification =
+                    syncFieldVerification(
+                        "PostHarvest",
+                        exist.fieldVerification,
+                        mergedPlot,
+                        resubmittedFields
+                    );
                 if (result.auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
-                }
-                if (resubmittedFields.length > 0) {
-                    const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING);
-                    updateQuery.$set = { ...updateQuery.$set, ...fieldVerificationUpdates };
                 }
             }
 
@@ -50,6 +59,12 @@ class Service {
                 return { status: false, msg: 'Failed to Update' };
             }
         } else {
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "PostHarvest",
+                    userInputs
+                );
+
             const data = await Repository.create(userInputs);
             if (data) {
                 if (data.dateOfHarvest) {
@@ -109,7 +124,8 @@ class Service {
         const count = await Repository.find(query).countDocuments();
         const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
         if (data) {
-            const res = search ? removeDuplicateObjects(data, 'id') : data;
+            let res = search ? removeDuplicateObjects(data.map(doc => doc.toJSON()), 'id') : data.map(doc => doc.toJSON());
+            await calculateVerificationSummaries(res);
             const total = search ? res.length : count;
             return { status: true, msg: 'Featched successfully', data: res, total };
         } else {

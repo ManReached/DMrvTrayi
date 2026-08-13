@@ -3,7 +3,7 @@ const Repository = require("../database/models/fertilizerApplications");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
 const { v4: uuidv4 } = require('uuid');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs,  markNotificationsAsRead } = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -65,9 +65,7 @@ class Service {
                     skippedFields = result.verifiedFields || [];
                     resubmittedFields = result.resubmittedFields || [];
                     if (result.auditLogs.length > 0) updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
-                    if (resubmittedFields.length > 0) {
-                        updateQuery.$set = { ...updateQuery.$set, ...buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING) };
-                    }
+                   
                 }
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
                 if (data) {

@@ -331,6 +331,16 @@
          ╚══════════════════════════════════════╝ -->
     <ng-container *ngIf="activeTab === 'farmers'">
 
+      <!-- Single Global Farmer Verification Dashboard -->
+      <app-verification-field-filters
+        [fields]="getFarmerVerifiableFieldsList()"
+        [activeFilter]="farmerFilter"
+        [resource]="'farmerDetails'"
+        [resourceId]="farmer?.id"
+        [resourceLabel]="'Farmer Details'"
+        (filterChange)="farmerFilter = $event">
+      </app-verification-field-filters>
+
       <!-- ── FARMER ADDRESS ── -->
       <div class="fd-section" id="fd-section-address">
         <div class="fd-section-header" (click)="sections['address'] = !sections['address']">
@@ -859,6 +869,8 @@
             [fields]="getPopVerifiableFieldsList()"
             [readOnlyCount]="getPopReadOnlyFieldsCount()"
             [activeFilter]="popFilter"
+            [resource]="getSubResourceName(activeTab)"
+            [resourceId]="activePopData?.id"
             (filterChange)="popFilter = $event">
           </app-verification-field-filters>
 

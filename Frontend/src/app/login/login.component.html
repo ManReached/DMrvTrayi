@@ -36,20 +36,61 @@
         <h2 class="card__title">Welcome back</h2>
         <p class="card__desc">Sign in to access your agriculture dashboard</p>
 
-        <!-- Admin / Client / Verification Officer Toggle -->
-        <div class="user-type-toggle">
-          <button class="toggle-pill" [class.active]="userType === 'admin'" (click)="setUserType('admin')" type="button"
-            id="toggle-admin">
-            <i class="fa fa-user-shield"></i> Admin
-          </button>
-          <button class="toggle-pill" [class.active]="userType === 'client'" (click)="setUserType('client')"
-            type="button" id="toggle-client">
-            <i class="fa fa-user"></i> Client
-          </button>
-          <button class="toggle-pill" [class.active]="userType === 'verificationOfficer'"
-            (click)="setUserType('verificationOfficer')" type="button" id="toggle-verification-officer">
-            <i class="fa fa-id-badge"></i> Verification Officer
-          </button>
+        <!-- Professional Role Selection Dropdown -->
+        <div class="role-dropdown-container">
+          <label class="role-dropdown-label" id="role-select-label">Login as</label>
+          
+          <div class="role-dropdown-wrapper">
+            <button 
+              type="button" 
+              class="role-dropdown-trigger" 
+              [class.open]="isRoleDropdownOpen"
+              (click)="toggleRoleDropdown(); $event.stopPropagation()"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="isRoleDropdownOpen"
+              aria-labelledby="role-select-label"
+              id="role-dropdown-btn">
+              
+              <div class="selected-role-content">
+                <i [class]="getSelectedRole().icon" class="role-trigger-icon"></i>
+                <span class="role-trigger-title">{{ getSelectedRole().label }}</span>
+              </div>
+              
+              <i class="fa fa-chevron-down role-chevron" [class.rotated]="isRoleDropdownOpen"></i>
+            </button>
+
+            <!-- Dropdown Menu Options -->
+            <div 
+              class="role-dropdown-menu" 
+              *ngIf="isRoleDropdownOpen" 
+              role="listbox" 
+              aria-labelledby="role-select-label">
+              
+              <div 
+                *ngFor="let role of roles" 
+                class="role-option" 
+                [class.selected]="userType === role.id"
+                (click)="selectRole(role.id); $event.stopPropagation()"
+                role="option"
+                [attr.aria-selected]="userType === role.id"
+                [id]="'role-option-' + role.id">
+                
+                <div class="role-option-icon">
+                  <i [class]="role.icon"></i>
+                </div>
+                
+                <div class="role-option-text">
+                  <span class="role-option-label">{{ role.label }}</span>
+                  <span class="role-option-desc">{{ role.description }}</span>
+                </div>
+
+                <div class="role-option-check" *ngIf="userType === role.id">
+                  <i class="fa fa-check"></i>
+                </div>
+              </div>
+
+            </div>
+          </div>
         </div>
 
         <mat-tab-group class="custom-tabs">
@@ -60,18 +101,16 @@
 
                 <div class="form-group" [ngClass]="{'has-error': !formData.phone.valid && formData.phone.touched}">
                   <label for="loginInput" class="form-label">
-                    {{ userType === 'verificationOfficer' ? 'Email / Phone Number' : 'Phone Number' }} <span
+                    {{ (userType === 'verificationOfficer' || userType === 'warehouseManager') ? 'Email / Phone Number' : 'Phone Number' }} <span
                       class="text-danger">*</span>
                   </label>
                   <input id="loginInput" type="text" minLength="1"
-                    [maxLength]="userType === 'verificationOfficer' ? 50 : 10" (keypress)="checkInput($event)"
+                    [maxLength]="(userType === 'verificationOfficer' || userType === 'warehouseManager') ? 50 : 10" (keypress)="checkInput($event)"
                     formControlName="phone" class="form-control"
-                    [placeholder]="userType === 'verificationOfficer' ? 'Enter Email or Phone Number' : 'Enter your phone number'">
+                    [placeholder]="(userType === 'verificationOfficer' || userType === 'warehouseManager') ? 'Enter Email or Phone Number' : 'Enter your phone number'">
                   <div *ngIf="formData.phone.touched && formData.phone.errors" class="error-message">
-                    <div *ngIf="formData.phone.errors.required">{{ userType === 'verificationOfficer' ? 'Email or Phone
-                      number is required' : 'Phone number is required' }}</div>
-                    <div *ngIf="formData.phone.errors.pattern">Please enter a valid {{ userType ===
-                      'verificationOfficer' ? 'email or phone number' : 'phone number' }}</div>
+                    <div *ngIf="formData.phone.errors.required">{{ (userType === 'verificationOfficer' || userType === 'warehouseManager') ? 'Email or Phone number is required' : 'Phone number is required' }}</div>
+                    <div *ngIf="formData.phone.errors.pattern">Please enter a valid {{ (userType === 'verificationOfficer' || userType === 'warehouseManager') ? 'email or phone number' : 'phone number' }}</div>
                   </div>
                 </div>
 

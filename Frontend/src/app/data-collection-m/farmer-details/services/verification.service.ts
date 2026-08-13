@@ -2,6 +2,12 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
+import { VerificationStoreService } from 'src/app/services/verificationStore.service';
+import { RecentlyWorkedService } from 'src/app/services/recently-worked.service';
+import { isFieldVerifiable, getFieldVerificationEntry, normalizeVerificationStatus } from '../utils/verification.utils';
+export { calculateVerificationStatistics, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, LeafVerificationField } from './verification-helpers';
+export { isFieldVerifiable, getFieldVerificationEntry, isReadOnlyField, resolveFieldStatus, normalizeVerificationStatus } from '../utils/verification.utils';
+
 
 @Injectable({
   providedIn: 'root'
@@ -22,7 +28,9 @@ export class VerificationService {
 
   constructor(
     private apiService: ApiService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private verificationStoreService: VerificationStoreService,
+    private recentlyWorkedService: RecentlyWorkedService
   ) {}
 
   openCommentsModal(fieldName: string, status: string, entityId: string, resourceName: string): void {
@@ -41,6 +49,7 @@ export class VerificationService {
 
   notifyStatusChanged(resource: string, fieldName: string, entityId: string, data: any): void {
     this.statusChangedSource.next({ resource, fieldName, entityId, data });
+    this.verificationStoreService.notifyVerificationChanged(resource, entityId);
   }
 
   confirmVerification(): void {
@@ -59,6 +68,17 @@ export class VerificationService {
         if (res?.status) {
           const displayStatus = this.statusLabel(this.status);
           this.toastr.success(`${this.camelToTitle(this.fieldName)} marked as ${displayStatus}`);
+          
+          let farmerId = res.data?.farmerId || res.data?.farmer || this.entityId;
+          if (this.resourceName === 'farmerDetails') {
+            farmerId = res.data?.id || res.data?._id || this.entityId;
+          }
+          this.recentlyWorkedService.recordActivity(farmerId, {
+            resourceName: this.resourceName,
+            resourceId: this.entityId,
+            lastVisitedField: this.fieldName,
+          });
+
           this.statusChangedSource.next({
             resource: this.resourceName,
             fieldName: this.fieldName,
@@ -99,24 +119,24 @@ export class VerificationService {
 
   getFieldStatus(key: string, activeTab: string, activePopData: any, farmer: any, operationItems?: any): string {
     if (operationItems && operationItems.fieldVerification) {
-      const fv = operationItems.fieldVerification;
-      const hasKey = typeof fv.get === 'function' ? fv.has(key) : Object.prototype.hasOwnProperty.call(fv, key);
-      if (!hasKey) return 'READ_ONLY';
-      const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'PENDING';
+      if (!isFieldVerifiable(operationItems, key)) return 'READ_ONLY';
+      const statusObj = getFieldVerificationEntry(operationItems, key);
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
     }
 
     if (activeTab === 'farmers') {
-      if (!farmer?.fieldVerification) return 'PENDING';
-      const fv = farmer.fieldVerification;
-      const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'PENDING';
-    } else if (activeTab !== 'farm') {
-      if (!activePopData?.fieldVerification) return 'PENDING';
-      const fv = activePopData.fieldVerification;
-      const statusObj = typeof fv.get === 'function' ? fv.get(key) : fv[key];
-      return statusObj?.status || 'PENDING';
+      if (!farmer?.fieldVerification || !isFieldVerifiable(farmer, key)) return 'READ_ONLY';
+      const statusObj = getFieldVerificationEntry(farmer, key);
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
+    } else if (activeTab === 'farm') {
+      const target = activePopData || farmer;
+      if (!target?.fieldVerification || !isFieldVerifiable(target, key)) return 'READ_ONLY';
+      const statusObj = getFieldVerificationEntry(target, key);
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
+    } else {
+      if (!activePopData?.fieldVerification || !isFieldVerifiable(activePopData, key)) return 'READ_ONLY';
+      const statusObj = getFieldVerificationEntry(activePopData, key);
+      return normalizeVerificationStatus((statusObj as Record<string, unknown>)?.['status']);
     }
-    return 'PENDING';
   }
 }

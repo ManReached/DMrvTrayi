@@ -10,6 +10,9 @@ export class VerificationFieldFiltersComponent {
   @Input() fields: Array<{ key: string, status: string }> = [];
   @Input() readOnlyCount: number = 0;
   @Input() activeFilter: 'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY' = 'ALL';
+  @Input() resource: string = '';
+  @Input() resourceId: string = '';
+  @Input() resourceLabel: string = '';
   @Output() filterChange = new EventEmitter<'ALL' | 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | 'READ_ONLY'>();
 
   get countAll(): number {

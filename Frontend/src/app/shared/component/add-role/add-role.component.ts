@@ -13,6 +13,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
+import { ALL_PERMISSIONS, mapLegacyPermissions } from 'src/app/shared/constants/permissions';
 
 @Component({
   selector: 'app-add-role',
@@ -26,22 +27,7 @@ export class AddRoleComponent {
   addFormSubmitted: boolean;
   loading = true;
   submitted = false;
-  heroes = [
-    'Dashboard',
-    'Profile',
-    'Regions',
-    'Practice',
-    'Projects',
-    'Clients',
-    'DataCollectors',
-    'Farmers',
-    'Configurations',
-    'MasterScreens',
-    // 'Farmers Q&A',
-    'Reports',
-    'Notifications',
-    "DataCollectorTransfer",
-  ];
+  heroes = ALL_PERMISSIONS;
 
   constructor(
     private modalService: NgbActiveModal,
@@ -72,7 +58,7 @@ export class AddRoleComponent {
       this.addRoleForm.get('id')?.patchValue(this.data?.id);
       this.addRoleForm.get('description')?.patchValue(this.data?.description);
       this.addRoleForm.get('status')?.patchValue(this.data?.status);
-      this.addRoleForm.get('userPermissions')?.patchValue(this.data?.userPermissions);
+      this.addRoleForm.get('userPermissions')?.patchValue(mapLegacyPermissions(this.data?.userPermissions));
       this.addRoleForm.get('defaultPages')?.patchValue(this.data?.defaultPages);
 
 

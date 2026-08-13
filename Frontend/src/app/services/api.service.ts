@@ -77,6 +77,244 @@ export class ApiService {
     return this.http.post(url, info);
   }
 
+  /*--- Warehouse Manager Auth APIs ---*/
+  warehouseManagerLogin(info: any) {
+    let url = `${apiUrl}/warehouseManager/login`;
+    return this.http.post(url, info);
+  }
+
+  warehouseManagerLoginWithOTP(info: any) {
+    let url = `${apiUrl}/warehouseManager/loginWithOTP`;
+    return this.http.post(url, info);
+  }
+
+  warehouseManagerVerifyEmail(info: any) {
+    let url = `${apiUrl}/warehouseManager/verifyEmail`;
+    return this.http.post(url, info);
+  }
+
+  warehouseManagerVerifyNumber(info: any) {
+    let url = `${apiUrl}/warehouseManager/verifyNumber`;
+    return this.http.post(url, info);
+  }
+
+  warehouseManagerUpdate(info: any, id?: any) {
+    let url = id ? `${apiUrl}/warehouseManager/update?id=${id}` : `${apiUrl}/warehouseManager/update`;
+    return this.http.post(url, info, {
+      headers: { Authorization: 'Bearer ' + (localStorage.getItem('Token') || '') }
+    });
+  }
+
+  /*--- Product Management APIs ---*/
+  // Category
+  getProductCategories(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/productCategory`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveProductCategory(info: any, id?: any) {
+    let url = id ? `${apiUrl}/productCategory?id=${id}` : `${apiUrl}/productCategory`;
+    return this.http.post(url, info);
+  }
+  deleteProductCategory(id: any) {
+    let url = `${apiUrl}/productCategory?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Sub Category
+  getProductSubCategories(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/productSubCategory`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveProductSubCategory(info: any, id?: any) {
+    let url = id ? `${apiUrl}/productSubCategory?id=${id}` : `${apiUrl}/productSubCategory`;
+    return this.http.post(url, info);
+  }
+  deleteProductSubCategory(id: any) {
+    let url = `${apiUrl}/productSubCategory?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Brand
+  getProductBrands(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/productBrand`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveProductBrand(info: any, id?: any) {
+    let url = id ? `${apiUrl}/productBrand?id=${id}` : `${apiUrl}/productBrand`;
+    return this.http.post(url, info);
+  }
+  deleteProductBrand(id: any) {
+    let url = `${apiUrl}/productBrand?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Product
+  getProducts(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/product`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveProduct(info: any, id?: any) {
+    let url = id ? `${apiUrl}/product?id=${id}` : `${apiUrl}/product`;
+    return this.http.post(url, info);
+  }
+  deleteProduct(id: any) {
+    let url = `${apiUrl}/product?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Product Variant
+  getProductVariants(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/productVariant`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveProductVariant(info: any, id?: any) {
+    let url = id ? `${apiUrl}/productVariant?id=${id}` : `${apiUrl}/productVariant`;
+    return this.http.post(url, info);
+  }
+  deleteProductVariant(id: any) {
+    let url = `${apiUrl}/productVariant?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Regional Prices
+  getRegionalPrices(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/regionalPrice`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveRegionalPrice(info: any, id?: any) {
+    let url = id ? `${apiUrl}/regionalPrice?id=${id}` : `${apiUrl}/regionalPrice`;
+    return this.http.post(url, info);
+  }
+  deleteRegionalPrice(id: any) {
+    let url = `${apiUrl}/regionalPrice?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Warehouse
+  getWarehouses(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/warehouse`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveWarehouse(info: any, id?: any) {
+    let url = id ? `${apiUrl}/warehouse?id=${id}` : `${apiUrl}/warehouse`;
+    return this.http.post(url, info);
+  }
+  deleteWarehouse(id: any) {
+    let url = `${apiUrl}/warehouse?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Product Inventory
+  getProductInventories(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/productInventory`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveProductInventory(info: any, id?: any) {
+    let url = id ? `${apiUrl}/productInventory?id=${id}` : `${apiUrl}/productInventory`;
+    return this.http.post(url, info);
+  }
+  deleteProductInventory(id: any) {
+    let url = `${apiUrl}/productInventory?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Stock Receipt Item
+  getStockReceiptItems(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/stockReceiptItem`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveStockReceiptItem(info: any, id?: any) {
+    let url = id ? `${apiUrl}/stockReceiptItem?id=${id}` : `${apiUrl}/stockReceiptItem`;
+    return this.http.post(url, info);
+  }
+  deleteStockReceiptItem(id: any) {
+    let url = `${apiUrl}/stockReceiptItem?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Stock Receipt
+  getStockReceipts(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/stockReceipt`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveStockReceipt(info: any, id?: any) {
+    let url = id ? `${apiUrl}/stockReceipt?id=${id}` : `${apiUrl}/stockReceipt`;
+    return this.http.post(url, info);
+  }
+  deleteStockReceipt(id: any) {
+    let url = `${apiUrl}/stockReceipt?id=${id}`;
+    return this.http.delete(url);
+  }
+
+  // Product Batch
+  getProductBatches(page?: any, size?: any, search?: any) {
+    let url = `${apiUrl}/productBatch`;
+    const params: string[] = [];
+    if (page) params.push(`page=${page}`);
+    if (size) params.push(`size=${size}`);
+    if (search) params.push(`search=${encodeURIComponent(search)}`);
+    if (params.length) url += `?${params.join('&')}`;
+    return this.http.get(url);
+  }
+  saveProductBatch(info: any, id?: any) {
+    let url = id ? `${apiUrl}/productBatch?id=${id}` : `${apiUrl}/productBatch`;
+    return this.http.post(url, info);
+  }
+  deleteProductBatch(id: any) {
+    let url = `${apiUrl}/productBatch?id=${id}`;
+    return this.http.delete(url);
+  }
+
   /*--- Verification Officer CRUD APIs ---*/
   getVerificationOfficers(page: any, size: any) {
     let url = `${apiUrl}/verificationOfficers?page=${page}&size=${size}`;

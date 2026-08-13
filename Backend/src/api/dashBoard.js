@@ -116,7 +116,6 @@ module.exports = (app) => {
       next(err);
     }
   })
-
   app.get("/dcdata", UserAuth, async (req, res, next) => {
     try {
       const { id } = req.user;

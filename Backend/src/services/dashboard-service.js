@@ -4093,7 +4093,8 @@ projectData.tasks = {
       return { status: false, msg: "Version Number Not Matched" };
     }
   }
-    async versionUpdate(req) {
+
+  async versionUpdate(req) {
     const {version_number} = req.body;
     let version = await Version.findOne();
     if (version) {
@@ -4108,6 +4109,7 @@ projectData.tasks = {
       return { status: false, msg: "Version not found" };
     }
   }
+
   async EnrichExcelWithFarmerCodes(excelBuffer, columnMapping) {
     try {
       const startTime = Date.now();

@@ -83,10 +83,7 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: () =>
-        buildInitialFieldVerification(
-          "OrganicInputs"
-        )
+     
     },
     auditLogs: {
       type: [auditLogSchema],

@@ -1,0 +1,267 @@
+/* ================================================================
+   WAREHOUSE MANAGER PROFILE PAGE - PREMIUM DASHBOARD UI
+   ================================================================ */
+
+.profile-page {
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+  animation: profileFadeIn 0.4s ease-out;
+}
+
+@keyframes profileFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Base Card Styling */
+.trayi-card {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.mt-24 { margin-top: 24px; }
+.mt-20 { margin-top: 20px; }
+.mt-12 { margin-top: 12px; }
+.capitalize { text-transform: capitalize; }
+
+/* ---------------------------------------------------
+   1. Profile Header Card
+   --------------------------------------------------- */
+.profile-header-card {
+  position: relative;
+  text-align: center;
+  padding: 40px 24px;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 140px;
+    background: linear-gradient(135deg, rgba(78, 159, 109, 0.1), rgba(168, 207, 168, 0.05));
+    z-index: 0;
+  }
+}
+
+.header-card-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar-container {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin-bottom: 20px;
+  border: 4px solid #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+}
+
+.avatar-img, .avatar-initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.avatar-img {
+  object-fit: cover;
+}
+
+.avatar-initials {
+  background: linear-gradient(135deg, #4E9F6D, #3a7d55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+.header-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e1e1e;
+  margin: 0 0 6px 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.header-role {
+  font-size: 15px;
+  font-weight: 600;
+  color: #4E9F6D;
+  background: rgba(78, 159, 109, 0.1);
+  padding: 6px 16px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.header-contact {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    i {
+      color: #9ca3af;
+    }
+  }
+  
+  .contact-divider {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #d1d5db;
+  }
+
+  @media (max-width: 520px) {
+    flex-direction: column;
+    gap: 8px;
+    .contact-divider { display: none; }
+  }
+}
+
+/* Action Buttons Bar */
+.profile-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .action-btn {
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+/* ---------------------------------------------------
+   2. Detail Cards
+   --------------------------------------------------- */
+.detail-card {
+  padding: 32px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e1e1e;
+  margin: 0 0 24px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f3f4f6;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.grid-2-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .info-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1e1e1e;
+  }
+}
+
+/* Modal Avatar Preview */
+.modal-avatar-wrapper {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #e5e7eb;
+
+  .modal-avatar-img, .modal-avatar-initials {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .modal-avatar-initials {
+    background: #4E9F6D;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+  }
+}
+
+/* Loading & Empty States */
+.profile-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+  
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #f3f4f6;
+    border-top-color: #4E9F6D;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6b7280;
+  font-size: 15px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}

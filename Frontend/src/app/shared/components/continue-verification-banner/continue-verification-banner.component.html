@@ -1,0 +1,57 @@
+<div class="continue-notification-banner"
+     [class.is-dismissing]="isDismissing"
+     role="region"
+     aria-label="Continue verification banner"
+     *ngIf="farmer">
+
+  <div class="banner-container">
+    <!-- Left: Play Icon Badge, Farmer Name, ID, Progress -->
+    <div class="banner-left">
+      <div class="banner-header-row">
+        <div class="continue-badge">
+          <i class="fa fa-play-circle"></i>
+          <span>CONTINUE VERIFICATION</span>
+        </div>
+      </div>
+
+      <div class="banner-farmer-row">
+        <div class="farmer-avatar-small">{{ farmer.farmerName?.charAt(0) }}</div>
+
+        <div class="farmer-identity-box">
+          <span class="farmer-name-text">{{ farmer.farmerName }}</span>
+          <span class="farmer-code-badge" *ngIf="farmer.farmerCode">{{ farmer.farmerCode }}</span>
+        </div>
+
+        <div class="banner-progress-inline">
+          <span class="progress-counts">
+            Progress: <strong>{{ progress.verified }} / {{ progress.total }}</strong> Verified
+          </span>
+          <span class="progress-pct-pill" [class.pct-pill--complete]="progress.percentage === 100">
+            {{ progress.percentage }}%
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Last Worked, Continue Button & Close Icon -->
+    <div class="banner-right">
+      <div class="last-worked-text">
+        <i class="fa fa-clock-o"></i>
+        <span>Last Worked: {{ lastWorkedText }}</span>
+      </div>
+
+      <button type="button" class="btn-banner-continue" (click)="onContinueClick()" id="continue-verification-banner-btn">
+        <span>Continue</span>
+        <i class="fa fa-arrow-right"></i>
+      </button>
+
+      <button type="button" 
+              class="btn-banner-dismiss" 
+              (click)="dismissNotification()" 
+              aria-label="Dismiss notification" 
+              title="Dismiss notification">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+  </div>
+</div>

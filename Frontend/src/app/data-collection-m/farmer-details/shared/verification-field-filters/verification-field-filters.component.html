@@ -39,46 +39,61 @@
     </div>
   </div>
 
-  <!-- Filter Chips -->
-  <div class="fd-verif-filter-chips-wrapper">
-    <span class="fd-verif-filter-title">Filter Verifiable Fields:</span>
-    <div class="fd-verif-filter-chips">
-      <button 
-        class="fd-filter-chip fd-filter-chip--all" 
-        [class.active]="activeFilter === 'ALL'"
-        (click)="setFilter('ALL')"
-        id="filter-chip-all">
-        All Fields ({{ countAll }})
-      </button>
-      <button 
-        class="fd-filter-chip fd-filter-chip--verified" 
-        [class.active]="activeFilter === 'VERIFIED'"
-        (click)="setFilter('VERIFIED')"
-        id="filter-chip-verified">
-        <i class="fa fa-check-circle"></i> Verified ({{ countVerified }})
-      </button>
-      <button 
-        class="fd-filter-chip fd-filter-chip--pending" 
-        [class.active]="activeFilter === 'PENDING'"
-        (click)="setFilter('PENDING')"
-        id="filter-chip-pending">
-        <i class="fa fa-clock-o"></i> Pending ({{ countPending }})
-      </button>
-      <button 
-        class="fd-filter-chip fd-filter-chip--unverified" 
-        [class.active]="activeFilter === 'UNVERIFIED'"
-        (click)="setFilter('UNVERIFIED')"
-        id="filter-chip-unverified">
-        <i class="fa fa-times-circle"></i> Unverified ({{ countUnverified }})
-      </button>
-      <button 
-        class="fd-filter-chip fd-filter-chip--readonly" 
-        [class.active]="activeFilter === 'READ_ONLY'"
-        (click)="setFilter('READ_ONLY')"
-        id="filter-chip-readonly">
-        <i class="fa fa-eye"></i> Read Only ({{ countReadOnly }})
-      </button>
+  <!-- Unified Filter & Action Toolbar -->
+  <div class="fd-verif-toolbar">
+    <div class="fd-verif-toolbar__left">
+      <span class="fd-verif-filter-title">Filter Verifiable Fields:</span>
+      <div class="fd-verif-filter-chips">
+        <button 
+          class="fd-filter-chip fd-filter-chip--all" 
+          [class.active]="activeFilter === 'ALL'"
+          (click)="setFilter('ALL')"
+          id="filter-chip-all">
+          All Fields ({{ countAll }})
+        </button>
+        <button 
+          class="fd-filter-chip fd-filter-chip--verified" 
+          [class.active]="activeFilter === 'VERIFIED'"
+          (click)="setFilter('VERIFIED')"
+          id="filter-chip-verified">
+          <i class="fa fa-check-circle"></i> Verified ({{ countVerified }})
+        </button>
+        <button 
+          class="fd-filter-chip fd-filter-chip--pending" 
+          [class.active]="activeFilter === 'PENDING'"
+          (click)="setFilter('PENDING')"
+          id="filter-chip-pending">
+          <i class="fa fa-clock-o"></i> Pending ({{ countPending }})
+        </button>
+        <button 
+          class="fd-filter-chip fd-filter-chip--unverified" 
+          [class.active]="activeFilter === 'UNVERIFIED'"
+          (click)="setFilter('UNVERIFIED')"
+          id="filter-chip-unverified">
+          <i class="fa fa-times-circle"></i> Unverified ({{ countUnverified }})
+        </button>
+        <button 
+          class="fd-filter-chip fd-filter-chip--readonly" 
+          [class.active]="activeFilter === 'READ_ONLY'"
+          (click)="setFilter('READ_ONLY')"
+          id="filter-chip-readonly">
+          <i class="fa fa-eye"></i> Read Only ({{ countReadOnly }})
+        </button>
+      </div>
+    </div>
+
+    <div class="fd-verif-toolbar__right" *ngIf="resource && resourceId">
+      <app-bulk-pending-action
+        [pendingCount]="countPending"
+        [resource]="resource"
+        [resourceId]="resourceId"
+        [resourceLabel]="resourceLabel"
+        [fields]="fields">
+      </app-bulk-pending-action>
     </div>
   </div>
 
 </div>
+
+<!-- Reusable Bulk Pending Confirmation Modal -->
+<app-bulk-pending-confirmation-modal></app-bulk-pending-confirmation-modal>

@@ -1,8 +1,9 @@
-import { Component, OnInit, AfterViewInit, HostListener, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener, ViewEncapsulation, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
+import { VerificationService, calculateVerificationStatistics, extractLeafVerificationFields, isFieldVerifiable, getFieldVerificationEntry } from '../farmer-details/services/verification.service';
 
 declare const google: any;
 
@@ -207,12 +208,22 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
     private router: Router,
     private apiService: ApiService,
     private toastr: ToastrService,
-    private imageViewer: ImageViewerService
+    private imageViewer: ImageViewerService,
+    private verificationService: VerificationService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     const plotId = this.route.snapshot.queryParamMap.get('id');
     const farmerId = this.route.snapshot.queryParamMap.get('farmerId');
+
+    this.verificationService.statusChanged$.subscribe(({ resource, fieldName, entityId, data }) => {
+      if ((resource === 'plotDetails' || resource === 'farm') && data) {
+        this.plot = Array.isArray(data) ? data[0] : data;
+        this.cdr.markForCheck();
+        try { this.cdr.detectChanges(); } catch (e) {}
+      }
+    });
 
     if (!plotId) {
       this.error = true;
@@ -444,17 +455,19 @@ export class PlotDetailsComponent implements OnInit, AfterViewInit {
      FIELD VERIFICATION HELPERS
   ─────────────────────────────────────────────── */
   isVerifiable(fieldKey: string): boolean {
-    return this.verifiableFieldsList.includes(fieldKey);
+    return isFieldVerifiable(this.plot, fieldKey);
   }
 
-  getFieldVerification(key: string): any {
-    if (!this.plot?.fieldVerification) return null;
-    const fv = this.plot.fieldVerification;
-    return typeof fv.get === 'function' ? fv.get(key) : fv[key];
+  getFieldVerificationEntry(key: string): any {
+    if (!this.plot) return null;
+    return getFieldVerificationEntry(this.plot, key);
   }
 
-  getFieldStatus(key: string): VerificationStatus {
-    return this.getFieldVerification(key)?.status || 'PENDING';
+  getFieldStatus(key: string): VerificationStatus | 'READ_ONLY' {
+    if (!this.plot?.fieldVerification || !isFieldVerifiable(this.plot, key)) {
+      return 'READ_ONLY';
+    }
+    return this.getFieldVerificationEntry(key)?.status || 'PENDING';
   }
 
   getStatusBadgeClass(status: string): string {

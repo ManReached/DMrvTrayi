@@ -1,9 +1,10 @@
 const Repository = require("../database/models/storage");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs,  markNotificationsAsRead ,buildInitialFieldVerification, syncFieldVerification} = require('../utils');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
+const { calculateVerificationSummaries } = require('../utils/verificationSummary');
 
 
 class Service {
@@ -19,12 +20,20 @@ class Service {
                 const result = buildEditAuditLogs(exist, userInputs, user);
                 skippedFields = result.verifiedFields || [];
                 resubmittedFields = result.resubmittedFields || [];
+                const mergedPlot = {
+                    ...exist.toObject(),
+                    ...userInputs,
+                };
+
+                userInputs.fieldVerification =
+                    syncFieldVerification(
+                        "Storage",
+                        exist.fieldVerification,
+                        mergedPlot,
+                        resubmittedFields
+                    );
                 if (result.auditLogs.length > 0) {
                     updateQuery.$push = { auditLogs: { $each: result.auditLogs } };
-                }
-                if (resubmittedFields.length > 0) {
-                    const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(resubmittedFields, FIELD_STATUS.PENDING);
-                    updateQuery.$set = { ...updateQuery.$set, ...fieldVerificationUpdates };
                 }
             }
 
@@ -49,6 +58,11 @@ class Service {
                 return { status: false, msg: 'Failed to update' };
             }
         } else {
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "Storage",
+                    userInputs
+                );
             const data = await Repository.create(userInputs);
             if (data) {
                 const { status, msg } = await operationDate(data, POP_RESOURCES_DATA.storage)
@@ -92,7 +106,9 @@ class Service {
         const count = await Repository.find(query).countDocuments();
         const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
         if (data) {
-            return { status: true, msg: 'Fetched successfully', data, count };
+            let res = data.map(doc => doc.toJSON());
+            await calculateVerificationSummaries(res);
+            return { status: true, msg: 'Fetched successfully', data: res, count };
         } else {
             return { status: false, msg: 'Failed to fetch' };
         }

@@ -1,5 +1,6 @@
 const Repository = require("../database/models/fossilFuels");
-const { removeDuplicateObjects, buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { removeDuplicateObjects, buildEditAuditLogs,markNotificationsAsRead, buildInitialFieldVerification, syncFieldVerification } = require('../utils');
+const { calculateVerificationSummaries } = require('../utils/verificationSummary');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 class Service {
@@ -21,16 +22,17 @@ class Service {
                     updateQuery.$push = { auditLogs: { $each: auditLogs } };
                 }
 
-                if (resubmittedFields.length > 0) {
-                    const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
-                        resubmittedFields,
-                        FIELD_STATUS.PENDING
+                const mergedPlot = {
+                    ...exist.toObject(),
+                    ...userInputs,
+                };
+                userInputs.fieldVerification =
+                    syncFieldVerification(
+                        "FossilFuels",
+                        exist.fieldVerification,
+                        mergedPlot,
+                        resubmittedFields
                     );
-                    updateQuery.$set = {
-                        ...updateQuery.$set,
-                        ...fieldVerificationUpdates,
-                    };
-                }
             }
 
             const data = await Repository.findOneAndUpdate({ id }, updateQuery, { new: true, useFindAndModify: false });
@@ -52,6 +54,11 @@ class Service {
                 return { status: false, msg: 'Failed to Update' };
             }
         } else {
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "FossilFuels",
+                    userInputs
+                );
             const data = await Repository.create(userInputs);
             if (data) {
                 return { status: true, msg: 'Added successfully', data };
@@ -101,7 +108,8 @@ class Service {
         const count = await Repository.find(query).countDocuments();
         const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
         if (data) {
-            const res = search ? removeDuplicateObjects(data, 'id') : data;
+            let res = search ? removeDuplicateObjects(data.map(doc => doc.toJSON()), 'id') : data.map(doc => doc.toJSON());
+            await calculateVerificationSummaries(res);
             const total = search ? res.length : count;
             return { status: true, msg: 'Featched successfully', data: res, total };
         } else {

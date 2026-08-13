@@ -1,12 +1,14 @@
-import { Component, OnInit, OnDestroy, HostListener, ViewChild, TemplateRef, ViewEncapsulation, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ViewChild, TemplateRef, ViewEncapsulation, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/services/api.service';
 import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { Subscription } from 'rxjs';
 import { FarmerDetailsService } from './services/farmer-details.service';
-import { VerificationService } from './services/verification.service';
+import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, getFieldVerificationEntry, normalizeVerificationStatus } from './services/verification.service';
+import { VerificationStoreService } from 'src/app/services/verificationStore.service';
 import { HistoryService } from './services/history.service';
+import { RecentlyWorkedService } from 'src/app/services/recently-worked.service';
 import { getResourceStatusConfig, ResourceStatusConfig } from './config/resource-status.config';
 
 export interface PopFieldDescriptor {
@@ -227,6 +229,83 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   popErrorMap    = new Map<string, boolean>();
   activePopData: any = null;
 
+  /* ─── Verification Progress Summaries Cache ──── */
+  private tabSummariesCache = new Map<string, ResourceTabSummary>();
+
+  clearTabSummariesCache(): void {
+    this.tabSummariesCache.clear();
+  }
+
+  invalidateTabSummaryCache(): void {
+    this.clearTabSummariesCache();
+  }
+
+  getTabSummary(tabKey: string): ResourceTabSummary {
+    if (this.tabSummariesCache.has(tabKey)) {
+      return this.tabSummariesCache.get(tabKey)!;
+    }
+    const summary = this.calculateTabSummary(tabKey);
+    this.tabSummariesCache.set(tabKey, summary);
+    return summary;
+  }
+
+  calculateTabSummary(tabKey: string): ResourceTabSummary {
+    if (tabKey === 'farmers') {
+      if (this.loading || !this.farmer) {
+        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+      }
+      const stats = this.calculateFarmerStatistics();
+      return { ...stats, loading: false };
+    }
+
+    if (tabKey === 'farm') {
+      if (this.plotsLoading || !this.plots?.length) {
+        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+      }
+      const stats = this.calculateFarmStatistics();
+      return { ...stats, loading: false };
+    }
+
+    // POP tabs (seasonal or baseline)
+    const isBaseline = this.popType === 'baseline';
+    const resourceName = isBaseline ? this.getSubResourceName(tabKey) : tabKey;
+
+    const isLoading = isBaseline
+      ? (this.baselinePopLoadingMap.get(resourceName) || (this.baselineSeasonLoading && !this.baselinePopDataCache.has(resourceName)))
+      : (this.popLoadingMap.get(tabKey) || (this.seasonLoading && !this.popDataCache.has(tabKey)));
+
+    const cache = isBaseline ? this.baselinePopDataCache : this.popDataCache;
+    const hasData = cache.has(resourceName);
+    const data = cache.get(resourceName);
+
+    if (isLoading && !hasData) {
+      return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+    }
+
+    if (data) {
+      if (isBaseline) {
+        const stats = this.calculateBaselineStatistics(data, resourceName);
+        return { ...stats, loading: false };
+      }
+      const stats = this.calculatePopFieldsStatistics(data);
+      return { ...stats, loading: false };
+    }
+
+    return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+  }
+
+  preloadAllPopTabsData(type: 'seasonal' | 'baseline'): void {
+    if (type === 'seasonal') {
+      this.popTabs.forEach(tab => {
+        this.loadPopDataIfNeeded(tab.key);
+      });
+    } else {
+      this.baselinePopTabs.forEach(tab => {
+        this.loadBaselinePopDataIfNeeded(tab.key);
+      });
+    }
+  }
+
   /* ─── Active Tab ────────────────────────────── */
   activeTab: TabKey = 'farmers';
 
@@ -403,7 +482,10 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     private imageViewer: ImageViewerService,
     private farmerDetailsService: FarmerDetailsService,
     private verificationService: VerificationService,
-    private historyService: HistoryService
+    private historyService: HistoryService,
+    private cdr: ChangeDetectorRef,
+    private verificationStoreService: VerificationStoreService,
+    private recentlyWorkedService: RecentlyWorkedService
   ) {}
 
   ngOnInit(): void {
@@ -416,15 +498,93 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     }
     this.loadFarmer(id);
 
+    const targetResource = this.route.snapshot.queryParamMap.get('resource');
+    const targetSection  = this.route.snapshot.queryParamMap.get('section');
+    const targetField    = this.route.snapshot.queryParamMap.get('field');
+
+    if (targetResource) {
+      setTimeout(() => this.setTab(targetResource as any), 300);
+    }
+    if (targetSection) {
+      this.sections[targetSection] = true;
+    }
+    if (targetField) {
+      setTimeout(() => {
+        const el = document.getElementById(`field-${targetField}`) ||
+                   document.querySelector(`[data-field="${targetField}"]`) ||
+                   document.querySelector(`.${targetField}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('highlight-pulse');
+          setTimeout(() => el.classList.remove('highlight-pulse'), 3500);
+        }
+      }, 800);
+    }
+
     // Subscribe to global verification status changes (e.g. from app-verification-status or comments modal)
     this.verificationSub = this.verificationService.statusChanged$.subscribe(({ resource, fieldName, entityId, data }) => {
+      console.log('[FarmerDetails] statusChanged event received:', resource, fieldName, entityId, data);
+      
+      // Instantly invalidate cached summaries so top progress rings recalculate reactively!
+      this.clearTabSummariesCache();
+
       if (resource === 'farmerDetails') {
         this.farmer = Array.isArray(data) ? data[0] : data;
         this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
+      } else if (resource === 'plotDetails') {
+        if (data) {
+          this.selectedPlot = Array.isArray(data) ? data[0] : data;
+        }
       } else {
-        this.reloadActivePop();
+        if (data && typeof data === 'object' && (data.operations || data.id || data._id)) {
+          this.handlePopVerificationUpdate(data);
+        } else {
+          this.reloadActivePop();
+        }
+      }
+
+      // Notify verification store of updated state
+      this.verificationStoreService.notifyVerificationChanged(resource, entityId);
+
+      // Instantly trigger change detection so UI summary cards & circles update immediately
+      this.cdr.markForCheck();
+      try {
+        this.cdr.detectChanges();
+      } catch (e) {
+        // Safe guard against change detection cycle
       }
     });
+  }
+
+  handlePopVerificationUpdate(updatedDoc: any): void {
+    if (!updatedDoc || typeof updatedDoc !== 'object') return;
+
+    const doc = Array.isArray(updatedDoc) ? updatedDoc[0] : updatedDoc;
+    if (!doc) return;
+
+    console.log('[FarmerDetails] handlePopVerificationUpdate received updatedDoc:', doc);
+
+    // 1. Clear cached descriptors so getPopParsedData rebuilds fresh descriptors
+    this.parsedDataCache.clear();
+
+    // 2. Build NEW reference for operations array if doc contains operations (REPLACE, NEVER APPEND)
+    const newOperations = Array.isArray(doc.operations)
+      ? [...doc.operations]
+      : (this.activePopData?.operations ? [...this.activePopData.operations] : undefined);
+
+    // 3. Create NEW object reference for activePopData
+    this.activePopData = {
+      ...this.activePopData,
+      ...doc,
+      ...(newOperations ? { operations: newOperations } : {})
+    };
+
+    // 4. Update memory cache for active tab with NEW reference
+    if (this.activeTab) {
+      this.popDataCache.set(this.activeTab, this.activePopData);
+    }
+
+    console.log('[FarmerDetails] Active POP Data Updated from API Response:', this.activePopData);
   }
 
   ngOnDestroy(): void {
@@ -439,11 +599,22 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   loadFarmer(id: string): void {
     this.loading = true;
     this.error = false;
+    this.clearTabSummariesCache();
     this.farmerDetailsService.getFarmerById(id).subscribe({
       next: (res: any) => {
         if (res?.status && res.data) {
           this.farmer = Array.isArray(res.data) ? res.data[0] : res.data;
           this.parsedConsentDoc = this.parseConsentDocument(this.farmer?.consent_document);
+
+          const summary = this.farmer?.verificationSummary;
+          this.recentlyWorkedService.recordActivity(this.farmer.id || id, {
+            farmerCode: this.farmer?.farmerCode,
+            farmerName: this.farmer?.farmerName,
+            verifiedResources: summary?.verifiedResources,
+            totalResources: summary?.totalResources,
+            percentage: summary?.percentage,
+          });
+
           this.loadPlots(this.farmer.id);
         } else {
           this.error = true;
@@ -1158,10 +1329,9 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   /* ════════════════════════════════════════════════
      FIELD VERIFICATION HELPERS
   ════════════════════════════════════════════════ */
-  getFieldVerification(key: string): any {
-    if (!this.farmer?.fieldVerification) return null;
-    const fv = this.farmer.fieldVerification;
-    return typeof fv.get === 'function' ? fv.get(key) : fv[key];
+  getFieldVerificationEntry(key: string): Record<string, unknown> | null {
+    if (!this.farmer) return null;
+    return getFieldVerificationEntry(this.farmer, key);
   }
 
   getFieldStatus(key: string, operationItems?: any): VerificationStatus {
@@ -1701,6 +1871,125 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   }
 
   /* ─── Verification Filter Helpers ───────────────── */
+
+  /** Exact set of farmer fields rendered in the Farmers tab sections below. */
+  getFarmerSummaryFieldKeys(): string[] {
+    return [
+      ...this.addressFields.map(f => f.key),
+      ...this.primaryFields.map(f => f.key),
+      'aadhaarNumber', 'aadhaarPhoto', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto',
+      ...this.bankFields.map(f => f.key),
+      ...this.consentFields.map(f => f.key),
+    ];
+  }
+
+  /** Computes the farmer overall verification summary from the same displayed fields/statuses as the sections below. */
+  calculateFarmerStatistics(): VerificationStatistics {
+    const fields = this.getFarmerVerifiableFieldsList();
+
+    let verified = 0;
+    let pending = 0;
+    let unverified = 0;
+    let readOnly = 0;
+
+    for (const field of fields) {
+      const normStatus = normalizeVerificationStatus(field.status);
+      if (normStatus === 'VERIFIED') {
+        verified++;
+      } else if (normStatus === 'UNVERIFIED') {
+        unverified++;
+      } else if (normStatus === 'READ_ONLY') {
+        readOnly++;
+      } else {
+        pending++;
+      }
+    }
+
+    let total = fields.length;
+
+    if (total === 0) {
+      const st = normalizeVerificationStatus(this.farmer?.status);
+      if (st === 'VERIFIED') {
+        verified = 1;
+        total = 1;
+      } else if (st === 'UNVERIFIED') {
+        unverified = 1;
+        total = 1;
+      } else {
+        pending = 1;
+        total = 1;
+      }
+    }
+
+    const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+    return { total, verified, pending, unverified, readOnly, percentage };
+  }
+
+  /** Computes the Farm tab summary from the verification status of the plots shown in the Farm List below. */
+  calculateFarmStatistics(): VerificationStatistics {
+    let verified = 0;
+    let pending = 0;
+    let unverified = 0;
+    let readOnly = 0;
+
+    if (this.plots?.length) {
+      for (const plot of this.plots) {
+        const st = (plot.status || 'PENDING').toUpperCase();
+        if (st === 'VERIFIED' || st === 'COMPLETED') {
+          verified++;
+        } else if (st === 'UNVERIFIED') {
+          unverified++;
+        } else if (st === 'READ_ONLY') {
+          readOnly++;
+        } else {
+          pending++;
+        }
+      }
+    }
+
+    const total = this.plots?.length || 0;
+    const percentage = total > 0 ? Math.round((verified / total) * 100) : 0;
+    return { total, verified, pending, unverified, readOnly, percentage };
+  }
+
+  getFarmerVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.farmer) return [];
+
+    const farmerFieldKeys = this.getFarmerSummaryFieldKeys();
+
+    this.logFarmerVerificationDiagnostics(farmerFieldKeys);
+
+    return farmerFieldKeys.map(key => ({
+      key,
+      status: this.getFieldStatus(key)
+    }));
+  }
+
+  logFarmerVerificationDiagnostics(expectedFields: string[]): void {
+    if (!this.farmer) return;
+
+    const fv = this.farmer.fieldVerification;
+    const fvKeys: string[] = fv
+      ? (typeof fv.keys === 'function' ? Array.from(fv.keys()) : Object.keys(fv))
+      : [];
+
+    const expectedSet = new Set(expectedFields);
+    const fvSet = new Set(fvKeys);
+
+    const missingInFv = expectedFields.filter(k => !fvSet.has(k));
+    const extraInFv = fvKeys.filter((k: any) => !expectedSet.has(k) && typeof k === 'string');
+
+    console.log('==== Farmer Verification Diagnostics ====');
+    console.log('Expected UI Fields Count:', expectedFields.length);
+    console.log('Expected Fields:', expectedFields);
+    console.log('Actual DB fieldVerification Keys Count:', fvKeys.length);
+    console.log('Actual Counted Fields:', fvKeys);
+    console.log('Missing Fields (defaulted to PENDING in UI) Count:', missingInFv.length);
+    console.log('Missing Fields:', missingInFv);
+    console.log('Extra Fields:', extraInFv);
+    console.log('==========================================');
+  }
+
   getAddressVerifiableFields(): Array<{ key: string, status: string }> {
     return this.addressFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
@@ -1710,8 +1999,10 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   }
 
   getIdentityVerifiableFields(): Array<{ key: string, status: string }> {
-    const keys = ['aadhaarNumber', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto'];
-    return keys.map(key => ({ key, status: this.getFieldStatus(key) }));
+    if (!this.farmer) return [];
+    const fields = extractLeafVerificationFields(this.farmer);
+    const keys = new Set(['aadhaarNumber', 'aadhaarPhoto', 'aadhaarPhotoFront', 'aadhaarPhotoBack', 'bankPassbookPhoto']);
+    return fields.filter(f => keys.has(f.key));
   }
 
   getBankVerifiableFields(): Array<{ key: string, status: string }> {

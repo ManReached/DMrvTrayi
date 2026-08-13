@@ -166,10 +166,7 @@ const schema = new mongoose.Schema({
     fieldVerification: {
         type: Map,
         of: fieldVerificationSchema,
-        default: () =>
-            buildInitialFieldVerification(
-                "Harvesting"
-            )
+       
     },
     auditLogs: {
         type: [auditLogSchema],

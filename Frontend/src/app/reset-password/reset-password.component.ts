@@ -73,7 +73,9 @@ export class ResetPasswordComponent implements OnInit {
       const loginType = localStorage.getItem('loginType') || 'admin';
       const updateCall = loginType === 'client'
         ? this._apiService.clientUpdate(this.verifyForm.value, this.phone)
-        : this._apiService.reset(this.verifyForm.value, this.phone);
+        : (loginType === 'warehouseManager'
+          ? this._apiService.warehouseManagerUpdate(this.verifyForm.value, this.phone)
+          : this._apiService.reset(this.verifyForm.value, this.phone));
 
       updateCall.subscribe((res: any) => {
         this.loginFormSubmitting = false;

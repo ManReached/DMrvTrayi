@@ -135,6 +135,8 @@
       *ngIf="isVerificationEnabled(activeTab)"
       [fields]="getPopVerifiableFieldsList()"
       [activeFilter]="popFilter"
+      [resource]="getSubResourceName(activeTab)"
+      [resourceId]="activePopData?.id"
       (filterChange)="popFilter = $event">
     </app-verification-field-filters>
 

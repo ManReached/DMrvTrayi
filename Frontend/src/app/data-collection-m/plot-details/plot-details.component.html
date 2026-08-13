@@ -116,6 +116,9 @@
   <app-verification-field-filters
     [fields]="getVerifiableFieldsList()"
     [activeFilter]="activeFieldFilter"
+    [resource]="'plotDetails'"
+    [resourceId]="plot?.id"
+    [resourceLabel]="'Farm Details'"
     (filterChange)="setFieldFilter($event)">
   </app-verification-field-filters>
 
@@ -171,18 +174,18 @@
                 <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
 
                 <!-- Verification Info -->
-                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                <div class="fd-field-verification-info" *ngIf="getFieldVerificationEntry(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).comments">
                     <span class="fd-verif-label">Comment:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).comments }}</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedByName">
                     <span class="fd-verif-label">Verified By:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).verifiedByName }} ({{ getFieldVerificationEntry(f.key).verifiedByRole || 'Verifier' }})</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedAt">
                     <span class="fd-verif-label">Verified Time:</span>
-                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerificationEntry(f.key).verifiedAt) }}</span>
                   </div>
                 </div>
               </div>
@@ -220,18 +223,18 @@
                 <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
 
                 <!-- Verification Info -->
-                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                <div class="fd-field-verification-info" *ngIf="getFieldVerificationEntry(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).comments">
                     <span class="fd-verif-label">Comment:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).comments }}</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedByName">
                     <span class="fd-verif-label">Verified By:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).verifiedByName }} ({{ getFieldVerificationEntry(f.key).verifiedByRole || 'Verifier' }})</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedAt">
                     <span class="fd-verif-label">Verified Time:</span>
-                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerificationEntry(f.key).verifiedAt) }}</span>
                   </div>
                 </div>
               </div>
@@ -269,18 +272,18 @@
                 <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
 
                 <!-- Verification Info -->
-                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                <div class="fd-field-verification-info" *ngIf="getFieldVerificationEntry(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).comments">
                     <span class="fd-verif-label">Comment:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).comments }}</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedByName">
                     <span class="fd-verif-label">Verified By:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).verifiedByName }} ({{ getFieldVerificationEntry(f.key).verifiedByRole || 'Verifier' }})</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedAt">
                     <span class="fd-verif-label">Verified Time:</span>
-                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerificationEntry(f.key).verifiedAt) }}</span>
                   </div>
                 </div>
               </div>
@@ -318,18 +321,18 @@
                 <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
 
                 <!-- Verification Info -->
-                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                <div class="fd-field-verification-info" *ngIf="getFieldVerificationEntry(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).comments">
                     <span class="fd-verif-label">Comment:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).comments }}</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedByName">
                     <span class="fd-verif-label">Verified By:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).verifiedByName }} ({{ getFieldVerificationEntry(f.key).verifiedByRole || 'Verifier' }})</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedAt">
                     <span class="fd-verif-label">Verified Time:</span>
-                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerificationEntry(f.key).verifiedAt) }}</span>
                   </div>
                 </div>
               </div>
@@ -367,18 +370,18 @@
                 <div class="fd-field-value">{{ getFieldValue(f.key) }}</div>
 
                 <!-- Verification Info -->
-                <div class="fd-field-verification-info" *ngIf="getFieldVerification(f.key)">
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).comments">
+                <div class="fd-field-verification-info" *ngIf="getFieldVerificationEntry(f.key)">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).comments">
                     <span class="fd-verif-label">Comment:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).comments }}</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).comments }}</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedByName">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedByName">
                     <span class="fd-verif-label">Verified By:</span>
-                    <span class="fd-verif-val">{{ getFieldVerification(f.key).verifiedByName }} ({{ getFieldVerification(f.key).verifiedByRole || 'Verifier' }})</span>
+                    <span class="fd-verif-val">{{ getFieldVerificationEntry(f.key).verifiedByName }} ({{ getFieldVerificationEntry(f.key).verifiedByRole || 'Verifier' }})</span>
                   </div>
-                  <div class="fd-verif-detail" *ngIf="getFieldVerification(f.key).verifiedAt">
+                  <div class="fd-verif-detail" *ngIf="getFieldVerificationEntry(f.key).verifiedAt">
                     <span class="fd-verif-label">Verified Time:</span>
-                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerification(f.key).verifiedAt) }}</span>
+                    <span class="fd-verif-val">{{ formatDateTime(getFieldVerificationEntry(f.key).verifiedAt) }}</span>
                   </div>
                 </div>
               </div>

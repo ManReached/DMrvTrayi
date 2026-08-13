@@ -67,6 +67,11 @@ export class VerifyPhoneComponent implements OnInit {
       return this._apiService.clientVerifyNumber(formValue);
     } else if (this.loginType === 'verificationOfficer') {
       return this._apiService.verificationOfficerVerifyNumber(formValue);
+    } else if (this.loginType === 'warehouseManager') {
+      if (formValue.phone && formValue.phone.includes('@')) {
+        return this._apiService.warehouseManagerVerifyEmail({ email: formValue.phone, otp: formValue.otp });
+      }
+      return this._apiService.warehouseManagerVerifyNumber(formValue);
     } else {
       return this._apiService.verify(formValue);
     }

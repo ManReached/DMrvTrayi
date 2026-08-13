@@ -1,0 +1,279 @@
+<div class="trayi-page">
+  
+  <div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="page-title">Regional Prices Management</h1>
+      <p class="page-subtitle text-muted mb-0">Manage region-specific MRP, selling prices, and discounts</p>
+    </div>
+
+    <button *ngIf="!isReadOnly()" class="btn btn-success add-btn" (click)="openAddModal()">
+      <i class="fa fa-plus"></i> Add Regional Price
+    </button>
+  </div>
+
+  <div class="trayi-card filter-card mb-4 p-3">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="search-box position-relative">
+          <i class="fa fa-search search-icon"></i>
+          <input type="text" class="form-control search-input" placeholder="Search state, district, or variant..."
+                 [value]="filterData" (input)="applyFilter($event)" (keyup.enter)="applySearch()">
+        </div>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary" (click)="applySearch()">Search</button>
+        <button class="btn btn-light ms-2" (click)="clearFilter()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="trayi-card table-card">
+    
+    <div class="table-responsive" *ngIf="!loading && dataSource.data.length > 0">
+      <table mat-table [dataSource]="dataSource" class="trayi-table w-100">
+        
+        <ng-container matColumnDef="variant">
+          <th mat-header-cell *matHeaderCellDef>Product Variant</th>
+          <td mat-cell *matCellDef="let element" class="fw-semibold">{{ getVariantName(element.productVariantId) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="location">
+          <th mat-header-cell *matHeaderCellDef>Region (State / District)</th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.stateName || '—' }} <span *ngIf="element.districtName">/ {{ element.districtName }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="mrp">
+          <th mat-header-cell *matHeaderCellDef>MRP (₹)</th>
+          <td mat-cell *matCellDef="let element">₹{{ element.mrp | number:'1.2-2' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sellingPrice">
+          <th mat-header-cell *matHeaderCellDef>Selling Price (₹)</th>
+          <td mat-cell *matCellDef="let element" class="fw-bold text-success">₹{{ element.sellingPrice | number:'1.2-2' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="discount">
+          <th mat-header-cell *matHeaderCellDef>Discount</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge bg-light text-dark">{{ element.discountPercentage || 0 }}% (₹{{ element.discountAmount || 0 }})</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge" [ngClass]="element.status ? 'bg-success-light text-success' : 'bg-danger-light text-danger'">
+              {{ element.status ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Actions</th>
+          <td mat-cell *matCellDef="let element" class="text-end">
+            <button class="btn btn-icon btn-light me-1" (click)="openViewModal(element)" title="View Details">
+              <i class="fa fa-eye text-primary"></i>
+            </button>
+
+            <ng-container *ngIf="!isReadOnly()">
+              <button class="btn btn-icon btn-light me-1" (click)="openEditModal(element)" title="Edit">
+                <i class="fa fa-pencil text-success"></i>
+              </button>
+              <button class="btn btn-icon btn-light" (click)="openDeleteModal(element.id || element._id)" title="Delete">
+                <i class="fa fa-trash text-danger"></i>
+              </button>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <div class="loading-state p-5 text-center" *ngIf="loading">
+      <div class="spinner-border text-success" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-muted mb-0">Loading regional prices...</p>
+    </div>
+
+    <div class="empty-state p-5 text-center" *ngIf="!loading && dataSource.data.length === 0">
+      <i class="fa fa-folder-open-o display-4 text-muted mb-3"></i>
+      <h5>No Regional Prices Found</h5>
+      <p class="text-muted">No records match your criteria.</p>
+      <button *ngIf="!isReadOnly()" class="btn btn-success btn-sm mt-2" (click)="openAddModal()">
+        Add First Regional Price
+      </button>
+    </div>
+
+    <div class="table-footer p-3 d-flex align-items-center justify-content-between border-top flex-wrap gap-2"
+         *ngIf="!loading && dataSource.data.length > 0">
+      <span class="text-muted small">Total Records: {{ totalCount }}</span>
+      <div class="d-flex align-items-center gap-2">
+        <select class="form-select form-select-sm w-auto" [value]="pageSize" (change)="handlePageSizeChange($any($event.target).value)">
+          <option [value]="5">5 per page</option>
+          <option [value]="10">10 per page</option>
+          <option [value]="25">25 per page</option>
+          <option [value]="50">50 per page</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Add / Edit Modal -->
+<ng-template #addEditModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">{{ isEdit ? 'Edit Regional Price' : 'Add New Regional Price' }}</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="formGroup" (ngSubmit)="saveRegionalPrice()">
+      
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label font-weight-bold">Product Variant <span class="text-danger">*</span></label>
+          <select formControlName="productVariantId" class="form-select">
+            <option value="">Select Variant</option>
+            <option *ngFor="let v of variants" [value]="v.id || v._id">{{ v.name }} ({{ v.code }})</option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('productVariantId')?.errors">
+            Product variant is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">State <span class="text-danger">*</span></label>
+          <select formControlName="stateId" class="form-select">
+            <option value="">Select State</option>
+            <option *ngFor="let s of states" [value]="(s.id || s._id) + ',' + (s.name || s.stateName)">
+              {{ s.name || s.stateName }}
+            </option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('stateId')?.errors">
+            State is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">District <span class="text-danger">*</span></label>
+          <select formControlName="districtId" class="form-select">
+            <option value="">Select District</option>
+            <option *ngFor="let d of districts" [value]="(d.id || d._id) + ',' + (d.name || d.districtName)">
+              {{ d.name || d.districtName }}
+            </option>
+          </select>
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('districtId')?.errors">
+            District is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">MRP (₹) <span class="text-danger">*</span></label>
+          <input type="number" formControlName="mrp" class="form-control" placeholder="0.00" min="0" step="0.01">
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('mrp')?.errors">
+            MRP is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">Selling Price (₹) <span class="text-danger">*</span></label>
+          <input type="number" formControlName="sellingPrice" class="form-control" placeholder="0.00" min="0" step="0.01">
+          <div class="text-danger small mt-1" *ngIf="submitted && formGroup.get('sellingPrice')?.errors">
+            Selling price is required.
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">Discount Amount (₹)</label>
+          <input type="number" formControlName="discountAmount" class="form-control" readonly>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label font-weight-bold">Discount %</label>
+          <input type="number" formControlName="discountPercentage" class="form-control" readonly>
+        </div>
+
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="status" id="regPriceStatus">
+            <label class="form-check-label font-weight-bold" for="regPriceStatus">Active Status</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer px-0 pb-0 pt-3">
+        <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+        <button type="submit" class="btn btn-success" [disabled]="submitting">
+          {{ submitting ? 'Saving...' : (isEdit ? 'Update Price' : 'Create Regional Price') }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</ng-template>
+
+<!-- View Details Modal -->
+<ng-template #viewDetailsModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title font-weight-bold">Regional Price Details</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body" *ngIf="selectedItem">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="text-muted small d-block">Product Variant</label>
+        <span class="fw-bold">{{ getVariantName(selectedItem.productVariantId) }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">State</label>
+        <span>{{ selectedItem.stateName || '—' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">District</label>
+        <span>{{ selectedItem.districtName || '—' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">MRP</label>
+        <span>₹{{ selectedItem.mrp | number:'1.2-2' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Selling Price</label>
+        <span class="fw-bold text-success">₹{{ selectedItem.sellingPrice | number:'1.2-2' }}</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Discount</label>
+        <span>{{ selectedItem.discountPercentage || 0 }}% (₹{{ selectedItem.discountAmount || 0 }})</span>
+      </div>
+      <div class="col-6">
+        <label class="text-muted small d-block">Status</label>
+        <span class="badge" [ngClass]="selectedItem.status ? 'bg-success-light text-success' : 'bg-danger-light text-danger'">
+          {{ selectedItem.status ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="dismissModal()">Close</button>
+  </div>
+</ng-template>
+
+<!-- Delete Confirmation Modal -->
+<ng-template #deleteConfirmModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title text-danger font-weight-bold">Confirm Delete</h5>
+    <button type="button" class="btn-close" (click)="dismissModal()"></button>
+  </div>
+  <div class="modal-body">
+    <p class="mb-0">Are you sure you want to delete this regional price?</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-light" (click)="dismissModal()">Cancel</button>
+    <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+  </div>
+</ng-template>

@@ -4,7 +4,7 @@ const DataCollectorNotificationRepository = require("../database/models/dataColl
 const DateRepository = require("../database/models/operationDates");
 const SoilRepository = require("../database/models/soilInformation");
 const { RESOURCES_DATA, POP_RESOURCES_DATA } = require("../config/index");
-const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,buildFieldVerificationStatusUpdate} = require("../utils");
+const { buildEditAuditLogs,calculatePlotArea,calculateTotalSurveyArea,buildInitialFieldVerification, syncFieldVerification,markNotificationsAsRead} = require("../utils");
 const { FIELD_STATUS } = require('../config/verificationFields');
 
 class Service {
@@ -41,6 +41,18 @@ class Service {
           userInputs.totalLandUnderSurveyInAcres =
             calculateTotalSurveyArea(userInputs.surveyDetails);
         }
+        const mergedPlot = {
+          ...exist.toObject(),
+          ...userInputs,
+        };
+
+        userInputs.fieldVerification =
+          syncFieldVerification(
+            "PlotDetails",
+            exist.fieldVerification,
+            mergedPlot,
+            resubmittedFields
+          );
 
         let updateQuery = {
           $set: userInputs,
@@ -52,18 +64,7 @@ class Service {
             },
           };
         }
-        if (resubmittedFields.length > 0) {
-          const fieldVerificationUpdates =
-            buildFieldVerificationStatusUpdate(
-              resubmittedFields,
-              FIELD_STATUS.PENDING
-            );
-
-          updateQuery.$set = {
-            ...updateQuery.$set,
-            ...fieldVerificationUpdates,
-          };
-        }
+      
         const data = await Repository.findOneAndUpdate(
           { id },
           updateQuery,
@@ -143,7 +144,11 @@ class Service {
           calculateTotalSurveyArea(userInputs.surveyDetails);
       }
     userInputs.plotCode = `plot-${plots + 1}(${userInputs.totalAreaUnderProjectInAcres})`;
-
+    userInputs.fieldVerification =
+    buildInitialFieldVerification(
+        "PlotDetails",
+        userInputs
+    );
     const data = await Repository.create(userInputs);
 
     if (data) {

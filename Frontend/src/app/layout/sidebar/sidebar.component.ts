@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
+import { hasUserPermission } from 'src/app/shared/constants/permissions';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,6 +13,7 @@ export class SidebarComponent implements OnInit {
 
   PerMi: any;
   isAdmin = false;
+  isWarehouseManager = false;
   activeSubMenuIndex: number | null = null;
 
   constructor(private router: Router) {}
@@ -29,13 +31,21 @@ export class SidebarComponent implements OnInit {
     return this.router.url.includes(route);
   }
 
+  hasPermission(permissionId: string): boolean {
+    if (this.PerMi === 'SuperAdmin' || this.isWarehouseManager) return true;
+    return hasUserPermission(this.PerMi, permissionId);
+  }
+
   ngOnInit(): void {
     this.PerMi = localStorage.getItem('userPermission') || '';
-    const details = localStorage.getItem('userDetails');
+    const details = localStorage.getItem('userDetails') || localStorage.getItem('user');
     if (details) {
       try {
         const parsed = JSON.parse(details);
-        this.isAdmin = parsed?.data?.role === 'Admin' || parsed?.data?.roleName === 'Admin';
+        const userObj = parsed?.data ?? parsed;
+        const role = userObj?.role || userObj?.roleName;
+        this.isAdmin = role === 'Admin';
+        this.isWarehouseManager = role === 'WarehouseManager' || role === 'warehouseManager';
       } catch (e) {}
     }
   }

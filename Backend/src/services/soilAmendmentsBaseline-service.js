@@ -8,10 +8,10 @@ const {
   GenerateSignature,
   removeDuplicateObjects,
   buildEditAuditLogs,
-  buildFieldVerificationStatusUpdate,
-  markNotificationsAsRead
+  markNotificationsAsRead,buildInitialFieldVerification, syncFieldVerification
 } = require("../utils");
 const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS } = require("../config/index");
+const { calculateVerificationSummaries } = require("../utils/verificationSummary");
 class Service {
   async Create(userInputs, id, user) {
     let result;
@@ -22,21 +22,20 @@ class Service {
       if (existingRecord) {
         const { resubmittedFields, auditLogs, verifiedFields } = buildEditAuditLogs(existingRecord, userInputs, user);
         skippedFields = verifiedFields || [];
+        const mergedPlot = {
+          ...existingRecord.toObject(),
+          ...userInputs,
+        };
+
+        userInputs.fieldVerification =
+          syncFieldVerification(
+            "SoilAmendmentsBaseline",
+            existingRecord.fieldVerification,
+            mergedPlot,
+            resubmittedFields
+          );
         if (auditLogs.length > 0) {
           updateQuery.$push = { auditLogs: { $each: auditLogs } };
-        }
-        if (resubmittedFields?.length > 0) {
-
-          const fieldVerificationUpdates =
-            buildFieldVerificationStatusUpdate(
-              resubmittedFields,
-              FIELD_STATUS.PENDING
-            );
-
-          updateQuery.$set = {
-            ...updateQuery.$set,
-            ...fieldVerificationUpdates
-          };
         }
 
 
@@ -58,12 +57,21 @@ class Service {
           });
         }
         if (data) {
-          result = { status: true, msg: "Updated successfully", data };
+          let msg = "Updated successfully";
+          if (skippedFields.length > 0) {
+              msg = `Updated successfully. The following fields could not be edited because they are verified: ${skippedFields.join(", ")}`;
+          }
+          result = { status: true, msg, data };
         } else {
           result = { status: false, msg: "Failed to Update" };
         }
       }
     } else {
+      userInputs.fieldVerification =
+        buildInitialFieldVerification(
+          "SoilAmendmentsBaseline",
+          userInputs
+        );
       const data = await Repository.create(userInputs);
       if (data) {
         result = { status: true, msg: "Added successfully", data };
@@ -150,7 +158,8 @@ class Service {
       .limit(limit)
       .skip(skip);
     if (data) {
-      const res = search ? removeDuplicateObjects(data, "id") : data;
+      let res = search ? removeDuplicateObjects(data.map(doc => doc.toJSON()), "id") : data.map(doc => doc.toJSON());
+      await calculateVerificationSummaries(res);
       const total = search ? res.length : count;
       return { status: true, msg: "Featched successfully", data: res, total };
     } else {

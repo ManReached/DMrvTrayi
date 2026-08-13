@@ -3,7 +3,8 @@ const Repository = require("../database/models/nitrogenFertilizers");
 const operationDate = require('../utils/functions/updateOperationDates');
 const { POP_RESOURCES_DATA } = require('../config/index')
 const { v4: uuidv4 } = require('uuid');
-const { buildEditAuditLogs, buildFieldVerificationStatusUpdate, markNotificationsAsRead } = require('../utils');
+const { buildEditAuditLogs, markNotificationsAsRead, buildInitialFieldVerification, syncFieldVerification } = require('../utils');
+const { calculateVerificationSummaries } = require('../utils/verificationSummary');
 const { FIELD_STATUS } = require('../config/verificationFields');
 const DataCollectorNotificationRepository = require('../database/models/dataCollectorNotifications');
 
@@ -85,17 +86,17 @@ class Service {
                      if (result.verifiedFields.length > 0) {
                          skippedFields = result.verifiedFields;
                      }
-                     if (result.resubmittedFields.length > 0) {
-                         resubmittedFields = result.resubmittedFields;
-                         const fieldVerificationUpdates = buildFieldVerificationStatusUpdate(
-                             resubmittedFields,
-                             FIELD_STATUS.PENDING
+                     const mergedPlot = {
+                         ...exist.toObject(),
+                         ...userInputs,
+                     };
+                     userInputs.fieldVerification =
+                         syncFieldVerification(
+                             "NitrogenFertilizers",
+                             exist.fieldVerification,
+                             mergedPlot,
+                             resubmittedFields
                          );
-                         updateQuery.$set = {
-                             ...updateQuery.$set,
-                             ...fieldVerificationUpdates,
-                         };
-                     }
                 }
                 const data = await Repository.findOneAndUpdate({ id }, updateQuery,
                     { new: true, useFindAndModify: false });
@@ -123,6 +124,11 @@ class Service {
                     operation.objectId = uuidv4();
                 })
             }
+            userInputs.fieldVerification =
+                buildInitialFieldVerification(
+                    "NitrogenFertilizers",
+                    userInputs
+                );
             const data = await Repository.create(userInputs);
             if (data) {
                 results = { status: true, msg: 'Added successfully', data };
@@ -182,7 +188,9 @@ class Service {
         const count = await Repository.find(query).countDocuments();
         const data = await Repository.find(query).sort({ createdAt: -1 }).limit(limit).skip(skip);
         if (data) {
-            return { status: true, msg: 'Fetched successfully', data, count };
+            let res = data.map(doc => doc.toJSON());
+            await calculateVerificationSummaries(res);
+            return { status: true, msg: 'Fetched successfully', data: res, count };
         } else {
             return { status: false, msg: 'Failed to fetch' };
         }

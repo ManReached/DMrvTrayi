@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/services/api.service';
 import { SessionService } from 'src/app/services/helper/session.service';
+import { ALL_PERMISSIONS } from 'src/app/shared/constants/permissions';
 
 @Component({
   selector: 'app-add-dropdown',
@@ -20,15 +21,7 @@ export class AddDropdownComponent {
   loading = true;
   submitted = false;
   public item: any;
-  heroes = [
-    'Dashboard',
-    'Farmer Profile',
-    'Reports',
-    'Data Collections',
-    'Configurations',
-    'Notifications',
-    'DataCollectorTransfer',
-  ];
+  heroes = ALL_PERMISSIONS;
   dropdownSettings: IDropdownSettings = {};
 
   constructor(

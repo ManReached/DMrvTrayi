@@ -43,10 +43,6 @@ const schema = new mongoose.Schema(
     fieldVerification: {
       type: Map,
       of: fieldVerificationSchema,
-      default: () =>
-        buildInitialFieldVerification(
-          "FarmerDetails"
-        )
     },
     auditLogs: {
       type: [auditLogSchema],
@@ -271,10 +267,7 @@ const schema = new mongoose.Schema(
     delete ret.phoneVerification;
 
     transformFileFields(ret, [
-      "aadhaarPhotoFront",
       "aadhaarPhoto",
-      "aadhaarPhotoBack",
-      "bankPassbookPhoto",
       "consent_document",
     ]);
 

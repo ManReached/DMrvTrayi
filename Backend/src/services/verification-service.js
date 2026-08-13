@@ -1,9 +1,21 @@
-const { RESOURCES_DATA, POP_RESOURCES_DATA, OVERALL_STATUS, FIELD_STATUS, } = require("../config/index");
-const { buildVerificationUpdate, isValidFieldVerificationKey, validateOverallVerificationEligibility } = require("../utils/index");
+const {
+  RESOURCES_DATA,
+  POP_RESOURCES_DATA,
+  OVERALL_STATUS,
+  FIELD_STATUS,
+} = require("../config/index");
+const {
+  buildVerificationUpdate,
+  isValidFieldVerificationKey,
+  validateOverallVerificationEligibility,
+  manualUpdateVerifiationCheck,
+} = require("../utils/index");
 const NotificationService = require("./dataCollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
 const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
+const DataCollectorRepository = require("../database/models/dataCollector");
+const { v4: uuid } = require("uuid");
 class Service {
 async   updateFieldVerification(req) {
   const { resource, fieldName, id, objectId } = req.query;
@@ -136,23 +148,25 @@ async   updateFieldVerification(req) {
             id: farmerId,
           });
 
-          if (farmer) {
-            farmerName = farmer.farmerName || "";
-            farmerCode = farmer.farmerCode || "";
-            projectId = farmer.projectId || "";
-            dcId = farmer.dcId || "";
+            if (farmer) {
+              farmerName = farmer.farmerName || "";
+              farmerCode = farmer.farmerCode || "";
+              projectId = farmer.projectId || "";
+              dcId = farmer.dcId || "";
+            }
           }
-        }
-        const plot = await PlotRepository.findOne({ farmerId });
-        if(plot){
-          plotId = plot?.id || "";
-        }
-        const season = await SeasonRepository.findOne({ id: rootDocument.seasonId });
-        if(season){
-          seasonId = season?.id || "";
-        }
-        if (dcId) {
-          let fieldValue;
+          const plot = await PlotRepository.findOne({ id: rootDocument.plotId });
+          if (plot) {
+            plotId = plot?.id || "";
+          }
+          const season = await SeasonRepository.findOne({
+            id: rootDocument.seasonId,
+          });
+          if (season) {
+            seasonId = season?.id || "";
+          }
+          if (dcId) {
+            let fieldValue;
 
           if (objectId) {
             const operation = updatedDocument.operations.find(
@@ -168,38 +182,60 @@ async   updateFieldVerification(req) {
           const notificationService =
             new NotificationService();
 
-          await notificationService.Create({
-            dataCollectorId: dcId,
-            farmerId,
-            farmerCode,
-            projectId,
-            farmerName: farmerName || "Unknown",
-            plotId,
-            seasonId,
-            fieldName,
-            fieldValue:
-              fieldValue?.toString?.() ?? "",
-            operationId: objectId || null,
-            fieldStatus: FIELD_STATUS.UNVERIFIED,
-            resourceId: id,
-            resourceName: resource,
-          });
+            await notificationService.Create({
+              dataCollectorId: dcId,
+              farmerId,
+              farmerCode,
+              projectId,
+              farmerName: farmerName || "Unknown",
+              plotId,
+              seasonId,
+              fieldName,
+              fieldValue: fieldValue?.toString?.() ?? "",
+              operationId: objectId || null,
+              innerObjectId: innerObjectId || null,
+              fieldStatus: FIELD_STATUS.UNVERIFIED,
+              resourceId: id,
+              resourceName: resource,
+            });
+
+            const dataCollector = await DataCollectorRepository.findOne({
+              id: dcId,
+            });
+            if (dataCollector?.deviceToken) {
+              await notification({
+                to: dataCollector.deviceToken,
+                notification: {
+                  title: "Field Verification Required",
+                  body: `${fieldName} for Farmer ${farmerCode} has been marked as Unverified. Please review and update the details.`,
+                },
+                data: {
+                  farmerId,
+                  plotId,
+                  seasonId,
+                  resourceId: id,
+                  resourceName: resource,
+                  fieldName,
+                  status: FIELD_STATUS.UNVERIFIED,
+                },
+              });
+            }
+          }
+        } catch (error) {
+          console.error(
+            "Error creating notification for unverified field:",
+            error,
+          );
         }
-      } catch (error) {
-        console.error(
-          "Error creating notification for unverified field:",
-          error
-        );
       }
-    }
-    console.log("notification created successfully for unverified field");
-    return {
-      status: true,
-      msg: "Field verification updated successfully",
-      data: updatedDocument,
-    };
-  } catch (error) {
-    console.error(error);
+      console.log("notification created successfully for unverified field");
+      return {
+        status: true,
+        msg: "Field verification updated successfully",
+        data: updatedDocument,
+      };
+    } catch (error) {
+      console.error(error);
 
     return {
       status: false,
