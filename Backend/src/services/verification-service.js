@@ -12,6 +12,7 @@ const {
 } = require("../utils/index");
 const NotificationService = require("./dataCollectorNotification-service");
 const FarmerRepository = require("../database/models/farmerDetails");
+const notification = require("../utils/functions/fcm");
 const PlotRepository = require("../database/models/plotDetails");
 const SeasonRepository = require("../database/models/seasonDetails");
 const DataCollectorRepository = require("../database/models/dataCollector");
