@@ -38,6 +38,7 @@ async   updateFieldVerification(req) {
 
     let Database;
 
+    
     try {
       Database = require(`../database/models/${resource}`);
     } catch (error) {
