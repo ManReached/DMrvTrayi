@@ -30,7 +30,10 @@
       </div>
       <div class="metric-info">
         <span class="metric-label">Data Collectors</span>
-        <span class="metric-count">{{ dataresource && dataresource[1]?.active || 0 }}</span>
+        <span class="metric-count">
+          <span *ngIf="isDcLoading" class="spinner-border spinner-border-sm text-muted" role="status" aria-hidden="true"></span>
+          <span *ngIf="!isDcLoading">{{ (pagination.dataCollector.count || 0) | number }}</span>
+        </span>
       </div>
       <div class="metric-badge">
         <i class="fa fa-chevron-right"></i>
@@ -43,7 +46,10 @@
       </div>
       <div class="metric-info">
         <span class="metric-label">Farmers</span>
-        <span class="metric-count">{{ dataresource && dataresource[2]?.active || 0 | number }}</span>
+        <span class="metric-count">
+          <span *ngIf="isFarmerLoading" class="spinner-border spinner-border-sm text-muted" role="status" aria-hidden="true"></span>
+          <span *ngIf="!isFarmerLoading">{{ (pagination.farmerDetails.count || 0) | number }}</span>
+        </span>
       </div>
       <div class="metric-badge">
         <i class="fa fa-chevron-right"></i>
@@ -56,7 +62,10 @@
       </div>
       <div class="metric-info">
         <span class="metric-label">Projects</span>
-        <span class="metric-count">{{ dataresource && dataresource[3]?.active || 0 }}</span>
+        <span class="metric-count">
+          <span *ngIf="isProjectLoading" class="spinner-border spinner-border-sm text-muted" role="status" aria-hidden="true"></span>
+          <span *ngIf="!isProjectLoading">{{ (pagination.projects.count || 0) | number }}</span>
+        </span>
       </div>
       <div class="metric-badge">
         <i class="fa fa-chevron-right"></i>
@@ -269,14 +278,15 @@
         <ng-container matColumnDef="farmerMobile">
           <th mat-header-cell *matHeaderCellDef mat-sort-header> Phone </th>
           <td mat-cell *matCellDef="let row">
-            <span class="text-muted-soft">{{ row?.farmerMobile?.slice(2,12) }}</span>
+            <span class="text-muted-soft">{{ row?.farmerMobile?.length > 10 ? row.farmerMobile.slice(-10) : (row?.farmerMobile || '-') }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="farmerCode">
           <th mat-header-cell *matHeaderCellDef mat-sort-header> Farmer Code </th>
           <td mat-cell *matCellDef="let row">
-            <span class="trayi-status-pill">{{ row.farmerCode }}</span>
+            <span *ngIf="row.farmerCode" class="trayi-status-pill">{{ row.farmerCode }}</span>
+            <span *ngIf="!row.farmerCode" class="text-muted-soft">-</span>
           </td>
         </ng-container>
 
