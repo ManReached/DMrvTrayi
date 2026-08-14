@@ -5,8 +5,12 @@ export interface VerificationStatistics {
   verified: number;
   pending: number;
   unverified: number;
-  readOnly: number;
+  readOnly?: number;
   percentage: number;
+}
+
+export interface ResourceTabSummary extends VerificationStatistics {
+  loading?: boolean;
 }
 
 export interface LeafVerificationField {

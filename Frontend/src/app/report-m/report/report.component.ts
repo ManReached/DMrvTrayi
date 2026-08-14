@@ -172,6 +172,7 @@ export class ReportComponent implements AfterViewInit {
     this.pagination.projects.pageSize = cachedPro ? parseInt(cachedPro, 10) : 10;
 
     this.loadAllDResource();
+    this.loadAllSummaryCounts();
     this.getData();
     this.loadAllClient();
     this.loadAllCropTypes();
@@ -231,12 +232,31 @@ export class ReportComponent implements AfterViewInit {
     this.buttonDisable = true;
   }
 
+  public isDcLoading = true;
+  public isFarmerLoading = true;
+  public isProjectLoading = true;
+
+  extractTotalCount(res: any): number {
+    if (!res) return 0;
+    return (
+      res?.totalCount ??
+      res?.pagination?.totalCount ??
+      res?.meta?.totalCount ??
+      0
+    );
+  }
+
   loadDataCollector(roles: any) {
-    console.log(roles);
+    if (!roles) return;
     this.firstDa = roles;
     const currentPagination = this.pagination[roles as keyof typeof this.pagination];
+    if (!currentPagination) return;
+
+    if (roles === 'projects') this.isProjectLoading = true;
+    if (roles === 'farmerDetails') this.isFarmerLoading = true;
+    if (roles === 'dataCollector') this.isDcLoading = true;
+
     let obj = {
-      // start: this.firstdata,
       start: "",
       end: this.enddata,
       stateId: this.selectedState ? [this.selectedState] : [],
@@ -246,31 +266,52 @@ export class ReportComponent implements AfterViewInit {
       dcId: this.selectedCollector ? [this.selectedCollector] : [],
       projectIds: this.selectproId?.map((p: any) => p.projectId || p.id || p) || []
     };
-    this._apiservice.postReport(obj, roles, currentPagination.pageIndex, currentPagination.pageSize).subscribe((res: any) => {
-      console.log('API RESPONSE:', res);
-      console.log('res.data.length:', res.data?.length);
-      console.log('res.totalCount:', res.totalCount);
-      if (this.firstDa == 'clients') {
-        this.dataSourceDataCollect.data = res.data;
-        console.log(this.dataSourceDataCollect.data);
-        this.pagination.clients.count = res.totalCount || 0;
-        console.log('pagination.clients.count:', this.pagination.clients.count);
-      } else if (this.firstDa == 'dataCollector') {
-        this.dataSourceDataCollectDC.data = res.data;
-        this.pagination.dataCollector.count = res.totalCount || 0;
-        console.log('pagination.dataCollector.count:', this.pagination.dataCollector.count);
-      } else if (this.firstDa == 'farmerDetails') {
-        this.dataSourceDataCollectFarmer.data = res.data;
-        this.pagination.farmerDetails.count = res.totalCount || 0;
-        console.log('pagination.farmerDetails.count:', this.pagination.farmerDetails.count);
-      } else if (this.firstDa == 'projects') {
-        this.dataSourceDataCollectPro.data = res.data;
-        this.pagination.projects.count = res.totalCount || 0;
-        console.log('pagination.projects.count:', this.pagination.projects.count);
-      } else {
-        return;
+
+    this._apiservice.postReport(obj, roles, currentPagination.pageIndex, currentPagination.pageSize).subscribe({
+      next: (res: any) => {
+        const count = this.extractTotalCount(res);
+        const data = res?.data || [];
+
+        if (roles === 'projects') {
+          console.log("PROJECTS REPORT RESPONSE:", res);
+          this.pagination.projects.count = count;
+          console.log("Projects total:", this.pagination.projects.count);
+          this.dataSourceDataCollectPro.data = data;
+          this.isProjectLoading = false;
+        } else if (roles === 'farmerDetails') {
+          console.log("FARMER DETAILS REPORT RESPONSE:", res);
+          this.pagination.farmerDetails.count = count;
+          console.log("Farmers total:", this.pagination.farmerDetails.count);
+          this.dataSourceDataCollectFarmer.data = data;
+          this.isFarmerLoading = false;
+        } else if (roles === 'dataCollector') {
+          console.log("DATA COLLECTOR REPORT RESPONSE:", res);
+          this.pagination.dataCollector.count = count;
+          console.log("Data Collectors total:", this.pagination.dataCollector.count);
+          this.dataSourceDataCollectDC.data = data;
+          this.isDcLoading = false;
+        } else if (roles === 'clients') {
+          console.log("CLIENTS REPORT RESPONSE:", res);
+          this.pagination.clients.count = count;
+          this.dataSourceDataCollect.data = data;
+        }
+      },
+      error: (err: any) => {
+        console.error(`Error loading report for ${roles}:`, err);
+        if (roles === 'projects') this.isProjectLoading = false;
+        if (roles === 'farmerDetails') this.isFarmerLoading = false;
+        if (roles === 'dataCollector') this.isDcLoading = false;
       }
     });
+  }
+
+  loadAllSummaryCounts() {
+    this.isDcLoading = true;
+    this.isFarmerLoading = true;
+    this.isProjectLoading = true;
+    this.loadDataCollector('dataCollector');
+    this.loadDataCollector('farmerDetails');
+    this.loadDataCollector('projects');
   }
 
   loadDataPoP() {
@@ -308,41 +349,10 @@ export class ReportComponent implements AfterViewInit {
     } else if (this.enddata == '') {
       this.toastrService.error('Please Select End Date');
     }
-    if (this.firstDa == 'clients') {
-      this.firstDa = 'clients';
-    } else {
-      this.firstDa = this.sendLabel;
-      console.log(this.firstDa);
-    }
-    const currentPagination = this.pagination[this.firstDa as keyof typeof this.pagination];
-    currentPagination.pageIndex = 1;
-    let obj = {
-      start: this.firstdata,
-      end: this.enddata,
-      stateId: this.selectedState ? [this.selectedState] : [],
-      districtId: this.selectedDistrict ? [this.selectedDistrict] : [],
-      blockId: this.selectedBlock ? [this.selectedBlock] : [],
-      villageId: this.selectedVillage ? [this.selectedVillage] : [],
-      dcId: this.selectedCollector ? [this.selectedCollector] : [],
-      projectIds: this.selectproId?.map((p: any) => p.projectId || p.id || p) || []
-    };
-    this._apiservice.postReport(obj, this.firstDa, currentPagination.pageIndex, currentPagination.pageSize).subscribe((res: any) => {
-      if (this.firstDa == 'clients') {
-        this.buttonFirstDisable = false;
-        this.dataSourceDataCollect.data = res.data;
-        this.pagination.clients.count = res.totalCount || 0;
-      } else if (this.firstDa == 'dataCollector') {
-        this.buttonFirstDisable = false;
-        this.dataSourceDataCollectDC.data = res.data;
-        this.pagination.dataCollector.count = res.totalCount || 0;
-      } else if (this.firstDa == 'farmerDetails') {
-        this.dataSourceDataCollectFarmer.data = res.data;
-        this.pagination.farmerDetails.count = res.totalCount || 0;
-      } else if (this.firstDa == 'projects') {
-        this.dataSourceDataCollectPro.data = res.data;
-        this.pagination.projects.count = res.totalCount || 0;
-      }
-    });
+    this.pagination.dataCollector.pageIndex = 1;
+    this.pagination.farmerDetails.pageIndex = 1;
+    this.pagination.projects.pageIndex = 1;
+    this.loadAllSummaryCounts();
   }
 
   onPageChange(event: any, resource: string) {
@@ -376,29 +386,12 @@ export class ReportComponent implements AfterViewInit {
   hideSecond = false;
 
   canceldata() {
-    console.log(this.firstdata);
-    console.log(this.enddata);
-    if (this.firstDa == 'clients') {
-      this.loadDataCollector('clients');
-      this.firstdata = '';
-      this.enddata = '';
-      this.hideFirst = true;
-      this.hideSecond = true;
-      this.buttonFirstDisable = true;
-      // this.enddata = '';
-    } else if (this.firstDa == 'dataCollector') {
-      this.loadDataCollector('dataCollector');
-      this.firstdata == '';
-      this.enddata == '';
-    } else if (this.firstDa == 'farmerDetails') {
-      this.loadDataCollector('farmerDetails');
-      this.firstdata = '';
-      this.enddata = '';
-    } else if (this.firstDa == 'projects') {
-      this.loadDataCollector('projects');
-      this.firstdata = '';
-      this.enddata = '';
-    }
+    this.firstdata = '';
+    this.enddata = '';
+    this.pagination.dataCollector.pageIndex = 1;
+    this.pagination.farmerDetails.pageIndex = 1;
+    this.pagination.projects.pageIndex = 1;
+    this.loadAllSummaryCounts();
   }
 
   loadAllDResource() {
