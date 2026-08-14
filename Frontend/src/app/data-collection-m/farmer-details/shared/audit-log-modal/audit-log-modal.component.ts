@@ -74,7 +74,6 @@ export class AuditHistoryDashboardComponent implements OnInit {
     isDynamicStatus:                { label: 'Dynamic Status',        category: 'FARMER_DETAILS'  },
     isSoliTestCompleted:            { label: 'Soil Test Completed',   category: 'FARMER_DETAILS'  },
     aadhaarNumber:                  { label: 'Aadhaar Number',        category: 'DOCUMENTS'       },
-    aadhaarPhoto:                   { label: 'Aadhaar Photo',         category: 'DOCUMENTS'       },
     aadhaarPhotoFront:              { label: 'Aadhaar Front',         category: 'DOCUMENTS'       },
     aadhaarPhotoBack:               { label: 'Aadhaar Back',          category: 'DOCUMENTS'       },
     bankPassbookPhoto:              { label: 'Bank Passbook',         category: 'DOCUMENTS'       },

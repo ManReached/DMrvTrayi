@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { Subscription } from 'rxjs';
 import { FarmerDetailsService } from './services/farmer-details.service';
-import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, getFieldVerificationEntry, normalizeVerificationStatus } from './services/verification.service';
+import { VerificationService, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, ResourceTabSummary, getFieldVerificationEntry, normalizeVerificationStatus } from './services/verification.service';
 import { VerificationStoreService } from 'src/app/services/verificationStore.service';
 import { HistoryService } from './services/history.service';
 import { RecentlyWorkedService } from 'src/app/services/recently-worked.service';
@@ -32,14 +32,7 @@ export interface PopFieldDescriptor {
   auditLogs: any[];
   groupLabel?: string;
   recordId?: string;
-  parentId?: string;
   objectId?: string;
-  operationObjectId?: string;
-  fertilizerItemId?: string;
-  innerObjectId?: string;
-  resourceName?: string;
-  operationIndex?: number;
-  itemIndex?: number;
   value?: any;
   verification?: any;
   formatter?: string;
@@ -154,15 +147,6 @@ export interface PopTab {
 export type VerificationStatus =
   'PENDING' | 'UNVERIFIED' | 'VERIFIED' | 'EDIT_REQUESTED' | 'CLARIFICATION_REQUESTED' | 'IN_REVIEW';
 
-export interface ResourceTabSummary {
-  verified: number;
-  pending: number;
-  unverified: number;
-  total: number;
-  percentage: number;
-  loading: boolean;
-}
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 @Component({
@@ -268,7 +252,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   calculateTabSummary(tabKey: string): ResourceTabSummary {
     if (tabKey === 'farmers') {
       if (this.loading || !this.farmer) {
-        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+        return { verified: 0, pending: 0, unverified: 0, readOnly: 0, total: 0, percentage: 0, loading: true };
       }
       const stats = this.calculateFarmerStatistics();
       return { ...stats, loading: false };
@@ -276,7 +260,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
     if (tabKey === 'farm') {
       if (this.plotsLoading || !this.plots?.length) {
-        return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+        return { verified: 0, pending: 0, unverified: 0, readOnly: 0, total: 0, percentage: 0, loading: true };
       }
       const stats = this.calculateFarmStatistics();
       return { ...stats, loading: false };
@@ -295,7 +279,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     const data = cache.get(resourceName);
 
     if (isLoading && !hasData) {
-      return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+      return { verified: 0, pending: 0, unverified: 0, readOnly: 0, total: 0, percentage: 0, loading: true };
     }
 
     if (data) {
@@ -307,7 +291,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       return { ...stats, loading: false };
     }
 
-    return { verified: 0, pending: 0, unverified: 0, total: 0, percentage: 0, loading: true };
+    return { verified: 0, pending: 0, unverified: 0, readOnly: 0, total: 0, percentage: 0, loading: true };
   }
 
   preloadAllPopTabsData(type: 'seasonal' | 'baseline'): void {
@@ -386,7 +370,6 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     totalLandOwnedInAcres:                              { label: 'Total Land Owned',                      category: 'FARMER_DETAILS'  },
     totalAreaUnderProjectInAcres:                       { label: 'Total Area Under Project',              category: 'FARMER_DETAILS'  },
     aadhaarNumber:                                      { label: 'Aadhaar Number',                        category: 'DOCUMENTS'       },
-    aadhaarPhoto:                                       { label: 'Aadhaar Photo',                         category: 'DOCUMENTS'       },
     aadhaarPhotoFront:                                  { label: 'Aadhaar Front',                         category: 'DOCUMENTS'       },
     aadhaarPhotoBack:                                   { label: 'Aadhaar Back',                          category: 'DOCUMENTS'       },
     bankPassbookPhoto:                                  { label: 'Bank Passbook',                         category: 'DOCUMENTS'       },
@@ -914,8 +897,6 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         sno:   parseInt(p.sno || '0'),
       }));
     this.popTabs = tabs;
-    this.clearTabSummariesCache();
-    this.preloadAllPopTabsData('seasonal');
     setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
@@ -925,25 +906,19 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   loadPopDataIfNeeded(popName: string): void {
     // Return cached data immediately
     if (this.popDataCache.has(popName)) {
-      if (this.activeTab === popName) {
-        this.activePopData = this.popDataCache.get(popName);
-      }
+      this.activePopData = this.popDataCache.get(popName);
       return;
     }
 
     if (!this.dynamicSeasonId) {
-      if (this.activeTab === popName) {
-        this.activePopData = null;
-      }
+      this.activePopData = null;
       return;
     }
 
     // Clear previous error & start loading
     this.popErrorMap.set(popName, false);
     this.popLoadingMap.set(popName, true);
-    if (this.activeTab === popName) {
-      this.activePopData = null;
-    }
+    this.activePopData = null;
 
     this.farmerDetailsService.getPopData(popName, this.dynamicSeasonId).subscribe({
       next: (res: any) => {
@@ -953,19 +928,13 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           data = Array.isArray(res.data) ? res.data[0] : res.data;
         }
         this.popDataCache.set(popName, data);
-        if (this.activeTab === popName) {
-          this.activePopData = data;
-        }
+        this.activePopData = data;
         this.popLoadingMap.set(popName, false);
-        this.clearTabSummariesCache();
       },
       error: () => {
         this.popErrorMap.set(popName, true);
         this.popLoadingMap.set(popName, false);
-        if (this.activeTab === popName) {
-          this.activePopData = null;
-        }
-        this.clearTabSummariesCache();
+        this.activePopData = null;
       },
     });
   }
@@ -1216,8 +1185,6 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
         icon:  BASELINE_POP_ICON_MAP[p.popName]  || 'fa-file-text-o',
         sno:   parseInt(p.sno || '0'),
       }));
-    this.clearTabSummariesCache();
-    this.preloadAllPopTabsData('baseline');
     setTimeout(() => this.updateNavScrollArrows(), 300);
   }
 
@@ -1226,25 +1193,19 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
 
     // Return cached data immediately
     if (this.baselinePopDataCache.has(mappedPopName)) {
-      if (this.activeTab === popName) {
-        this.activePopData = this.baselinePopDataCache.get(mappedPopName);
-      }
+      this.activePopData = this.baselinePopDataCache.get(mappedPopName);
       return;
     }
 
     const seasonId = this.baselineSeasonData?.id || this.baselineSeasonData?._id;
     if (!seasonId) {
-      if (this.activeTab === popName) {
-        this.activePopData = null;
-      }
+      this.activePopData = null;
       return;
     }
 
     this.baselinePopErrorMap.set(mappedPopName, false);
     this.baselinePopLoadingMap.set(mappedPopName, true);
-    if (this.activeTab === popName) {
-      this.activePopData = null;
-    }
+    this.activePopData = null;
 
     this.farmerDetailsService.getBaselinePopData(mappedPopName, seasonId).subscribe({
       next: (res: any) => {
@@ -1253,19 +1214,13 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           data = Array.isArray(res.data) ? res.data[0] : res.data;
         }
         this.baselinePopDataCache.set(mappedPopName, data);
-        if (this.activeTab === popName) {
-          this.activePopData = data;
-        }
+        this.activePopData = data;
         this.baselinePopLoadingMap.set(mappedPopName, false);
-        this.clearTabSummariesCache();
       },
       error: () => {
         this.baselinePopErrorMap.set(mappedPopName, true);
         this.baselinePopLoadingMap.set(mappedPopName, false);
-        if (this.activeTab === popName) {
-          this.activePopData = null;
-        }
-        this.clearTabSummariesCache();
+        this.activePopData = null;
       },
     });
   }
@@ -1850,7 +1805,6 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     const allImages: { url: string; label: string }[] = [];
     
     if (this.activeTab === 'farmers') {
-      if (this.farmer?.aadhaarPhoto) allImages.push({ url: this.farmer.aadhaarPhoto, label: 'Aadhaar Photo' });
       if (this.hasDoc(this.farmer?.aadhaarPhotoFront)) allImages.push({ url: this.farmer.aadhaarPhotoFront.url, label: 'Aadhaar Front' });
       if (this.hasDoc(this.farmer?.aadhaarPhotoBack)) allImages.push({ url: this.farmer.aadhaarPhotoBack.url, label: 'Aadhaar Back' });
       if (this.hasDoc(this.farmer?.bankPassbookPhoto)) allImages.push({ url: this.farmer.bankPassbookPhoto.url, label: 'Bank Passbook' });
@@ -2038,17 +1992,11 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   }
 
   getAddressVerifiableFields(): Array<{ key: string, status: string }> {
-    if (!this.farmer) return [];
-    const fields = extractLeafVerificationFields(this.farmer);
-    const keys = new Set(this.addressFields.map(f => f.key));
-    return fields.filter(f => keys.has(f.key));
+    return this.addressFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
   getPrimaryVerifiableFields(): Array<{ key: string, status: string }> {
-    if (!this.farmer) return [];
-    const fields = extractLeafVerificationFields(this.farmer);
-    const keys = new Set(this.primaryFields.map(f => f.key));
-    return fields.filter(f => keys.has(f.key));
+    return this.primaryFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
   getIdentityVerifiableFields(): Array<{ key: string, status: string }> {
@@ -2059,17 +2007,11 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   }
 
   getBankVerifiableFields(): Array<{ key: string, status: string }> {
-    if (!this.farmer) return [];
-    const fields = extractLeafVerificationFields(this.farmer);
-    const keys = new Set(this.bankFields.map(f => f.key));
-    return fields.filter(f => keys.has(f.key));
+    return this.bankFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
   getConsentVerifiableFields(): Array<{ key: string, status: string }> {
-    if (!this.farmer) return [];
-    const fields = extractLeafVerificationFields(this.farmer);
-    const keys = new Set(this.consentFields.map(f => f.key));
-    return fields.filter(f => keys.has(f.key));
+    return this.consentFields.map(f => ({ key: f.key, status: this.getFieldStatus(f.key) }));
   }
 
   shouldShowPopField(fieldName: string, operationItems?: any): boolean {
@@ -2107,66 +2049,6 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       postHarvest: 'Post Harvest Details'
     };
     return labels[tab] || this.camelToTitle(tab);
-  }
-
-  getOperationTitle(op: any, index: number): string {
-    if (!op) return `Operation #${index + 1}`;
-
-    const items = op.operationItems || op;
-
-    // 1. Check nested array items (fertilizer, pesticides, chemicals)
-    if (Array.isArray(items.fertilizer) && items.fertilizer.length > 0) {
-      const fertType = items.fertilizer[0]?.typeOfApplication;
-      if (fertType && typeof fertType === 'string' && fertType.trim()) {
-        return this.camelToTitle(fertType.trim());
-      }
-      const fertName = items.fertilizer[0]?.nameOfTheFertilizer;
-      if (fertName && typeof fertName === 'string' && fertName.trim()) {
-        return this.camelToTitle(fertName.trim());
-      }
-    }
-
-    if (Array.isArray(items.pesticides) && items.pesticides.length > 0) {
-      const pestType = items.pesticides[0]?.typeOfApplication || items.pesticides[0]?.nameOfThePesticide;
-      if (pestType && typeof pestType === 'string' && pestType.trim()) {
-        return this.camelToTitle(pestType.trim());
-      }
-    }
-
-    if (Array.isArray(items.chemicals) && items.chemicals.length > 0) {
-      const chemType = items.chemicals[0]?.chemicalName || items.chemicals[0]?.nameOfThePesticide;
-      if (chemType && typeof chemType === 'string' && chemType.trim()) {
-        return this.camelToTitle(chemType.trim());
-      }
-    }
-
-    // 2. Check direct properties on operationItems
-    if (items.typeOfApplication && typeof items.typeOfApplication === 'string' && items.typeOfApplication.trim()) {
-      return this.camelToTitle(items.typeOfApplication.trim());
-    }
-
-    if (items.organicInputType && typeof items.organicInputType === 'string' && items.organicInputType.trim()) {
-      return this.camelToTitle(items.organicInputType.trim());
-    }
-
-    if (items.nameOfThePesticide && typeof items.nameOfThePesticide === 'string' && items.nameOfThePesticide.trim()) {
-      return this.camelToTitle(items.nameOfThePesticide.trim());
-    }
-
-    if (items.nameOfTheFossilFuel && typeof items.nameOfTheFossilFuel === 'string' && items.nameOfTheFossilFuel.trim()) {
-      return this.camelToTitle(items.nameOfTheFossilFuel.trim());
-    }
-
-    // 3. Operation metadata on op
-    if (op.operationName && typeof op.operationName === 'string' && op.operationName.trim()) {
-      return this.camelToTitle(op.operationName.trim());
-    }
-
-    if (op.operationType && typeof op.operationType === 'string' && op.operationType.trim()) {
-      return this.camelToTitle(op.operationType.trim());
-    }
-
-    return `Operation #${index + 1}`;
   }
 
   getPopFields(data: any): PopFieldDescriptor[] {
@@ -2314,33 +2196,13 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
       finalUse: 'Final Use'
     };
 
-    const parseObject = (
-      obj: any,
-      fvObj: any,
-      groupHeader: string = '',
-      parentAuditLogs: any[] = [],
-      currentObjId?: string,
-      opIdx?: number,
-      itemIdx?: number,
-      currentFertilizerItemId?: string
-    ) => {
+    const parseObject = (obj: any, fvObj: any, groupHeader: string = '', parentAuditLogs: any[] = [], currentObjId?: string) => {
       if (!obj || typeof obj !== 'object') return;
 
       const fv = fvObj || obj.fieldVerification || {};
       const auditLogs = obj.auditLogs || parentAuditLogs || [];
-
-      // 1. parentId = fertilizerApplication.id
-      const rootParentId = this.activePopData?.id || this.activePopData?._id || data?.id || data?._id;
-
-      // 2. operationObjectId = operation.objectId (used as objectId for verification API)
-      const opObjectId = currentObjId || data?.objectId || obj?.objectId || (obj.id && obj.id !== rootParentId ? obj.id : undefined);
-
-      // 3. innerObjectId / fertilizerItemId = fertilizer.innerObjectId
-      const fertItemId = currentFertilizerItemId || obj?.innerObjectId || obj?.fertilizerItemId || (obj._id && obj._id !== opObjectId ? obj._id : undefined);
-
-      const recId = rootParentId;
-      const targetObjId = opObjectId || fertItemId;
-      const currentResourceName = this.getSubResourceName(this.activeTab);
+      const recId = obj.id || obj._id || data?.id || data?._id;
+      const objId = currentObjId || obj.objectId || obj._id || obj.id;
 
       const fvKeys = Object.keys(fv);
       const dataKeys = Object.keys(obj).filter(k => !omittedKeys.has(k));
@@ -2404,13 +2266,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
             auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
             groupLabel: groupHeader,
             recordId: recId,
-            parentId: recId,
-            objectId: targetObjId,
-            operationObjectId: opObjectId,
-            fertilizerItemId: fertItemId,
-            resourceName: currentResourceName,
-            operationIndex: opIdx,
-            itemIndex: itemIdx
+            objectId: objId
           });
           return;
         }
@@ -2470,13 +2326,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
               auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
               groupLabel: groupHeader,
               recordId: recId,
-              parentId: recId,
-              objectId: targetObjId,
-              operationObjectId: opObjectId,
-              fertilizerItemId: fertItemId,
-              resourceName: currentResourceName,
-              operationIndex: opIdx,
-              itemIndex: itemIdx
+              objectId: objId
             });
             return;
           }
@@ -2487,9 +2337,8 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
               const itemHeader = groupHeader ? `${groupHeader} › ${singularLabel} #${idx + 1}` : `${singularLabel} #${idx + 1}`;
               const itemFv = item.fieldVerification || fv[key]?.fieldVerification || {};
               const itemAudit = item.auditLogs || [];
-              const itemFertId = item.innerObjectId || item.fertilizerItemId || item.id || item._id;
-              // Keep opObjectId as operation.objectId for verification, pass itemFertId as fertilizerItemId
-              parseObject(item, itemFv, itemHeader, itemAudit, opObjectId, opIdx, idx, itemFertId);
+              const itemObjId = item.objectId || item._id || objId;
+              parseObject(item, itemFv, itemHeader, itemAudit, itemObjId);
             }
           });
           return;
@@ -2531,19 +2380,13 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
               auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
               groupLabel: groupHeader,
               recordId: recId,
-              parentId: recId,
-              objectId: targetObjId,
-              operationObjectId: opObjectId,
-              fertilizerItemId: fertItemId,
-              resourceName: currentResourceName,
-              operationIndex: opIdx,
-              itemIndex: itemIdx
+              objectId: objId
             });
             return;
           }
 
           const nestedFv = rawVal.fieldVerification || fv[key]?.fieldVerification || {};
-          parseObject(rawVal, nestedFv, groupHeader ? `${groupHeader} › ${label}` : label, auditLogs, opObjectId, opIdx, itemIdx, fertItemId);
+          parseObject(rawVal, nestedFv, groupHeader ? `${groupHeader} › ${label}` : label, auditLogs, objId);
           return;
         }
 
@@ -2562,9 +2405,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
             photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
             hasVerification, status, fieldType: 'currency',
             auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
-            groupLabel: groupHeader, recordId: recId, parentId: recId, objectId: targetObjId,
-            operationObjectId: opObjectId, fertilizerItemId: fertItemId,
-            resourceName: currentResourceName, operationIndex: opIdx, itemIndex: itemIdx
+            groupLabel: groupHeader, recordId: recId, objectId: objId
           });
           return;
         }
@@ -2581,9 +2422,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
             photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
             hasVerification, status, fieldType: 'date',
             auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
-            groupLabel: groupHeader, recordId: recId, parentId: recId, objectId: targetObjId,
-            operationObjectId: opObjectId, fertilizerItemId: fertItemId,
-            resourceName: currentResourceName, operationIndex: opIdx, itemIndex: itemIdx
+            groupLabel: groupHeader, recordId: recId, objectId: objId
           });
           return;
         }
@@ -2596,9 +2435,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
             isPhoto: false, photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
             hasVerification, status, fieldType: 'boolean',
             auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
-            groupLabel: groupHeader, recordId: recId, parentId: recId, objectId: targetObjId,
-            operationObjectId: opObjectId, fertilizerItemId: fertItemId,
-            resourceName: currentResourceName, operationIndex: opIdx, itemIndex: itemIdx
+            groupLabel: groupHeader, recordId: recId, objectId: objId
           });
           return;
         }
@@ -2611,9 +2448,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
             isPhoto: false, photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
             hasVerification, status, fieldType: 'number',
             auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
-            groupLabel: groupHeader, recordId: recId, parentId: recId, objectId: targetObjId,
-            operationObjectId: opObjectId, fertilizerItemId: fertItemId,
-            resourceName: currentResourceName, operationIndex: opIdx, itemIndex: itemIdx
+            groupLabel: groupHeader, recordId: recId, objectId: objId
           });
           return;
         }
@@ -2628,9 +2463,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
           photoUrl: '', photoUploadedAt: '', photoCoords: [], photoFileName: '',
           hasVerification, status, fieldType: 'text',
           auditLogs: (auditLogs || []).filter((l: any) => l.fieldName === key),
-          groupLabel: groupHeader, recordId: recId, parentId: recId, objectId: targetObjId,
-          operationObjectId: opObjectId, fertilizerItemId: fertItemId,
-          resourceName: currentResourceName, operationIndex: opIdx, itemIndex: itemIdx
+          groupLabel: groupHeader, recordId: recId, objectId: objId
         });
       });
     };
@@ -2658,8 +2491,7 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
   getPopParsedData(data: any): { mainFields: PopFieldDescriptor[], groups: Array<{ label: string, fields: PopFieldDescriptor[] }> } {
     if (!data || typeof data !== 'object') return { mainFields: [], groups: [] };
 
-    const dataKey = data.objectId || data._id || data.id || (typeof data === 'object' ? JSON.stringify(data).slice(0, 150) : 'data');
-    const cacheKey = dataKey + '_' + this.popFilter + '_' + (data.updatedAt || '');
+    const cacheKey = (data.id || data._id || data.objectId || 'data') + '_' + this.popFilter + '_' + (data.updatedAt || '');
     if (this.parsedDataCache.has(cacheKey)) {
       return this.parsedDataCache.get(cacheKey)!;
     }
@@ -2709,12 +2541,39 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return this.getFilteredPopFields(op?.operationItems || op);
   }
 
-  getVerificationObjectId(field: PopFieldDescriptor | any, operation?: any): string | undefined {
-    return field?.operationObjectId || operation?.objectId || field?.objectId;
-  }
+  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
+    if (!this.activePopData) return [];
 
-  getVerificationInnerObjectId(field: PopFieldDescriptor | any): string | undefined {
-    return field?.innerObjectId || field?.fertilizerItemId;
+    const list: Array<{ key: string, status: string }> = [];
+
+    const collectFv = (obj: any) => {
+      if (!obj || typeof obj !== 'object') return;
+
+      const fv = obj.fieldVerification;
+      if (fv && typeof fv === 'object') {
+        Object.keys(fv).forEach(key => {
+          if (fv[key] && typeof fv[key] === 'object' && 'status' in fv[key]) {
+            list.push({ key, status: fv[key].status || 'PENDING' });
+          }
+        });
+      }
+
+      Object.keys(obj).forEach(k => {
+        if (k === 'fieldVerification' || k === 'auditLogs' || k === 'last_3yrs_history' || k === 'residue_management_last_3yrs') return;
+        const val = obj[k];
+        if (Array.isArray(val)) {
+          val.forEach(item => collectFv(item));
+        } else if (typeof val === 'object' && val !== null) {
+          if (!('url' in val || 'blobName' in val)) {
+            collectFv(val);
+          }
+        }
+      });
+    };
+
+    collectFv(this.activePopData);
+
+    return list;
   }
 
   /** Flattens every displayed field descriptor for a POP document (main + all operations), matching the sections below. */
@@ -2847,17 +2706,23 @@ export class FarmerDetailsComponent implements OnInit, OnDestroy {
     return { total, verified, pending, unverified, readOnly, percentage };
   }
 
-  getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
-    if (!this.activePopData) return [];
-
-    return this.getAllPopFields(this.activePopData).map(f => ({
-      key: f.key,
-      status: f.status
-    }));
-  }
-
   getPopReadOnlyFieldsCount(): number {
-    return 0;
+    if (!this.activePopData) return 0;
+    
+    let totalDisplayed = 0;
+    
+    // Top level fields
+    totalDisplayed += this.getPopFields(this.activePopData).length;
+
+    // Operation fields
+    if (Array.isArray(this.activePopData.operations) && this.activePopData.operations.length > 0) {
+      this.activePopData.operations.forEach((op: any) => {
+        totalDisplayed += this.getPopFields(op.operationItems || op).length;
+      });
+    }
+
+    const totalVerifiable = this.getPopVerifiableFieldsList().length;
+    return Math.max(0, totalDisplayed - totalVerifiable);
   }
 
   hasAnyOpFieldsMatch(): boolean {

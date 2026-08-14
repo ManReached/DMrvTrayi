@@ -32,6 +32,7 @@ export class VerificationFieldFiltersComponent {
   }
 
   get countReadOnly(): number {
+    if (this.readOnlyCount > 0) return this.readOnlyCount;
     return this.fields ? this.fields.filter(f => f.status === 'READ_ONLY').length : 0;
   }
 

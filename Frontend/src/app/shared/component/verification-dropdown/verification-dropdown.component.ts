@@ -20,7 +20,6 @@ export class VerificationDropdownComponent {
   @Input() resource!: string;
   @Input() customLogs?: any[];
   @Input() objectId?: string;
-  @Input() innerObjectId?: string;
 
   get isReadOnly(): boolean {
     return !this.currentStatus || this.currentStatus.toUpperCase() === 'READ_ONLY';
@@ -133,14 +132,9 @@ export class VerificationDropdownComponent {
 
     const payload = { status: status.toUpperCase(), comments };
 
-    console.log('Parent ID:', this.recordId);
-    console.log('Operation Object ID:', this.objectId);
-    console.log('Inner Object ID:', this.innerObjectId);
-    console.log('Field:', this.fieldName);
-
     this.loading = true;
     this.apiService
-      .verifyFieldDynamic(this.resource, this.fieldName, this.recordId, payload, this.objectId, this.innerObjectId)
+      .verifyFieldDynamic(this.resource, this.fieldName, this.recordId, payload, this.objectId)
       .subscribe({
         next: (res: any) => {
           this.loading = false;

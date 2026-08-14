@@ -71,27 +71,7 @@
       </div>
     </div>
     <div class="fd-hero__actions">
-      <div class="fd-overall-status-wrapper">
-        <div class="fd-status-select-container">
-          <select
-            class="fd-overall-status-select"
-            [disabled]="!isVerificationOfficer || isStatusUpdating || !plot?.id"
-            [ngModel]="currentResourceStatus"
-            (change)="onStatusChange($event)"
-            [ngClass]="getOverallStatusSelectClass()"
-          >
-            <option value="PENDING">PENDING</option>
-            <option value="VERIFIED">VERIFIED</option>
-            <option value="UNVERIFIED">UNVERIFIED</option>
-          </select>
-          <span *ngIf="isStatusUpdating" class="fd-status-spinner">
-            <i class="fa fa-spinner fa-spin"></i>
-          </span>
-        </div>
-        <div class="fd-current-resource-label">
-          Resource: <span class="fd-resource-name-text">Plot</span>
-        </div>
-      </div>
+      <span class="fd-overall-badge" [ngClass]="overallStatusClass()">{{ overallStatusLabel() }}</span>
       <button class="btn-trayi btn-trayi--ghost btn-trayi--sm" (click)="goBack()">
         <i class="fa fa-arrow-left"></i> Back to Farmer
       </button>
@@ -554,70 +534,3 @@
 
 <!-- Service-driven Reusable Modals -->
 <app-history-modal></app-history-modal>
-
-<!-- ── OVERALL VERIFICATION STATUS CONFIRMATION MODAL ── -->
-<div class="fd-modal-overlay" *ngIf="statusConfirmModalOpen" (click)="onStatusConfirmBackdropClick()">
-  <div class="fd-modal fd-modal--sm" (click)="$event.stopPropagation()">
-    <div class="fd-modal__header" style="align-items: center;">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <div class="fd-status-confirm-icon" [ngClass]="getOverallStatusConfirmIconClass()">
-          <i class="fa fa-shield"></i>
-        </div>
-        <div>
-          <h2 class="fd-modal__title" style="margin: 0;">Verification Status Change</h2>
-          <p class="fd-modal__subtitle" style="margin: 0;">Update overall plot verification state</p>
-        </div>
-      </div>
-      <button class="fd-modal__close" [disabled]="isStatusUpdating" (click)="cancelStatusChange()"><i class="fa fa-times"></i></button>
-    </div>
-    
-    <div class="fd-modal__body" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow: visible;">
-      <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.5;">
-        Are you sure you want to change the overall verification status for <strong>Plot</strong>?
-      </p>
-
-      <!-- Error Banner -->
-      <div *ngIf="statusConfirmError" style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 10px 14px; color: #dc2626; font-size: 13px; display: flex; align-items: flex-start; gap: 8px;">
-        <i class="fa fa-exclamation-circle" style="margin-top: 2px;"></i>
-        <span>{{ statusConfirmError }}</span>
-      </div>
-
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-size: 12px; font-weight: 600; color: #64748b;">Current Status</span>
-          <span class="fd-overall-badge" [ngClass]="getOverallStatusSelectClass()" style="padding: 4px 12px; font-size: 11px;">
-            {{ currentResourceStatus }}
-          </span>
-        </div>
-        
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 10px;">
-          <span style="font-size: 12px; font-weight: 600; color: #64748b;">New Status</span>
-          <span class="fd-overall-badge" [ngClass]="getNewStatusBadgeClass(pendingNewStatus)" style="padding: 4px 12px; font-size: 11px;">
-            {{ pendingNewStatus }}
-          </span>
-        </div>
-      </div>
-    </div>
-    
-    <div class="fd-modal__footer" style="padding: 16px 24px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 12px; background: #fafbfc; border-radius: 0 0 20px 20px;">
-      <button 
-        class="btn-trayi btn-trayi--ghost" 
-        [disabled]="isStatusUpdating" 
-        (click)="cancelStatusChange()"
-        style="min-width: 90px;"
-      >
-        Cancel
-      </button>
-      <button 
-        class="btn-trayi btn-status-update" 
-        [disabled]="isStatusUpdating" 
-        [ngClass]="getNewStatusBtnClass(pendingNewStatus)"
-        (click)="confirmStatusChange()"
-        style="min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; line-height: 1;"
-      >
-        <i *ngIf="isStatusUpdating" class="fa fa-spinner fa-spin"></i>
-        <span>Confirm</span>
-      </button>
-    </div>
-  </div>
-</div>

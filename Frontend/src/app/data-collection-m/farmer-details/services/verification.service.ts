@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { VerificationStoreService } from 'src/app/services/verificationStore.service';
 import { RecentlyWorkedService } from 'src/app/services/recently-worked.service';
 import { isFieldVerifiable, getFieldVerificationEntry, normalizeVerificationStatus } from '../utils/verification.utils';
-export { calculateVerificationStatistics, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, LeafVerificationField } from './verification-helpers';
+export { calculateVerificationStatistics, extractLeafVerificationFields, BASELINE_POP_DISPLAYED_FIELDS, VerificationStatistics, ResourceTabSummary, LeafVerificationField } from './verification-helpers';
 export { isFieldVerifiable, getFieldVerificationEntry, isReadOnlyField, resolveFieldStatus, normalizeVerificationStatus } from '../utils/verification.utils';
 
 

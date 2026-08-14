@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewEncapsulation, OnChanges, SimpleChanges } from '@angular/core';
 import { ImageViewerService } from 'src/app/shared/services/image-viewer.service';
 import { FarmerDetailsService } from '../../services/farmer-details.service';
-import { VerificationService, BASELINE_POP_DISPLAYED_FIELDS } from '../../services/verification.service';
+import { VerificationService } from '../../services/verification.service';
 
 @Component({
   selector: 'app-baseline-pops-container',
@@ -235,24 +235,40 @@ export class BaselinePopsContainerComponent implements OnChanges {
 
   getPopVerifiableFieldsList(): Array<{ key: string, status: string }> {
     if (!this.activePopData) return [];
-
-    const resourceName = this.getSubResourceName(this.activeTab);
-    const staticKeys = BASELINE_POP_DISPLAYED_FIELDS[resourceName] || [];
-
+    
     const fields: Array<{ key: string, status: string }> = [];
-    const added = new Set<string>();
+    const keys = new Set<string>();
 
-    for (const key of staticKeys) {
-      fields.push({ key, status: this.getFieldStatus(key) });
-      added.add(key);
-    }
+    this.getPopScalarFields(this.activePopData).forEach(f => {
+      if (!keys.has(f.key)) {
+        keys.add(f.key);
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      }
+    });
 
-    // Include any photo-evidence fields rendered below (e.g. referancePhoto).
-    for (const img of this.getPopImageFields(this.activePopData)) {
-      if (added.has(img.key)) continue;
-      fields.push({ key: img.key, status: this.getFieldStatus(img.key) });
-      added.add(img.key);
-    }
+    this.getPopImageFields(this.activePopData).forEach(f => {
+      if (!keys.has(f.key)) {
+        keys.add(f.key);
+        fields.push({ key: f.key, status: this.getFieldStatus(f.key) });
+      }
+    });
+
+    this.getPopArrayFields(this.activePopData).forEach(arr => {
+      if (!keys.has(arr.key)) {
+        keys.add(arr.key);
+        fields.push({ key: arr.key, status: this.getFieldStatus(arr.key) });
+      }
+      
+      arr.items.forEach(item => {
+        this.getSubItemFields(item).forEach(sf => {
+          if (!keys.has(sf.key)) {
+            keys.add(sf.key);
+            const status = this.getFieldStatus(sf.key, item.operationItems || item);
+            fields.push({ key: sf.key, status });
+          }
+        });
+      });
+    });
 
     return fields;
   }

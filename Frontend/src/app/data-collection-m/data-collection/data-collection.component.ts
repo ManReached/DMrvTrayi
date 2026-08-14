@@ -30,8 +30,6 @@ export class DataCollectionComponent implements OnInit, OnDestroy, AfterViewInit
     'dcName',
     'stateName',
     'districtName',
-    'verificationStatus',
-    'verificationProgress',
     'actions',
   ];
 
@@ -200,6 +198,7 @@ export class DataCollectionComponent implements OnInit, OnDestroy, AfterViewInit
 
   getData() {
     this.loadCollection(this.pageIndex, this.pageSize);
+    this.dataSourceCollection = new MatTableDataSource<any>();
   }
 
   openModal(template: TemplateRef<any>, id: any) {
