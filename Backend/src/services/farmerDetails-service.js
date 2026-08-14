@@ -8,7 +8,7 @@ const {
   buildEditAuditLogs,
   buildInitialFieldVerification,
   markNotificationsAsRead,
-  syncFieldVerification
+  syncFieldVerification,
 } = require("../utils");
 const sendSMS = require("../utils/functions/sms");
 const generateFarmerCode = require("../utils/functions/generateFarmerCode");
@@ -25,7 +25,9 @@ const {
   OVERALL_STATUS,
   FIELD_STATUS,
 } = require("../config/index");
-const { calculateVerificationSummaries } = require("../utils/verificationSummary");
+const {
+  calculateVerificationSummaries,
+} = require("../utils/verificationSummary");
 
 class Service {
   async Create(userInputs, id, user) {
@@ -67,41 +69,42 @@ class Service {
             url: pdfUrl,
           };
         } catch (pdfError) {
-          console.error("Error generating farmer agreement PDF (update):", pdfError.message || pdfError);
+          console.error(
+            "Error generating farmer agreement PDF (update):",
+            pdfError.message || pdfError,
+          );
           // Continue with update even if PDF generation fails
         }
       }
 
-        if (!existingFarmer) {
-          existingFarmer = await Repository.findOne({ id });
+      if (!existingFarmer) {
+        existingFarmer = await Repository.findOne({ id });
+      }
+
+      let skippedFields = [];
+
+      if (existingFarmer) {
+        const { resubmittedFields, auditLogs, verifiedFields } =
+          buildEditAuditLogs(existingFarmer, userInputs, user);
+        const mergedFarmer = {
+          ...existingFarmer.toObject(),
+          ...userInputs,
+        };
+
+        userInputs.fieldVerification = syncFieldVerification(
+          "FarmerDetails",
+          existingFarmer.fieldVerification,
+          mergedFarmer,
+          resubmittedFields,
+        );
+        let updateQuery = {
+          $set: userInputs,
+        };
+
+        skippedFields = verifiedFields || [];
+        if (auditLogs.length > 0) {
+          updateQuery.$push = { auditLogs: { $each: auditLogs } };
         }
-        
-        let skippedFields = [];
-
-if (existingFarmer) {
-  const { resubmittedFields, auditLogs, verifiedFields } =
-  buildEditAuditLogs(existingFarmer, userInputs, user);
-
-const mergedFarmer = {
-  ...existingFarmer.toObject(),
-  ...userInputs,
-};
-
-  userInputs.fieldVerification = syncFieldVerification(
-    "FarmerDetails",
-    existingFarmer.fieldVerification,
-    mergedFarmer,
-    resubmittedFields
-  );
-
-  let updateQuery = {
-    $set: userInputs,
-  };
-
-  skippedFields = verifiedFields || [];
-          if (auditLogs.length > 0) {
-            updateQuery.$push = { auditLogs: { $each: auditLogs } };
-          }
 
         const data = await Repository.findOneAndUpdate({ id }, updateQuery, {
           new: true,
@@ -162,41 +165,46 @@ const mergedFarmer = {
       userInputs.otp = otp;
       userInputs.farmerCode = farmerCode;
 
-        // Generate PDF agreement if farmer accepts terms and conditions on creation
-        console.log('[PDF DEBUG] farmer_accept_terms_conditions value:', userInputs.farmer_accept_terms_conditions, '| type:', typeof userInputs.farmer_accept_terms_conditions);
-        if (userInputs.farmer_accept_terms_conditions == true) {
-          try {
-            const farmerData = { ...userInputs };
-            const pdfBuffer = await generateFarmerAgreementPDF(farmerData);
-            const fileName = `${farmerCode || userInputs.id}_agreement.pdf`;
-            const pdfUrl = await uploadPDFBuffer(pdfBuffer, fileName);
-            userInputs.farmer_agreement_url = pdfUrl;
-            userInputs.consent_document = {
-              ...(userInputs.consent_document || {}),
-              url: pdfUrl,
-            };
-            console.log('[PDF DEBUG] farmer_agreement_url set to:', pdfUrl);
-          } catch (pdfError) {
-            console.error("Error generating farmer agreement PDF (create):", pdfError.message || pdfError);
-            // Continue with create even if PDF generation fails
-          }
-        } else {
-          console.log('[PDF DEBUG] Skipping PDF generation — farmer_accept_terms_conditions is not true');
-        } 
-        userInputs.fieldVerification = buildInitialFieldVerification(
-          "FarmerDetails",
-          userInputs
-        );
-        const data = await Repository.create(userInputs);
-        if (data) {
-          // Convert data to plain object and modify aadhaarPhoto
-          const responseData = data.toJSON();
-          return { status: true, msg: "Added successfully", data: responseData };
-        } else {
-          return { status: false, msg: "Failed to add" };
+      // Generate PDF agreement if farmer accepts terms and conditions on creation
+      
+      if (userInputs.farmer_accept_terms_conditions == true) {
+        try {
+          const farmerData = { ...userInputs };
+          const pdfBuffer = await generateFarmerAgreementPDF(farmerData);
+          const fileName = `${farmerCode || userInputs.id}_agreement.pdf`;
+          const pdfUrl = await uploadPDFBuffer(pdfBuffer, fileName);
+          userInputs.farmer_agreement_url = pdfUrl;
+          userInputs.consent_document = {
+            ...(userInputs.consent_document || {}),
+            url: pdfUrl,
+          };
+          console.log("[PDF DEBUG] farmer_agreement_url set to:", pdfUrl);
+        } catch (pdfError) {
+          console.error(
+            "Error generating farmer agreement PDF (create):",
+            pdfError.message || pdfError,
+          );
+          // Continue with create even if PDF generation fails
         }
+      } else {
+        console.log(
+          "[PDF DEBUG] Skipping PDF generation — farmer_accept_terms_conditions is not true",
+        );
+      }
+      userInputs.fieldVerification = buildInitialFieldVerification(
+        "FarmerDetails",
+        userInputs,
+      );
+      const data = await Repository.create(userInputs);
+      if (data) {
+        // Convert data to plain object and modify aadhaarPhoto
+        const responseData = data.toJSON();
+        return { status: true, msg: "Added successfully", data: responseData };
+      } else {
+        return { status: false, msg: "Failed to add" };
       }
     }
+  }
 
   async HardDelete(id) {
     const data = await Repository.findOneAndDelete({ id });
@@ -348,8 +356,11 @@ const mergedFarmer = {
       .skip(skip);
     if (data) {
       let res = search
-  ? removeDuplicateObjects(data.map(doc => doc.toJSON()), "id")
-  : data.map(doc => doc.toJSON());
+        ? removeDuplicateObjects(
+            data.map((doc) => doc.toJSON()),
+            "id",
+          )
+        : data.map((doc) => doc.toJSON());
       await calculateVerificationSummaries(res);
       const total = search ? res.length : count;
       return { status: true, msg: "Featched successfully", data: res, total };
@@ -359,7 +370,6 @@ const mergedFarmer = {
   }
   async GetFilterFarmers(req) {
     const { size, page, search, dcId, createdAfter, createdBefore } = req.query;
-      
 
     const query = {}; // Initialize query object
 
@@ -427,8 +437,11 @@ const mergedFarmer = {
 
     if (data) {
       let res = search
-  ? removeDuplicateObjects(data.map((doc) => doc.toJSON()), "id")
-  : data.map((doc) => doc.toJSON());
+        ? removeDuplicateObjects(
+            data.map((doc) => doc.toJSON()),
+            "id",
+          )
+        : data.map((doc) => doc.toJSON());
       await calculateVerificationSummaries(res);
       const total = search ? res.length : count;
       return { status: true, msg: "Fetched successfully", data: res, total };
